@@ -1,0 +1,35 @@
+﻿тЪа [18250/18251] Built Canon.Core (19s)
+warning: Canon\Core.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: Canon/Core.lean:1:1: * `-/`:
+Copyright too short!
+
+
+Note: This linter can be disabled with `set_option linter.style.header false`
+info: Canon/Core.lean:356:0: 'Canon.Reach.trans' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:357:0: 'Canon.mem_taint' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:358:0: 'Canon.T_COLLAPSE' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:359:0: 'Canon.T_CERT_IFF' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:360:0: 'Canon.T_INHERIT' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:361:0: 'Canon.T_LOCAL' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:362:0: 'Canon.reach_undconn' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:363:0: 'Canon.T_CONN' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:364:0: 'Canon.grow_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:365:0: 'Canon.growN_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:366:0: 'Canon.mem_growN' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:367:0: 'Canon.basisC_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:368:0: 'Canon.mem_basisC_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:369:0: 'Canon.closed_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:370:0: 'Canon.taintC_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:371:0: 'Canon.taintC_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:372:0: 'Canon.T_VERDICT' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:373:0: 'Canon.debtTaint_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:374:0: 'Canon.chainAdj_wf' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:375:0: 'Canon.chainAdj_src' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:376:0: 'Canon.TEST_collapse_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:377:0: 'Canon.TEST_stackOK_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:378:0: 'Canon.TEST_taintC_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:379:0: 'Canon.TEST_local_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:380:0: 'Canon.TEST_debt_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+тЪа [18251/18251] Ran Canon.Core:irArts
+warning: Canon\Core.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+Build completed successfully (18251 jobs).

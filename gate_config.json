@@ -1,0 +1,8 @@
+{
+  "axiom_whitelist": ["propext", "Classical.choice", "Quot.sound"],
+  "theorems": ["T_COLLAPSE", "T_CERT_IFF", "T_INHERIT", "T_LOCAL", "T_CONN", "T_VERDICT",
+               "TEST_collapse_chain", "TEST_stackOK_chain", "TEST_taintC_chain",
+               "TEST_local_chain", "TEST_debt_chain"],
+  "assumptions": [],
+  "debt_axioms": []
+}
