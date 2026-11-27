@@ -1,4 +1,4 @@
-# N-GATE-CI v2 отчёт — 2026-11-26T01:32:49
+# N-GATE-CI v2 отчёт — 2026-11-27T23:54:08
 
 Режим: **core**
 
@@ -15,6 +15,24 @@
 - **TEST_taintC_chain** (Canon.TEST_taintC_chain): propext, Classical.choice, Quot.sound
 - **TEST_local_chain** (Canon.TEST_local_chain): propext, Classical.choice, Quot.sound
 - **TEST_debt_chain** (Canon.TEST_debt_chain): propext, Classical.choice, Quot.sound
+- **T_GAP** (Canon.T_GAP): propext, Classical.choice, Quot.sound
+- **T_GAP_DEBT** (Canon.T_GAP_DEBT): propext, Classical.choice, Quot.sound
+- **T_ENVELOPE** (Canon.T_ENVELOPE): propext, Classical.choice, Quot.sound
+- **T_LIMITING** (Canon.T_LIMITING): propext, Classical.choice, Quot.sound
+- **T_EXTEND** (Canon.T_EXTEND): propext, Classical.choice, Quot.sound
+- **T_LIFE_SAFE** (Canon.T_LIFE_SAFE): propext, Classical.choice, Quot.sound
+- **T_DISCHARGE** (Canon.T_DISCHARGE): propext, Quot.sound
+- **T_DEBT_ZERO** (Canon.T_DEBT_ZERO): propext, Classical.choice, Quot.sound
+- **TEST_gap_chain** (Canon.TEST_gap_chain): propext, Classical.choice, Quot.sound
+- **TEST_gap_debt_chain** (Canon.TEST_gap_debt_chain): propext, Classical.choice, Quot.sound
+- **TEST_envelope_chain** (Canon.TEST_envelope_chain): propext, Classical.choice, Quot.sound
+- **TEST_limiting_chain** (Canon.TEST_limiting_chain): propext, Classical.choice, Quot.sound
+- **TEST_extend_chain** (Canon.TEST_extend_chain): propext, Classical.choice, Quot.sound
+- **TEST_guard_chain** (Canon.TEST_guard_chain): propext, Classical.choice, Quot.sound
+- **TEST_life_wf** (Canon.TEST_life_wf): аксиом не использует
+- **TEST_life_debt** (Canon.TEST_life_debt): аксиом не использует
+- **TEST_life_safe** (Canon.TEST_life_safe): propext, Classical.choice, Quot.sound
+- **TEST_life_no_owner** (Canon.TEST_life_no_owner): аксиом не использует
 - **Reach.trans** (Canon.Reach.trans): propext, Classical.choice, Quot.sound
 - **mem_taint** (Canon.mem_taint): propext, Classical.choice, Quot.sound
 - **reach_undconn** (Canon.reach_undconn): propext, Classical.choice, Quot.sound
@@ -33,7 +51,7 @@
 ## Скан
 
 - файлов просмотрено: **1**
-- теорем найдено: 25
+- теорем найдено: 43
 - типизированных sorry: 0; именованных долгов-аксиом: 0
 
 ## Taint (долг)
