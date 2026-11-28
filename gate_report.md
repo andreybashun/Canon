@@ -1,4 +1,4 @@
-# N-GATE-CI v2 отчёт — 2026-11-27T23:54:08
+# N-GATE-CI v2 отчёт — 2026-11-28T20:35:06
 
 Режим: **core**
 
@@ -33,6 +33,25 @@
 - **TEST_life_debt** (Canon.TEST_life_debt): аксиом не использует
 - **TEST_life_safe** (Canon.TEST_life_safe): propext, Classical.choice, Quot.sound
 - **TEST_life_no_owner** (Canon.TEST_life_no_owner): аксиом не использует
+- **T_EXTEND_ON** (Canon.T_EXTEND_ON): propext, Classical.choice, Quot.sound
+- **T_CONFIRM** (Canon.T_CONFIRM): propext, Classical.choice, Quot.sound
+- **T_REFUTE** (Canon.T_REFUTE): propext, Classical.choice, Quot.sound
+- **T_COVERAGE_LOCAL** (Canon.T_COVERAGE_LOCAL): propext, Classical.choice, Quot.sound
+- **T_UNCOVERED** (Canon.T_UNCOVERED): propext, Classical.choice, Quot.sound
+- **T_UNCOVERED_ZERO** (Canon.T_UNCOVERED_ZERO): propext, Classical.choice, Quot.sound
+- **TEST_stackOK_two** (Canon.TEST_stackOK_two): propext, Classical.choice, Quot.sound
+- **TEST_rule_grounded** (Canon.TEST_rule_grounded): propext, Classical.choice, Quot.sound
+- **TEST_fatigue_model** (Canon.TEST_fatigue_model): propext, Classical.choice, Quot.sound
+- **TEST_corrosion_limits** (Canon.TEST_corrosion_limits): propext, Classical.choice, Quot.sound
+- **TEST_corrosion_is_limiting** (Canon.TEST_corrosion_is_limiting): propext, Classical.choice, Quot.sound
+- **TEST_leaders_step** (Canon.TEST_leaders_step): propext, Classical.choice, Quot.sound
+- **TEST_no_stand** (Canon.TEST_no_stand): propext, Classical.choice, Quot.sound
+- **TEST_no_stand_covered** (Canon.TEST_no_stand_covered): propext, Classical.choice, Quot.sound
+- **TEST_stand_incomplete** (Canon.TEST_stand_incomplete): propext, Classical.choice, Quot.sound
+- **TEST_crack_caps** (Canon.TEST_crack_caps): propext, Classical.choice, Quot.sound
+- **TEST_uncovered_corrosion** (Canon.TEST_uncovered_corrosion): propext, Classical.choice, Quot.sound
+- **TEST_uncovered_zero** (Canon.TEST_uncovered_zero): propext, Classical.choice, Quot.sound
+- **TEST_bad_rule** (Canon.TEST_bad_rule): propext, Classical.choice, Quot.sound
 - **Reach.trans** (Canon.Reach.trans): propext, Classical.choice, Quot.sound
 - **mem_taint** (Canon.mem_taint): propext, Classical.choice, Quot.sound
 - **reach_undconn** (Canon.reach_undconn): propext, Classical.choice, Quot.sound
@@ -47,11 +66,13 @@
 - **debtTaint_complete** (Canon.debtTaint_complete): propext, Classical.choice, Quot.sound
 - **chainAdj_wf** (Canon.chainAdj_wf): propext, Classical.choice, Quot.sound
 - **chainAdj_src** (Canon.chainAdj_src): propext, Classical.choice, Quot.sound
+- **twoAdj_wf** (Canon.twoAdj_wf): propext, Classical.choice, Quot.sound
+- **twoAdj_src** (Canon.twoAdj_src): propext, Classical.choice, Quot.sound
 
 ## Скан
 
-- файлов просмотрено: **1**
-- теорем найдено: 43
+- файлов просмотрено: **2**
+- теорем найдено: 64
 - типизированных sorry: 0; именованных долгов-аксиом: 0
 
 ## Taint (долг)

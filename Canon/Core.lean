@@ -1,7 +1,10 @@
 import Mathlib
 
 /-!
-# Canon.Core v0.2 — единое ядро канона
+# Canon.Core v0.3 — единое ядро канона
+
+v0.3: модели с областью из свидетельств (стенд, лидеры) по правилу из нормы;
+покрытие механизмов; подтверждение не уменьшает, опровержение не увеличивает L.
 
 v0.2: разрывы из статусов и реестра; утверждения с областью (наработка);
 ресурсный сертификат Cert(T) = Proven(L) ∧ Guard(u ≤ L) ∧ Sorry(L → T).
@@ -393,13 +396,10 @@ def LifeCert.debt (c : LifeCert) : ℕ := c.target - c.proven
 
 /-- Ограничитель: борт эксплуатируется в отработанной области. -/
 def LifeCert.guard (c : LifeCert) (u : ℕ) : Prop := u ≤ c.proven
+
 /-- Ограничитель разрешим. -/
 instance (c : LifeCert) (u : ℕ) : Decidable (c.guard u) := by
   unfold LifeCert.guard; infer_instance
-
-instance (c : LifeCert) (u : ℕ) : Decidable (c.guard u) := by
-  unfold LifeCert.guard
-  infer_instance
 
 /-- Ступень гашения: отработанный ресурс поднимается до L'. -/
 def LifeCert.step (c : LifeCert) (L' : ℕ) : LifeCert := { c with proven := L' }
@@ -429,115 +429,133 @@ theorem T_DEBT_ZERO (c : LifeCert) (hwf : c.wf) : c.debt = 0 ↔ c.proven = c.ta
   change c.target - c.proven = 0 ↔ c.proven = c.target
   omega
 
-/-! ## Тесты на непустоту (исполнимая часть шлюза G1)
 
-Цепочка 0 → 1 → 2. Старое определение давало taint(2) = {0} ∩ {2} = ∅.
-Если любой тест ниже не собирается, ядро не реализует Принцип шайбы. -/
+/-! ## v0.3. Свидетельства и правило установления области модели
 
-def chainAdj : ℕ → Finset ℕ
-  | 0 => {1}
-  | 1 => {2}
-  | _ + 2 => ∅
+Свидетельство — данные на дату, а не слот: незавершённые испытания — свидетельство
+со своим текущим значением, а не разрыв. Стенда может не быть вовсе.
+Разрыв — модель, которую не покрывает ни одно свидетельство.
 
-theorem chainAdj_wf : ∀ u, chainAdj u ⊆ ({0, 1, 2} : Finset ℕ)
-  | 0 => by decide
-  | 1 => by decide
-  | _ + 2 => Finset.empty_subset _
+Правило «свидетельства → L» берётся из нормы или практики (поле `source`).
+Пока источника нет, реальный экземпляр несёт долг `sorry_rul`.
+Канон требует от любого правила только `RuleOK`:
+* `zero` — нет покрывающих свидетельств → L = 0;
+* `cov` — свидетельство, не покрывающее модель, её L не меняет;
+* `confirm` — подтверждение (без замечаний) не уменьшает L;
+* `refute` — опровержение (замечание: трещина, разрушение) не увеличивает L. -/
 
-theorem chainAdj_src : ∀ u, u ∉ ({0, 1, 2} : Finset ℕ) → chainAdj u = ∅
-  | 0, h => (h (by decide)).elim
-  | 1, h => (h (by decide)).elim
-  | _ + 2, _ => rfl
+/-- Вид свидетельства. -/
+inductive EvKind where
+  | static   -- статические испытания
+  | fatigue  -- ресурсные испытания (с коэффициентом из нормы)
+  | leaders  -- эксплуатация бортов-лидеров
+  deriving DecidableEq, Repr
 
-def chain : Graph ℕ where
-  nodes  := {0, 1, 2}
-  adj    := chainAdj
-  kernel := fun _ _ => Kernel.deductive
-  wf     := chainAdj_wf
-  src_wf := chainAdj_src
+/-- Свидетельство: вид, покрытие (модели-механизмы), значение на дату, замечание. -/
+structure Evidence (α : Type) where
+  kind : EvKind
+  covers : Finset α
+  /-- Наработка на дату без замечаний. -/
+  value : ℕ
+  /-- Наработка, на которой обнаружено замечание (трещина, разрушение), если есть. -/
+  finding : Option ℕ
 
-/-- Шайба (узел 0) на дне цепочки снимает сертификат вершины (узел 2). -/
-theorem TEST_collapse_chain : ¬ Cert chain {0} 2 :=
-  T_COLLAPSE chain {0}
-    (Reach.step (Reach.step Reach.refl (by decide : 1 ∈ chain.adj 0))
-      (by decide : 2 ∈ chain.adj 1))
-    (by decide)
+/-- Правило установления области моделей по свидетельствам. -/
+structure Rule (α : Type) where
+  /-- Узлы-модели: им нужна область из свидетельств. -/
+  models : Finset α
+  /-- Правило для модели. -/
+  f : α → List (Evidence α) → ℕ
+  /-- Область прочих узлов (составных): не ограничивает изделие. -/
+  cap : ℕ
+  /-- Происхождение правила (норма, практика). Пусто — долг `sorry_rul`. -/
+  source : String
 
-/-- Стопка вершины вычислена полностью. -/
-theorem TEST_stackOK_chain : stackOK chain 2 := by decide
+/-- Правило имеет происхождение. -/
+def Rule.grounded {α : Type} (r : Rule α) : Prop := r.source ≠ ""
 
-/-- Вычислимое заражение доходит до вершины (регрессия старого дефекта). -/
-theorem TEST_taintC_chain : taintC chain {0} 2 = {0} := by decide
+instance {α : Type} (r : Rule α) : Decidable r.grounded := by
+  unfold Rule.grounded; infer_instance
 
-/-- Локальность: отказ следствия не заражает посылку. -/
-theorem TEST_local_chain : Cert chain {2} 1 :=
-  (T_VERDICT chain {2} 1 (by decide)).mpr (by decide)
+/-- Обязательные свойства любого правила. -/
+structure RuleOK {α : Type} (r : Rule α) : Prop where
+  zero : ∀ m evs, (∀ e ∈ evs, m ∉ e.covers) → r.f m evs = 0
+  cov : ∀ m evs (e : Evidence α), m ∉ e.covers → r.f m (e :: evs) = r.f m evs
+  confirm : ∀ m evs (e : Evidence α), e.finding = none → r.f m evs ≤ r.f m (e :: evs)
+  refute : ∀ m evs (e : Evidence α), e.finding ≠ none → r.f m (e :: evs) ≤ r.f m evs
 
-/-- Долг на узле 0 наследуется вершиной 2. -/
-def testLedger : List (Debt ℕ) :=
-  [{ id := "S_TEST", cls := .futureWork, owner := "canon", plan := "test", origin := some 0 }]
+section Models
 
-theorem TEST_debt_chain : (debtTaint chain testLedger 2).length = 1 := by decide
+variable {α : Type} [DecidableEq α]
 
+/-- Область узла по правилу: модель — из свидетельств, прочий узел — `cap`. -/
+def limOf (r : Rule α) (evs : List (Evidence α)) (m : α) : ℕ :=
+  if m ∈ r.models then r.f m evs else r.cap
 
-/-! ### Тесты v0.2 -/
+/-- Непокрытые модели (разрывы покрытия). -/
+def uncovered (r : Rule α) (evs : List (Evidence α)) : Finset α :=
+  r.models.filter (fun m => ∀ e ∈ evs, m ∉ e.covers)
 
-/-- Статусы: узел 0 не выведен. -/
-def stOpen0 : ℕ → Status := fun n => if n = 0 then Status.open else Status.sound
+/-- T-EXTEND-ON: достаточно сравнить области на стопке. -/
+theorem T_EXTEND_ON (G : Graph α) (lim lim' : α → ℕ) (r : α)
+    (h : ∀ s ∈ basisC G r, lim s ≤ lim' s) : envC G lim r ≤ envC G lim' r :=
+  Finset.le_inf' _ lim' (fun b hb => le_trans (Finset.inf'_le lim hb) (h b hb))
 
-/-- Разрыв на дне цепочки снимает сертификат вершины. -/
-theorem TEST_gap_chain : ¬ Cert chain (gaps chain stOpen0 []) 2 :=
-  T_GAP chain stOpen0 []
-    (Reach.step (Reach.step Reach.refl (by decide : 1 ∈ chain.adj 0))
-      (by decide : 2 ∈ chain.adj 1))
-    (by decide) (by decide)
+/-- T-CONFIRM: подтверждение не сужает область изделия. -/
+theorem T_CONFIRM (G : Graph α) (r : Rule α) (hr : RuleOK r) (evs : List (Evidence α))
+    (e : Evidence α) (he : e.finding = none) (x : α) :
+    envC G (limOf r evs) x ≤ envC G (limOf r (e :: evs)) x :=
+  T_EXTEND G _ _ x (fun s => by
+    unfold limOf
+    split_ifs
+    · exact hr.confirm s evs e he
+    · exact le_rfl)
 
-/-- Долг на узле 0 снимает сертификат вершины. -/
-theorem TEST_gap_debt_chain : ¬ Cert chain (gaps chain (fun _ => Status.sound) testLedger) 2 :=
-  T_GAP_DEBT chain (fun _ => Status.sound) testLedger
-    (Reach.step (Reach.step Reach.refl (by decide : 1 ∈ chain.adj 0))
-      (by decide : 2 ∈ chain.adj 1))
-    (d := { id := "S_TEST", cls := .futureWork, owner := "canon", plan := "test",
-            origin := some 0 })
-    (by decide) (by simp [testLedger]) rfl
+/-- T-REFUTE: опровержение не расширяет область изделия. -/
+theorem T_REFUTE (G : Graph α) (r : Rule α) (hr : RuleOK r) (evs : List (Evidence α))
+    (e : Evidence α) (he : e.finding ≠ none) (x : α) :
+    envC G (limOf r (e :: evs)) x ≤ envC G (limOf r evs) x :=
+  T_EXTEND G _ _ x (fun s => by
+    unfold limOf
+    split_ifs
+    · exact hr.refute s evs e he
+    · exact le_rfl)
 
-/-- Области: модель 0 подтверждена до 20 000, модель 1 и изделие — до 60 000. -/
-def lim1 : ℕ → ℕ := fun n => if n = 0 then 20000 else 60000
+/-- T-COVERAGE-LOCAL: свидетельство, не покрывающее ни одной модели стопки,
+область изделия не меняет (стенд не двигает коррозию). -/
+theorem T_COVERAGE_LOCAL (G : Graph α) (r : Rule α) (hr : RuleOK r)
+    (evs : List (Evidence α)) (e : Evidence α) (x : α)
+    (hloc : ∀ s ∈ basisC G x, s ∉ e.covers) :
+    envC G (limOf r (e :: evs)) x = envC G (limOf r evs) x := by
+  have hs : ∀ s ∈ basisC G x, limOf r (e :: evs) s = limOf r evs s := by
+    intro s hb
+    unfold limOf
+    split_ifs
+    · exact hr.cov s evs e (hloc s hb)
+    · rfl
+  exact le_antisymm (T_EXTEND_ON G _ _ x (fun s hb => le_of_eq (hs s hb)))
+    (T_EXTEND_ON G _ _ x (fun s hb => le_of_eq (hs s hb).symm))
 
-/-- После ступени лидеров модель 0 подтверждена до 25 000. -/
-def lim2 : ℕ → ℕ := fun n => if n = 0 then 25000 else 60000
+/-- T-UNCOVERED: непокрытая модель стопки — разрыв, сертификата нет. -/
+theorem T_UNCOVERED (G : Graph α) (r : Rule α) (evs : List (Evidence α)) {m x : α}
+    (hm : m ∈ r.models) (hcov : ∀ e ∈ evs, m ∉ e.covers) (hreach : Reach G m x) :
+    ¬ Cert G (uncovered r evs) x :=
+  T_COLLAPSE G _ hreach (Finset.mem_filter.mpr ⟨hm, hcov⟩)
 
-/-- Область изделия ограничена моделью 0. -/
-theorem TEST_envelope_chain : envC chain lim1 2 = 20000 := by decide
+/-- T-UNCOVERED-ZERO: непокрытая модель стопки обнуляет область изделия. -/
+theorem T_UNCOVERED_ZERO (G : Graph α) (r : Rule α) (hr : RuleOK r)
+    (evs : List (Evidence α)) {m x : α} (hm : m ∈ r.models)
+    (hcov : ∀ e ∈ evs, m ∉ e.covers) (hreach : Reach G m x) (hok : stackOK G x) :
+    envC G (limOf r evs) x = 0 := by
+  have hb : m ∈ basisC G x :=
+    closed_complete G (basisC G x) hok (mem_basisC_self G x) hreach
+  have hz : limOf r evs m = 0 := by
+    unfold limOf
+    split_ifs
+    exact hr.zero m evs hcov
+  exact Nat.eq_zero_of_le_zero (le_trans (Finset.inf'_le (limOf r evs) hb) (le_of_eq hz))
 
-/-- Ограничивающий узел — модель 0. -/
-theorem TEST_limiting_chain : lim1 0 = envC chain lim1 2 := by decide
-
-/-- Ступень лидеров расширяет область изделия до 25 000. -/
-theorem TEST_extend_chain : envC chain lim2 2 = 25000 := by decide
-
-/-- Борт с наработкой выше области изделия не сертифицирован. -/
-theorem TEST_guard_chain : ¬ CertAt chain ∅ lim1 2 20001 := by
-  intro h
-  have hle := (T_ENVELOPE chain ∅ lim1 2 20001 (by decide) (by intro s _; simp)).mp h
-  revert hle
-  decide
-
-/-- Ресурсный сертификат: T = 60 000, L = 20 000, долг 40 000; долг корректен. -/
-def testLife : LifeCert :=
-  { target := 60000, proven := 20000, owner := "lead-fleet", plan := "steps 5-10-15-20" }
-
-theorem TEST_life_wf : testLife.wf := by decide
-
-theorem TEST_life_debt : testLife.debt = 40000 := by decide
-
-/-- Борт с наработкой 15 000 сертифицирован в своей точке. -/
-theorem TEST_life_safe : CertAt chain ∅ lim1 2 15000 :=
-  T_LIFE_SAFE chain ∅ lim1 2 testLife 15000 (by decide) (by intro s _; simp)
-    (by decide) (by decide)
-
-/-- Долг без владельца некорректен (разрыв). -/
-theorem TEST_life_no_owner : ¬ ({ testLife with owner := "" } : LifeCert).wf := by decide
+end Models
 
 end Canon
 
@@ -567,20 +585,9 @@ end Canon
 #print axioms Canon.T_LIFE_SAFE
 #print axioms Canon.T_DISCHARGE
 #print axioms Canon.T_DEBT_ZERO
-#print axioms Canon.chainAdj_wf
-#print axioms Canon.chainAdj_src
-#print axioms Canon.TEST_collapse_chain
-#print axioms Canon.TEST_stackOK_chain
-#print axioms Canon.TEST_taintC_chain
-#print axioms Canon.TEST_local_chain
-#print axioms Canon.TEST_debt_chain
-#print axioms Canon.TEST_gap_chain
-#print axioms Canon.TEST_gap_debt_chain
-#print axioms Canon.TEST_envelope_chain
-#print axioms Canon.TEST_limiting_chain
-#print axioms Canon.TEST_extend_chain
-#print axioms Canon.TEST_guard_chain
-#print axioms Canon.TEST_life_wf
-#print axioms Canon.TEST_life_debt
-#print axioms Canon.TEST_life_safe
-#print axioms Canon.TEST_life_no_owner
+#print axioms Canon.T_EXTEND_ON
+#print axioms Canon.T_CONFIRM
+#print axioms Canon.T_REFUTE
+#print axioms Canon.T_COVERAGE_LOCAL
+#print axioms Canon.T_UNCOVERED
+#print axioms Canon.T_UNCOVERED_ZERO

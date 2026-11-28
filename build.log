@@ -1,53 +1,80 @@
-﻿тЪа [18250/18251] Built Canon.Core (19s)
+﻿тЪа [18250/18256] Replayed Canon.Core
 warning: Canon\Core.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
 warning: Canon/Core.lean:1:1: * `-/`:
 Copyright too short!
 
 
 Note: This linter can be disabled with `set_option linter.style.header false`
-info: Canon/Core.lean:544:0: 'Canon.Reach.trans' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:545:0: 'Canon.mem_taint' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:546:0: 'Canon.T_COLLAPSE' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:547:0: 'Canon.T_CERT_IFF' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:548:0: 'Canon.T_INHERIT' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:549:0: 'Canon.T_LOCAL' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:550:0: 'Canon.reach_undconn' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:551:0: 'Canon.T_CONN' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:552:0: 'Canon.grow_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:553:0: 'Canon.growN_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:554:0: 'Canon.mem_growN' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:555:0: 'Canon.basisC_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:556:0: 'Canon.mem_basisC_self' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:557:0: 'Canon.closed_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:558:0: 'Canon.taintC_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:559:0: 'Canon.taintC_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:560:0: 'Canon.T_VERDICT' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:561:0: 'Canon.debtTaint_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:562:0: 'Canon.T_GAP' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:563:0: 'Canon.T_GAP_DEBT' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:564:0: 'Canon.T_ENVELOPE' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:565:0: 'Canon.T_LIMITING' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:566:0: 'Canon.T_EXTEND' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:567:0: 'Canon.T_LIFE_SAFE' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:568:0: 'Canon.T_DISCHARGE' depends on axioms: [propext, Quot.sound]
-info: Canon/Core.lean:569:0: 'Canon.T_DEBT_ZERO' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:570:0: 'Canon.chainAdj_wf' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:571:0: 'Canon.chainAdj_src' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:572:0: 'Canon.TEST_collapse_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:573:0: 'Canon.TEST_stackOK_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:574:0: 'Canon.TEST_taintC_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:575:0: 'Canon.TEST_local_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:576:0: 'Canon.TEST_debt_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:577:0: 'Canon.TEST_gap_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:578:0: 'Canon.TEST_gap_debt_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:579:0: 'Canon.TEST_envelope_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:580:0: 'Canon.TEST_limiting_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:581:0: 'Canon.TEST_extend_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:582:0: 'Canon.TEST_guard_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:583:0: 'Canon.TEST_life_wf' does not depend on any axioms
-info: Canon/Core.lean:584:0: 'Canon.TEST_life_debt' does not depend on any axioms
-info: Canon/Core.lean:585:0: 'Canon.TEST_life_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Canon/Core.lean:586:0: 'Canon.TEST_life_no_owner' does not depend on any axioms
-тЪа [18251/18251] Ran Canon.Core:irArts
+info: Canon/Core.lean:562:0: 'Canon.Reach.trans' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:563:0: 'Canon.mem_taint' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:564:0: 'Canon.T_COLLAPSE' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:565:0: 'Canon.T_CERT_IFF' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:566:0: 'Canon.T_INHERIT' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:567:0: 'Canon.T_LOCAL' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:568:0: 'Canon.reach_undconn' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:569:0: 'Canon.T_CONN' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:570:0: 'Canon.grow_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:571:0: 'Canon.growN_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:572:0: 'Canon.mem_growN' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:573:0: 'Canon.basisC_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:574:0: 'Canon.mem_basisC_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:575:0: 'Canon.closed_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:576:0: 'Canon.taintC_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:577:0: 'Canon.taintC_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:578:0: 'Canon.T_VERDICT' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:579:0: 'Canon.debtTaint_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:580:0: 'Canon.T_GAP' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:581:0: 'Canon.T_GAP_DEBT' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:582:0: 'Canon.T_ENVELOPE' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:583:0: 'Canon.T_LIMITING' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:584:0: 'Canon.T_EXTEND' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:585:0: 'Canon.T_LIFE_SAFE' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:586:0: 'Canon.T_DISCHARGE' depends on axioms: [propext, Quot.sound]
+info: Canon/Core.lean:587:0: 'Canon.T_DEBT_ZERO' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:588:0: 'Canon.T_EXTEND_ON' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:589:0: 'Canon.T_CONFIRM' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:590:0: 'Canon.T_REFUTE' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:591:0: 'Canon.T_COVERAGE_LOCAL' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:592:0: 'Canon.T_UNCOVERED' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Core.lean:593:0: 'Canon.T_UNCOVERED_ZERO' depends on axioms: [propext, Classical.choice, Quot.sound]
+тЪа [18251/18256] Ran Canon.Core:irArts
 warning: Canon\Core.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
-Build completed successfully (18251 jobs).
+тЪа [18252/18256] Replayed Canon.Tests
+warning: Canon/Tests.lean:1:1: * `-/`:
+Copyright too short!
+
+
+Note: This linter can be disabled with `set_option linter.style.header false`
+info: Canon/Tests.lean:230:0: 'Canon.chainAdj_wf' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:231:0: 'Canon.chainAdj_src' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:232:0: 'Canon.TEST_collapse_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:233:0: 'Canon.TEST_stackOK_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:234:0: 'Canon.TEST_taintC_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:235:0: 'Canon.TEST_local_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:236:0: 'Canon.TEST_debt_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:237:0: 'Canon.TEST_gap_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:238:0: 'Canon.TEST_gap_debt_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:239:0: 'Canon.TEST_envelope_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:240:0: 'Canon.TEST_limiting_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:241:0: 'Canon.TEST_extend_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:242:0: 'Canon.TEST_guard_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:243:0: 'Canon.TEST_life_wf' does not depend on any axioms
+info: Canon/Tests.lean:244:0: 'Canon.TEST_life_debt' does not depend on any axioms
+info: Canon/Tests.lean:245:0: 'Canon.TEST_life_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:246:0: 'Canon.TEST_life_no_owner' does not depend on any axioms
+info: Canon/Tests.lean:247:0: 'Canon.twoAdj_wf' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:248:0: 'Canon.twoAdj_src' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:249:0: 'Canon.TEST_stackOK_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:250:0: 'Canon.TEST_rule_grounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:251:0: 'Canon.TEST_fatigue_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:252:0: 'Canon.TEST_corrosion_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:253:0: 'Canon.TEST_corrosion_is_limiting' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:254:0: 'Canon.TEST_leaders_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:255:0: 'Canon.TEST_no_stand' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:256:0: 'Canon.TEST_no_stand_covered' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:257:0: 'Canon.TEST_stand_incomplete' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:258:0: 'Canon.TEST_crack_caps' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:259:0: 'Canon.TEST_uncovered_corrosion' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:260:0: 'Canon.TEST_uncovered_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Canon/Tests.lean:261:0: 'Canon.TEST_bad_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (18256 jobs).
