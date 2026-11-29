@@ -8,6 +8,7 @@ import Canon.Core
 v0.3.2: тесты единого вердикта и негативные тесты на атаки G1.
 v0.3.3: тесты решения по повреждению и экземпляра борта.
 v0.3.4: два исхода, источник свидетельства, роли, привязка чисел к узлам, одобрение процедуры.
+v0.3.5: глубина из issue report, класс микросреды, контрольные осмотры.
 -/
 
 namespace Canon
@@ -193,7 +194,7 @@ def evFake : Evidence ℕ :=
 def ctxGood : Ctx ℕ :=
   { kind := sixKind, st := fun _ => Status.sound, ledger := [], areg := ∅,
     ref := fun _ => "TEST-REF", role := fun _ => Role.none, rule := testRule,
-    evs := [evStand, evLead12] }
+    evs := [evStand, evLead12], modelClasses := fun n => if n = 3 then {1} else ∅ }
 
 theorem reach04 : Reach six 0 4 :=
   Reach.step (Reach.step Reach.refl (by decide : 2 ∈ six.adj 0)) (by decide : 4 ∈ six.adj 2)
@@ -375,7 +376,8 @@ theorem TEST_loop_grow_bad : ¬ loopGrow.ok := by
 
 /-- Питтинг 0,30 ± 0,05 мм, критический размер 1 мм, план до ТО 800 циклов / 120 дней. -/
 def caseAdmit : DamageCase :=
-  { depth := { value := 3 / 10, tol := 1 / 20 }, loop := loopDecay, aCrit := 1,
+  { tail := "TEST-TAIL", report := "IR-TEST-001",
+    depth := { value := 3 / 10, tol := 1 / 20 }, loop := loopDecay, aCrit := 1,
     maxCycles := 2000, maxDays := 365, toCycles := 800, toDays := 120,
     inspectAdmit := 400, inspectRepair := 100 }
 
@@ -391,12 +393,15 @@ theorem TEST_permit_admit : caseAdmit.permit.inspectEvery = 400 := by
 /-- Траектория, сходящаяся к 0,2 мм от 0,3 мм: подчинена петле и в допуске измерения. -/
 def trajA (n : ℕ) : ℚ := 1 / 5 + 1 / 10 * (1 / 2) ^ n
 
+theorem trajA_step : ∀ n, trajA (n + 1) ≤ caseAdmit.loop.q * trajA n + caseAdmit.loop.g :=
+  fun n => le_of_eq (by simp only [trajA, caseAdmit, loopDecay]; ring)
+
 /-- Непустота T-ADMIT-SAFE: гипотезы выполнимы, повреждение не достигает 1 мм. -/
 theorem TEST_admit_safe_traj : ∀ n, trajA n ≤ caseAdmit.aCrit :=
   T_ADMIT_SAFE caseAdmit TEST_case_admit trajA
     (by norm_num [trajA])
     (by norm_num [trajA, caseAdmit])
-    (fun n => le_of_eq (by simp only [trajA, caseAdmit, loopDecay]; ring))
+    trajA_step
 
 /-- Растущая петля — свидетеля затухания нет — ремонт. -/
 def caseGrow : DamageCase := { caseAdmit with loop := loopGrow }
@@ -427,14 +432,73 @@ theorem TEST_case_out_of_domain : caseOut.outcome = Outcome.repair :=
 
 /-- Привязка чисел: метод оценки и петля — модель 3, прочность — модель 2,
 процедура двойника — норма 5. -/
-def bindSix : Binding ℕ := { sizing := 3, strength := 2, loop := 3, procedure := 5 }
+def bindSix : Binding ℕ :=
+  { sizing := 3, strength := 2, loop := 3, procedure := 5, inspection := 5, schedule := 5 }
 
-/-- Полный допуск: вердикт стопки, привязка чисел к узлам, допуск по повреждению. -/
-theorem TEST_full_admit : FullAdmit six ctxGood 4 bindSix caseAdmit :=
-  ⟨TEST_verdict_good,
-    ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
-      reach34, reach24, reach34, reach54⟩,
-    TEST_case_admit⟩
+/-- Issue report по ячейке 4: глубина 0,30 ± 0,05 мм, класс микросреды 1. -/
+def evIssueCase : Evidence ℕ :=
+  { node := 1, kind := .inspection, covers := {3}, value := 9000, finding := none,
+    tail := "TEST-TAIL", date := 330, usage := 9000, source := "IR-TEST-001",
+    cell := some 4, depth := some caseAdmit.depth, envClass := some 1 }
+
+def ctxFull : Ctx ℕ := { ctxGood with evs := [evStand, evLead12, evIssueCase] }
+
+theorem TEST_bound_six : Bound six ctxFull 4 bindSix := by decide
+
+theorem TEST_report_ok : reportOK ctxFull 4 caseAdmit :=
+  ⟨evIssueCase,
+    List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_singleton_self _)),
+    rfl, rfl, by decide, rfl, rfl, rfl⟩
+
+theorem TEST_class_ok : classOK ctxFull 4 bindSix caseAdmit := by decide
+
+/-- Полный допуск: вердикт, привязка, issue report, класс микросреды, допуск. -/
+theorem TEST_full_admit : FullAdmit six ctxFull 4 bindSix caseAdmit :=
+  ⟨(T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩,
+    TEST_bound_six, TEST_report_ok, TEST_class_ok, TEST_case_admit⟩
+
+/-- R2: осмотр установил класс 2 (застойная влага), модель петли — только для класса 1. -/
+def evIssueWet : Evidence ℕ := { evIssueCase with envClass := some 2 }
+
+def ctxWet : Ctx ℕ := { ctxGood with evs := [evStand, evLead12, evIssueWet] }
+
+theorem TEST_full_wrong_class : ¬ FullAdmit six ctxWet 4 bindSix caseAdmit :=
+  T_FULL_CLASS six ctxWet 4 bindSix caseAdmit (e := evIssueWet) (k := 2)
+    (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_singleton_self _)))
+    rfl rfl rfl (by decide)
+
+/-- R2: класс микросреды не установлен — полного допуска нет. -/
+def evIssueNoClass : Evidence ℕ := { evIssueCase with envClass := none }
+
+def ctxNoClass : Ctx ℕ := { ctxGood with evs := [evStand, evLead12, evIssueNoClass] }
+
+theorem TEST_full_no_class : ¬ FullAdmit six ctxNoClass 4 bindSix caseAdmit :=
+  T_FULL_NOCLASS six ctxNoClass 4 bindSix caseAdmit (by decide)
+
+/-- R1: оценка глубины ссылается на другой отчёт — полного допуска нет. -/
+theorem TEST_full_report_mismatch :
+    ¬ FullAdmit six ctxFull 4 bindSix { caseAdmit with report := "IR-OTHER" } :=
+  T_FULL_REPORT six ctxFull 4 bindSix _ (by decide)
+
+/-- R4: контрольный осмотр 0,40 ± 0,05 мм согласуется с моделью (потолок 0,55) — допуск
+сохраняется. -/
+theorem TEST_recheck_keep :
+    caseAdmit.recheck [{ value := 2 / 5, tol := 1 / 20 }] = Outcome.allow :=
+  T_RECHECK_KEEP caseAdmit _ ((T_OUTCOME_ADMIT caseAdmit).mp TEST_case_admit)
+    (by norm_num [obsOK, caseAdmit, loopDecay, Meas.worst])
+
+/-- R4: контрольный осмотр 0,70 ± 0,05 мм выше потолка 0,55 — модель опровергнута, ремонт. -/
+theorem TEST_control_refute :
+    caseAdmit.recheck [{ value := 7 / 10, tol := 1 / 20 }] = Outcome.repair :=
+  T_CONTROL_REFUTE caseAdmit _ (List.mem_singleton_self _)
+    (by norm_num [caseAdmit, loopDecay, Meas.worst])
+
+/-- R4: честный осмотр траектории по петле не опровергает модель. -/
+theorem TEST_no_false_alarm :
+    (trajA 3) - 0 ≤ caseAdmit.depth.worst + caseAdmit.loop.B :=
+  T_CONTROL_NO_FALSE_ALARM caseAdmit (by norm_num [LoopCert.ok, caseAdmit, loopDecay]) trajA
+    (by norm_num [trajA]) (by norm_num [trajA, caseAdmit]) trajA_step 3
+    { value := trajA 3, tol := 0 } (by simp)
 
 /-- Одобрение процедуры двойника ещё не получено (долг к регулятору). -/
 def approvalDebt : Debt ℕ :=
@@ -538,13 +602,23 @@ end Canon
 #print axioms Canon.TEST_loop_grow_bad
 #print axioms Canon.TEST_case_admit
 #print axioms Canon.TEST_permit_admit
+#print axioms Canon.trajA_step
 #print axioms Canon.TEST_admit_safe_traj
 #print axioms Canon.TEST_case_grow_repair
 #print axioms Canon.TEST_case_wf
 #print axioms Canon.TEST_repair_stricter
 #print axioms Canon.TEST_case_deep_repair
 #print axioms Canon.TEST_case_out_of_domain
+#print axioms Canon.TEST_bound_six
+#print axioms Canon.TEST_report_ok
+#print axioms Canon.TEST_class_ok
 #print axioms Canon.TEST_full_admit
+#print axioms Canon.TEST_full_wrong_class
+#print axioms Canon.TEST_full_no_class
+#print axioms Canon.TEST_full_report_mismatch
+#print axioms Canon.TEST_recheck_keep
+#print axioms Canon.TEST_control_refute
+#print axioms Canon.TEST_no_false_alarm
 #print axioms Canon.TEST_full_no_approval
 #print axioms Canon.TEST_full_sizing_unvalidated
 #print axioms Canon.TEST_atk_nosource

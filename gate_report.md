@@ -1,4 +1,4 @@
-# N-GATE-CI v2 отчёт — 2026-11-29T20:21:01
+# N-GATE-CI v2 отчёт — 2026-11-29T20:44:20
 
 Режим: **core**
 
@@ -51,6 +51,14 @@
 - **T_TAIL_COVER** (Canon.T_TAIL_COVER): propext, Classical.choice, Quot.sound
 - **T_FULL_PROCEDURE** (Canon.T_FULL_PROCEDURE): propext, Classical.choice, Quot.sound
 - **T_FULL_SIZING** (Canon.T_FULL_SIZING): propext, Classical.choice, Quot.sound
+- **T_FULL_REPORT** (Canon.T_FULL_REPORT): propext, Classical.choice, Quot.sound
+- **T_FULL_CLASS** (Canon.T_FULL_CLASS): propext, Classical.choice, Quot.sound
+- **T_FULL_NOCLASS** (Canon.T_FULL_NOCLASS): propext, Classical.choice, Quot.sound
+- **T_RECHECK_ALLOW** (Canon.T_RECHECK_ALLOW): propext, Classical.choice, Quot.sound
+- **T_RECHECK_KEEP** (Canon.T_RECHECK_KEEP): propext, Classical.choice, Quot.sound
+- **T_CONTROL_REFUTE** (Canon.T_CONTROL_REFUTE): propext, Classical.choice, Quot.sound
+- **T_CONTROL_UNSAFE** (Canon.T_CONTROL_UNSAFE): propext, Classical.choice, Quot.sound
+- **T_CONTROL_NO_FALSE_ALARM** (Canon.T_CONTROL_NO_FALSE_ALARM): propext, Classical.choice, Quot.sound
 - **TEST_collapse_chain** (Canon.TEST_collapse_chain): propext, Classical.choice, Quot.sound
 - **TEST_stackOK_chain** (Canon.TEST_stackOK_chain): propext, Classical.choice, Quot.sound
 - **TEST_taintC_chain** (Canon.TEST_taintC_chain): propext, Classical.choice, Quot.sound
@@ -97,7 +105,16 @@
 - **TEST_repair_stricter** (Canon.TEST_repair_stricter): propext, Classical.choice, Quot.sound
 - **TEST_case_deep_repair** (Canon.TEST_case_deep_repair): propext, Classical.choice, Quot.sound
 - **TEST_case_out_of_domain** (Canon.TEST_case_out_of_domain): propext, Classical.choice, Quot.sound
+- **TEST_bound_six** (Canon.TEST_bound_six): propext, Classical.choice, Quot.sound
+- **TEST_report_ok** (Canon.TEST_report_ok): propext, Classical.choice, Quot.sound
+- **TEST_class_ok** (Canon.TEST_class_ok): propext, Classical.choice, Quot.sound
 - **TEST_full_admit** (Canon.TEST_full_admit): propext, Classical.choice, Quot.sound
+- **TEST_full_wrong_class** (Canon.TEST_full_wrong_class): propext, Classical.choice, Quot.sound
+- **TEST_full_no_class** (Canon.TEST_full_no_class): propext, Classical.choice, Quot.sound
+- **TEST_full_report_mismatch** (Canon.TEST_full_report_mismatch): propext, Classical.choice, Quot.sound
+- **TEST_recheck_keep** (Canon.TEST_recheck_keep): propext, Classical.choice, Quot.sound
+- **TEST_control_refute** (Canon.TEST_control_refute): propext, Classical.choice, Quot.sound
+- **TEST_no_false_alarm** (Canon.TEST_no_false_alarm): propext, Classical.choice, Quot.sound
 - **TEST_full_no_approval** (Canon.TEST_full_no_approval): propext, Classical.choice, Quot.sound
 - **TEST_full_sizing_unvalidated** (Canon.TEST_full_sizing_unvalidated): propext, Classical.choice, Quot.sound
 - **TEST_atk_nosource** (Canon.TEST_atk_nosource): propext, Classical.choice, Quot.sound
@@ -132,11 +149,12 @@
 - **reach54** (Canon.reach54): propext, Classical.choice, Quot.sound
 - **cycAdj_wf** (Canon.cycAdj_wf): propext, Classical.choice, Quot.sound
 - **cycAdj_src** (Canon.cycAdj_src): propext, Classical.choice, Quot.sound
+- **trajA_step** (Canon.trajA_step): propext, Classical.choice, Quot.sound
 
 ## Скан
 
 - файлов просмотрено: **2**
-- теорем найдено: 128
+- теорем найдено: 146
 - типизированных sorry: 0; именованных долгов-аксиом: 0
 
 ## Taint (долг)

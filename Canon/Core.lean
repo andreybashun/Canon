@@ -1,7 +1,10 @@
 import Mathlib
 
 /-!
-# Canon.Core v0.3.4 — единое ядро канона
+# Canon.Core v0.3.5 — единое ядро канона
+
+v0.3.5: второй оборот прогона — глубина из issue report, класс микросреды против
+области модели, интервалы осмотров из нормы, контрольные осмотры как опровержение.
 
 v0.3.4: второй оборот по прогону питтинга — два исхода (допуск с ограничением / ремонт),
 свидетельство с бортом и источником, роли, привязка чисел решения к узлам графа.
@@ -440,6 +443,15 @@ inductive EvKind where
   | inspection -- осмотр борта (issue report)
   deriving DecidableEq, Repr
 
+/-- Измерение (оценка) с погрешностью: худший край — значение плюс допуск. -/
+structure Meas where
+  value : ℚ
+  tol : ℚ
+  deriving DecidableEq
+
+/-- Худший край измерения. -/
+def Meas.worst (m : Meas) : ℚ := m.value + m.tol
+
 /-- Запись свидетельства: узел графа, вид, покрытые модели, значение на дату, замечание. -/
 structure Evidence (α : Type) where
   /-- Узел-свидетельство в графе. -/
@@ -458,6 +470,12 @@ structure Evidence (α : Type) where
   usage : ℕ := 0
   /-- Источник: номер отчёта, протокола, карты осмотра. Пусто — запись не покрывает. -/
   source : String := ""
+  /-- Ячейка, к которой относится запись осмотра. -/
+  cell : Option α := none
+  /-- Оценка глубины повреждения в записи осмотра. -/
+  depth : Option Meas := none
+  /-- Класс микросреды ячейки, установленный осмотром. -/
+  envClass : Option ℕ := none
 
 /-- Правило установления ресурса модели (данные из нормы, не канон). -/
 structure Rule (α : Type) where
@@ -508,6 +526,8 @@ structure Ctx (α : Type) where
   role : α → Role
   rule : Rule α
   evs : List (Evidence α)
+  /-- Классы микросреды, для которых действительна модель (область применимости). -/
+  modelClasses : α → Finset ℕ := fun _ => ∅
 
 section Verdict
 
@@ -719,14 +739,6 @@ end Verdict
 Двойник решает для одного повреждения одного борта: допуск до планового ТО,
 ремонт или недопуск. Числа повреждения — рациональные (мм), наработка — циклы и дни. -/
 
-/-- Измерение с погрешностью: худший край — значение плюс допуск. -/
-structure Meas where
-  value : ℚ
-  tol : ℚ
-
-/-- Худший край измерения. -/
-def Meas.worst (m : Meas) : ℚ := m.value + m.tol
-
 /-- T-MEAS-WORST: любое истинное значение в пределах допуска не выше худшего края. -/
 theorem T_MEAS_WORST (m : Meas) (x : ℚ) (hx : |x - m.value| ≤ m.tol) : x ≤ m.worst := by
   unfold Meas.worst
@@ -779,6 +791,10 @@ inductive Outcome where
 (см. `Binding`): глубина — из проверенного метода оценки, `aCrit` — из остаточной
 прочности, петля — из модели класса микросреды ячейки. -/
 structure DamageCase where
+  /-- Борт. -/
+  tail : String
+  /-- Номер issue report, из которого взята оценка глубины. -/
+  report : String
   /-- Оценённая глубина повреждения с погрешностью метода оценки. -/
   depth : Meas
   /-- Сертификат петли для класса микросреды ячейки. -/
@@ -898,11 +914,12 @@ theorem T_TAIL_COVER {α : Type} (G : Graph α) (c : Ctx α)
   obtain ⟨e, he, h1, h2, h3, h4⟩ := h
   exact ⟨e, List.mem_append_left _ he, h1, h2, h3, h4⟩
 
-/-! ### Привязка чисел решения к узлам графа
+/-! ### Привязка чисел решения к узлам графа и записям борта
 
 Числа решения не авторские: каждое берётся из узла, который лежит в стопке ячейки
-и потому проходит единый вердикт (покрытие свидетельствами, источник правила, роли).
-Связь «узел → число» здесь объявляется; её вычисление — задача моделей вне ядра. -/
+и потому проходит единый вердикт (покрытие свидетельствами, источник правила, роли),
+или из записи осмотра борта. Связь «узел → число» объявляется; её вычисление —
+задача моделей вне ядра. -/
 
 /-- Узлы, из которых берутся числа решения. -/
 structure Binding (α : Type) where
@@ -910,40 +927,152 @@ structure Binding (α : Type) where
   sizing : α
   /-- Остаточная прочность (модель разработчика) → критический размер. -/
   strength : α
-  /-- Модель петли для класса микросреды ячейки → q, g, B. -/
+  /-- Модель петли → q, g, B; область применимости — классы микросреды. -/
   loop : α
   /-- Одобренная процедура цифрового двойника (норма; одобряет регулятор). -/
   procedure : α
+  /-- Норма интервалов контрольных осмотров. -/
+  inspection : α
+  /-- Программа ТО борта (план до планового ТО). -/
+  schedule : α
 
-/-- Привязка корректна: виды узлов верны, узлы в графе и в стопке ячейки. -/
-abbrev Bound {α : Type} (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) : Prop :=
-  c.kind b.sizing = NodeKind.model ∧ c.kind b.strength = NodeKind.model ∧
-  c.kind b.loop = NodeKind.model ∧ c.kind b.procedure = NodeKind.norm ∧
-  b.sizing ∈ G.nodes ∧ b.strength ∈ G.nodes ∧ b.loop ∈ G.nodes ∧ b.procedure ∈ G.nodes ∧
-  Reach G b.sizing cell ∧ Reach G b.strength cell ∧ Reach G b.loop cell ∧
-  Reach G b.procedure cell
+/-- Требования к узлам привязки: узел и его вид. -/
+def Binding.reqs {α : Type} (b : Binding α) : List (α × NodeKind) :=
+  [(b.sizing, NodeKind.model), (b.strength, NodeKind.model), (b.loop, NodeKind.model),
+   (b.procedure, NodeKind.norm), (b.inspection, NodeKind.norm), (b.schedule, NodeKind.norm)]
 
-/-- Полный допуск: единый вердикт стопки ячейки, корректная привязка чисел к узлам
-и допуск по повреждению. -/
-abbrev FullAdmit {α : Type} [DecidableEq α] (G : Graph α) (c : Ctx α) (cell : α)
-    (b : Binding α) (d : DamageCase) : Prop :=
-  Verdict G c cell ∧ Bound G c cell b ∧ d.outcome = Outcome.allow
+section Full
+
+variable {α : Type} [DecidableEq α]
+
+/-- Привязка корректна: каждый узел нужного вида, в графе и в стопке ячейки. -/
+abbrev Bound (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) : Prop :=
+  ∀ p ∈ b.reqs, c.kind p.1 = p.2 ∧ p.1 ∈ G.nodes ∧ p.1 ∈ basisC G cell
+
+/-- Оценка глубины взята из issue report этого борта по этой ячейке. -/
+abbrev reportOK (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
+  ∃ e ∈ c.evs, e.kind = EvKind.inspection ∧ e.source = d.report ∧ e.source ≠ "" ∧
+    e.tail = d.tail ∧ e.cell = some cell ∧ e.depth = some d.depth
+
+/-- Класс микросреды ячейки установлен осмотром борта и входит в область модели петли;
+ни одна запись по ячейке не указывает класс вне области. -/
+abbrev classOK (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) : Prop :=
+  (∃ e ∈ c.evs, e.tail = d.tail ∧ e.cell = some cell ∧ e.envClass ≠ none) ∧
+  (∀ e ∈ c.evs, e.tail = d.tail → e.cell = some cell →
+    e.envClass = none ∨ ∃ k ∈ c.modelClasses b.loop, e.envClass = some k)
+
+/-- Полный допуск: единый вердикт стопки ячейки, привязка чисел к узлам, глубина из
+issue report, класс микросреды в области модели и допуск по повреждению. -/
+abbrev FullAdmit (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) :
+    Prop :=
+  Verdict G c cell ∧ Bound G c cell b ∧ reportOK c cell d ∧ classOK c cell b d ∧
+    d.outcome = Outcome.allow
 
 /-- T-FULL-PROCEDURE: пока одобрение процедуры висит долгом, полного допуска нет. -/
-theorem T_FULL_PROCEDURE {α : Type} [DecidableEq α] (G : Graph α) (c : Ctx α) (cell : α)
-    (b : Binding α) (d : DamageCase) {dbt : Debt α}
+theorem T_FULL_PROCEDURE (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) {dbt : Debt α}
     (hd : dbt ∈ c.ledger) (ho : dbt.origin = some b.procedure) : ¬ FullAdmit G c cell b d := by
-  rintro ⟨hv, hb, -⟩
-  obtain ⟨-, -, -, -, -, -, -, hn, -, -, -, hr⟩ := hb
-  exact T_V_DEBT G c hn hd ho hr hv
+  rintro ⟨hv, hb, -, -, -⟩
+  have hp : (b.procedure, NodeKind.norm) ∈ b.reqs := by simp [Binding.reqs]
+  obtain ⟨-, hn, hbs⟩ := hb _ hp
+  exact T_V_DEBT G c hn hd ho (basisC_sound G cell hbs) hv
 
 /-- T-FULL-SIZING: метод оценки размера без проверяющих свидетельств — полного допуска нет. -/
-theorem T_FULL_SIZING {α : Type} [DecidableEq α] (G : Graph α) (c : Ctx α) (cell : α)
-    (b : Binding α) (d : DamageCase) (h : ¬ covered G c b.sizing) :
+theorem T_FULL_SIZING (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase)
+    (h : ¬ covered G c b.sizing) : ¬ FullAdmit G c cell b d := by
+  rintro ⟨hv, hb, -, -, -⟩
+  have hp : (b.sizing, NodeKind.model) ∈ b.reqs := by simp [Binding.reqs]
+  obtain ⟨hk, hn, hbs⟩ := hb _ hp
+  exact T_V_UNCOVERED G c hn hk h (basisC_sound G cell hbs) hv
+
+/-- T-FULL-REPORT: оценка глубины не подтверждена записью issue report — полного допуска нет. -/
+theorem T_FULL_REPORT (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase)
+    (h : ¬ reportOK c cell d) : ¬ FullAdmit G c cell b d := by
+  rintro ⟨-, -, hr, -, -⟩
+  exact h hr
+
+/-- T-FULL-CLASS: осмотр указал класс микросреды вне области модели — полного допуска нет. -/
+theorem T_FULL_CLASS (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase)
+    {e : Evidence α} {k : ℕ} (he : e ∈ c.evs) (ht : e.tail = d.tail)
+    (hc : e.cell = some cell) (hk : e.envClass = some k) (hout : k ∉ c.modelClasses b.loop) :
     ¬ FullAdmit G c cell b d := by
-  rintro ⟨hv, hb, -⟩
-  obtain ⟨hk, -, -, -, hn, -, -, -, hr, -, -, -⟩ := hb
-  exact T_V_UNCOVERED G c hn hk h hr hv
+  rintro ⟨-, -, -, ⟨-, hall⟩, -⟩
+  rcases hall e he ht hc with h0 | ⟨k', hk', hek'⟩
+  · rw [hk] at h0
+    exact absurd h0 (by simp)
+  · rw [hk] at hek'
+    have hkk : k = k' := Option.some.inj hek'
+    exact hout (hkk ▸ hk')
+
+/-- T-FULL-NOCLASS: класс микросреды ячейки не установлен — полного допуска нет. -/
+theorem T_FULL_NOCLASS (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase)
+    (h : ∀ e ∈ c.evs, e.tail = d.tail → e.cell = some cell → e.envClass = none) :
+    ¬ FullAdmit G c cell b d := by
+  rintro ⟨-, -, -, ⟨⟨e, he, ht, hc, hne⟩, -⟩, -⟩
+  exact hne (h e he ht hc)
+
+end Full
+
+/-! ### Контрольные осмотры после допуска (контур K)
+
+Каждый осмотр — оценка глубины с погрешностью. Допуск сохраняется, только если
+ни один осмотр не опровергает модель (нижний край не выше потолка) и не выходит
+за критический размер (верхний край не выше критического). -/
+
+/-- Результаты контрольных осмотров согласуются с моделью и безопасны. -/
+abbrev obsOK (d : DamageCase) (obs : List Meas) : Prop :=
+  ∀ m ∈ obs, m.value - m.tol ≤ d.depth.worst + d.loop.B ∧ m.value + m.tol ≤ d.aCrit
+
+/-- Пересмотр решения по результатам контрольных осмотров. -/
+def DamageCase.recheck (d : DamageCase) (obs : List Meas) : Outcome :=
+  if d.admitOK ∧ obsOK d obs then Outcome.allow else Outcome.repair
+
+/-- T-RECHECK-ALLOW: допуск после пересмотра — это допуск исходного решения;
+к нему применима T-ADMIT-SAFE. -/
+theorem T_RECHECK_ALLOW (d : DamageCase) (obs : List Meas)
+    (h : d.recheck obs = Outcome.allow) : d.outcome = Outcome.allow := by
+  unfold DamageCase.recheck at h
+  split_ifs at h with hc
+  exact (T_OUTCOME_ADMIT d).mpr hc.1
+
+/-- T-RECHECK-KEEP: согласованные осмотры сохраняют допуск. -/
+theorem T_RECHECK_KEEP (d : DamageCase) (obs : List Meas) (h1 : d.admitOK)
+    (h2 : obsOK d obs) : d.recheck obs = Outcome.allow := by
+  unfold DamageCase.recheck
+  split_ifs with hc
+  all_goals first
+    | rfl
+    | exact absurd ⟨h1, h2⟩ hc
+
+/-- T-CONTROL-REFUTE: осмотр, нижний край которого выше потолка модели, опровергает
+модель — ремонт. -/
+theorem T_CONTROL_REFUTE (d : DamageCase) (obs : List Meas) {m : Meas} (hm : m ∈ obs)
+    (hlt : d.depth.worst + d.loop.B < m.value - m.tol) : d.recheck obs = Outcome.repair := by
+  unfold DamageCase.recheck
+  split_ifs with hc
+  all_goals first
+    | exact absurd (hc.2 m hm).1 (not_le.mpr hlt)
+    | rfl
+
+/-- T-CONTROL-UNSAFE: осмотр, верхний край которого выше критического размера, — ремонт. -/
+theorem T_CONTROL_UNSAFE (d : DamageCase) (obs : List Meas) {m : Meas} (hm : m ∈ obs)
+    (hlt : d.aCrit < m.value + m.tol) : d.recheck obs = Outcome.repair := by
+  unfold DamageCase.recheck
+  split_ifs with hc
+  all_goals first
+    | exact absurd (hc.2 m hm).2 (not_le.mpr hlt)
+    | rfl
+
+/-- T-CONTROL-NO-FALSE-ALARM: если повреждение развивается по затухающей петле, честный
+осмотр никогда не опровергает модель. -/
+theorem T_CONTROL_NO_FALSE_ALARM (d : DamageCase) (hL : d.loop.ok) (a : ℕ → ℚ)
+    (h0 : 0 ≤ a 0) (hmeas : |a 0 - d.depth.value| ≤ d.depth.tol)
+    (hstep : ∀ n, a (n + 1) ≤ d.loop.q * a n + d.loop.g) (n : ℕ) (m : Meas)
+    (hm : |a n - m.value| ≤ m.tol) : m.value - m.tol ≤ d.depth.worst + d.loop.B := by
+  have hb := T_LOOP_BOUND d.loop hL a h0 hstep n
+  have hw := T_MEAS_WORST d.depth (a 0) hmeas
+  have hl := (abs_le.mp hm).1
+  linarith
 
 end Canon
 
@@ -1010,3 +1139,11 @@ end Canon
 #print axioms Canon.T_TAIL_COVER
 #print axioms Canon.T_FULL_PROCEDURE
 #print axioms Canon.T_FULL_SIZING
+#print axioms Canon.T_FULL_REPORT
+#print axioms Canon.T_FULL_CLASS
+#print axioms Canon.T_FULL_NOCLASS
+#print axioms Canon.T_RECHECK_ALLOW
+#print axioms Canon.T_RECHECK_KEEP
+#print axioms Canon.T_CONTROL_REFUTE
+#print axioms Canon.T_CONTROL_UNSAFE
+#print axioms Canon.T_CONTROL_NO_FALSE_ALARM
