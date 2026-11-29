@@ -1,7 +1,9 @@
 import Mathlib
 
 /-!
-# Canon.Core v0.3.2 — единое ядро канона
+# Canon.Core v0.3.3 — единое ядро канона
+
+v0.3.3: ядро эксплуатации — локальное коррозионное повреждение (B-14).
 
 v0.3.2: единый вердикт (`Verdict`), вид узла, исправления по G1.
 
@@ -681,6 +683,187 @@ theorem T_LIFE_NOMODELS (G : Graph α) (c : Ctx α) (r : α) (L : LifeCert)
 
 end Verdict
 
+/-! ## v0.3.3. Ядро эксплуатации: локальное коррозионное повреждение (B-14)
+
+Двойник решает для одного повреждения одного борта: допуск до планового ТО,
+ремонт или недопуск. Числа повреждения — рациональные (мм), наработка — циклы и дни. -/
+
+/-- Измерение с погрешностью: худший край — значение плюс допуск. -/
+structure Meas where
+  value : ℚ
+  tol : ℚ
+
+/-- Худший край измерения. -/
+def Meas.worst (m : Meas) : ℚ := m.value + m.tol
+
+/-- T-MEAS-WORST: любое истинное значение в пределах допуска не выше худшего края. -/
+theorem T_MEAS_WORST (m : Meas) (x : ℚ) (hx : |x - m.value| ≤ m.tol) : x ≤ m.worst := by
+  unfold Meas.worst
+  have h := (abs_le.mp hx).2
+  linarith
+
+/-- Сертификат петли «питтинг → трещина → рост»: за шаг размер a' ≤ q·a + g.
+Свидетель затухания B: q·B + g ≤ B — потолок прироста на всё время. -/
+structure LoopCert where
+  q : ℚ
+  g : ℚ
+  B : ℚ
+
+/-- Петля затухает и свидетель корректен. -/
+def LoopCert.ok (L : LoopCert) : Prop :=
+  0 ≤ L.q ∧ L.q < 1 ∧ 0 ≤ L.g ∧ 0 ≤ L.B ∧ L.q * L.B + L.g ≤ L.B
+
+instance (L : LoopCert) : Decidable L.ok := by
+  unfold LoopCert.ok; infer_instance
+
+/-- T-LOOP-BOUND: при затухающей петле размер повреждения никогда не превышает
+начальный плюс потолок прироста B. -/
+theorem T_LOOP_BOUND (L : LoopCert) (hL : L.ok) (a : ℕ → ℚ) (h0 : 0 ≤ a 0)
+    (hstep : ∀ n, a (n + 1) ≤ L.q * a n + L.g) : ∀ n, a n ≤ a 0 + L.B := by
+  obtain ⟨hq0, hq1, _, hB0, hB⟩ := hL
+  intro n
+  induction n with
+  | zero => linarith
+  | succ n ih =>
+    have h1 := hstep n
+    have h2 : L.q * a n ≤ L.q * a 0 + L.q * L.B := by nlinarith
+    have h3 : L.q * a 0 ≤ a 0 := by nlinarith
+    linarith
+
+/-- T-LOOP-GROWING: если петля не затухает (q ≥ 1) и приращение положительно,
+свидетеля затухания не существует — допуска нет. -/
+theorem T_LOOP_GROWING (q g B : ℚ) (hq : 1 ≤ q) (hg : 0 < g) (hB : 0 ≤ B) :
+    ¬ (q * B + g ≤ B) := by
+  intro h
+  nlinarith
+
+/-- Исход решения по повреждению. -/
+inductive Outcome where
+  | allow  -- допуск до планового ТО с программой осмотров
+  | repair -- ремонт по одобренной схеме, учащённые осмотры
+  | ground -- недопуск
+  deriving DecidableEq, Repr
+
+/-- Данные решения по одному повреждению одного борта. -/
+structure DamageCase where
+  /-- Измеренная глубина повреждения с погрешностью. -/
+  depth : Meas
+  /-- Сертификат петли для класса микросреды ячейки. -/
+  loop : LoopCert
+  /-- Критический размер: остаточная прочность при требуемой нагрузке с коэффициентом. -/
+  aCrit : ℚ
+  /-- Область применимости модели петли: циклы и дни. -/
+  maxCycles : ℕ
+  maxDays : ℕ
+  /-- План борта до планового ТО: циклы и дни. -/
+  toCycles : ℕ
+  toDays : ℕ
+  /-- Интервалы осмотров по норме (циклы): при допуске и после ремонта. -/
+  inspectAdmit : ℕ
+  inspectRepair : ℕ
+  /-- Есть одобренная схема ремонта (свидетельство). -/
+  repairApproved : Bool
+
+/-- Условия допуска по повреждению. -/
+def DamageCase.admitOK (d : DamageCase) : Prop :=
+  d.loop.ok ∧ d.depth.worst + d.loop.B ≤ d.aCrit ∧
+    d.toCycles ≤ d.maxCycles ∧ d.toDays ≤ d.maxDays
+
+instance (d : DamageCase) : Decidable d.admitOK := by
+  unfold DamageCase.admitOK; infer_instance
+
+/-- Корректность данных: после ремонта осмотры не реже, чем при допуске. -/
+def DamageCase.wf (d : DamageCase) : Prop := d.inspectRepair ≤ d.inspectAdmit
+
+/-- Решение: допуск, иначе ремонт при одобренной схеме, иначе недопуск. -/
+def DamageCase.outcome (d : DamageCase) : Outcome :=
+  if d.admitOK then Outcome.allow
+  else if d.repairApproved then Outcome.repair
+  else Outcome.ground
+
+/-- Разрешение на эксплуатацию: «не более N циклов и не позднее D дней — что раньше»
+и интервал осмотров. -/
+structure Permit where
+  cycles : ℕ
+  days : ℕ
+  inspectEvery : ℕ
+
+def DamageCase.permit (d : DamageCase) : Permit :=
+  if d.outcome = Outcome.allow then ⟨d.toCycles, d.toDays, d.inspectAdmit⟩
+  else if d.outcome = Outcome.repair then ⟨d.toCycles, d.toDays, d.inspectRepair⟩
+  else ⟨0, 0, 0⟩
+
+theorem T_OUTCOME_ADMIT (d : DamageCase) : d.outcome = Outcome.allow ↔ d.admitOK := by
+  unfold DamageCase.outcome
+  by_cases h1 : d.admitOK
+  · simp [h1]
+  · by_cases h2 : d.repairApproved = true
+    · simp [h1, h2]
+    · simp [h1, h2]
+
+/-- T-ADMIT-SAFE: при допуске истинный размер повреждения (в пределах погрешности
+измерения, по любой траектории, подчинённой петле) никогда не достигает критического. -/
+theorem T_ADMIT_SAFE (d : DamageCase) (hd : d.outcome = Outcome.allow) (a : ℕ → ℚ)
+    (h0 : 0 ≤ a 0) (hmeas : |a 0 - d.depth.value| ≤ d.depth.tol)
+    (hstep : ∀ n, a (n + 1) ≤ d.loop.q * a n + d.loop.g) : ∀ n, a n ≤ d.aCrit := by
+  obtain ⟨hL, hcrit, -, -⟩ := (T_OUTCOME_ADMIT d).mp hd
+  intro n
+  have hb := T_LOOP_BOUND d.loop hL a h0 hstep n
+  have hw := T_MEAS_WORST d.depth (a 0) hmeas
+  linarith
+
+/-- T-NO-WITNESS: без свидетеля затухания допуска нет. -/
+theorem T_NO_WITNESS (d : DamageCase) (h : ¬ d.loop.ok) : d.outcome ≠ Outcome.allow := by
+  intro hd
+  exact h ((T_OUTCOME_ADMIT d).mp hd).1
+
+/-- T-OUT-OF-DOMAIN: план до ТО вне области модели — допуска нет. -/
+theorem T_OUT_OF_DOMAIN (d : DamageCase) (h : d.maxCycles < d.toCycles) :
+    d.outcome ≠ Outcome.allow := by
+  intro hd
+  obtain ⟨-, -, hc, -⟩ := (T_OUTCOME_ADMIT d).mp hd
+  omega
+
+/-- T-PERMIT-ADMIT: при допуске разрешение — план до ТО, он лежит в области модели. -/
+theorem T_PERMIT_ADMIT (d : DamageCase) (hd : d.outcome = Outcome.allow) :
+    d.permit.cycles ≤ d.maxCycles ∧ d.permit.days ≤ d.maxDays := by
+  obtain ⟨-, -, hc, hdays⟩ := (T_OUTCOME_ADMIT d).mp hd
+  unfold DamageCase.permit
+  simp [hd]
+  exact ⟨hc, hdays⟩
+
+/-- T-REPAIR-STRICTER: после ремонта осмотры не реже, чем при допуске. -/
+theorem T_REPAIR_STRICTER (d : DamageCase) (hwf : d.wf) (hd : d.outcome = Outcome.repair) :
+    d.permit.inspectEvery ≤ d.inspectAdmit := by
+  unfold DamageCase.permit
+  simp [hd]
+  exact hwf
+
+/-! ### Экземпляр борта: контекст типа плюс данные борта -/
+
+/-- Контекст борта: свидетельства и долги типа дополняются данными борта. -/
+def tailCtx {α : Type} (c : Ctx α) (evs : List (Evidence α)) (ledger : List (Debt α)) :
+    Ctx α :=
+  { c with evs := c.evs ++ evs, ledger := c.ledger ++ ledger }
+
+/-- T-TAIL-DEBT: долг типа не теряется в экземпляре борта. -/
+theorem T_TAIL_DEBT {α : Type} (c : Ctx α) (evs : List (Evidence α))
+    (ledger : List (Debt α)) {d : Debt α} (hd : d ∈ c.ledger) :
+    d ∈ (tailCtx c evs ledger).ledger :=
+  List.mem_append_left _ hd
+
+/-- T-TAIL-COVER: покрытие модели свидетельствами типа сохраняется в экземпляре борта. -/
+theorem T_TAIL_COVER {α : Type} [DecidableEq α] (G : Graph α) (c : Ctx α)
+    (evs : List (Evidence α)) (ledger : List (Debt α)) {m : α}
+    (h : covered G c m) : covered G (tailCtx c evs ledger) m := by
+  obtain ⟨e, he, h1, h2, h3⟩ := h
+  exact ⟨e, List.mem_append_left _ he, h1, h2, h3⟩
+
+/-- Полный допуск: единый вердикт стопки ячейки в контексте борта и допуск по повреждению. -/
+def FullAdmit {α : Type} [DecidableEq α] (G : Graph α) (c : Ctx α) (cell : α)
+    (d : DamageCase) : Prop :=
+  Verdict G c cell ∧ d.outcome = Outcome.allow
+
 end Canon
 
 #print axioms Canon.Reach.trans
@@ -729,3 +912,14 @@ end Canon
 #print axioms Canon.T_COVERAGE_LOCAL
 #print axioms Canon.T_LIFE_V
 #print axioms Canon.T_LIFE_NOMODELS
+#print axioms Canon.T_MEAS_WORST
+#print axioms Canon.T_LOOP_BOUND
+#print axioms Canon.T_LOOP_GROWING
+#print axioms Canon.T_OUTCOME_ADMIT
+#print axioms Canon.T_ADMIT_SAFE
+#print axioms Canon.T_NO_WITNESS
+#print axioms Canon.T_OUT_OF_DOMAIN
+#print axioms Canon.T_PERMIT_ADMIT
+#print axioms Canon.T_REPAIR_STRICTER
+#print axioms Canon.T_TAIL_DEBT
+#print axioms Canon.T_TAIL_COVER

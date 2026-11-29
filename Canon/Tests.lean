@@ -6,6 +6,7 @@ import Canon.Core
 Вынесены из Core.lean: ядро собирается быстро, тесты пересобираются только при изменении.
 Все правила и числа здесь ТЕСТОВЫЕ, не норма.
 v0.3.2: тесты единого вердикта и негативные тесты на атаки G1.
+v0.3.3: тесты решения по повреждению и экземпляра борта.
 -/
 
 namespace Canon
@@ -241,7 +242,8 @@ theorem TEST_atk_root : ¬ Verdict six ctxGood 99 :=
 
 /-- Атака 6: составной лист (без посылок). -/
 theorem TEST_atk_leaf :
-    ¬ Verdict six { ctxGood with kind := fun n => if n = 5 then NodeKind.composite else sixKind n } 4 :=
+    ¬ Verdict six
+      { ctxGood with kind := fun n => if n = 5 then NodeKind.composite else sixKind n } 4 :=
   T_V_LEAF six _ (by decide : (5 : ℕ) ∈ six.nodes) (by decide) (by decide) reach54
 
 /-- Атака 7: допущение без записи в регистре. -/
@@ -346,6 +348,97 @@ theorem TEST_atk_order : ¬ RuleOK orderRule := by
   revert hp
   decide
 
+/-! ### Тесты v0.3.3: решение по повреждению (числа ТЕСТОВЫЕ, не норма)
+
+Глубина в мм, шаг петли — блок циклов. -/
+
+/-- Затухающая петля: q = 1/2, g = 1/10 мм за шаг, свидетель B = 1/5 мм. -/
+def loopDecay : LoopCert := { q := 1 / 2, g := 1 / 10, B := 1 / 5 }
+
+/-- Растущая петля: q = 11/10 — свидетеля затухания нет. -/
+def loopGrow : LoopCert := { q := 11 / 10, g := 1 / 10, B := 1 }
+
+theorem TEST_loop_ok : loopDecay.ok := by
+  norm_num [LoopCert.ok, loopDecay]
+
+theorem TEST_loop_grow_bad : ¬ loopGrow.ok := by
+  norm_num [LoopCert.ok, loopGrow]
+
+/-- Питтинг 0,30 ± 0,05 мм, критический размер 1 мм, план до ТО 800 циклов / 120 дней. -/
+def caseAdmit : DamageCase :=
+  { depth := { value := 3 / 10, tol := 1 / 20 }, loop := loopDecay, aCrit := 1,
+    maxCycles := 2000, maxDays := 365, toCycles := 800, toDays := 120,
+    inspectAdmit := 400, inspectRepair := 100, repairApproved := true }
+
+/-- Допуск: 0,35 + 0,20 ≤ 1, план в области модели. -/
+theorem TEST_case_admit : caseAdmit.outcome = Outcome.allow :=
+  (T_OUTCOME_ADMIT caseAdmit).mpr
+    (by norm_num [DamageCase.admitOK, LoopCert.ok, Meas.worst, caseAdmit, loopDecay])
+
+theorem TEST_permit_admit : caseAdmit.permit.inspectEvery = 400 := by
+  unfold DamageCase.permit
+  rw [TEST_case_admit]
+  rfl
+
+/-- Траектория, сходящаяся к 0,2 мм от 0,3 мм: подчинена петле и в допуске измерения. -/
+def trajA (n : ℕ) : ℚ := 1 / 5 + 1 / 10 * (1 / 2) ^ n
+
+/-- Непустота T-ADMIT-SAFE: гипотезы выполнимы, повреждение не достигает 1 мм. -/
+theorem TEST_admit_safe_traj : ∀ n, trajA n ≤ caseAdmit.aCrit :=
+  T_ADMIT_SAFE caseAdmit TEST_case_admit trajA
+    (by norm_num [trajA])
+    (by norm_num [trajA, caseAdmit])
+    (fun n => le_of_eq (by simp only [trajA, caseAdmit, loopDecay]; ring))
+
+/-- Растущая петля при одобренной схеме ремонта — ремонт. -/
+def caseGrow : DamageCase := { caseAdmit with loop := loopGrow }
+
+theorem TEST_no_witness : caseGrow.outcome ≠ Outcome.allow :=
+  T_NO_WITNESS caseGrow (by norm_num [LoopCert.ok, caseGrow, loopGrow])
+
+theorem TEST_case_grow_repair : caseGrow.outcome = Outcome.repair := by
+  have h : ¬ caseGrow.admitOK := by
+    norm_num [DamageCase.admitOK, LoopCert.ok, caseGrow, loopGrow]
+  have hr : caseGrow.repairApproved = true := rfl
+  simp [DamageCase.outcome, h, hr]
+
+theorem TEST_case_wf : caseGrow.wf := by
+  norm_num [DamageCase.wf, caseGrow, caseAdmit]
+
+/-- После ремонта осмотры каждые 100 циклов, не реже чем при допуске (400). -/
+theorem TEST_repair_stricter : caseGrow.permit.inspectEvery ≤ caseGrow.inspectAdmit :=
+  T_REPAIR_STRICTER caseGrow TEST_case_wf TEST_case_grow_repair
+
+/-- Глубокий питтинг 0,90 ± 0,05 мм без схемы ремонта — недопуск. -/
+def caseDeep : DamageCase :=
+  { caseAdmit with depth := { value := 9 / 10, tol := 1 / 20 }, repairApproved := false }
+
+theorem TEST_case_deep_ground : caseDeep.outcome = Outcome.ground := by
+  have h : ¬ caseDeep.admitOK := by
+    norm_num [DamageCase.admitOK, LoopCert.ok, Meas.worst, caseDeep, caseAdmit, loopDecay]
+  have hr : caseDeep.repairApproved = false := rfl
+  simp [DamageCase.outcome, h, hr]
+
+/-- План до ТО 3000 циклов при области модели 2000 — допуска нет. -/
+def caseOut : DamageCase := { caseAdmit with toCycles := 3000 }
+
+theorem TEST_case_out_of_domain : caseOut.outcome ≠ Outcome.allow :=
+  T_OUT_OF_DOMAIN caseOut (by decide)
+
+/-- Полный допуск: вердикт стопки и допуск по повреждению. -/
+theorem TEST_full_admit : FullAdmit six ctxGood 4 caseAdmit :=
+  ⟨TEST_verdict_good, TEST_case_admit⟩
+
+/-- Экземпляр борта: долг типа не теряется. -/
+theorem TEST_tail_debt : ¬ Verdict six (tailCtx ctxDebt [] []) 4 :=
+  T_V_DEBT six (tailCtx ctxDebt [] []) (d := testDebt) (by decide : (1 : ℕ) ∈ six.nodes)
+    (T_TAIL_DEBT ctxDebt [] [] (List.mem_singleton_self testDebt)) rfl reach14
+
+/-- Экземпляр борта: данные осмотров борта закрывают коррозию, не покрытую стендом. -/
+theorem TEST_tail_cover :
+    Verdict six (tailCtx { ctxGood with evs := [evStand] } [evLead12] []) 4 :=
+  (T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩
+
 end Canon
 
 #print axioms Canon.chainAdj_wf
@@ -395,3 +488,17 @@ end Canon
 #print axioms Canon.TEST_atk_cycle
 #print axioms Canon.TEST_atk_drop_crack
 #print axioms Canon.TEST_atk_order
+#print axioms Canon.TEST_loop_ok
+#print axioms Canon.TEST_loop_grow_bad
+#print axioms Canon.TEST_case_admit
+#print axioms Canon.TEST_permit_admit
+#print axioms Canon.TEST_admit_safe_traj
+#print axioms Canon.TEST_no_witness
+#print axioms Canon.TEST_case_grow_repair
+#print axioms Canon.TEST_case_wf
+#print axioms Canon.TEST_repair_stricter
+#print axioms Canon.TEST_case_deep_ground
+#print axioms Canon.TEST_case_out_of_domain
+#print axioms Canon.TEST_full_admit
+#print axioms Canon.TEST_tail_debt
+#print axioms Canon.TEST_tail_cover

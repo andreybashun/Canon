@@ -1,4 +1,4 @@
-# N-GATE-CI v2 отчёт — 2026-11-28T22:27:58
+# N-GATE-CI v2 отчёт — 2026-11-29T19:29:51
 
 Режим: **core**
 
@@ -36,6 +36,17 @@
 - **T_COVERAGE_LOCAL** (Canon.T_COVERAGE_LOCAL): propext, Classical.choice, Quot.sound
 - **T_LIFE_V** (Canon.T_LIFE_V): propext, Classical.choice, Quot.sound
 - **T_LIFE_NOMODELS** (Canon.T_LIFE_NOMODELS): propext, Classical.choice, Quot.sound
+- **T_MEAS_WORST** (Canon.T_MEAS_WORST): propext, Classical.choice, Quot.sound
+- **T_LOOP_BOUND** (Canon.T_LOOP_BOUND): propext, Classical.choice, Quot.sound
+- **T_LOOP_GROWING** (Canon.T_LOOP_GROWING): propext, Classical.choice, Quot.sound
+- **T_OUTCOME_ADMIT** (Canon.T_OUTCOME_ADMIT): propext, Classical.choice, Quot.sound
+- **T_ADMIT_SAFE** (Canon.T_ADMIT_SAFE): propext, Classical.choice, Quot.sound
+- **T_NO_WITNESS** (Canon.T_NO_WITNESS): propext, Classical.choice, Quot.sound
+- **T_OUT_OF_DOMAIN** (Canon.T_OUT_OF_DOMAIN): propext, Classical.choice, Quot.sound
+- **T_PERMIT_ADMIT** (Canon.T_PERMIT_ADMIT): propext, Classical.choice, Quot.sound
+- **T_REPAIR_STRICTER** (Canon.T_REPAIR_STRICTER): propext, Classical.choice, Quot.sound
+- **T_TAIL_DEBT** (Canon.T_TAIL_DEBT): propext, Quot.sound
+- **T_TAIL_COVER** (Canon.T_TAIL_COVER): propext, Classical.choice, Quot.sound
 - **TEST_collapse_chain** (Canon.TEST_collapse_chain): propext, Classical.choice, Quot.sound
 - **TEST_stackOK_chain** (Canon.TEST_stackOK_chain): propext, Classical.choice, Quot.sound
 - **TEST_taintC_chain** (Canon.TEST_taintC_chain): propext, Classical.choice, Quot.sound
@@ -72,6 +83,20 @@
 - **TEST_atk_cycle** (Canon.TEST_atk_cycle): propext, Classical.choice, Quot.sound
 - **TEST_atk_drop_crack** (Canon.TEST_atk_drop_crack): propext, Classical.choice, Quot.sound
 - **TEST_atk_order** (Canon.TEST_atk_order): propext, Classical.choice, Quot.sound
+- **TEST_loop_ok** (Canon.TEST_loop_ok): propext, Classical.choice, Quot.sound
+- **TEST_loop_grow_bad** (Canon.TEST_loop_grow_bad): propext, Classical.choice, Quot.sound
+- **TEST_case_admit** (Canon.TEST_case_admit): propext, Classical.choice, Quot.sound
+- **TEST_permit_admit** (Canon.TEST_permit_admit): propext, Classical.choice, Quot.sound
+- **TEST_admit_safe_traj** (Canon.TEST_admit_safe_traj): propext, Classical.choice, Quot.sound
+- **TEST_no_witness** (Canon.TEST_no_witness): propext, Classical.choice, Quot.sound
+- **TEST_case_grow_repair** (Canon.TEST_case_grow_repair): propext, Classical.choice, Quot.sound
+- **TEST_case_wf** (Canon.TEST_case_wf): propext, Classical.choice, Quot.sound
+- **TEST_repair_stricter** (Canon.TEST_repair_stricter): propext, Classical.choice, Quot.sound
+- **TEST_case_deep_ground** (Canon.TEST_case_deep_ground): propext, Classical.choice, Quot.sound
+- **TEST_case_out_of_domain** (Canon.TEST_case_out_of_domain): propext, Classical.choice, Quot.sound
+- **TEST_full_admit** (Canon.TEST_full_admit): propext, Classical.choice, Quot.sound
+- **TEST_tail_debt** (Canon.TEST_tail_debt): propext, Classical.choice, Quot.sound
+- **TEST_tail_cover** (Canon.TEST_tail_cover): propext, Classical.choice, Quot.sound
 - **Reach.trans** (Canon.Reach.trans): propext, Classical.choice, Quot.sound
 - **mem_taint** (Canon.mem_taint): propext, Classical.choice, Quot.sound
 - **reach_undconn** (Canon.reach_undconn): propext, Classical.choice, Quot.sound
@@ -101,7 +126,7 @@
 ## Скан
 
 - файлов просмотрено: **2**
-- теорем найдено: 93
+- теорем найдено: 118
 - типизированных sorry: 0; именованных долгов-аксиом: 0
 
 ## Taint (долг)
