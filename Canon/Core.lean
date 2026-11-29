@@ -1,12 +1,14 @@
 import Mathlib
 
 /-!
-# Canon.Core v0.3 — единое ядро канона
+# Canon.Core v0.3.2 — единое ядро канона
+
+v0.3.2: единый вердикт (`Verdict`), вид узла, исправления по G1.
 
 v0.3: модели с областью из свидетельств (стенд, лидеры) по правилу из нормы;
 покрытие механизмов; подтверждение не уменьшает, опровержение не увеличивает L.
 
-v0.2: разрывы из статусов и реестра; утверждения с областью (наработка);
+v0.2: утверждения с областью (наработка);
 ресурсный сертификат Cert(T) = Proven(L) ∧ Guard(u ≤ L) ∧ Sorry(L → T).
 
 Соглашения (фиксируются для всего ядра):
@@ -41,11 +43,9 @@ inductive Kernel where
   | procedural -- суждение, ревью, подпись
   deriving DecidableEq, Repr
 
-/-- D-023 R2: пять классов незавершённости — почему узел не закрыт.
-OPEN: класс `assumption` расходится с B-8 (принятое допущение — запись регистра A,
-а не долг). Требуется решение: «ещё не принятое допущение» либо новая версия базы. -/
+/-- D-023 R2 (ред. 0.3.2): классы незавершённости — почему узел не закрыт.
+Класс `assumption` убран по G1: принятое допущение — запись регистра A, а не долг. -/
 inductive DebtClass where
-  | assumption
   | empirical
   | procedural
   | futureWork
@@ -307,30 +307,6 @@ theorem debtTaint_complete (G : Graph α) (ledger : List (Debt α)) (r : α)
 
 end Computable
 
-/-! ## v0.2. Разрывы: невыведенные узлы и узлы с долгом -/
-
-section Gaps
-
-variable {α : Type} [DecidableEq α]
-
-/-- Разрывы графа: узлы со статусом `open` или с долгом в реестре. -/
-def gaps (G : Graph α) (st : α → Status) (ledger : List (Debt α)) : Finset α :=
-  G.nodes.filter (fun s => st s = Status.open ∨ ∃ d ∈ ledger, d.origin = some s)
-
-/-- T-GAP: невыведенный узел стопки снимает сертификат. -/
-theorem T_GAP (G : Graph α) (st : α → Status) (ledger : List (Debt α)) {s r : α}
-    (hs : Reach G s r) (hn : s ∈ G.nodes) (ho : st s = Status.open) :
-    ¬ Cert G (gaps G st ledger) r :=
-  T_COLLAPSE G _ hs (Finset.mem_filter.mpr ⟨hn, Or.inl ho⟩)
-
-/-- T-GAP-DEBT: узел с долгом в реестре снимает сертификат. -/
-theorem T_GAP_DEBT (G : Graph α) (st : α → Status) (ledger : List (Debt α)) {s r : α}
-    {d : Debt α} (hs : Reach G s r) (hn : s ∈ G.nodes) (hd : d ∈ ledger)
-    (ho : d.origin = some s) : ¬ Cert G (gaps G st ledger) r :=
-  T_COLLAPSE G _ hs (Finset.mem_filter.mpr ⟨hn, Or.inr ⟨d, hd, ho⟩⟩)
-
-end Gaps
-
 /-! ## v0.2. Утверждения с областью: одна координата — наработка
 
 `lim s` — верхняя граница подтверждённой области узла s: утверждение s
@@ -430,19 +406,26 @@ theorem T_DEBT_ZERO (c : LifeCert) (hwf : c.wf) : c.debt = 0 ↔ c.proven = c.ta
   omega
 
 
-/-! ## v0.3. Свидетельства и правило установления области модели
+/-! ## v0.3.2. Свидетельства, правило ресурса, единый вердикт
 
-Свидетельство — данные на дату, а не слот: незавершённые испытания — свидетельство
-со своим текущим значением, а не разрыв. Стенда может не быть вовсе.
-Разрыв — модель, которую не покрывает ни одно свидетельство.
+Изменения по G1 (атаки 1–10):
+* вид узла задаётся контекстом графа, а не правилом ресурса;
+* единое множество разрывов `gapsAll` и один вердикт `Verdict`;
+* `RuleOK` требует независимости от порядка свидетельств (`perm`) и верхней
+  границы по замечанию из нормы (`capFinding`): трещину нельзя проигнорировать;
+* ресурс изделия считается только по моделям стопки (`envOf`); нет моделей — 0;
+* ресурсный сертификат связан с графом (`lifeOK`).
 
-Правило «свидетельства → L» берётся из нормы или практики (поле `source`).
-Пока источника нет, реальный экземпляр несёт долг `sorry_rul`.
-Канон требует от любого правила только `RuleOK`:
-* `zero` — нет покрывающих свидетельств → L = 0;
-* `cov` — свидетельство, не покрывающее модель, её L не меняет;
-* `confirm` — подтверждение (без замечаний) не уменьшает L;
-* `refute` — опровержение (замечание: трещина, разрушение) не увеличивает L. -/
+Свидетельство — данные на дату, а не слот: незавершённые испытания не разрыв,
+стенда может не быть. Правило ресурса берётся из нормы (`source`); пусто — разрыв. -/
+
+/-- Вид узла графа гарантий. -/
+inductive NodeKind where
+  | model     -- модель механизма (коррозия, усталость): нужна покрывающая её улика
+  | evidence  -- свидетельство (стенд, лидеры, осмотр): нужен источник
+  | norm      -- норма: нужна ссылка на документ
+  | composite -- составной узел (агрегат, изделие): нужны посылки
+  deriving DecidableEq, Repr
 
 /-- Вид свидетельства. -/
 inductive EvKind where
@@ -451,8 +434,10 @@ inductive EvKind where
   | leaders  -- эксплуатация бортов-лидеров
   deriving DecidableEq, Repr
 
-/-- Свидетельство: вид, покрытие (модели-механизмы), значение на дату, замечание. -/
+/-- Запись свидетельства: узел графа, вид, покрытые модели, значение на дату, замечание. -/
 structure Evidence (α : Type) where
+  /-- Узел-свидетельство в графе. -/
+  node : α
   kind : EvKind
   covers : Finset α
   /-- Наработка на дату без замечаний. -/
@@ -460,102 +445,241 @@ structure Evidence (α : Type) where
   /-- Наработка, на которой обнаружено замечание (трещина, разрушение), если есть. -/
   finding : Option ℕ
 
-/-- Правило установления области моделей по свидетельствам. -/
+/-- Правило установления ресурса модели (данные из нормы, не канон). -/
 structure Rule (α : Type) where
-  /-- Узлы-модели: им нужна область из свидетельств. -/
-  models : Finset α
-  /-- Правило для модели. -/
+  /-- Ресурс модели по набору свидетельств. -/
   f : α → List (Evidence α) → ℕ
-  /-- Область прочих узлов (составных): не ограничивает изделие. -/
-  cap : ℕ
-  /-- Происхождение правила (норма, практика). Пусто — долг `sorry_rul`. -/
+  /-- Верхняя граница ресурса по замечанию (из нормы). -/
+  bound : Evidence α → ℕ → ℕ
+  /-- Происхождение правила. Пусто — разрыв на всех моделях. -/
   source : String
 
-/-- Правило имеет происхождение. -/
-def Rule.grounded {α : Type} (r : Rule α) : Prop := r.source ≠ ""
-
-instance {α : Type} (r : Rule α) : Decidable r.grounded := by
-  unfold Rule.grounded; infer_instance
-
-/-- Обязательные свойства любого правила. -/
+/-- Обязательные свойства любого правила ресурса. -/
 structure RuleOK {α : Type} (r : Rule α) : Prop where
   zero : ∀ m evs, (∀ e ∈ evs, m ∉ e.covers) → r.f m evs = 0
   cov : ∀ m evs (e : Evidence α), m ∉ e.covers → r.f m (e :: evs) = r.f m evs
   confirm : ∀ m evs (e : Evidence α), e.finding = none → r.f m evs ≤ r.f m (e :: evs)
   refute : ∀ m evs (e : Evidence α), e.finding ≠ none → r.f m (e :: evs) ≤ r.f m evs
+  perm : ∀ m (l₁ l₂ : List (Evidence α)), l₁.Perm l₂ → r.f m l₁ = r.f m l₂
+  capFinding : ∀ m evs (e : Evidence α) y, m ∈ e.covers → e.finding = some y →
+    r.f m (e :: evs) ≤ r.bound e y
 
-section Models
+/-- T-REFUTE-ANYWHERE: замечание в любом месте набора ограничивает ресурс сверху. -/
+theorem T_REFUTE_ANYWHERE {α : Type} (r : Rule α) (hr : RuleOK r) {m : α}
+    {evs : List (Evidence α)} {e : Evidence α} {y : ℕ}
+    (he : e ∈ evs) (hm : m ∈ e.covers) (hy : e.finding = some y) :
+    r.f m evs ≤ r.bound e y := by
+  obtain ⟨s, t, rfl⟩ := List.append_of_mem he
+  exact le_trans (le_of_eq (hr.perm m _ _ List.perm_middle))
+    (hr.capFinding m (s ++ t) e y hm hy)
+
+/-- Контекст графа: виды узлов, статусы, реестры, правило, свидетельства. -/
+structure Ctx (α : Type) where
+  kind : α → NodeKind
+  st : α → Status
+  ledger : List (Debt α)
+  /-- Регистр допущений A: статус `assumption` допустим только для узлов из него. -/
+  areg : Finset α
+  /-- Ссылка: документ нормы или источник свидетельства. -/
+  ref : α → String
+  rule : Rule α
+  evs : List (Evidence α)
+
+section Verdict
 
 variable {α : Type} [DecidableEq α]
 
-/-- Область узла по правилу: модель — из свидетельств, прочий узел — `cap`. -/
-def limOf (r : Rule α) (evs : List (Evidence α)) (m : α) : ℕ :=
-  if m ∈ r.models then r.f m evs else r.cap
+/-- Модель m покрыта: есть запись свидетельства, чей узел — свидетельство с ребром в m. -/
+abbrev covered (G : Graph α) (c : Ctx α) (m : α) : Prop :=
+  ∃ e ∈ c.evs, m ∈ e.covers ∧ m ∈ G.adj e.node ∧ c.kind e.node = NodeKind.evidence
 
-/-- Непокрытые модели (разрывы покрытия). -/
-def uncovered (r : Rule α) (evs : List (Evidence α)) : Finset α :=
-  r.models.filter (fun m => ∀ e ∈ evs, m ∉ e.covers)
+instance (G : Graph α) (c : Ctx α) (m : α) : Decidable (covered G c m) := by
+  unfold covered; infer_instance
 
-/-- T-EXTEND-ON: достаточно сравнить области на стопке. -/
-theorem T_EXTEND_ON (G : Graph α) (lim lim' : α → ℕ) (r : α)
-    (h : ∀ s ∈ basisC G r, lim s ≤ lim' s) : envC G lim r ≤ envC G lim' r :=
-  Finset.le_inf' _ lim' (fun b hb => le_trans (Finset.inf'_le lim hb) (h b hb))
+/-- Разрыв: узел не выведен по одной из восьми причин. -/
+abbrev isGap (G : Graph α) (c : Ctx α) (s : α) : Prop :=
+  c.st s = Status.open ∨
+  (∃ d ∈ c.ledger, d.origin = some s) ∨
+  (c.st s = Status.assumption ∧ s ∉ c.areg) ∨
+  ((c.kind s = NodeKind.norm ∨ c.kind s = NodeKind.evidence) ∧ c.ref s = "") ∨
+  (c.kind s = NodeKind.composite ∧ preds G s = ∅) ∨
+  (c.kind s = NodeKind.model ∧ ¬ covered G c s) ∨
+  (c.kind s = NodeKind.model ∧ c.rule.source = "") ∨
+  (∃ w ∈ G.adj s, w ∈ basisC G s)
 
-/-- T-CONFIRM: подтверждение не сужает область изделия. -/
-theorem T_CONFIRM (G : Graph α) (r : Rule α) (hr : RuleOK r) (evs : List (Evidence α))
-    (e : Evidence α) (he : e.finding = none) (x : α) :
-    envC G (limOf r evs) x ≤ envC G (limOf r (e :: evs)) x :=
-  T_EXTEND G _ _ x (fun s => by
-    unfold limOf
-    split_ifs
-    · exact hr.confirm s evs e he
-    · exact le_rfl)
+instance (G : Graph α) (c : Ctx α) (s : α) : Decidable (isGap G c s) := by
+  unfold isGap; infer_instance
 
-/-- T-REFUTE: опровержение не расширяет область изделия. -/
-theorem T_REFUTE (G : Graph α) (r : Rule α) (hr : RuleOK r) (evs : List (Evidence α))
-    (e : Evidence α) (he : e.finding ≠ none) (x : α) :
-    envC G (limOf r (e :: evs)) x ≤ envC G (limOf r evs) x :=
-  T_EXTEND G _ _ x (fun s => by
-    unfold limOf
-    split_ifs
-    · exact hr.refute s evs e he
-    · exact le_rfl)
+/-- Единое множество разрывов графа. -/
+def gapsAll (G : Graph α) (c : Ctx α) : Finset α :=
+  G.nodes.filter (fun s => isGap G c s)
 
-/-- T-COVERAGE-LOCAL: свидетельство, не покрывающее ни одной модели стопки,
-область изделия не меняет (стенд не двигает коррозию). -/
-theorem T_COVERAGE_LOCAL (G : Graph α) (r : Rule α) (hr : RuleOK r)
+/-- Реестр долга корректен: у каждого долга есть узел, владелец и процедура. -/
+abbrev ledgerOK (c : Ctx α) : Prop :=
+  ∀ d ∈ c.ledger, d.origin ≠ none ∧ d.owner ≠ "" ∧ d.plan ≠ ""
+
+instance (c : Ctx α) : Decidable (ledgerOK c) := by
+  unfold ledgerOK; infer_instance
+
+/-- Единый вердикт: узел в графе, реестр корректен, в стопке нет разрывов. -/
+abbrev Verdict (G : Graph α) (c : Ctx α) (r : α) : Prop :=
+  r ∈ G.nodes ∧ ledgerOK c ∧ Cert G (gapsAll G c) r
+
+theorem mem_gapsAll {G : Graph α} {c : Ctx α} {s : α}
+    (hn : s ∈ G.nodes) (hg : isGap G c s) : s ∈ gapsAll G c :=
+  Finset.mem_filter.mpr ⟨hn, hg⟩
+
+/-- T-V-GAP: разрыв в стопке снимает вердикт. -/
+theorem T_V_GAP (G : Graph α) (c : Ctx α) {s r : α}
+    (hn : s ∈ G.nodes) (hg : isGap G c s) (hr : Reach G s r) : ¬ Verdict G c r := by
+  rintro ⟨-, -, h3⟩
+  exact T_COLLAPSE G _ hr (mem_gapsAll hn hg) h3
+
+/-- T-V-ROOT: узел вне графа не сертифицируется. -/
+theorem T_V_ROOT (G : Graph α) (c : Ctx α) {r : α} (hr : r ∉ G.nodes) :
+    ¬ Verdict G c r := by
+  rintro ⟨h1, -, -⟩
+  exact hr h1
+
+/-- T-V-LEDGER: долг без узла делает реестр некорректным. -/
+theorem T_V_LEDGER (G : Graph α) (c : Ctx α) (r : α) {d : Debt α}
+    (hd : d ∈ c.ledger) (ho : d.origin = none) : ¬ Verdict G c r := by
+  rintro ⟨-, h2, -⟩
+  exact (h2 d hd).1 ho
+
+theorem T_V_OPEN (G : Graph α) (c : Ctx α) {s r : α}
+    (hn : s ∈ G.nodes) (h : c.st s = Status.open) (hr : Reach G s r) : ¬ Verdict G c r :=
+  T_V_GAP G c hn (Or.inl h) hr
+
+theorem T_V_DEBT (G : Graph α) (c : Ctx α) {s r : α} {d : Debt α}
+    (hn : s ∈ G.nodes) (hd : d ∈ c.ledger) (ho : d.origin = some s) (hr : Reach G s r) :
+    ¬ Verdict G c r :=
+  T_V_GAP G c hn (Or.inr (Or.inl ⟨d, hd, ho⟩)) hr
+
+theorem T_V_ASSUME (G : Graph α) (c : Ctx α) {s r : α}
+    (hn : s ∈ G.nodes) (h : c.st s = Status.assumption) (ha : s ∉ c.areg)
+    (hr : Reach G s r) : ¬ Verdict G c r :=
+  T_V_GAP G c hn (Or.inr (Or.inr (Or.inl ⟨h, ha⟩))) hr
+
+theorem T_V_NOREF (G : Graph α) (c : Ctx α) {s r : α}
+    (hn : s ∈ G.nodes) (hk : c.kind s = NodeKind.norm ∨ c.kind s = NodeKind.evidence)
+    (h : c.ref s = "") (hr : Reach G s r) : ¬ Verdict G c r :=
+  T_V_GAP G c hn (Or.inr (Or.inr (Or.inr (Or.inl ⟨hk, h⟩)))) hr
+
+theorem T_V_LEAF (G : Graph α) (c : Ctx α) {s r : α}
+    (hn : s ∈ G.nodes) (hk : c.kind s = NodeKind.composite) (h : preds G s = ∅)
+    (hr : Reach G s r) : ¬ Verdict G c r :=
+  T_V_GAP G c hn (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨hk, h⟩))))) hr
+
+theorem T_V_UNCOVERED (G : Graph α) (c : Ctx α) {s r : α}
+    (hn : s ∈ G.nodes) (hk : c.kind s = NodeKind.model) (h : ¬ covered G c s)
+    (hr : Reach G s r) : ¬ Verdict G c r :=
+  T_V_GAP G c hn (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨hk, h⟩)))))) hr
+
+theorem T_V_UNGROUNDED (G : Graph α) (c : Ctx α) {s r : α}
+    (hn : s ∈ G.nodes) (hk : c.kind s = NodeKind.model) (h : c.rule.source = "")
+    (hr : Reach G s r) : ¬ Verdict G c r :=
+  T_V_GAP G c hn (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨hk, h⟩))))))) hr
+
+theorem T_V_CYCLE (G : Graph α) (c : Ctx α) {s r w : α}
+    (hn : s ∈ G.nodes) (hw : w ∈ G.adj s) (hws : Reach G w s)
+    (hr : Reach G s r) (hok : stackOK G s) : ¬ Verdict G c r := by
+  have hb : w ∈ basisC G s :=
+    closed_complete G (basisC G s) hok (mem_basisC_self G s) hws
+  exact T_V_GAP G c hn
+    (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨w, hw, hb⟩))))))) hr
+
+/-- T-V-COMPUTE: вычислимая форма вердикта. -/
+theorem T_V_COMPUTE (G : Graph α) (c : Ctx α) (r : α) (hok : stackOK G r) :
+    Verdict G c r ↔ r ∈ G.nodes ∧ ledgerOK c ∧ taintC G (gapsAll G c) r = ∅ := by
+  constructor
+  · rintro ⟨h1, h2, h3⟩
+    exact ⟨h1, h2, (T_VERDICT G _ r hok).mp h3⟩
+  · rintro ⟨h1, h2, h3⟩
+    exact ⟨h1, h2, (T_VERDICT G _ r hok).mpr h3⟩
+
+/-! ### Ресурс изделия по моделям стопки -/
+
+/-- Модели в стопке r. -/
+def modelsIn (G : Graph α) (kind : α → NodeKind) (r : α) : Finset α :=
+  (basisC G r).filter (fun s => kind s = NodeKind.model)
+
+/-- Ресурс изделия: минимум ресурсов моделей стопки; нет моделей — 0 (нет обоснования). -/
+def envOf (G : Graph α) (kind : α → NodeKind) (g : α → ℕ) (r : α) : ℕ :=
+  if h : (modelsIn G kind r).Nonempty then (modelsIn G kind r).inf' h g else 0
+
+/-- Ресурс изделия в контексте. -/
+def envM (G : Graph α) (c : Ctx α) (r : α) : ℕ :=
+  envOf G c.kind (fun m => c.rule.f m c.evs) r
+
+theorem envOf_le {G : Graph α} {kind : α → NodeKind} {g : α → ℕ} {r m : α}
+    (hm : m ∈ modelsIn G kind r) : envOf G kind g r ≤ g m := by
+  unfold envOf
+  split_ifs with h
+  all_goals first
+    | exact Finset.inf'_le g hm
+    | exact absurd (⟨m, hm⟩ : (modelsIn G kind r).Nonempty) h
+
+/-- T-ENV-MONO: ресурс изделия монотонен по ресурсам моделей стопки. -/
+theorem T_ENV_MONO (G : Graph α) (kind : α → NodeKind) (g g' : α → ℕ) (r : α)
+    (h : ∀ m ∈ modelsIn G kind r, g m ≤ g' m) : envOf G kind g r ≤ envOf G kind g' r := by
+  unfold envOf
+  split_ifs with hne
+  · exact Finset.le_inf' hne g' (fun b hb => le_trans (Finset.inf'_le g hb) (h b hb))
+  · exact le_rfl
+
+/-- T-ENV-NOMODELS: стопка без моделей даёт ресурс 0. -/
+theorem T_ENV_NOMODELS (G : Graph α) (kind : α → NodeKind) (g : α → ℕ) (r : α)
+    (h : ¬ (modelsIn G kind r).Nonempty) : envOf G kind g r = 0 := by
+  simp [envOf, h]
+
+/-- T-CONFIRM: подтверждение не уменьшает ресурс изделия. -/
+theorem T_CONFIRM (G : Graph α) (kind : α → NodeKind) (r : Rule α) (hr : RuleOK r)
+    (evs : List (Evidence α)) (e : Evidence α) (he : e.finding = none) (x : α) :
+    envOf G kind (fun m => r.f m evs) x ≤ envOf G kind (fun m => r.f m (e :: evs)) x :=
+  T_ENV_MONO G kind _ _ x (fun m _ => hr.confirm m evs e he)
+
+/-- T-REFUTE: замечание не увеличивает ресурс изделия. -/
+theorem T_REFUTE (G : Graph α) (kind : α → NodeKind) (r : Rule α) (hr : RuleOK r)
+    (evs : List (Evidence α)) (e : Evidence α) (he : e.finding ≠ none) (x : α) :
+    envOf G kind (fun m => r.f m (e :: evs)) x ≤ envOf G kind (fun m => r.f m evs) x :=
+  T_ENV_MONO G kind _ _ x (fun m _ => hr.refute m evs e he)
+
+/-- T-COVERAGE-LOCAL: свидетельство, не покрывающее моделей стопки, ресурс не меняет. -/
+theorem T_COVERAGE_LOCAL (G : Graph α) (kind : α → NodeKind) (r : Rule α) (hr : RuleOK r)
     (evs : List (Evidence α)) (e : Evidence α) (x : α)
-    (hloc : ∀ s ∈ basisC G x, s ∉ e.covers) :
-    envC G (limOf r (e :: evs)) x = envC G (limOf r evs) x := by
-  have hs : ∀ s ∈ basisC G x, limOf r (e :: evs) s = limOf r evs s := by
-    intro s hb
-    unfold limOf
-    split_ifs
-    · exact hr.cov s evs e (hloc s hb)
-    · rfl
-  exact le_antisymm (T_EXTEND_ON G _ _ x (fun s hb => le_of_eq (hs s hb)))
-    (T_EXTEND_ON G _ _ x (fun s hb => le_of_eq (hs s hb).symm))
+    (hloc : ∀ m ∈ modelsIn G kind x, m ∉ e.covers) :
+    envOf G kind (fun m => r.f m (e :: evs)) x = envOf G kind (fun m => r.f m evs) x :=
+  le_antisymm
+    (T_ENV_MONO G kind _ _ x (fun m hm => le_of_eq (hr.cov m evs e (hloc m hm))))
+    (T_ENV_MONO G kind _ _ x (fun m hm => le_of_eq (hr.cov m evs e (hloc m hm)).symm))
 
-/-- T-UNCOVERED: непокрытая модель стопки — разрыв, сертификата нет. -/
-theorem T_UNCOVERED (G : Graph α) (r : Rule α) (evs : List (Evidence α)) {m x : α}
-    (hm : m ∈ r.models) (hcov : ∀ e ∈ evs, m ∉ e.covers) (hreach : Reach G m x) :
-    ¬ Cert G (uncovered r evs) x :=
-  T_COLLAPSE G _ hreach (Finset.mem_filter.mpr ⟨hm, hcov⟩)
+/-! ### Ресурсный сертификат, связанный с графом -/
 
-/-- T-UNCOVERED-ZERO: непокрытая модель стопки обнуляет область изделия. -/
-theorem T_UNCOVERED_ZERO (G : Graph α) (r : Rule α) (hr : RuleOK r)
-    (evs : List (Evidence α)) {m x : α} (hm : m ∈ r.models)
-    (hcov : ∀ e ∈ evs, m ∉ e.covers) (hreach : Reach G m x) (hok : stackOK G x) :
-    envC G (limOf r evs) x = 0 := by
-  have hb : m ∈ basisC G x :=
-    closed_complete G (basisC G x) hok (mem_basisC_self G x) hreach
-  have hz : limOf r evs m = 0 := by
-    unfold limOf
-    split_ifs
-    exact hr.zero m evs hcov
-  exact Nat.eq_zero_of_le_zero (le_trans (Finset.inf'_le (limOf r evs) hb) (le_of_eq hz))
+/-- Ресурсный сертификат корректен в контексте: L > 0 и не выше ресурса изделия. -/
+abbrev lifeOK (G : Graph α) (c : Ctx α) (r : α) (L : LifeCert) : Prop :=
+  L.wf ∧ 0 < L.proven ∧ L.proven ≤ envM G c r
 
-end Models
+instance (G : Graph α) (c : Ctx α) (r : α) (L : LifeCert) : Decidable (lifeOK G c r L) := by
+  unfold lifeOK; infer_instance
+
+/-- T-LIFE-V: вердикт, корректный ресурсный сертификат и ограничитель борта дают
+наработку не выше ресурса каждой модели стопки (Принцип шайбы поточечно). -/
+theorem T_LIFE_V (G : Graph α) (c : Ctx α) (r : α) (L : LifeCert) (u : ℕ)
+    (hl : lifeOK G c r L) (hg : L.guard u) :
+    ∀ m ∈ modelsIn G c.kind r, u ≤ c.rule.f m c.evs := by
+  intro m hm
+  obtain ⟨-, -, h3⟩ := hl
+  exact le_trans hg (le_trans h3 (envOf_le hm))
+
+/-- T-LIFE-NOMODELS: без моделей в стопке ресурсного сертификата нет. -/
+theorem T_LIFE_NOMODELS (G : Graph α) (c : Ctx α) (r : α) (L : LifeCert)
+    (h : ¬ (modelsIn G c.kind r).Nonempty) : ¬ lifeOK G c r L := by
+  rintro ⟨_, hpos, hle⟩
+  have h0 : envM G c r = 0 := T_ENV_NOMODELS G c.kind _ r h
+  omega
+
+end Verdict
 
 end Canon
 
@@ -577,17 +701,31 @@ end Canon
 #print axioms Canon.taintC_complete
 #print axioms Canon.T_VERDICT
 #print axioms Canon.debtTaint_complete
-#print axioms Canon.T_GAP
-#print axioms Canon.T_GAP_DEBT
 #print axioms Canon.T_ENVELOPE
 #print axioms Canon.T_LIMITING
 #print axioms Canon.T_EXTEND
 #print axioms Canon.T_LIFE_SAFE
 #print axioms Canon.T_DISCHARGE
 #print axioms Canon.T_DEBT_ZERO
-#print axioms Canon.T_EXTEND_ON
+#print axioms Canon.T_REFUTE_ANYWHERE
+#print axioms Canon.mem_gapsAll
+#print axioms Canon.T_V_GAP
+#print axioms Canon.T_V_ROOT
+#print axioms Canon.T_V_LEDGER
+#print axioms Canon.T_V_OPEN
+#print axioms Canon.T_V_DEBT
+#print axioms Canon.T_V_ASSUME
+#print axioms Canon.T_V_NOREF
+#print axioms Canon.T_V_LEAF
+#print axioms Canon.T_V_UNCOVERED
+#print axioms Canon.T_V_UNGROUNDED
+#print axioms Canon.T_V_CYCLE
+#print axioms Canon.T_V_COMPUTE
+#print axioms Canon.envOf_le
+#print axioms Canon.T_ENV_MONO
+#print axioms Canon.T_ENV_NOMODELS
 #print axioms Canon.T_CONFIRM
 #print axioms Canon.T_REFUTE
 #print axioms Canon.T_COVERAGE_LOCAL
-#print axioms Canon.T_UNCOVERED
-#print axioms Canon.T_UNCOVERED_ZERO
+#print axioms Canon.T_LIFE_V
+#print axioms Canon.T_LIFE_NOMODELS

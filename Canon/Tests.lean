@@ -5,6 +5,7 @@ import Canon.Core
 
 Вынесены из Core.lean: ядро собирается быстро, тесты пересобираются только при изменении.
 Все правила и числа здесь ТЕСТОВЫЕ, не норма.
+v0.3.2: тесты единого вердикта и негативные тесты на атаки G1.
 -/
 
 namespace Canon
@@ -62,25 +63,6 @@ theorem TEST_debt_chain : (debtTaint chain testLedger 2).length = 1 := by decide
 
 /-! ### Тесты v0.2 -/
 
-/-- Статусы: узел 0 не выведен. -/
-def stOpen0 : ℕ → Status := fun n => if n = 0 then Status.open else Status.sound
-
-/-- Разрыв на дне цепочки снимает сертификат вершины. -/
-theorem TEST_gap_chain : ¬ Cert chain (gaps chain stOpen0 []) 2 :=
-  T_GAP chain stOpen0 []
-    (Reach.step (Reach.step Reach.refl (by decide : 1 ∈ chain.adj 0))
-      (by decide : 2 ∈ chain.adj 1))
-    (by decide) (by decide)
-
-/-- Долг на узле 0 снимает сертификат вершины. -/
-theorem TEST_gap_debt_chain : ¬ Cert chain (gaps chain (fun _ => Status.sound) testLedger) 2 :=
-  T_GAP_DEBT chain (fun _ => Status.sound) testLedger
-    (Reach.step (Reach.step Reach.refl (by decide : 1 ∈ chain.adj 0))
-      (by decide : 2 ∈ chain.adj 1))
-    (d := { id := "S_TEST", cls := .futureWork, owner := "canon", plan := "test",
-            origin := some 0 })
-    (by decide) (by simp [testLedger]) rfl
-
 /-- Области: модель 0 подтверждена до 20 000, модель 1 и изделие — до 60 000. -/
 def lim1 : ℕ → ℕ := fun n => if n = 0 then 20000 else 60000
 
@@ -119,33 +101,54 @@ theorem TEST_life_safe : CertAt chain ∅ lim1 2 15000 :=
 /-- Долг без владельца некорректен (разрыв). -/
 theorem TEST_life_no_owner : ¬ ({ testLife with owner := "" } : LifeCert).wf := by decide
 
+/-! ### Тесты v0.3.2: единый вердикт (правило и числа — ТЕСТОВЫЕ, не норма)
 
-/-! ### Тесты v0.3 (правило и числа — ТЕСТОВЫЕ, не норма)
+Граф `six`: 0 — стенд (свидетельство), 1 — лидеры (свидетельство),
+2 — усталость планера (модель), 3 — защита от коррозии (модель),
+4 — изделие (составной), 5 — норма. Рёбра: 0→2, 1→2, 1→3, 2→4, 3→4, 5→4. -/
 
-Граф `two`: модель 0 (усталость планера) и модель 1 (защита от коррозии)
-— посылки изделия 2. -/
-
-def twoAdj : ℕ → Finset ℕ
+def sixAdj : ℕ → Finset ℕ
   | 0 => {2}
-  | 1 => {2}
-  | _ + 2 => ∅
+  | 1 => {2, 3}
+  | 2 => {4}
+  | 3 => {4}
+  | 4 => ∅
+  | 5 => {4}
+  | _ + 6 => ∅
 
-theorem twoAdj_wf : ∀ u, twoAdj u ⊆ ({0, 1, 2} : Finset ℕ)
+theorem sixAdj_wf : ∀ u, sixAdj u ⊆ ({0, 1, 2, 3, 4, 5} : Finset ℕ)
   | 0 => by decide
   | 1 => by decide
-  | _ + 2 => Finset.empty_subset _
+  | 2 => by decide
+  | 3 => by decide
+  | 4 => by decide
+  | 5 => by decide
+  | _ + 6 => Finset.empty_subset _
 
-theorem twoAdj_src : ∀ u, u ∉ ({0, 1, 2} : Finset ℕ) → twoAdj u = ∅
+theorem sixAdj_src : ∀ u, u ∉ ({0, 1, 2, 3, 4, 5} : Finset ℕ) → sixAdj u = ∅
   | 0, h => (h (by decide)).elim
   | 1, h => (h (by decide)).elim
-  | _ + 2, _ => rfl
+  | 2, h => (h (by decide)).elim
+  | 3, h => (h (by decide)).elim
+  | 4, h => (h (by decide)).elim
+  | 5, h => (h (by decide)).elim
+  | _ + 6, _ => rfl
 
-def two : Graph ℕ where
-  nodes := {0, 1, 2}
-  adj := twoAdj
+def six : Graph ℕ where
+  nodes := {0, 1, 2, 3, 4, 5}
+  adj := sixAdj
   kernel := fun _ _ => Kernel.deductive
-  wf := twoAdj_wf
-  src_wf := twoAdj_src
+  wf := sixAdj_wf
+  src_wf := sixAdj_src
+
+def sixKind : ℕ → NodeKind
+  | 0 => NodeKind.evidence
+  | 1 => NodeKind.evidence
+  | 2 => NodeKind.model
+  | 3 => NodeKind.model
+  | 4 => NodeKind.composite
+  | 5 => NodeKind.norm
+  | _ + 6 => NodeKind.composite
 
 /-- ТЕСТОВЫЙ коэффициент: ресурсные испытания делятся на 5. -/
 def kBound (e : Evidence ℕ) (x : ℕ) : ℕ :=
@@ -153,7 +156,7 @@ def kBound (e : Evidence ℕ) (x : ℕ) : ℕ :=
   | EvKind.fatigue => x / 5
   | _ => x
 
-/-- ТЕСТОВОЕ правило: максимум подтверждений, ограниченный минимумом опровержений. -/
+/-- ТЕСТОВОЕ правило: максимум подтверждений, ограниченный минимумом замечаний. -/
 def testF (m : ℕ) (evs : List (Evidence ℕ)) : ℕ :=
   let cov := evs.filter (fun e => decide (m ∈ e.covers))
   let conf := (cov.filter (fun e => e.finding.isNone)).foldr
@@ -163,66 +166,184 @@ def testF (m : ℕ) (evs : List (Evidence ℕ)) : ℕ :=
     | some y => min (kBound e y) acc
     | none => acc) conf
 
-def testRule : Rule ℕ :=
-  { models := {0, 1}, f := testF, cap := 60000, source := "TEST-ONLY" }
+def testRule : Rule ℕ := { f := testF, bound := kBound, source := "TEST-ONLY" }
 
 def evStand : Evidence ℕ :=
-  { kind := .fatigue, covers := {0}, value := 75000, finding := none }
+  { node := 0, kind := .fatigue, covers := {2}, value := 75000, finding := none }
 def evStandHalf : Evidence ℕ :=
-  { kind := .fatigue, covers := {0}, value := 30000, finding := none }
+  { node := 0, kind := .fatigue, covers := {2}, value := 30000, finding := none }
 def evStandCrack : Evidence ℕ :=
-  { kind := .fatigue, covers := {0}, value := 75000, finding := some 50000 }
+  { node := 0, kind := .fatigue, covers := {2}, value := 75000, finding := some 50000 }
 def evLead12 : Evidence ℕ :=
-  { kind := .leaders, covers := {0, 1}, value := 12000, finding := none }
+  { node := 1, kind := .leaders, covers := {2, 3}, value := 12000, finding := none }
 def evLead14 : Evidence ℕ :=
-  { kind := .leaders, covers := {0, 1}, value := 14000, finding := none }
+  { node := 1, kind := .leaders, covers := {2, 3}, value := 14000, finding := none }
+/-- Подделка: запись от узла-изделия, заявляющая покрытие коррозии. -/
+def evFake : Evidence ℕ :=
+  { node := 4, kind := .leaders, covers := {3}, value := 1000000, finding := none }
 
-theorem TEST_stackOK_two : stackOK two 2 := by decide
+def ctxGood : Ctx ℕ :=
+  { kind := sixKind, st := fun _ => Status.sound, ledger := [], areg := ∅,
+    ref := fun _ => "TEST-REF", rule := testRule, evs := [evStand, evLead12] }
 
-theorem TEST_rule_grounded : testRule.grounded := by decide
+theorem reach04 : Reach six 0 4 :=
+  Reach.step (Reach.step Reach.refl (by decide : 2 ∈ six.adj 0)) (by decide : 4 ∈ six.adj 2)
+theorem reach14 : Reach six 1 4 :=
+  Reach.step (Reach.step Reach.refl (by decide : 2 ∈ six.adj 1)) (by decide : 4 ∈ six.adj 2)
+theorem reach24 : Reach six 2 4 := Reach.step Reach.refl (by decide : 4 ∈ six.adj 2)
+theorem reach34 : Reach six 3 4 := Reach.step Reach.refl (by decide : 4 ∈ six.adj 3)
+theorem reach54 : Reach six 5 4 := Reach.step Reach.refl (by decide : 4 ∈ six.adj 5)
 
-/-- Стенд 75 000 / 5 = 15 000 для усталости; изделие ограничено коррозией на 12 000. -/
-theorem TEST_fatigue_model : limOf testRule [evStand, evLead12] 0 = 15000 := by decide
+theorem TEST_stackOK_six : stackOK six 4 := by decide
 
-theorem TEST_corrosion_limits : envC two (limOf testRule [evStand, evLead12]) 2 = 12000 := by
+/-- Непустота: при полной стопке вердикт истинен. -/
+theorem TEST_verdict_good : Verdict six ctxGood 4 :=
+  (T_V_COMPUTE six ctxGood 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩
+
+/-- Ресурс изделия: усталость 15 000, коррозия 12 000 → 12 000. -/
+theorem TEST_env_good : envM six ctxGood 4 = 12000 := by decide
+
+def lifeGood : LifeCert :=
+  { target := 60000, proven := 12000, owner := "lead-fleet", plan := "steps 5-10-15-20" }
+
+theorem TEST_life_ok : lifeOK six ctxGood 4 lifeGood := by decide
+
+/-- Атака 10: отработанный ресурс выше ресурса изделия. -/
+theorem TEST_life_too_high : ¬ lifeOK six ctxGood 4 { lifeGood with proven := 15000 } := by
   decide
 
-theorem TEST_corrosion_is_limiting :
-    limOf testRule [evStand, evLead12] 1 = envC two (limOf testRule [evStand, evLead12]) 2 := by
-  decide
+theorem TEST_life_zero : ¬ lifeOK six ctxGood 4 { lifeGood with proven := 0 } := by decide
 
-/-- Ступень лидеров: 12 000 → 14 000 расширяет изделие. -/
-theorem TEST_leaders_step : envC two (limOf testRule [evStand, evLead14]) 2 = 14000 := by
-  decide
+/-- Стенда нет вовсе: вердикт по лидерам истинен. -/
+theorem TEST_no_stand_verdict : Verdict six { ctxGood with evs := [evLead12] } 4 :=
+  (T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩
 
-/-- Стенда нет вовсе: ресурс по лидерам, разрыва нет. -/
-theorem TEST_no_stand : envC two (limOf testRule [evLead12]) 2 = 12000 := by decide
+theorem TEST_stand_incomplete : testRule.f 2 [evStandHalf, evLead12] = 12000 := by decide
 
-theorem TEST_no_stand_covered : uncovered testRule [evLead12] = ∅ := by decide
+theorem TEST_crack_caps : testRule.f 2 [evStandCrack, evLead14] = 10000 := by decide
 
-/-- Стенд не завершён (30 000 / 5 = 6 000): не разрыв, лидеры держат 12 000. -/
-theorem TEST_stand_incomplete : limOf testRule [evStandHalf, evLead12] 0 = 12000 := by decide
+/-- Атака 3: только стенд — коррозия не покрыта, вердикта нет. -/
+theorem TEST_atk_uncovered : ¬ Verdict six { ctxGood with evs := [evStand] } 4 :=
+  T_V_UNCOVERED six _ (by decide : (3 : ℕ) ∈ six.nodes) (by decide) (by decide) reach34
 
-/-- Трещина на стенде (50 000 / 5 = 10 000) не перекрывается лидерами 14 000. -/
-theorem TEST_crack_caps : limOf testRule [evStandCrack, evLead14] 0 = 10000 := by decide
+/-- Атака 9: запись от не-свидетельства не покрывает модель. -/
+theorem TEST_atk_fake_evidence : ¬ Verdict six { ctxGood with evs := [evStand, evFake] } 4 :=
+  T_V_UNCOVERED six _ (by decide : (3 : ℕ) ∈ six.nodes) (by decide) (by decide) reach34
 
-/-- Только стенд: коррозия не покрыта — разрыв и нулевая область. -/
-theorem TEST_uncovered_corrosion : 1 ∈ uncovered testRule [evStand] := by decide
+/-- Атака 5: правило без источника — разрыв на моделях. -/
+theorem TEST_atk_ungrounded :
+    ¬ Verdict six { ctxGood with rule := { testRule with source := "" } } 4 :=
+  T_V_UNGROUNDED six _ (by decide : (2 : ℕ) ∈ six.nodes) (by decide) rfl reach24
 
-theorem TEST_uncovered_zero : envC two (limOf testRule [evStand]) 2 = 0 := by decide
+/-- Атака 4: изделие вне графа. -/
+theorem TEST_atk_root : ¬ Verdict six ctxGood 99 :=
+  T_V_ROOT six ctxGood (by decide)
 
-/-- Правило, игнорирующее замечания, нарушает `refute`. -/
-def badF (m : ℕ) (evs : List (Evidence ℕ)) : ℕ :=
-  (evs.filter (fun e => decide (m ∈ e.covers))).foldr
+/-- Атака 6: составной лист (без посылок). -/
+theorem TEST_atk_leaf :
+    ¬ Verdict six { ctxGood with kind := fun n => if n = 5 then NodeKind.composite else sixKind n } 4 :=
+  T_V_LEAF six _ (by decide : (5 : ℕ) ∈ six.nodes) (by decide) (by decide) reach54
+
+/-- Атака 7: допущение без записи в регистре. -/
+theorem TEST_atk_assume :
+    ¬ Verdict six
+      { ctxGood with st := fun n => if n = 5 then Status.assumption else Status.sound } 4 :=
+  T_V_ASSUME six _ (by decide : (5 : ℕ) ∈ six.nodes) (by decide) (by decide) reach54
+
+/-- Допущение с записью в регистре — вердикт есть. -/
+theorem TEST_assume_registered :
+    Verdict six
+      { ctxGood with st := fun n => if n = 5 then Status.assumption else Status.sound,
+                     areg := {5} } 4 :=
+  (T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩
+
+/-- Норма без ссылки — разрыв. -/
+theorem TEST_atk_noref :
+    ¬ Verdict six { ctxGood with ref := fun n => if n = 5 then "" else "TEST-REF" } 4 :=
+  T_V_NOREF six _ (by decide : (5 : ℕ) ∈ six.nodes) (by decide) (by decide) reach54
+
+/-- Невыведенный узел (open) на дне стопки. -/
+theorem TEST_atk_open :
+    ¬ Verdict six { ctxGood with st := fun n => if n = 0 then Status.open else Status.sound } 4 :=
+  T_V_OPEN six _ (by decide : (0 : ℕ) ∈ six.nodes) (by decide) reach04
+
+def testDebt : Debt ℕ :=
+  { id := "S_TEST", cls := .futureWork, owner := "canon", plan := "test", origin := some 1 }
+
+def ctxDebt : Ctx ℕ := { ctxGood with ledger := [testDebt] }
+
+def badDebt : Debt ℕ := { testDebt with origin := none }
+
+def ctxBadLedger : Ctx ℕ := { ctxGood with ledger := [badDebt] }
+
+/-- Долг на свидетельстве лидеров. -/
+theorem TEST_atk_debt : ¬ Verdict six ctxDebt 4 :=
+  T_V_DEBT six ctxDebt (d := testDebt) (by decide : (1 : ℕ) ∈ six.nodes)
+    (List.mem_singleton_self testDebt) rfl reach14
+
+/-- Долг без узла делает реестр некорректным. -/
+theorem TEST_atk_ledger : ¬ Verdict six ctxBadLedger 4 :=
+  T_V_LEDGER six ctxBadLedger 4 (d := badDebt) (List.mem_singleton_self badDebt) rfl
+
+/-- Атака 6: цикл обоснований 0 ⇄ 1. -/
+def cycAdj : ℕ → Finset ℕ
+  | 0 => {1}
+  | 1 => {0}
+  | _ + 2 => ∅
+
+theorem cycAdj_wf : ∀ u, cycAdj u ⊆ ({0, 1} : Finset ℕ)
+  | 0 => by decide
+  | 1 => by decide
+  | _ + 2 => Finset.empty_subset _
+
+theorem cycAdj_src : ∀ u, u ∉ ({0, 1} : Finset ℕ) → cycAdj u = ∅
+  | 0, h => (h (by decide)).elim
+  | 1, h => (h (by decide)).elim
+  | _ + 2, _ => rfl
+
+def cyc : Graph ℕ where
+  nodes := {0, 1}
+  adj := cycAdj
+  kernel := fun _ _ => Kernel.deductive
+  wf := cycAdj_wf
+  src_wf := cycAdj_src
+
+def ctxCyc : Ctx ℕ :=
+  { kind := fun _ => NodeKind.composite, st := fun _ => Status.sound, ledger := [],
+    areg := ∅, ref := fun _ => "TEST-REF", rule := testRule, evs := [] }
+
+theorem TEST_atk_cycle : ¬ Verdict cyc ctxCyc 1 :=
+  T_V_CYCLE cyc ctxCyc (w := 0) (by decide : (1 : ℕ) ∈ cyc.nodes)
+    (by decide : (0 : ℕ) ∈ cyc.adj 1)
+    (Reach.step Reach.refl (by decide : (1 : ℕ) ∈ cyc.adj 0))
+    Reach.refl (by decide)
+
+/-- Атака 1: правило, выбрасывающее свидетельства с трещиной, нарушает `capFinding`. -/
+def dropF (m : ℕ) (evs : List (Evidence ℕ)) : ℕ :=
+  (evs.filter (fun e => decide (m ∈ e.covers) && e.finding.isNone)).foldr
     (fun e acc => max (kBound e e.value) acc) 0
 
-def badRule : Rule ℕ :=
-  { models := {0, 1}, f := badF, cap := 60000, source := "TEST-ONLY" }
+def dropRule : Rule ℕ := { f := dropF, bound := kBound, source := "TEST-ONLY" }
 
-theorem TEST_bad_rule : ¬ RuleOK badRule := by
+theorem TEST_atk_drop_crack : ¬ RuleOK dropRule := by
   intro h
-  have hle := h.refute 0 [] evStandCrack (by decide)
-  revert hle
+  have hc := h.capFinding 2 [evLead14] evStandCrack 50000 (by decide) rfl
+  revert hc
+  decide
+
+/-- Атака 8: правило, зависящее от порядка свидетельств, нарушает `perm`. -/
+def orderF (m : ℕ) (evs : List (Evidence ℕ)) : ℕ :=
+  match (evs.filter (fun e => decide (m ∈ e.covers))).getLast? with
+  | some e => if e.finding.isSome then 2 else 1
+  | none => 0
+
+def orderRule : Rule ℕ := { f := orderF, bound := kBound, source := "TEST-ONLY" }
+
+theorem TEST_atk_order : ¬ RuleOK orderRule := by
+  intro h
+  have hp := h.perm 2 [evLead12, evStandCrack] [evStandCrack, evLead12]
+    (List.Perm.swap evStandCrack evLead12 [])
+  revert hp
   decide
 
 end Canon
@@ -234,8 +355,6 @@ end Canon
 #print axioms Canon.TEST_taintC_chain
 #print axioms Canon.TEST_local_chain
 #print axioms Canon.TEST_debt_chain
-#print axioms Canon.TEST_gap_chain
-#print axioms Canon.TEST_gap_debt_chain
 #print axioms Canon.TEST_envelope_chain
 #print axioms Canon.TEST_limiting_chain
 #print axioms Canon.TEST_extend_chain
@@ -244,18 +363,35 @@ end Canon
 #print axioms Canon.TEST_life_debt
 #print axioms Canon.TEST_life_safe
 #print axioms Canon.TEST_life_no_owner
-#print axioms Canon.twoAdj_wf
-#print axioms Canon.twoAdj_src
-#print axioms Canon.TEST_stackOK_two
-#print axioms Canon.TEST_rule_grounded
-#print axioms Canon.TEST_fatigue_model
-#print axioms Canon.TEST_corrosion_limits
-#print axioms Canon.TEST_corrosion_is_limiting
-#print axioms Canon.TEST_leaders_step
-#print axioms Canon.TEST_no_stand
-#print axioms Canon.TEST_no_stand_covered
+#print axioms Canon.sixAdj_wf
+#print axioms Canon.sixAdj_src
+#print axioms Canon.reach04
+#print axioms Canon.reach14
+#print axioms Canon.reach24
+#print axioms Canon.reach34
+#print axioms Canon.reach54
+#print axioms Canon.TEST_stackOK_six
+#print axioms Canon.TEST_verdict_good
+#print axioms Canon.TEST_env_good
+#print axioms Canon.TEST_life_ok
+#print axioms Canon.TEST_life_too_high
+#print axioms Canon.TEST_life_zero
+#print axioms Canon.TEST_no_stand_verdict
 #print axioms Canon.TEST_stand_incomplete
 #print axioms Canon.TEST_crack_caps
-#print axioms Canon.TEST_uncovered_corrosion
-#print axioms Canon.TEST_uncovered_zero
-#print axioms Canon.TEST_bad_rule
+#print axioms Canon.TEST_atk_uncovered
+#print axioms Canon.TEST_atk_fake_evidence
+#print axioms Canon.TEST_atk_ungrounded
+#print axioms Canon.TEST_atk_root
+#print axioms Canon.TEST_atk_leaf
+#print axioms Canon.TEST_atk_assume
+#print axioms Canon.TEST_assume_registered
+#print axioms Canon.TEST_atk_noref
+#print axioms Canon.TEST_atk_open
+#print axioms Canon.TEST_atk_debt
+#print axioms Canon.TEST_atk_ledger
+#print axioms Canon.cycAdj_wf
+#print axioms Canon.cycAdj_src
+#print axioms Canon.TEST_atk_cycle
+#print axioms Canon.TEST_atk_drop_crack
+#print axioms Canon.TEST_atk_order
