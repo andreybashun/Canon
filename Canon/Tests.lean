@@ -7,6 +7,7 @@ import Canon.Core
 Все правила и числа здесь ТЕСТОВЫЕ, не норма.
 v0.3.2: тесты единого вердикта и негативные тесты на атаки G1.
 v0.3.3: тесты решения по повреждению и экземпляра борта.
+v0.3.4: два исхода, источник свидетельства, роли, привязка чисел к узлам, одобрение процедуры.
 -/
 
 namespace Canon
@@ -170,22 +171,29 @@ def testF (m : ℕ) (evs : List (Evidence ℕ)) : ℕ :=
 def testRule : Rule ℕ := { f := testF, bound := kBound, source := "TEST-ONLY" }
 
 def evStand : Evidence ℕ :=
-  { node := 0, kind := .fatigue, covers := {2}, value := 75000, finding := none }
+  { node := 0, kind := .fatigue, covers := {2}, value := 75000, finding := none,
+    source := "TEST-SRC" }
 def evStandHalf : Evidence ℕ :=
-  { node := 0, kind := .fatigue, covers := {2}, value := 30000, finding := none }
+  { node := 0, kind := .fatigue, covers := {2}, value := 30000, finding := none,
+    source := "TEST-SRC" }
 def evStandCrack : Evidence ℕ :=
-  { node := 0, kind := .fatigue, covers := {2}, value := 75000, finding := some 50000 }
+  { node := 0, kind := .fatigue, covers := {2}, value := 75000, finding := some 50000,
+    source := "TEST-SRC" }
 def evLead12 : Evidence ℕ :=
-  { node := 1, kind := .leaders, covers := {2, 3}, value := 12000, finding := none }
+  { node := 1, kind := .leaders, covers := {2, 3}, value := 12000, finding := none,
+    source := "TEST-SRC" }
 def evLead14 : Evidence ℕ :=
-  { node := 1, kind := .leaders, covers := {2, 3}, value := 14000, finding := none }
+  { node := 1, kind := .leaders, covers := {2, 3}, value := 14000, finding := none,
+    source := "TEST-SRC" }
 /-- Подделка: запись от узла-изделия, заявляющая покрытие коррозии. -/
 def evFake : Evidence ℕ :=
-  { node := 4, kind := .leaders, covers := {3}, value := 1000000, finding := none }
+  { node := 4, kind := .leaders, covers := {3}, value := 1000000, finding := none,
+    source := "TEST-SRC" }
 
 def ctxGood : Ctx ℕ :=
   { kind := sixKind, st := fun _ => Status.sound, ledger := [], areg := ∅,
-    ref := fun _ => "TEST-REF", rule := testRule, evs := [evStand, evLead12] }
+    ref := fun _ => "TEST-REF", role := fun _ => Role.none, rule := testRule,
+    evs := [evStand, evLead12] }
 
 theorem reach04 : Reach six 0 4 :=
   Reach.step (Reach.step Reach.refl (by decide : 2 ∈ six.adj 0)) (by decide : 4 ∈ six.adj 2)
@@ -312,7 +320,8 @@ def cyc : Graph ℕ where
 
 def ctxCyc : Ctx ℕ :=
   { kind := fun _ => NodeKind.composite, st := fun _ => Status.sound, ledger := [],
-    areg := ∅, ref := fun _ => "TEST-REF", rule := testRule, evs := [] }
+    areg := ∅, ref := fun _ => "TEST-REF", role := fun _ => Role.none, rule := testRule,
+    evs := [] }
 
 theorem TEST_atk_cycle : ¬ Verdict cyc ctxCyc 1 :=
   T_V_CYCLE cyc ctxCyc (w := 0) (by decide : (1 : ℕ) ∈ cyc.nodes)
@@ -368,7 +377,7 @@ theorem TEST_loop_grow_bad : ¬ loopGrow.ok := by
 def caseAdmit : DamageCase :=
   { depth := { value := 3 / 10, tol := 1 / 20 }, loop := loopDecay, aCrit := 1,
     maxCycles := 2000, maxDays := 365, toCycles := 800, toDays := 120,
-    inspectAdmit := 400, inspectRepair := 100, repairApproved := true }
+    inspectAdmit := 400, inspectRepair := 100 }
 
 /-- Допуск: 0,35 + 0,20 ≤ 1, план в области модели. -/
 theorem TEST_case_admit : caseAdmit.outcome = Outcome.allow :=
@@ -376,8 +385,7 @@ theorem TEST_case_admit : caseAdmit.outcome = Outcome.allow :=
     (by norm_num [DamageCase.admitOK, LoopCert.ok, Meas.worst, caseAdmit, loopDecay])
 
 theorem TEST_permit_admit : caseAdmit.permit.inspectEvery = 400 := by
-  unfold DamageCase.permit
-  rw [TEST_case_admit]
+  rw [permit_of_allow caseAdmit TEST_case_admit]
   rfl
 
 /-- Траектория, сходящаяся к 0,2 мм от 0,3 мм: подчинена петле и в допуске измерения. -/
@@ -390,17 +398,11 @@ theorem TEST_admit_safe_traj : ∀ n, trajA n ≤ caseAdmit.aCrit :=
     (by norm_num [trajA, caseAdmit])
     (fun n => le_of_eq (by simp only [trajA, caseAdmit, loopDecay]; ring))
 
-/-- Растущая петля при одобренной схеме ремонта — ремонт. -/
+/-- Растущая петля — свидетеля затухания нет — ремонт. -/
 def caseGrow : DamageCase := { caseAdmit with loop := loopGrow }
 
-theorem TEST_no_witness : caseGrow.outcome ≠ Outcome.allow :=
+theorem TEST_case_grow_repair : caseGrow.outcome = Outcome.repair :=
   T_NO_WITNESS caseGrow (by norm_num [LoopCert.ok, caseGrow, loopGrow])
-
-theorem TEST_case_grow_repair : caseGrow.outcome = Outcome.repair := by
-  have h : ¬ caseGrow.admitOK := by
-    norm_num [DamageCase.admitOK, LoopCert.ok, caseGrow, loopGrow]
-  have hr : caseGrow.repairApproved = true := rfl
-  simp [DamageCase.outcome, h, hr]
 
 theorem TEST_case_wf : caseGrow.wf := by
   norm_num [DamageCase.wf, caseGrow, caseAdmit]
@@ -409,34 +411,78 @@ theorem TEST_case_wf : caseGrow.wf := by
 theorem TEST_repair_stricter : caseGrow.permit.inspectEvery ≤ caseGrow.inspectAdmit :=
   T_REPAIR_STRICTER caseGrow TEST_case_wf TEST_case_grow_repair
 
-/-- Глубокий питтинг 0,90 ± 0,05 мм без схемы ремонта — недопуск. -/
+/-- Глубокий питтинг 0,90 ± 0,05 мм: 0,95 + 0,20 > 1 — ремонт. -/
 def caseDeep : DamageCase :=
-  { caseAdmit with depth := { value := 9 / 10, tol := 1 / 20 }, repairApproved := false }
+  { caseAdmit with depth := { value := 9 / 10, tol := 1 / 20 } }
 
-theorem TEST_case_deep_ground : caseDeep.outcome = Outcome.ground := by
-  have h : ¬ caseDeep.admitOK := by
-    norm_num [DamageCase.admitOK, LoopCert.ok, Meas.worst, caseDeep, caseAdmit, loopDecay]
-  have hr : caseDeep.repairApproved = false := rfl
-  simp [DamageCase.outcome, h, hr]
+theorem TEST_case_deep_repair : caseDeep.outcome = Outcome.repair :=
+  T_DEFAULT_REPAIR caseDeep
+    (by norm_num [DamageCase.admitOK, LoopCert.ok, Meas.worst, caseDeep, caseAdmit, loopDecay])
 
-/-- План до ТО 3000 циклов при области модели 2000 — допуска нет. -/
+/-- План до ТО 3000 циклов при области модели 2000 — ремонт. -/
 def caseOut : DamageCase := { caseAdmit with toCycles := 3000 }
 
-theorem TEST_case_out_of_domain : caseOut.outcome ≠ Outcome.allow :=
+theorem TEST_case_out_of_domain : caseOut.outcome = Outcome.repair :=
   T_OUT_OF_DOMAIN caseOut (by decide)
 
-/-- Полный допуск: вердикт стопки и допуск по повреждению. -/
-theorem TEST_full_admit : FullAdmit six ctxGood 4 caseAdmit :=
-  ⟨TEST_verdict_good, TEST_case_admit⟩
+/-- Привязка чисел: метод оценки и петля — модель 3, прочность — модель 2,
+процедура двойника — норма 5. -/
+def bindSix : Binding ℕ := { sizing := 3, strength := 2, loop := 3, procedure := 5 }
+
+/-- Полный допуск: вердикт стопки, привязка чисел к узлам, допуск по повреждению. -/
+theorem TEST_full_admit : FullAdmit six ctxGood 4 bindSix caseAdmit :=
+  ⟨TEST_verdict_good,
+    ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
+      reach34, reach24, reach34, reach54⟩,
+    TEST_case_admit⟩
+
+/-- Одобрение процедуры двойника ещё не получено (долг к регулятору). -/
+def approvalDebt : Debt ℕ :=
+  { id := "S_PROC_APPROVAL", cls := .rule, owner := "regulator",
+    plan := "approval of DT procedure", origin := some 5 }
+
+def ctxPending : Ctx ℕ := { ctxGood with ledger := [approvalDebt] }
+
+theorem TEST_full_no_approval : ¬ FullAdmit six ctxPending 4 bindSix caseAdmit :=
+  T_FULL_PROCEDURE six ctxPending 4 bindSix caseAdmit
+    (List.mem_singleton_self approvalDebt) rfl
+
+/-- Метод оценки размера без проверяющих свидетельств — полного допуска нет. -/
+theorem TEST_full_sizing_unvalidated :
+    ¬ FullAdmit six { ctxGood with evs := [evStand] } 4 bindSix caseAdmit :=
+  T_FULL_SIZING six _ 4 bindSix caseAdmit (by decide)
+
+/-- Запись свидетельства без источника не покрывает модель. -/
+theorem TEST_atk_nosource :
+    ¬ Verdict six { ctxGood with evs := [evStand, { evLead12 with source := "" }] } 4 :=
+  T_V_UNCOVERED six _ (by decide : (3 : ℕ) ∈ six.nodes) (by decide) (by decide) reach34
+
+/-- Процедурный узел без роли подписанта — разрыв. -/
+theorem TEST_atk_norole :
+    ¬ Verdict six
+      { ctxGood with st := fun n => if n = 5 then Status.procedural else Status.sound } 4 :=
+  T_V_NOROLE six _ (by decide : (5 : ℕ) ∈ six.nodes) (by decide) (by decide) reach54
+
+/-- Процедурный узел с ролью разработчика — вердикт есть. -/
+theorem TEST_role_ok :
+    Verdict six
+      { ctxGood with st := fun n => if n = 5 then Status.procedural else Status.sound,
+                     role := fun n => if n = 5 then Role.developer else Role.none } 4 :=
+  (T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩
 
 /-- Экземпляр борта: долг типа не теряется. -/
 theorem TEST_tail_debt : ¬ Verdict six (tailCtx ctxDebt [] []) 4 :=
   T_V_DEBT six (tailCtx ctxDebt [] []) (d := testDebt) (by decide : (1 : ℕ) ∈ six.nodes)
     (T_TAIL_DEBT ctxDebt [] [] (List.mem_singleton_self testDebt)) rfl reach14
 
-/-- Экземпляр борта: данные осмотров борта закрывают коррозию, не покрытую стендом. -/
+/-- Issue report борта: ссылка на ВС, наработка, источник. -/
+def evIssue : Evidence ℕ :=
+  { node := 1, kind := .inspection, covers := {3}, value := 9000, finding := none,
+    tail := "TEST-TAIL", date := 330, usage := 9000, source := "IR-TEST-001" }
+
+/-- Экземпляр борта: данные осмотра борта закрывают коррозию, не покрытую стендом. -/
 theorem TEST_tail_cover :
-    Verdict six (tailCtx { ctxGood with evs := [evStand] } [evLead12] []) 4 :=
+    Verdict six (tailCtx { ctxGood with evs := [evStand] } [evIssue] []) 4 :=
   (T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩
 
 end Canon
@@ -493,12 +539,16 @@ end Canon
 #print axioms Canon.TEST_case_admit
 #print axioms Canon.TEST_permit_admit
 #print axioms Canon.TEST_admit_safe_traj
-#print axioms Canon.TEST_no_witness
 #print axioms Canon.TEST_case_grow_repair
 #print axioms Canon.TEST_case_wf
 #print axioms Canon.TEST_repair_stricter
-#print axioms Canon.TEST_case_deep_ground
+#print axioms Canon.TEST_case_deep_repair
 #print axioms Canon.TEST_case_out_of_domain
 #print axioms Canon.TEST_full_admit
+#print axioms Canon.TEST_full_no_approval
+#print axioms Canon.TEST_full_sizing_unvalidated
+#print axioms Canon.TEST_atk_nosource
+#print axioms Canon.TEST_atk_norole
+#print axioms Canon.TEST_role_ok
 #print axioms Canon.TEST_tail_debt
 #print axioms Canon.TEST_tail_cover

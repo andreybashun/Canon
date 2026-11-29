@@ -1,7 +1,10 @@
 import Mathlib
 
 /-!
-# Canon.Core v0.3.3 — единое ядро канона
+# Canon.Core v0.3.4 — единое ядро канона
+
+v0.3.4: второй оборот по прогону питтинга — два исхода (допуск с ограничением / ремонт),
+свидетельство с бортом и источником, роли, привязка чисел решения к узлам графа.
 
 v0.3.3: ядро эксплуатации — локальное коррозионное повреждение (B-14).
 
@@ -434,6 +437,7 @@ inductive EvKind where
   | static   -- статические испытания
   | fatigue  -- ресурсные испытания (с коэффициентом из нормы)
   | leaders  -- эксплуатация бортов-лидеров
+  | inspection -- осмотр борта (issue report)
   deriving DecidableEq, Repr
 
 /-- Запись свидетельства: узел графа, вид, покрытые модели, значение на дату, замечание. -/
@@ -446,6 +450,14 @@ structure Evidence (α : Type) where
   value : ℕ
   /-- Наработка, на которой обнаружено замечание (трещина, разрушение), если есть. -/
   finding : Option ℕ
+  /-- Борт (для свидетельств экземпляра). -/
+  tail : String := ""
+  /-- Дата записи (номер дня). -/
+  date : ℕ := 0
+  /-- Наработка борта на дату записи (циклы). -/
+  usage : ℕ := 0
+  /-- Источник: номер отчёта, протокола, карты осмотра. Пусто — запись не покрывает. -/
+  source : String := ""
 
 /-- Правило установления ресурса модели (данные из нормы, не канон). -/
 structure Rule (α : Type) where
@@ -475,7 +487,15 @@ theorem T_REFUTE_ANYWHERE {α : Type} (r : Rule α) (hr : RuleOK r) {m : α}
   exact le_trans (le_of_eq (hr.perm m _ _ List.perm_middle))
     (hr.capFinding m (s ++ t) e y hm hy)
 
-/-- Контекст графа: виды узлов, статусы, реестры, правило, свидетельства. -/
+/-- Роль подписанта процедурного узла. -/
+inductive Role where
+  | none      -- роль не указана
+  | engineer  -- инженер ТО (первичная оценка)
+  | developer -- разработчик (прочностной анализ, карта ремонта)
+  | regulator -- регулятор (одобрение процедуры)
+  deriving DecidableEq, Repr
+
+/-- Контекст графа: виды узлов, статусы, роли, реестры, правило, свидетельства. -/
 structure Ctx (α : Type) where
   kind : α → NodeKind
   st : α → Status
@@ -484,6 +504,8 @@ structure Ctx (α : Type) where
   areg : Finset α
   /-- Ссылка: документ нормы или источник свидетельства. -/
   ref : α → String
+  /-- Роль подписанта: обязательна для процедурных узлов. -/
+  role : α → Role
   rule : Rule α
   evs : List (Evidence α)
 
@@ -491,14 +513,15 @@ section Verdict
 
 variable {α : Type} [DecidableEq α]
 
-/-- Модель m покрыта: есть запись свидетельства, чей узел — свидетельство с ребром в m. -/
+/-- Модель m покрыта: есть запись с источником, чей узел — свидетельство с ребром в m. -/
 abbrev covered (G : Graph α) (c : Ctx α) (m : α) : Prop :=
-  ∃ e ∈ c.evs, m ∈ e.covers ∧ m ∈ G.adj e.node ∧ c.kind e.node = NodeKind.evidence
+  ∃ e ∈ c.evs, m ∈ e.covers ∧ m ∈ G.adj e.node ∧ c.kind e.node = NodeKind.evidence ∧
+    e.source ≠ ""
 
 instance (G : Graph α) (c : Ctx α) (m : α) : Decidable (covered G c m) := by
   unfold covered; infer_instance
 
-/-- Разрыв: узел не выведен по одной из восьми причин. -/
+/-- Разрыв: узел не выведен по одной из девяти причин. -/
 abbrev isGap (G : Graph α) (c : Ctx α) (s : α) : Prop :=
   c.st s = Status.open ∨
   (∃ d ∈ c.ledger, d.origin = some s) ∨
@@ -507,7 +530,8 @@ abbrev isGap (G : Graph α) (c : Ctx α) (s : α) : Prop :=
   (c.kind s = NodeKind.composite ∧ preds G s = ∅) ∨
   (c.kind s = NodeKind.model ∧ ¬ covered G c s) ∨
   (c.kind s = NodeKind.model ∧ c.rule.source = "") ∨
-  (∃ w ∈ G.adj s, w ∈ basisC G s)
+  (∃ w ∈ G.adj s, w ∈ basisC G s) ∨
+  (c.st s = Status.procedural ∧ c.role s = Role.none)
 
 instance (G : Graph α) (c : Ctx α) (s : α) : Decidable (isGap G c s) := by
   unfold isGap; infer_instance
@@ -589,7 +613,14 @@ theorem T_V_CYCLE (G : Graph α) (c : Ctx α) {s r w : α}
   have hb : w ∈ basisC G s :=
     closed_complete G (basisC G s) hok (mem_basisC_self G s) hws
   exact T_V_GAP G c hn
-    (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨w, hw, hb⟩))))))) hr
+    (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨w, hw, hb⟩)))))))) hr
+
+/-- T-V-NOROLE: процедурный узел без роли подписанта — разрыв. -/
+theorem T_V_NOROLE (G : Graph α) (c : Ctx α) {s r : α}
+    (hn : s ∈ G.nodes) (h : c.st s = Status.procedural) (hr0 : c.role s = Role.none)
+    (hr : Reach G s r) : ¬ Verdict G c r :=
+  T_V_GAP G c hn
+    (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨h, hr0⟩)))))))) hr
 
 /-- T-V-COMPUTE: вычислимая форма вердикта. -/
 theorem T_V_COMPUTE (G : Graph α) (c : Ctx α) (r : α) (hok : stackOK G r) :
@@ -737,16 +768,18 @@ theorem T_LOOP_GROWING (q g B : ℚ) (hq : 1 ≤ q) (hg : 0 < g) (hB : 0 ≤ B) 
   intro h
   nlinarith
 
-/-- Исход решения по повреждению. -/
+/-- Исход решения двойника. Сегодня у любой коррозии один исход — ремонт;
+двойник расширяет его допуском с ограничением, когда может его сертифицировать. -/
 inductive Outcome where
-  | allow  -- допуск до планового ТО с программой осмотров
-  | repair -- ремонт по одобренной схеме, учащённые осмотры
-  | ground -- недопуск
+  | allow  -- допуск с ограничением до планового ТО с программой осмотров
+  | repair -- ремонт по стандартной процедуре (типовой по SRM или по карте разработчика)
   deriving DecidableEq, Repr
 
-/-- Данные решения по одному повреждению одного борта. -/
+/-- Данные решения по одному повреждению одного борта. Числа берутся из узлов графа
+(см. `Binding`): глубина — из проверенного метода оценки, `aCrit` — из остаточной
+прочности, петля — из модели класса микросреды ячейки. -/
 structure DamageCase where
-  /-- Измеренная глубина повреждения с погрешностью. -/
+  /-- Оценённая глубина повреждения с погрешностью метода оценки. -/
   depth : Meas
   /-- Сертификат петли для класса микросреды ячейки. -/
   loop : LoopCert
@@ -761,10 +794,8 @@ structure DamageCase where
   /-- Интервалы осмотров по норме (циклы): при допуске и после ремонта. -/
   inspectAdmit : ℕ
   inspectRepair : ℕ
-  /-- Есть одобренная схема ремонта (свидетельство). -/
-  repairApproved : Bool
 
-/-- Условия допуска по повреждению. -/
+/-- Условия допуска с ограничением. -/
 def DamageCase.admitOK (d : DamageCase) : Prop :=
   d.loop.ok ∧ d.depth.worst + d.loop.B ≤ d.aCrit ∧
     d.toCycles ≤ d.maxCycles ∧ d.toDays ≤ d.maxDays
@@ -775,11 +806,9 @@ instance (d : DamageCase) : Decidable d.admitOK := by
 /-- Корректность данных: после ремонта осмотры не реже, чем при допуске. -/
 def DamageCase.wf (d : DamageCase) : Prop := d.inspectRepair ≤ d.inspectAdmit
 
-/-- Решение: допуск, иначе ремонт при одобренной схеме, иначе недопуск. -/
+/-- Решение: допуск с ограничением, если он сертифицирован; иначе ремонт. -/
 def DamageCase.outcome (d : DamageCase) : Outcome :=
-  if d.admitOK then Outcome.allow
-  else if d.repairApproved then Outcome.repair
-  else Outcome.ground
+  if d.admitOK then Outcome.allow else Outcome.repair
 
 /-- Разрешение на эксплуатацию: «не более N циклов и не позднее D дней — что раньше»
 и интервал осмотров. -/
@@ -790,19 +819,30 @@ structure Permit where
 
 def DamageCase.permit (d : DamageCase) : Permit :=
   if d.outcome = Outcome.allow then ⟨d.toCycles, d.toDays, d.inspectAdmit⟩
-  else if d.outcome = Outcome.repair then ⟨d.toCycles, d.toDays, d.inspectRepair⟩
-  else ⟨0, 0, 0⟩
+  else ⟨d.toCycles, d.toDays, d.inspectRepair⟩
 
 theorem T_OUTCOME_ADMIT (d : DamageCase) : d.outcome = Outcome.allow ↔ d.admitOK := by
   unfold DamageCase.outcome
   by_cases h1 : d.admitOK
   · simp [h1]
-  · by_cases h2 : d.repairApproved = true
-    · simp [h1, h2]
-    · simp [h1, h2]
+  · simp [h1]
+
+/-- T-DEFAULT-REPAIR: без сертификата допуска — ремонт. Двойник не хуже сегодняшней
+процедуры. -/
+theorem T_DEFAULT_REPAIR (d : DamageCase) (h : ¬ d.admitOK) : d.outcome = Outcome.repair := by
+  unfold DamageCase.outcome
+  simp [h]
+
+theorem permit_of_allow (d : DamageCase) (hd : d.outcome = Outcome.allow) :
+    d.permit = ⟨d.toCycles, d.toDays, d.inspectAdmit⟩ := by
+  simp [DamageCase.permit, hd]
+
+theorem permit_of_repair (d : DamageCase) (hd : d.outcome = Outcome.repair) :
+    d.permit = ⟨d.toCycles, d.toDays, d.inspectRepair⟩ := by
+  simp [DamageCase.permit, hd]
 
 /-- T-ADMIT-SAFE: при допуске истинный размер повреждения (в пределах погрешности
-измерения, по любой траектории, подчинённой петле) никогда не достигает критического. -/
+оценки, по любой траектории, подчинённой петле) никогда не достигает критического. -/
 theorem T_ADMIT_SAFE (d : DamageCase) (hd : d.outcome = Outcome.allow) (a : ℕ → ℚ)
     (h0 : 0 ≤ a 0) (hmeas : |a 0 - d.depth.value| ≤ d.depth.tol)
     (hstep : ∀ n, a (n + 1) ≤ d.loop.q * a n + d.loop.g) : ∀ n, a n ≤ d.aCrit := by
@@ -812,31 +852,30 @@ theorem T_ADMIT_SAFE (d : DamageCase) (hd : d.outcome = Outcome.allow) (a : ℕ 
   have hw := T_MEAS_WORST d.depth (a 0) hmeas
   linarith
 
-/-- T-NO-WITNESS: без свидетеля затухания допуска нет. -/
-theorem T_NO_WITNESS (d : DamageCase) (h : ¬ d.loop.ok) : d.outcome ≠ Outcome.allow := by
-  intro hd
-  exact h ((T_OUTCOME_ADMIT d).mp hd).1
+/-- T-NO-WITNESS: без свидетеля затухания — ремонт. -/
+theorem T_NO_WITNESS (d : DamageCase) (h : ¬ d.loop.ok) : d.outcome = Outcome.repair := by
+  apply T_DEFAULT_REPAIR
+  rintro ⟨h1, -⟩
+  exact h h1
 
-/-- T-OUT-OF-DOMAIN: план до ТО вне области модели — допуска нет. -/
+/-- T-OUT-OF-DOMAIN: план до ТО вне области модели — ремонт. -/
 theorem T_OUT_OF_DOMAIN (d : DamageCase) (h : d.maxCycles < d.toCycles) :
-    d.outcome ≠ Outcome.allow := by
-  intro hd
-  obtain ⟨-, -, hc, -⟩ := (T_OUTCOME_ADMIT d).mp hd
+    d.outcome = Outcome.repair := by
+  apply T_DEFAULT_REPAIR
+  rintro ⟨-, -, hc, -⟩
   omega
 
 /-- T-PERMIT-ADMIT: при допуске разрешение — план до ТО, он лежит в области модели. -/
 theorem T_PERMIT_ADMIT (d : DamageCase) (hd : d.outcome = Outcome.allow) :
     d.permit.cycles ≤ d.maxCycles ∧ d.permit.days ≤ d.maxDays := by
   obtain ⟨-, -, hc, hdays⟩ := (T_OUTCOME_ADMIT d).mp hd
-  unfold DamageCase.permit
-  simp [hd]
+  rw [permit_of_allow d hd]
   exact ⟨hc, hdays⟩
 
 /-- T-REPAIR-STRICTER: после ремонта осмотры не реже, чем при допуске. -/
 theorem T_REPAIR_STRICTER (d : DamageCase) (hwf : d.wf) (hd : d.outcome = Outcome.repair) :
     d.permit.inspectEvery ≤ d.inspectAdmit := by
-  unfold DamageCase.permit
-  simp [hd]
+  rw [permit_of_repair d hd]
   exact hwf
 
 /-! ### Экземпляр борта: контекст типа плюс данные борта -/
@@ -853,16 +892,58 @@ theorem T_TAIL_DEBT {α : Type} (c : Ctx α) (evs : List (Evidence α))
   List.mem_append_left _ hd
 
 /-- T-TAIL-COVER: покрытие модели свидетельствами типа сохраняется в экземпляре борта. -/
-theorem T_TAIL_COVER {α : Type} [DecidableEq α] (G : Graph α) (c : Ctx α)
+theorem T_TAIL_COVER {α : Type} (G : Graph α) (c : Ctx α)
     (evs : List (Evidence α)) (ledger : List (Debt α)) {m : α}
     (h : covered G c m) : covered G (tailCtx c evs ledger) m := by
-  obtain ⟨e, he, h1, h2, h3⟩ := h
-  exact ⟨e, List.mem_append_left _ he, h1, h2, h3⟩
+  obtain ⟨e, he, h1, h2, h3, h4⟩ := h
+  exact ⟨e, List.mem_append_left _ he, h1, h2, h3, h4⟩
 
-/-- Полный допуск: единый вердикт стопки ячейки в контексте борта и допуск по повреждению. -/
-def FullAdmit {α : Type} [DecidableEq α] (G : Graph α) (c : Ctx α) (cell : α)
-    (d : DamageCase) : Prop :=
-  Verdict G c cell ∧ d.outcome = Outcome.allow
+/-! ### Привязка чисел решения к узлам графа
+
+Числа решения не авторские: каждое берётся из узла, который лежит в стопке ячейки
+и потому проходит единый вердикт (покрытие свидетельствами, источник правила, роли).
+Связь «узел → число» здесь объявляется; её вычисление — задача моделей вне ядра. -/
+
+/-- Узлы, из которых берутся числа решения. -/
+structure Binding (α : Type) where
+  /-- Метод оценки размера без зачистки (модель, проверенная сравнением с замером). -/
+  sizing : α
+  /-- Остаточная прочность (модель разработчика) → критический размер. -/
+  strength : α
+  /-- Модель петли для класса микросреды ячейки → q, g, B. -/
+  loop : α
+  /-- Одобренная процедура цифрового двойника (норма; одобряет регулятор). -/
+  procedure : α
+
+/-- Привязка корректна: виды узлов верны, узлы в графе и в стопке ячейки. -/
+abbrev Bound {α : Type} (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) : Prop :=
+  c.kind b.sizing = NodeKind.model ∧ c.kind b.strength = NodeKind.model ∧
+  c.kind b.loop = NodeKind.model ∧ c.kind b.procedure = NodeKind.norm ∧
+  b.sizing ∈ G.nodes ∧ b.strength ∈ G.nodes ∧ b.loop ∈ G.nodes ∧ b.procedure ∈ G.nodes ∧
+  Reach G b.sizing cell ∧ Reach G b.strength cell ∧ Reach G b.loop cell ∧
+  Reach G b.procedure cell
+
+/-- Полный допуск: единый вердикт стопки ячейки, корректная привязка чисел к узлам
+и допуск по повреждению. -/
+abbrev FullAdmit {α : Type} [DecidableEq α] (G : Graph α) (c : Ctx α) (cell : α)
+    (b : Binding α) (d : DamageCase) : Prop :=
+  Verdict G c cell ∧ Bound G c cell b ∧ d.outcome = Outcome.allow
+
+/-- T-FULL-PROCEDURE: пока одобрение процедуры висит долгом, полного допуска нет. -/
+theorem T_FULL_PROCEDURE {α : Type} [DecidableEq α] (G : Graph α) (c : Ctx α) (cell : α)
+    (b : Binding α) (d : DamageCase) {dbt : Debt α}
+    (hd : dbt ∈ c.ledger) (ho : dbt.origin = some b.procedure) : ¬ FullAdmit G c cell b d := by
+  rintro ⟨hv, hb, -⟩
+  obtain ⟨-, -, -, -, -, -, -, hn, -, -, -, hr⟩ := hb
+  exact T_V_DEBT G c hn hd ho hr hv
+
+/-- T-FULL-SIZING: метод оценки размера без проверяющих свидетельств — полного допуска нет. -/
+theorem T_FULL_SIZING {α : Type} [DecidableEq α] (G : Graph α) (c : Ctx α) (cell : α)
+    (b : Binding α) (d : DamageCase) (h : ¬ covered G c b.sizing) :
+    ¬ FullAdmit G c cell b d := by
+  rintro ⟨hv, hb, -⟩
+  obtain ⟨hk, -, -, -, hn, -, -, -, hr, -, -, -⟩ := hb
+  exact T_V_UNCOVERED G c hn hk h hr hv
 
 end Canon
 
@@ -903,6 +984,7 @@ end Canon
 #print axioms Canon.T_V_UNCOVERED
 #print axioms Canon.T_V_UNGROUNDED
 #print axioms Canon.T_V_CYCLE
+#print axioms Canon.T_V_NOROLE
 #print axioms Canon.T_V_COMPUTE
 #print axioms Canon.envOf_le
 #print axioms Canon.T_ENV_MONO
@@ -916,6 +998,9 @@ end Canon
 #print axioms Canon.T_LOOP_BOUND
 #print axioms Canon.T_LOOP_GROWING
 #print axioms Canon.T_OUTCOME_ADMIT
+#print axioms Canon.T_DEFAULT_REPAIR
+#print axioms Canon.permit_of_allow
+#print axioms Canon.permit_of_repair
 #print axioms Canon.T_ADMIT_SAFE
 #print axioms Canon.T_NO_WITNESS
 #print axioms Canon.T_OUT_OF_DOMAIN
@@ -923,3 +1008,5 @@ end Canon
 #print axioms Canon.T_REPAIR_STRICTER
 #print axioms Canon.T_TAIL_DEBT
 #print axioms Canon.T_TAIL_COVER
+#print axioms Canon.T_FULL_PROCEDURE
+#print axioms Canon.T_FULL_SIZING
