@@ -1,4 +1,4 @@
-# N-GATE-CI v2 отчёт — 2026-11-30T22:51:13
+# N-GATE-CI v2 отчёт — 2026-11-30T23:34:42
 
 Режим: **core**
 
@@ -72,6 +72,7 @@
 - **T_FULL_PART_UNKNOWN** (Canon.T_FULL_PART_UNKNOWN): propext, Classical.choice, Quot.sound
 - **T_FULL_ALLOW_MISMATCH** (Canon.T_FULL_ALLOW_MISMATCH): propext, Classical.choice, Quot.sound
 - **T_FULL_CRITICAL** (Canon.T_FULL_CRITICAL): propext, Classical.choice, Quot.sound
+- **T_FULL_SEP** (Canon.T_FULL_SEP): propext, Classical.choice, Quot.sound
 - **T_FULL_REFUTED** (Canon.T_FULL_REFUTED): propext, Classical.choice, Quot.sound
 - **T_FULL_REFUTED_FLEET** (Canon.T_FULL_REFUTED_FLEET): propext, Classical.choice, Quot.sound
 - **T_HIST_UNKNOWN** (Canon.T_HIST_UNKNOWN): propext, Classical.choice, Quot.sound
@@ -191,6 +192,10 @@
 - **TEST_part_unknown** (Canon.TEST_part_unknown): propext, Classical.choice, Quot.sound
 - **TEST_critical** (Canon.TEST_critical): propext, Classical.choice, Quot.sound
 - **TEST_critical_unknown** (Canon.TEST_critical_unknown): propext, Classical.choice, Quot.sound
+- **TEST_atk_pits_interact** (Canon.TEST_atk_pits_interact): propext, Classical.choice, Quot.sound
+- **TEST_pits_separate** (Canon.TEST_pits_separate): propext, Classical.choice, Quot.sound
+- **TEST_pit_closed_by_repair** (Canon.TEST_pit_closed_by_repair): propext, Classical.choice, Quot.sound
+- **TEST_pit_other_tail** (Canon.TEST_pit_other_tail): propext, Classical.choice, Quot.sound
 - **Reach.trans** (Canon.Reach.trans): propext, Classical.choice, Quot.sound
 - **mem_taint** (Canon.mem_taint): propext, Classical.choice, Quot.sound
 - **reach_undconn** (Canon.reach_undconn): propext, Classical.choice, Quot.sound
@@ -226,7 +231,7 @@
 ## Скан
 
 - файлов просмотрено: **2**
-- теорем найдено: 218
+- теорем найдено: 223
 - типизированных sorry: 0; именованных долгов-аксиом: 0
 
 ## Taint (долг)

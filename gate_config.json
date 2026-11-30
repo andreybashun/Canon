@@ -73,6 +73,7 @@
     "T_FULL_PART_UNKNOWN",
     "T_FULL_ALLOW_MISMATCH",
     "T_FULL_CRITICAL",
+    "T_FULL_SEP",
     "T_FULL_REFUTED",
     "T_FULL_REFUTED_FLEET",
     "T_HIST_UNKNOWN",
@@ -191,7 +192,11 @@
     "TEST_atk_wrong_allow",
     "TEST_part_unknown",
     "TEST_critical",
-    "TEST_critical_unknown"
+    "TEST_critical_unknown",
+    "TEST_atk_pits_interact",
+    "TEST_pits_separate",
+    "TEST_pit_closed_by_repair",
+    "TEST_pit_other_tail"
   ],
   "assumptions": [],
   "debt_axioms": []

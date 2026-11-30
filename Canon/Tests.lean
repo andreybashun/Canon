@@ -12,6 +12,7 @@ v0.3.5: глубина из issue report, класс микросреды, ко�
 v0.3.6: программа ТО, память ячейки, нет самопродления.
 v0.3.7: опровержение метода оценки по парку, конструктивный признак, атаки.
 v0.3.8: области задач по октантному дереву, допуск SRM детали, критические сечения.
+v0.3.9: цифровое SRM, разделимость доминирующих питтингов.
 -/
 
 namespace Canon
@@ -474,7 +475,7 @@ theorem TEST_cover_ok : coverOK ctxFull 4 caseAdmit := by decide
 theorem TEST_full_admit : FullAdmit six ctxFull 4 bindSix caseAdmit :=
   ⟨(T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩,
     TEST_bound_six, T_TAIL_REPORT ctxBase [evBaseline] [] TEST_report_ok, TEST_class_ok,
-    by decide, by decide, by decide, by decide, TEST_cover_ok, by decide,
+    by decide, by decide, by decide, by decide, by decide, TEST_cover_ok, by decide,
     dispose_allow ctxFull 4 caseAdmit (by decide) TEST_case_admit⟩
 
 /-- R2: осмотр установил класс 2 (застойная влага), модель петли — только для класса 1. -/
@@ -625,7 +626,7 @@ def ctxLedgerReg : Ctx ℕ := { ctxLedgerUnreg with areg := {5} }
 theorem TEST_ledger_registered : FullAdmit six ctxLedgerReg 4 bindSix caseAdmit :=
   ⟨(T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩,
     by decide, T_TAIL_REPORT ctxBase [evBaseline] [] TEST_report_ok, by decide, by decide,
-    by decide, by decide, by decide, by decide, by decide,
+    by decide, by decide, by decide, by decide, by decide, by decide,
     dispose_allow ctxLedgerReg 4 caseAdmit (by decide) TEST_case_admit⟩
 
 /-! Пункт 3: память ячейки. -/
@@ -699,7 +700,7 @@ theorem TEST_full_renewed : FullAdmit six ctxRenew 4 bindSix caseAdmit :=
     by decide,
     T_TAIL_REPORT ctxFull [evAdmitPrior] []
       (T_TAIL_REPORT ctxBase [evBaseline] [] TEST_report_ok),
-    by decide, by decide, by decide, by decide, by decide, by decide,
+    by decide, by decide, by decide, by decide, by decide, by decide, by decide,
     TEST_renew_ok,
     dispose_allow ctxRenew 4 caseAdmit (by decide) TEST_case_admit⟩
 
@@ -786,7 +787,7 @@ theorem TEST_fleet_before :
     by decide,
     ⟨evIssueB, List.mem_append_right _ List.mem_cons_self, rfl, rfl, by decide, rfl, rfl,
       rfl, rfl⟩,
-    by decide, by decide, by decide, by decide, by decide, by decide, by decide,
+    by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
     dispose_allow _ 4 caseB (by decide) TEST_case_admit⟩
 
 /-- После опровержения на борту TEST-TAIL — допуска на борту B нет (схлопывание по парку). -/
@@ -898,6 +899,31 @@ theorem TEST_critical :
 theorem TEST_critical_unknown :
     ¬ FullAdmit six { ctxFull with critical := fun _ => none } 4 bindSix caseAdmit :=
   T_FULL_CRITICAL six _ 4 bindSix caseAdmit (by decide)
+
+/-! ### Тесты v0.3.9: разделимость доминирующих питтингов (ТЕСТОВЫЕ данные).
+На том же борту — второй доминирующий питтинг в ячейке 5. -/
+
+def evIssueNear : Evidence ℕ := { evIssueCase with cell := some 5, source := "IR-TEST-002" }
+
+def ctxNear : Ctx ℕ := tailCtx ctxFull [evIssueNear] []
+
+/-- Цифровое SRM не признаёт питтинги разделимыми — допуска нет. -/
+theorem TEST_atk_pits_interact : ¬ FullAdmit six ctxNear 4 bindSix caseAdmit :=
+  T_FULL_SEP six ctxNear 4 bindSix caseAdmit (by decide)
+
+/-- Цифровое SRM признаёт питтинги в ячейках 4 и 5 разделимыми — условие выполнено. -/
+theorem TEST_pits_separate :
+    sepOK { ctxNear with separate := fun a b => (a = 4 ∧ b = 5) || (a = 5 ∧ b = 4) } 4
+      caseAdmit := by decide
+
+/-- Питтинг в ячейке 5 закрыт ремонтом — не мешает. -/
+theorem TEST_pit_closed_by_repair :
+    sepOK (tailCtx ctxNear [{ evRepair with cell := some 5 }] []) 4 caseAdmit := by decide
+
+/-- Питтинг другого борта в ячейке 5 не мешает ячейке 4 этого борта. -/
+theorem TEST_pit_other_tail :
+    sepOK (tailCtx ctxFull [{ evIssueNear with tail := "TEST-TAIL-B" }] []) 4 caseAdmit := by
+  decide
 
 end Canon
 
@@ -1020,3 +1046,7 @@ end Canon
 #print axioms Canon.TEST_part_unknown
 #print axioms Canon.TEST_critical
 #print axioms Canon.TEST_critical_unknown
+#print axioms Canon.TEST_atk_pits_interact
+#print axioms Canon.TEST_pits_separate
+#print axioms Canon.TEST_pit_closed_by_repair
+#print axioms Canon.TEST_pit_other_tail
