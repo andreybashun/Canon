@@ -1,7 +1,18 @@
 import Mathlib
 
 /-!
-# Canon.Core v0.3.9 — единое ядро канона
+# Canon.Core v0.3.10 — единое ядро канона
+
+v0.3.10: атаки на разделимость.
+* Ремонт закрывает только находки не позже своей даты: новая находка в отремонтированной
+  ячейке снова учитывается как соседний питтинг.
+* Любая запись осмотра с ячейкой — находка (сущность на дереве, Д5), с оценкой глубины или
+  без: находка без глубины проверку разделимости не обходит.
+* Повторное поражение по виду прежнего ремонта: всегда флаг CPCP, но не автоматический
+  отказ. После замены — обычная оценка; после ремонта по SRM — оценка с текущей толщиной:
+  допустимая потеря уменьшена на снятый материал (`thickOK`). Предохранитель: класс
+  микросреды установлен осмотром после последнего ремонта ячейки (`classFresh`).
+  T-ESCALATED-NO-ADMIT снята (флаг больше не отказ); T-FLAG-IFF-REPEAT сохранена.
 
 v0.3.9: кандидаты пятого прогона.
 * Узел прочности — цифровое SRM: модель на базе двойника (октантное дерево), выведенная из
@@ -54,7 +65,7 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   решения (`admitRecord`), поэтому повторный допуск на том же графе невозможен
   (T-DERIVED-NO-RENEW).
 
-## Область сертификата двойника (v0.3.9)
+## Область сертификата двойника (v0.3.10)
 
 Сертификат — отложенный дефект конструкции (MEL только на конструкцию): «не более N циклов
 и не позднее D дней — что раньше», N и D — область модели петли. Ниже — что он кроет и что
@@ -77,8 +88,10 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
 * К4. Допуск заканчивается задачей программы ТО, в область которой входит ячейка, не позже
   предела сертификата; задач двойник не создаёт; новая или более короткая задача
   применимость не ломает (T-COVER-INSPECTION, T-NO-NEW-TASKS, T-COVER-MONO).
-* К5. История ячейки известна; повторное поражение — ремонт и флаг в CPCP, допуска нет
-  (T-HIST-UNKNOWN, T-FLAG-IFF-REPEAT, T-ESCALATED-NO-ADMIT).
+* К5. История ячейки известна; повторное поражение — всегда флаг в CPCP (T-HIST-UNKNOWN,
+  T-FLAG-IFF-REPEAT); допуск — только с текущей толщиной (снятый ремонтами по SRM материал
+  вычтен, после замены — заново) и классом микросреды из осмотра после ремонта
+  (T-FULL-THICK, T-FULL-CLASS-STALE).
 * К6. Самопродления нет: повторный допуск на той же стопке невозможен, нужен новый анализ
   разработчика (T-DERIVED-NO-RENEW, T-NO-SELF-RENEW, T-NO-SELF-EXTEND).
 * К7. Иначе — ремонт по SRM: двойник не хуже сегодняшней процедуры (T-DEFAULT-REPAIR).
@@ -109,7 +122,9 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   областям задач программы ТО, к конструктивным признакам и к критическим сечениям; узел
   `Binding.geometry`.
 * Д5. Ввод ИТП: повреждение введено измельчением дерева до покрытия всех питтингов или до
-  доминирующих питтингов; доминирующий питтинг — самый глубокий в своей группе.
+  доминирующих питтингов; доминирующий питтинг — самый глубокий в своей группе. Запись
+  осмотра с ячейкой — всегда находка; чистый осмотр по задаче программы записывается по
+  области задачи, без ячейки.
 * Д6. Прогноз программы ТО борта (остаток до задач) актуален на момент решения.
 
 Граница (сертификат этого не утверждает):
@@ -127,6 +142,8 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   долгом, полного допуска нет (T-FULL-PROCEDURE).
 * Г8. Связанная петля коррозия–усталость (критические сечения) — в 0.4, после переноса
   многомерного сертификата петли; до того такие ячейки исключены (К11).
+* Г9. Порядок находки и ремонта — по дате в днях: находка и ремонт в один день считаются
+  закрытием.
 
 v0.3.5: второй оборот прогона — глубина из issue report, класс микросреды против
 области модели, интервалы осмотров из нормы, контрольные осмотры как опровержение.
@@ -634,6 +651,11 @@ structure Evidence (α : Type) where
   stack : Finset α := ∅
   /-- Метод оценки (узел-модель), которым получена глубина в записи осмотра. -/
   method : Option α := none
+  /-- Запись ремонта: замена детали (материал новый). -/
+  replaced : Bool := false
+  /-- Запись ремонта: суммарно снятый материал в ячейке после этого ремонта (с последней
+  замены; для замены — 0). -/
+  removed : ℚ := 0
 
 /-- Правило установления ресурса модели (данные из нормы, не канон). -/
 structure Rule (α : Type) where
@@ -1075,6 +1097,9 @@ structure DamageCase where
   двойника; программа ТО в него не входит. -/
   maxCycles : ℕ
   maxDays : ℕ
+  /-- Материал, уже снятый в ячейке ремонтами по SRM (текущая толщина); `aCrit` — остаток
+  допустимой потери с его учётом. -/
+  removed : ℚ := 0
 
 /-- Условия допуска с ограничением. -/
 def DamageCase.admitOK (d : DamageCase) : Prop :=
@@ -1246,22 +1271,31 @@ def featureOK (c : Ctx α) (cell : α) (b : Binding α) : Prop :=
 instance (c : Ctx α) (cell : α) (b : Binding α) : Decidable (featureOK c cell b) := by
   unfold featureOK; split <;> infer_instance
 
-/-- Допустимая потеря материала случая — допуск SRM детали ячейки (деталь — по октантному
-дереву). -/
+/-- Остаток допустимой потери случая плюс уже снятый материал — допуск цифрового SRM детали
+ячейки (деталь — по октантному дереву). -/
 def allowOK (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
   match c.partOf cell with
-  | some p => c.allowable p = some d.aCrit
+  | some p => c.allowable p = some (d.aCrit + d.removed)
   | none => False
 
 instance (c : Ctx α) (cell : α) (d : DamageCase) : Decidable (allowOK c cell d) := by
   unfold allowOK; split <;> infer_instance
 
+omit [DecidableEq α] in
+theorem allowOK_of (c : Ctx α) (cell : α) (d : DamageCase) {p : String}
+    (h1 : c.partOf cell = some p) (h2 : c.allowable p = some (d.aCrit + d.removed)) :
+    allowOK c cell d := by
+  unfold allowOK
+  rw [h1]
+  exact h2
+
 /-- Доминирующий питтинг записи `e` не мешает ячейке: это та же ячейка, или повреждение там
-закрыто ремонтом, или питтинги разделимы по правилу цифрового SRM. -/
+закрыто ремонтом не раньше даты находки, или питтинги разделимы по правилу цифрового SRM. -/
 def sepWith (c : Ctx α) (cell : α) (d : DamageCase) (e : Evidence α) : Prop :=
   match e.cell with
   | some c' => c' = cell ∨
-      (∃ r ∈ c.evs, r.kind = EvKind.repair ∧ r.tail = d.tail ∧ r.cell = some c') ∨
+      (∃ r ∈ c.evs, r.kind = EvKind.repair ∧ r.tail = d.tail ∧ r.cell = some c' ∧
+        e.date ≤ r.date) ∨
       c.separate cell c' = true
   | none => True
 
@@ -1269,11 +1303,10 @@ instance (c : Ctx α) (cell : α) (d : DamageCase) (e : Evidence α) :
     Decidable (sepWith c cell d e) := by
   unfold sepWith; split <;> infer_instance
 
-/-- Разделимость: каждый доминирующий питтинг этого борта (запись осмотра с оценкой глубины)
-не мешает ячейке. -/
+/-- Разделимость: каждая находка этого борта (запись осмотра с ячейкой, с оценкой глубины
+или без) не мешает ячейке. -/
 abbrev sepOK (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
-  ∀ e ∈ c.evs, e.kind = EvKind.inspection → e.tail = d.tail → e.depth.isSome = true →
-    sepWith c cell d e
+  ∀ e ∈ c.evs, e.kind = EvKind.inspection → e.tail = d.tail → sepWith c cell d e
 
 /-! ### v0.3.6. Осмотры только из программы ТО (пункт 2)
 
@@ -1358,50 +1391,42 @@ structure Disposition where
   permit : Option Permit
   escalate : Bool
 
-/-- Решение: повторное поражение — ремонт с флагом; иначе — решение по повреждению. -/
+/-- Решение: исход и разрешение — по повреждению; флаг CPCP — при повторном поражении.
+Флаг не отказ: допуск при повторении ограничен условиями `thickOK` и `classFresh`. -/
 def dispose (c : Ctx α) (cell : α) (d : DamageCase) : Disposition :=
-  if repeatC c cell d then ⟨Outcome.repair, none, true⟩ else ⟨d.outcome, d.permit, false⟩
+  ⟨d.outcome, d.permit, decide (repeatC c cell d)⟩
 
-theorem dispose_of_repeat (c : Ctx α) (cell : α) (d : DamageCase) (h : repeatC c cell d) :
-    dispose c cell d = ⟨Outcome.repair, none, true⟩ := by
-  unfold dispose
-  rw [ite_eq_left h]
+theorem dispose_allow (c : Ctx α) (cell : α) (d : DamageCase)
+    (h : d.outcome = Outcome.allow) : (dispose c cell d).outcome = Outcome.allow := h
 
-theorem dispose_of_norepeat (c : Ctx α) (cell : α) (d : DamageCase) (h : ¬ repeatC c cell d) :
-    dispose c cell d = ⟨d.outcome, d.permit, false⟩ := by
-  unfold dispose
-  rw [ite_eq_right h]
-
-theorem dispose_allow (c : Ctx α) (cell : α) (d : DamageCase) (h1 : ¬ repeatC c cell d)
-    (h2 : d.outcome = Outcome.allow) : (dispose c cell d).outcome = Outcome.allow := by
-  rw [dispose_of_norepeat c cell d h1]
-  exact h2
-
-/-- T-REPEAT-FLAG: повторное поражение — ремонт и флаг эскалации. -/
+/-- T-REPEAT-FLAG: повторное поражение — флаг эскалации в CPCP. -/
 theorem T_REPEAT_FLAG (c : Ctx α) (cell : α) (d : DamageCase) (h : repeatC c cell d) :
-    (dispose c cell d).escalate = true ∧ (dispose c cell d).outcome = Outcome.repair := by
-  rw [dispose_of_repeat c cell d h]
-  exact ⟨rfl, rfl⟩
+    (dispose c cell d).escalate = true :=
+  decide_eq_true h
 
 /-- T-FLAG-IFF-REPEAT: флаг поднят тогда и только тогда, когда поражение повторное.
 Повторения без флага нет, флага без повторения нет. -/
 theorem T_FLAG_IFF_REPEAT (c : Ctx α) (cell : α) (d : DamageCase) :
-    (dispose c cell d).escalate = true ↔ repeatC c cell d := by
-  by_cases hr : repeatC c cell d
-  · rw [dispose_of_repeat c cell d hr]
-    exact ⟨fun _ => hr, fun _ => rfl⟩
-  · rw [dispose_of_norepeat c cell d hr]
-    exact ⟨fun h => by simp at h, fun h => absurd h hr⟩
+    (dispose c cell d).escalate = true ↔ repeatC c cell d :=
+  decide_eq_true_iff
 
-/-- T-DISPOSE-ALLOW: допуск в решении — это допуск по повреждению без повторения. -/
+/-- T-DISPOSE-ALLOW: допуск в решении — это допуск по повреждению. -/
 theorem T_DISPOSE_ALLOW (c : Ctx α) (cell : α) (d : DamageCase)
-    (h : (dispose c cell d).outcome = Outcome.allow) :
-    ¬ repeatC c cell d ∧ d.outcome = Outcome.allow := by
-  by_cases hr : repeatC c cell d
-  · rw [dispose_of_repeat c cell d hr] at h
-    exact absurd h (by decide)
-  · rw [dispose_of_norepeat c cell d hr] at h
-    exact ⟨hr, h⟩
+    (h : (dispose c cell d).outcome = Outcome.allow) : d.outcome = Outcome.allow := h
+
+/-- Текущая толщина: снятый материал неотрицателен, остаток допустимой потери положителен, и
+снятый материал не меньше записанного любым ремонтом ячейки, кроме ремонтов до замены. -/
+abbrev thickOK (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
+  0 ≤ d.removed ∧ 0 < d.aCrit ∧
+  ∀ r ∈ c.evs, r.kind = EvKind.repair → r.tail = d.tail → r.cell = some cell →
+    (∃ r' ∈ c.evs, r'.kind = EvKind.repair ∧ r'.tail = d.tail ∧ r'.cell = some cell ∧
+      r'.replaced = true ∧ r.date < r'.date) ∨ r.removed ≤ d.removed
+
+/-- Предохранитель повторного поражения: после каждого ремонта ячейки класс микросреды
+установлен осмотром позже ремонта (среда, не удержавшая защиту, оценена заново). -/
+abbrev classFresh (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
+  ∀ r ∈ c.evs, r.kind = EvKind.repair → r.tail = d.tail → r.cell = some cell →
+    ∃ e ∈ c.evs, e.tail = d.tail ∧ e.cell = some cell ∧ e.envClass ≠ none ∧ r.date < e.date
 
 /-! ### v0.3.6. Продление двойника только через разработчика (пункт 5)
 
@@ -1433,6 +1458,8 @@ structure FullAdmit (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d 
   cover : coverOK c cell d
   renew : renewOK G c cell d
   allow : (dispose c cell d).outcome = Outcome.allow
+  thick : thickOK c cell d
+  fresh : classFresh c cell d
 
 /-- T-FULL-SAFE (К1): полный допуск безопасен — истинный размер повреждения не достигает
 критического (T-ADMIT-SAFE). Гипотезы теоремы — допущения сертификата:
@@ -1442,7 +1469,7 @@ theorem T_FULL_SAFE (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d 
     (hf : FullAdmit G c cell b d) (a : ℕ → ℚ) (h0 : 0 ≤ a 0)
     (hmeas : |a 0 - d.depth.value| ≤ d.depth.tol)
     (hstep : ∀ n, a (n + 1) ≤ d.loop.q * a n + d.loop.g) : ∀ n, a n ≤ d.aCrit :=
-  T_ADMIT_SAFE d (T_DISPOSE_ALLOW c cell d hf.allow).2 a h0 hmeas hstep
+  T_ADMIT_SAFE d (T_DISPOSE_ALLOW c cell d hf.allow) a h0 hmeas hstep
 
 /-- T-FULL-PROCEDURE: пока одобрение процедуры висит долгом, полного допуска нет. -/
 theorem T_FULL_PROCEDURE (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
@@ -1536,7 +1563,7 @@ theorem T_FULL_PART_UNKNOWN (G : Graph α) (c : Ctx α) (cell : α) (b : Binding
 ячейки (например, взят допуск соседней детали) — полного допуска нет. -/
 theorem T_FULL_ALLOW_MISMATCH (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
     (d : DamageCase) {p : String} (h : c.partOf cell = some p)
-    (hne : c.allowable p ≠ some d.aCrit) : ¬ FullAdmit G c cell b d := by
+    (hne : c.allowable p ≠ some (d.aCrit + d.removed)) : ¬ FullAdmit G c cell b d := by
   intro hf
   have h0 := hf.part
   unfold allowOK at h0
@@ -1581,12 +1608,17 @@ theorem T_FULL_COVER (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d
     (h : ¬ coverOK c cell d) : ¬ FullAdmit G c cell b d :=
   fun hf => h hf.cover
 
-/-- T-ESCALATED-NO-ADMIT: эскалированный случай допуска не даёт. -/
-theorem T_ESCALATED_NO_ADMIT (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
-    (d : DamageCase) (h : (dispose c cell d).escalate = true) : ¬ FullAdmit G c cell b d := by
-  intro hf
-  have ho := (T_REPEAT_FLAG c cell d ((T_FLAG_IFF_REPEAT c cell d).mp h)).2
-  exact absurd (hf.allow.symm.trans ho) (by decide)
+/-- T-FULL-THICK: снятый ремонтами материал не учтён или запас исчерпан — полного допуска
+нет. -/
+theorem T_FULL_THICK (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase)
+    (h : ¬ thickOK c cell d) : ¬ FullAdmit G c cell b d :=
+  fun hf => h hf.thick
+
+/-- T-FULL-CLASS-STALE: после ремонта класс микросреды заново не установлен — полного
+допуска нет. -/
+theorem T_FULL_CLASS_STALE (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) (h : ¬ classFresh c cell d) : ¬ FullAdmit G c cell b d :=
+  fun hf => h hf.fresh
 
 /-- T-NO-SELF-RENEW: прежний допуск по ячейке, стопка которого содержит всю нынешнюю стопку
 (новых узлов нет), — нового допуска нет. -/
@@ -1759,8 +1791,6 @@ end Canon
 #print axioms Canon.T_COVER_INSPECTION
 #print axioms Canon.T_COVER_MONO
 #print axioms Canon.T_NO_NEW_TASKS
-#print axioms Canon.dispose_of_repeat
-#print axioms Canon.dispose_of_norepeat
 #print axioms Canon.dispose_allow
 #print axioms Canon.T_REPEAT_FLAG
 #print axioms Canon.T_FLAG_IFF_REPEAT
@@ -1774,6 +1804,7 @@ end Canon
 #print axioms Canon.T_FULL_NOCLASS
 #print axioms Canon.T_FULL_FEATURE_UNKNOWN
 #print axioms Canon.T_FULL_FEATURE_OUT
+#print axioms Canon.allowOK_of
 #print axioms Canon.T_FULL_PART_UNKNOWN
 #print axioms Canon.T_FULL_ALLOW_MISMATCH
 #print axioms Canon.T_FULL_CRITICAL
@@ -1782,7 +1813,8 @@ end Canon
 #print axioms Canon.T_FULL_REFUTED_FLEET
 #print axioms Canon.T_HIST_UNKNOWN
 #print axioms Canon.T_FULL_COVER
-#print axioms Canon.T_ESCALATED_NO_ADMIT
+#print axioms Canon.T_FULL_THICK
+#print axioms Canon.T_FULL_CLASS_STALE
 #print axioms Canon.T_NO_SELF_RENEW
 #print axioms Canon.T_DERIVED_NO_RENEW
 #print axioms Canon.T_RECHECK_ALLOW

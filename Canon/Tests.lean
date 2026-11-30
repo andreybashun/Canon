@@ -13,6 +13,8 @@ v0.3.6: программа ТО, память ячейки, нет самопр�
 v0.3.7: опровержение метода оценки по парку, конструктивный признак, атаки.
 v0.3.8: области задач по октантному дереву, допуск SRM детали, критические сечения.
 v0.3.9: цифровое SRM, разделимость доминирующих питтингов.
+v0.3.10: ремонт закрывает только прежние находки; находка без глубины учитывается;
+повторное поражение по виду ремонта.
 -/
 
 namespace Canon
@@ -459,6 +461,11 @@ def evBaseline : Evidence ℕ :=
 
 def ctxFull : Ctx ℕ := tailCtx ctxBase [evBaseline] []
 
+/-- Помощник тестов: ячейка 4 — деталь PANEL-1 с допуском 1 мм. -/
+theorem allow_panel (c : Ctx ℕ) (d : DamageCase) (h1 : c.partOf 4 = some "PANEL-1")
+    (h2 : c.allowable "PANEL-1" = some 1) (hd : d.aCrit + d.removed = 1) : allowOK c 4 d :=
+  allowOK_of c 4 d h1 (by rw [h2, hd])
+
 theorem TEST_bound_six : Bound six ctxFull 4 bindSix := by decide
 
 theorem TEST_report_ok : reportOK ctxBase 4 bindSix caseAdmit :=
@@ -475,8 +482,10 @@ theorem TEST_cover_ok : coverOK ctxFull 4 caseAdmit := by decide
 theorem TEST_full_admit : FullAdmit six ctxFull 4 bindSix caseAdmit :=
   ⟨(T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩,
     TEST_bound_six, T_TAIL_REPORT ctxBase [evBaseline] [] TEST_report_ok, TEST_class_ok,
-    by decide, by decide, by decide, by decide, by decide, TEST_cover_ok, by decide,
-    dispose_allow ctxFull 4 caseAdmit (by decide) TEST_case_admit⟩
+    by decide, allow_panel _ _ rfl rfl (by norm_num [caseAdmit]), by decide, by decide,
+    by decide, TEST_cover_ok, by decide,
+    dispose_allow ctxFull 4 caseAdmit TEST_case_admit, by decide,
+    by decide⟩
 
 /-- R2: осмотр установил класс 2 (застойная влага), модель петли — только для класса 1. -/
 def evIssueWet : Evidence ℕ := { evIssueCase with envClass := some 2 }
@@ -626,8 +635,10 @@ def ctxLedgerReg : Ctx ℕ := { ctxLedgerUnreg with areg := {5} }
 theorem TEST_ledger_registered : FullAdmit six ctxLedgerReg 4 bindSix caseAdmit :=
   ⟨(T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩,
     by decide, T_TAIL_REPORT ctxBase [evBaseline] [] TEST_report_ok, by decide, by decide,
-    by decide, by decide, by decide, by decide, by decide, by decide,
-    dispose_allow ctxLedgerReg 4 caseAdmit (by decide) TEST_case_admit⟩
+    allow_panel _ _ rfl rfl (by norm_num [caseAdmit]), by decide, by decide, by decide,
+    by decide, by decide,
+    dispose_allow ctxLedgerReg 4 caseAdmit TEST_case_admit, by decide,
+    by decide⟩
 
 /-! Пункт 3: память ячейки. -/
 
@@ -638,20 +649,86 @@ theorem TEST_no_history : ¬ FullAdmit six ctxBase 4 bindSix caseAdmit :=
 /-- Ремонт ячейки 4 борта: коррозия удалена. -/
 def evRepair : Evidence ℕ :=
   { node := 1, kind := .repair, covers := ∅, value := 0, finding := none,
-    tail := "TEST-TAIL", date := 200, source := "RR-TEST-001", cell := some 4 }
+    tail := "TEST-TAIL", date := 200, source := "RR-TEST-001", cell := some 4,
+    replaced := true }
 
 /-- Новая находка в отремонтированной ячейке — повторное поражение. -/
 def ctxRepeat : Ctx ℕ := tailCtx ctxFull [evRepair] []
 
 theorem TEST_repeat_flag : (dispose ctxRepeat 4 caseAdmit).escalate = true :=
-  (T_REPEAT_FLAG ctxRepeat 4 caseAdmit (by decide)).1
+  T_REPEAT_FLAG ctxRepeat 4 caseAdmit (by decide)
 
-theorem TEST_repeat_repair : (dispose ctxRepeat 4 caseAdmit).outcome = Outcome.repair :=
-  (T_REPEAT_FLAG ctxRepeat 4 caseAdmit (by decide)).2
+/-- Прежний ремонт — замена (день 200), класс среды установлен осмотром дня 330: допуск с
+флагом CPCP. -/
+theorem TEST_repeat_replaced_admit : FullAdmit six ctxRepeat 4 bindSix caseAdmit :=
+  ⟨(T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩,
+    by decide, T_TAIL_REPORT ctxFull [evRepair] [] (T_TAIL_REPORT ctxBase [evBaseline] []
+      TEST_report_ok),
+    by decide, by decide, allow_panel _ _ rfl rfl (by norm_num [caseAdmit]), by decide,
+    by decide, by decide, by decide, by decide,
+    dispose_allow ctxRepeat 4 caseAdmit TEST_case_admit, by decide, by decide⟩
 
-/-- Эскалированный случай допуска не даёт, хотя числа повреждения допуск позволяют. -/
-theorem TEST_repeat_no_admit : ¬ FullAdmit six ctxRepeat 4 bindSix caseAdmit :=
-  T_ESCALATED_NO_ADMIT six ctxRepeat 4 bindSix caseAdmit TEST_repeat_flag
+/-- Прежний ремонт по SRM: снято 0,2 мм (день 200). Случай с текущей толщиной: остаток
+допустимой потери 0,8 мм; 0,35 + 0,20 ≤ 0,8. -/
+def evBlend : Evidence ℕ := { evRepair with replaced := false, removed := 1 / 5 }
+
+def ctxBlend : Ctx ℕ := tailCtx ctxFull [evBlend] []
+
+def caseBlend : DamageCase := { caseAdmit with aCrit := 4 / 5, removed := 1 / 5 }
+
+theorem TEST_case_blend : caseBlend.outcome = Outcome.allow :=
+  (T_OUTCOME_ADMIT caseBlend).mpr
+    (by norm_num [DamageCase.admitOK, LoopCert.ok, Meas.worst, caseBlend, caseAdmit, loopDecay])
+
+theorem TEST_blend_thick : thickOK ctxBlend 4 caseBlend := by
+  refine ⟨by norm_num [caseBlend, caseAdmit], by norm_num [caseBlend, caseAdmit], ?_⟩
+  intro r hr hk ht hc
+  simp only [ctxBlend, ctxFull, ctxBase, tailCtx, List.mem_append, List.mem_cons,
+    List.not_mem_nil, or_false] at hr
+  rcases hr with ((hr | hr | hr) | hr) | hr <;> subst hr <;> first
+    | (exact absurd hk (by decide))
+    | (right; norm_num [evBlend, evRepair, caseBlend, caseAdmit])
+
+theorem TEST_blend_allow : allowOK ctxBlend 4 caseBlend :=
+  allow_panel _ _ rfl rfl (by norm_num [caseBlend, caseAdmit])
+
+/-- Атака: снятый материал не учтён (случай с полным допуском 1 мм) — допуска нет. -/
+theorem TEST_atk_removed_ignored : ¬ FullAdmit six ctxBlend 4 bindSix caseAdmit := by
+  apply T_FULL_THICK
+  rintro ⟨-, -, h⟩
+  have := h evBlend (List.mem_append_right _ (List.mem_singleton_self _)) rfl rfl rfl
+  rcases this with ⟨r', hr', hk, -, -, hrep, -⟩ | hle
+  · simp only [ctxBlend, ctxFull, ctxBase, tailCtx, List.mem_append, List.mem_cons,
+      List.not_mem_nil, or_false] at hr'
+    rcases hr' with ((hr' | hr' | hr') | hr') | hr' <;> subst hr' <;>
+      first | exact absurd hk (by decide) | exact absurd hrep (by decide)
+  · norm_num [evBlend, evRepair, caseAdmit] at hle
+
+/-- Запас исчерпан: снято 1 мм при допуске 1 мм — остаток 0, допуска нет. -/
+theorem TEST_atk_blend_exhausted :
+    ¬ FullAdmit six ctxBlend 4 bindSix { caseAdmit with aCrit := 0, removed := 1 } := by
+  apply T_FULL_THICK
+  rintro ⟨-, h, -⟩
+  norm_num at h
+
+/-- Предохранитель: ремонт в день 400 позже последнего осмотра с классом среды (день 330) —
+класс заново не установлен, допуска нет. -/
+theorem TEST_atk_class_stale :
+    ¬ FullAdmit six (tailCtx ctxFull [{ evRepair with date := 400 }] []) 4 bindSix caseAdmit :=
+  T_FULL_CLASS_STALE six _ 4 bindSix caseAdmit (by decide)
+
+/-- После замены прежние выборки по SRM не учитываются: снято 0,2 мм (день 100), затем
+замена (день 200) — текущая толщина полная. -/
+theorem TEST_replacement_resets :
+    thickOK (tailCtx ctxFull [{ evBlend with date := 100 }, evRepair] []) 4 caseAdmit := by
+  refine ⟨by norm_num [caseAdmit], by norm_num [caseAdmit], ?_⟩
+  intro r hr hk ht hc
+  simp only [ctxFull, ctxBase, tailCtx, List.mem_append, List.mem_cons,
+    List.not_mem_nil, or_false] at hr
+  rcases hr with ((hr | hr | hr) | hr) | hr | hr <;> subst hr <;> first
+    | (exact absurd hk (by decide))
+    | (left; exact ⟨evRepair, by simp [tailCtx], rfl, rfl, rfl, rfl, by decide⟩)
+    | (right; norm_num [evRepair, caseAdmit])
 
 /-- Ремонт той же ячейки на другом борту — не повторение на этом борту. -/
 def ctxRepairOther : Ctx ℕ := tailCtx ctxFull [{ evRepair with tail := "TEST-TAIL-2" }] []
@@ -700,9 +777,11 @@ theorem TEST_full_renewed : FullAdmit six ctxRenew 4 bindSix caseAdmit :=
     by decide,
     T_TAIL_REPORT ctxFull [evAdmitPrior] []
       (T_TAIL_REPORT ctxBase [evBaseline] [] TEST_report_ok),
-    by decide, by decide, by decide, by decide, by decide, by decide, by decide,
+    by decide, by decide, allow_panel _ _ rfl rfl (by norm_num [caseAdmit]), by decide,
+    by decide, by decide, by decide,
     TEST_renew_ok,
-    dispose_allow ctxRenew 4 caseAdmit (by decide) TEST_case_admit⟩
+    dispose_allow ctxRenew 4 caseAdmit TEST_case_admit, by decide,
+    by decide⟩
 
 /-- Новая запись лидеров (новый источник): 14 000 циклов без замечаний. -/
 def evLeadNew : Evidence ℕ :=
@@ -787,8 +866,10 @@ theorem TEST_fleet_before :
     by decide,
     ⟨evIssueB, List.mem_append_right _ List.mem_cons_self, rfl, rfl, by decide, rfl, rfl,
       rfl, rfl⟩,
-    by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
-    dispose_allow _ 4 caseB (by decide) TEST_case_admit⟩
+    by decide, by decide, allow_panel _ _ rfl rfl (by norm_num [caseB, caseAdmit]), by decide,
+    by decide, by decide, by decide, by decide,
+    dispose_allow _ 4 caseB TEST_case_admit, by decide,
+    by decide⟩
 
 /-- После опровержения на борту TEST-TAIL — допуска на борту B нет (схлопывание по парку). -/
 theorem TEST_refuted_fleet :
@@ -873,17 +954,20 @@ theorem TEST_atk_renew_by_other_tail :
 /-! ### Тесты v0.3.8: допуск SRM детали и критические сечения (ТЕСТОВЫЕ данные).
 Ячейка 4 — деталь PANEL-1 (допуск 1 мм); у соседней детали PANEL-2 допуск 2 мм. -/
 
-theorem TEST_allow_ok : allowOK ctxFull 4 caseAdmit := by decide
+theorem TEST_allow_ok : allowOK ctxFull 4 caseAdmit :=
+  allow_panel _ _ rfl rfl (by norm_num [caseAdmit])
 
 /-- Атака: ячейку привязали к соседней детали (допуск 2 мм при случае с 1 мм) — допуска нет. -/
 theorem TEST_atk_neighbor_allow :
     ¬ FullAdmit six { ctxFull with partOf := fun _ => some "PANEL-2" } 4 bindSix caseAdmit :=
-  T_FULL_ALLOW_MISMATCH six _ 4 bindSix caseAdmit (p := "PANEL-2") rfl (by decide)
+  T_FULL_ALLOW_MISMATCH six _ 4 bindSix caseAdmit (p := "PANEL-2") rfl
+    (by change some (2 : ℚ) ≠ some (1 + 0); norm_num)
 
 /-- Атака: в случае взят допуск соседней детали (2 мм) для ячейки детали PANEL-1. -/
 theorem TEST_atk_wrong_allow :
     ¬ FullAdmit six ctxFull 4 bindSix { caseAdmit with aCrit := 2 } :=
-  T_FULL_ALLOW_MISMATCH six ctxFull 4 bindSix _ (p := "PANEL-1") rfl (by decide)
+  T_FULL_ALLOW_MISMATCH six ctxFull 4 bindSix _ (p := "PANEL-1") rfl
+    (by change some (1 : ℚ) ≠ some (2 + 0); norm_num)
 
 /-- Деталь ячейки неизвестна — допуска нет. -/
 theorem TEST_part_unknown :
@@ -916,9 +1000,23 @@ theorem TEST_pits_separate :
     sepOK { ctxNear with separate := fun a b => (a = 4 ∧ b = 5) || (a = 5 ∧ b = 4) } 4
       caseAdmit := by decide
 
-/-- Питтинг в ячейке 5 закрыт ремонтом — не мешает. -/
+/-- Питтинг в ячейке 5 (находка в день 330) закрыт ремонтом в день 340 — не мешает. -/
 theorem TEST_pit_closed_by_repair :
-    sepOK (tailCtx ctxNear [{ evRepair with cell := some 5 }] []) 4 caseAdmit := by decide
+    sepOK (tailCtx ctxNear [{ evRepair with cell := some 5, date := 340 }] []) 4 caseAdmit := by
+  decide
+
+/-- Атака: ремонт ячейки 5 в день 200, новая находка там же в день 330 — старый ремонт её не
+закрывает, питтинги взаимодействуют, допуска нет. -/
+theorem TEST_atk_old_repair_closes :
+    ¬ FullAdmit six (tailCtx ctxNear [{ evRepair with cell := some 5 }] []) 4 bindSix
+      caseAdmit :=
+  T_FULL_SEP six _ 4 bindSix caseAdmit (by decide)
+
+/-- Атака: находка в ячейке 5 введена без оценки глубины — всё равно учитывается. -/
+theorem TEST_atk_pit_no_depth :
+    ¬ FullAdmit six (tailCtx ctxFull [{ evIssueNear with depth := none }] []) 4 bindSix
+      caseAdmit :=
+  T_FULL_SEP six _ 4 bindSix caseAdmit (by decide)
 
 /-- Питтинг другого борта в ячейке 5 не мешает ячейке 4 этого борта. -/
 theorem TEST_pit_other_tail :
@@ -1007,8 +1105,6 @@ end Canon
 #print axioms Canon.TEST_no_new_tasks
 #print axioms Canon.TEST_no_history
 #print axioms Canon.TEST_repeat_flag
-#print axioms Canon.TEST_repeat_repair
-#print axioms Canon.TEST_repeat_no_admit
 #print axioms Canon.TEST_repair_other_tail
 #print axioms Canon.TEST_atk_history_cover
 #print axioms Canon.TEST_no_self_renew
@@ -1040,6 +1136,7 @@ end Canon
 #print axioms Canon.TEST_atk_renew_by_other_tail
 #print axioms Canon.TEST_atk_refute_after_flight
 #print axioms Canon.TEST_atk_report_no_method
+#print axioms Canon.allow_panel
 #print axioms Canon.TEST_allow_ok
 #print axioms Canon.TEST_atk_neighbor_allow
 #print axioms Canon.TEST_atk_wrong_allow
@@ -1050,3 +1147,13 @@ end Canon
 #print axioms Canon.TEST_pits_separate
 #print axioms Canon.TEST_pit_closed_by_repair
 #print axioms Canon.TEST_pit_other_tail
+#print axioms Canon.TEST_atk_old_repair_closes
+#print axioms Canon.TEST_atk_pit_no_depth
+#print axioms Canon.TEST_repeat_replaced_admit
+#print axioms Canon.TEST_case_blend
+#print axioms Canon.TEST_blend_thick
+#print axioms Canon.TEST_blend_allow
+#print axioms Canon.TEST_atk_removed_ignored
+#print axioms Canon.TEST_atk_blend_exhausted
+#print axioms Canon.TEST_atk_class_stale
+#print axioms Canon.TEST_replacement_resets
