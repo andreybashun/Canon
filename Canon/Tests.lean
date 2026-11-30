@@ -10,6 +10,8 @@ v0.3.3: тесты решения по повреждению и экземпл�
 v0.3.4: два исхода, источник свидетельства, роли, привязка чисел к узлам, одобрение процедуры.
 v0.3.5: глубина из issue report, класс микросреды, контрольные осмотры.
 v0.3.6: программа ТО, память ячейки, нет самопродления.
+v0.3.7: опровержение метода оценки по парку, конструктивный признак, атаки.
+v0.3.8: области задач по октантному дереву, допуск SRM детали, критические сечения.
 -/
 
 namespace Canon
@@ -420,25 +422,34 @@ theorem TEST_case_deep_repair : caseDeep.outcome = Outcome.repair :=
 /-- Привязка чисел: метод оценки и петля — модель 3, прочность — модель 2,
 процедура двойника — норма 5. -/
 def bindSix : Binding ℕ :=
-  { sizing := 3, strength := 2, loop := 3, procedure := 5, schedule := 5, ledger := 5 }
+  { sizing := 3, strength := 2, loop := 3, procedure := 5, schedule := 5, ledger := 5,
+    geometry := 5 }
 
 /-- Issue report по ячейке 4: глубина 0,30 ± 0,05 мм, класс микросреды 1. -/
 def evIssueCase : Evidence ℕ :=
   { node := 1, kind := .inspection, covers := {3}, value := 9000, finding := none,
     tail := "TEST-TAIL", date := 330, usage := 9000, source := "IR-TEST-001",
-    cell := some 4, depth := some caseAdmit.depth, envClass := some 1 }
+    cell := some 4, depth := some caseAdmit.depth, envClass := some 1, method := some 3 }
 
-/-- Программа ТО борта (ТЕСТОВАЯ): две задачи зоны ячейки и задача другой зоны.
-Обе задачи зоны — в пределах сертификата 2000 циклов / 365 дней. -/
-def progTest : List MaintTask :=
-  [{ id := "T-ZONE-A", zone := "Z-TEST", dueCycles := 800, dueDays := 150 },
-   { id := "T-ZONE-B", zone := "Z-TEST", dueCycles := 1200, dueDays := 120 },
-   { id := "T-OTHER", zone := "Z-OTHER", dueCycles := 100, dueDays := 10 }]
+/-- Программа ТО борта (ТЕСТОВАЯ): области — ячейки октантного дерева. Две задачи, в область
+которых входит ячейка 4 (одна — зонная по объёму, другая — по конструкции; канону это не
+важно), и задача по другой ячейке. Обе задачи ячейки 4 — в пределах сертификата
+2000 циклов / 365 дней. -/
+def progTest : List (MaintTask ℕ) :=
+  [{ id := "T-VOL-A", area := {4, 5}, dueCycles := 800, dueDays := 150 },
+   { id := "T-STR-B", area := {4}, dueCycles := 1200, dueDays := 120 },
+   { id := "T-OTHER", area := {2}, dueCycles := 100, dueDays := 10 }]
 
 /-- Контекст борта без записи исходного состояния ячейки. -/
 def ctxBase : Ctx ℕ :=
   { ctxGood with evs := [evStand, evLead12, evIssueCase],
-                 zoneOf := fun n => if n = 4 then "Z-TEST" else "", program := progTest }
+                 program := progTest,
+                 partOf := fun n => if n = 4 then some "PANEL-1" else none,
+                 allowable := fun p => if p = "PANEL-1" then some 1 else
+                   if p = "PANEL-2" then some 2 else none,
+                 critical := fun n => if n = 4 then some false else none,
+                 featuresOf := fun n => if n = 4 then some {0} else none,
+                 modelFeatures := fun n => if n = 2 ∨ n = 3 then {0} else ∅ }
 
 /-- Исходное состояние ячейки 4 борта: с этой записи история ячейки известна. -/
 def evBaseline : Evidence ℕ :=
@@ -449,10 +460,10 @@ def ctxFull : Ctx ℕ := tailCtx ctxBase [evBaseline] []
 
 theorem TEST_bound_six : Bound six ctxFull 4 bindSix := by decide
 
-theorem TEST_report_ok : reportOK ctxBase 4 caseAdmit :=
+theorem TEST_report_ok : reportOK ctxBase 4 bindSix caseAdmit :=
   ⟨evIssueCase,
     List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_singleton_self _)),
-    rfl, rfl, by decide, rfl, rfl, rfl⟩
+    rfl, rfl, by decide, rfl, rfl, rfl, rfl⟩
 
 theorem TEST_class_ok : classOK ctxFull 4 bindSix caseAdmit := by decide
 
@@ -463,7 +474,7 @@ theorem TEST_cover_ok : coverOK ctxFull 4 caseAdmit := by decide
 theorem TEST_full_admit : FullAdmit six ctxFull 4 bindSix caseAdmit :=
   ⟨(T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩,
     TEST_bound_six, T_TAIL_REPORT ctxBase [evBaseline] [] TEST_report_ok, TEST_class_ok,
-    by decide, TEST_cover_ok, by decide,
+    by decide, by decide, by decide, by decide, TEST_cover_ok, by decide,
     dispose_allow ctxFull 4 caseAdmit (by decide) TEST_case_admit⟩
 
 /-- R2: осмотр установил класс 2 (застойная влага), модель петли — только для класса 1. -/
@@ -563,29 +574,33 @@ theorem TEST_tail_cover :
 
 Пункт 2: осмотры только из программы ТО. -/
 
-/-- Атака «лапша»: область петли 700 циклов, а осмотры зоны — на 800 и 1200 циклах: к пределу
+/-- Атака «лапша»: область петли 700 циклов, а задачи по ячейке — на 800 и 1200 циклах: к пределу
 сертификата осмотра не будет, понадобилась бы новая задача. Полного допуска нет. -/
 theorem TEST_atk_past_cert :
     ¬ FullAdmit six ctxFull 4 bindSix { caseAdmit with maxCycles := 700 } :=
   T_FULL_COVER six ctxFull 4 bindSix _ (by decide)
 
-/-- После решения в программе появилась задача зоны с более коротким сроком:
+/-- После решения в программе появилась задача по ячейке с более коротким сроком:
 сертификат тот же, применимость сохраняется. -/
-def progShorter : List MaintTask :=
-  progTest ++ [{ id := "T-ZONE-NEW", zone := "Z-TEST", dueCycles := 300, dueDays := 40 }]
+def progShorter : List (MaintTask ℕ) :=
+  progTest ++ [{ id := "T-NEW", area := {4}, dueCycles := 300, dueDays := 40 }]
 
 theorem TEST_new_short_task : coverOK { ctxFull with program := progShorter } 4 caseAdmit :=
   T_COVER_MONO ctxFull 4 caseAdmit progShorter TEST_cover_ok (by decide)
 
-/-- Задачи зоны сняты с программы — сертификат не покрыт, допуска нет. -/
+/-- Задачи по ячейке сняты с программы — сертификат не покрыт, допуска нет. -/
 theorem TEST_zone_task_removed :
-    ¬ FullAdmit six { ctxFull with program := progTest.filter (·.zone ≠ "Z-TEST") } 4
+    ¬ FullAdmit six { ctxFull with program := progTest.filter (fun t => 4 ∉ t.area) } 4
       bindSix caseAdmit :=
   T_FULL_COVER six _ 4 bindSix caseAdmit (by decide)
 
-/-- Ячейка без зоны программы — полного допуска нет. -/
-theorem TEST_atk_no_zone :
-    ¬ FullAdmit six { ctxFull with zoneOf := fun _ => "" } 4 bindSix caseAdmit :=
+/-- Программа, в которой ни одна задача не покрывает ячейку 4. -/
+def progNoCell : List (MaintTask ℕ) :=
+  [{ id := "T-X", area := {5}, dueCycles := 100, dueDays := 10 }]
+
+/-- Ячейка не входит ни в одну область задач программы — полного допуска нет. -/
+theorem TEST_atk_no_area :
+    ¬ FullAdmit six { ctxFull with program := progNoCell } 4 bindSix caseAdmit :=
   T_FULL_COVER six _ 4 bindSix caseAdmit (by decide)
 
 /-- «Нет лапши», непустота: при налёте 10 циклов в день предел сертификата (2000 циклов)
@@ -610,7 +625,8 @@ def ctxLedgerReg : Ctx ℕ := { ctxLedgerUnreg with areg := {5} }
 theorem TEST_ledger_registered : FullAdmit six ctxLedgerReg 4 bindSix caseAdmit :=
   ⟨(T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩,
     by decide, T_TAIL_REPORT ctxBase [evBaseline] [] TEST_report_ok, by decide, by decide,
-    by decide, by decide, dispose_allow ctxLedgerReg 4 caseAdmit (by decide) TEST_case_admit⟩
+    by decide, by decide, by decide, by decide, by decide,
+    dispose_allow ctxLedgerReg 4 caseAdmit (by decide) TEST_case_admit⟩
 
 /-! Пункт 3: память ячейки. -/
 
@@ -683,7 +699,8 @@ theorem TEST_full_renewed : FullAdmit six ctxRenew 4 bindSix caseAdmit :=
     by decide,
     T_TAIL_REPORT ctxFull [evAdmitPrior] []
       (T_TAIL_REPORT ctxBase [evBaseline] [] TEST_report_ok),
-    by decide, by decide, by decide, TEST_renew_ok,
+    by decide, by decide, by decide, by decide, by decide, by decide,
+    TEST_renew_ok,
     dispose_allow ctxRenew 4 caseAdmit (by decide) TEST_case_admit⟩
 
 /-- Новая запись лидеров (новый источник): 14 000 циклов без замечаний. -/
@@ -725,6 +742,162 @@ def ctxLeadDup : Ctx ℕ := { ctxGood with evs := [evStand, evLead12, evLead14] 
 
 theorem TEST_atk_dup_source : ¬ ExtOK six ctxGood lifeGood six ctxLeadDup lifeLead 4 :=
   T_NO_SELF_EXTEND six ctxGood ctxLeadDup 4 lifeGood lifeLead (by decide) (by decide)
+
+/-! ### Тесты v0.3.7 (числа и записи ТЕСТОВЫЕ, не норма)
+
+Пункт 4 (Т2): опровержение метода оценки замером после зачистки. Оценка двойника по ячейке 4
+борта TEST-TAIL — 0,30 ± 0,05 мм (худший край 0,35), метод — узел 3. -/
+
+/-- Замер после зачистки: 0,50 ± 0,02 мм — нижний край 0,48 выше худшей оценки 0,35. -/
+def evCleanedBad : Evidence ℕ :=
+  { node := 1, kind := .cleaned, covers := ∅, value := 0, finding := none,
+    tail := "TEST-TAIL", date := 331, usage := 9000, source := "CL-TEST-001", cell := some 4,
+    depth := some { value := 1 / 2, tol := 1 / 50 } }
+
+/-- Опровержение записано в цепочку типа (эскалация разработчику и регулятору). -/
+def ctxRefuted : Ctx ℕ := tailCtx ctxFull [evCleanedBad] []
+
+theorem TEST_refuted : refutedC ctxRefuted 3 :=
+  ⟨evCleanedBad, List.mem_append_right _ (List.mem_singleton_self _),
+    evIssueCase,
+    List.mem_append_left _ (List.mem_append_left _
+      (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_singleton_self _)))),
+    rfl, by decide, rfl, rfl, rfl, rfl, rfl,
+    by change caseAdmit.depth.worst < (1 / 2 : ℚ) - 1 / 50
+       norm_num [caseAdmit, Meas.worst]⟩
+
+/-- На борту, где сделан замер, допуска нет, хотя всё остальное допуск позволяет. -/
+theorem TEST_refuted_no_admit : ¬ FullAdmit six ctxRefuted 4 bindSix caseAdmit :=
+  T_FULL_REFUTED six ctxRefuted 4 bindSix caseAdmit TEST_refuted
+
+/-- Другой борт парка (TEST-TAIL-B): собственный issue report и исходное состояние ячейки. -/
+def caseB : DamageCase := { caseAdmit with tail := "TEST-TAIL-B", report := "IR-B-001" }
+
+def evIssueB : Evidence ℕ :=
+  { evIssueCase with tail := "TEST-TAIL-B", source := "IR-B-001" }
+
+def evBaselineB : Evidence ℕ :=
+  { evBaseline with tail := "TEST-TAIL-B", source := "BL-B-001" }
+
+/-- До опровержения борт B допуск получает. -/
+theorem TEST_fleet_before :
+    FullAdmit six (tailCtx ctxFull [evIssueB, evBaselineB] []) 4 bindSix caseB :=
+  ⟨(T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩,
+    by decide,
+    ⟨evIssueB, List.mem_append_right _ List.mem_cons_self, rfl, rfl, by decide, rfl, rfl,
+      rfl, rfl⟩,
+    by decide, by decide, by decide, by decide, by decide, by decide, by decide,
+    dispose_allow _ 4 caseB (by decide) TEST_case_admit⟩
+
+/-- После опровержения на борту TEST-TAIL — допуска на борту B нет (схлопывание по парку). -/
+theorem TEST_refuted_fleet :
+    ¬ FullAdmit six (tailCtx ctxRefuted [evIssueB, evBaselineB] []) 4 bindSix caseB :=
+  T_FULL_REFUTED_FLEET six ctxRefuted bindSix TEST_refuted _ _ 4 caseB
+
+/-- Честный замер честного метода не опровергает: истинная глубина 0,30 мм. -/
+theorem TEST_honest_measure :
+    ¬ refutes (some caseAdmit.depth) (some { value := 3 / 10, tol := 1 / 50 }) :=
+  T_REFUTE_NO_FALSE_ALARM _ _ (3 / 10) (by norm_num [caseAdmit]) (by norm_num)
+
+/-- Атака: замер другой ячейки метод не опровергает. -/
+theorem TEST_atk_refute_other_cell :
+    ¬ refutedC (tailCtx ctxFull [{ evCleanedBad with cell := some 2 }] []) 3 := by decide
+
+/-- Атака: замер другого борта по оценке этого борта метод не опровергает. -/
+theorem TEST_atk_refute_other_tail :
+    ¬ refutedC (tailCtx ctxFull [{ evCleanedBad with tail := "TEST-TAIL-B" }] []) 3 := by decide
+
+/-- Замер после полёта (наработка 9800 против 9000): рост повреждения возможен — метод по
+парку не опровергнут (решение случая пересматривается контрольным осмотром). -/
+theorem TEST_atk_refute_after_flight :
+    ¬ refutedC (tailCtx ctxFull [{ evCleanedBad with usage := 9800 }] []) 3 := by decide
+
+/-- Атака: issue report без указания метода — оценка неопровержима, допуска нет. -/
+theorem TEST_atk_report_no_method :
+    ¬ FullAdmit six { ctxBase with evs := [evStand, evLead12, { evIssueCase with method := none },
+      evBaseline] } 4 bindSix caseAdmit :=
+  T_FULL_REPORT six _ 4 bindSix caseAdmit (by decide)
+
+/-- Атака: замер без источника не опровергает (и не засчитывается). -/
+theorem TEST_atk_refute_nosource :
+    ¬ refutedC (tailCtx ctxFull [{ evCleanedBad with source := "" }] []) 3 := by decide
+
+/-! Пункт 6: конструктивный признак ячейки (0 — гладкая обшивка, 7 — отверстие под крепёж). -/
+
+theorem TEST_feature_ok : featureOK ctxFull 4 bindSix := by decide
+
+/-- Признаки ячейки неизвестны — допуска нет. -/
+theorem TEST_feature_unknown :
+    ¬ FullAdmit six { ctxFull with featuresOf := fun _ => none } 4 bindSix caseAdmit :=
+  T_FULL_FEATURE_UNKNOWN six _ 4 bindSix caseAdmit rfl
+
+/-- В ячейке отверстие; модели — только для гладкой обшивки. -/
+def ctxHole : Ctx ℕ := { ctxFull with featuresOf := fun _ => some {0, 7} }
+
+theorem TEST_feature_hole : ¬ FullAdmit six ctxHole 4 bindSix caseAdmit :=
+  T_FULL_FEATURE_OUT six ctxHole 4 bindSix caseAdmit (S := {0, 7}) (k := 7) rfl (by decide)
+    (Or.inl (by decide))
+
+/-- Модель петли покрывает отверстие, модель прочности — нет: допуска нет. -/
+def ctxHoleLoop : Ctx ℕ :=
+  { ctxHole with modelFeatures := fun n => if n = 3 then {0, 7} else if n = 2 then {0} else ∅ }
+
+theorem TEST_feature_strength_gap : ¬ FullAdmit six ctxHoleLoop 4 bindSix caseAdmit :=
+  T_FULL_FEATURE_OUT six ctxHoleLoop 4 bindSix caseAdmit (S := {0, 7}) (k := 7) rfl (by decide)
+    (Or.inr (by decide))
+
+/-! Атаки на 0.3.6. -/
+
+/-- Исходное состояние без источника — история неизвестна. -/
+theorem TEST_atk_baseline_nosource :
+    ¬ FullAdmit six (tailCtx ctxBase [{ evBaseline with source := "" }] []) 4 bindSix
+      caseAdmit :=
+  T_HIST_UNKNOWN six _ 4 bindSix caseAdmit (by decide)
+
+/-- Исходное состояние другого борта — история этого борта неизвестна. -/
+theorem TEST_atk_baseline_other_tail :
+    ¬ FullAdmit six (tailCtx ctxBase [evBaselineB] []) 4 bindSix caseAdmit :=
+  T_HIST_UNKNOWN six _ 4 bindSix caseAdmit (by decide)
+
+/-- Ремонт другой ячейки того же борта — не повторение по ячейке 4. -/
+theorem TEST_atk_repair_other_cell :
+    ¬ repeatC (tailCtx ctxFull [{ evRepair with cell := some 2 }] []) 4 caseAdmit := by decide
+
+/-- Допуск другого борта не перекрывает прежний допуск этого борта: продления нет. -/
+theorem TEST_atk_renew_by_other_tail :
+    ¬ FullAdmit six (tailCtx (tailCtx ctxFull [evAdmitSelf] [])
+      [{ evAdmitSelf with tail := "TEST-TAIL-B", stack := ∅ }] []) 4 bindSix caseAdmit :=
+  T_NO_SELF_RENEW six _ 4 bindSix caseAdmit (by decide)
+
+/-! ### Тесты v0.3.8: допуск SRM детали и критические сечения (ТЕСТОВЫЕ данные).
+Ячейка 4 — деталь PANEL-1 (допуск 1 мм); у соседней детали PANEL-2 допуск 2 мм. -/
+
+theorem TEST_allow_ok : allowOK ctxFull 4 caseAdmit := by decide
+
+/-- Атака: ячейку привязали к соседней детали (допуск 2 мм при случае с 1 мм) — допуска нет. -/
+theorem TEST_atk_neighbor_allow :
+    ¬ FullAdmit six { ctxFull with partOf := fun _ => some "PANEL-2" } 4 bindSix caseAdmit :=
+  T_FULL_ALLOW_MISMATCH six _ 4 bindSix caseAdmit (p := "PANEL-2") rfl (by decide)
+
+/-- Атака: в случае взят допуск соседней детали (2 мм) для ячейки детали PANEL-1. -/
+theorem TEST_atk_wrong_allow :
+    ¬ FullAdmit six ctxFull 4 bindSix { caseAdmit with aCrit := 2 } :=
+  T_FULL_ALLOW_MISMATCH six ctxFull 4 bindSix _ (p := "PANEL-1") rfl (by decide)
+
+/-- Деталь ячейки неизвестна — допуска нет. -/
+theorem TEST_part_unknown :
+    ¬ FullAdmit six { ctxFull with partOf := fun _ => none } 4 bindSix caseAdmit :=
+  T_FULL_PART_UNKNOWN six _ 4 bindSix caseAdmit rfl
+
+/-- Ячейка в критическом сечении с ограниченным ресурсом — допуска нет. -/
+theorem TEST_critical :
+    ¬ FullAdmit six { ctxFull with critical := fun _ => some true } 4 bindSix caseAdmit :=
+  T_FULL_CRITICAL six _ 4 bindSix caseAdmit (by decide)
+
+/-- Неизвестно, критическое ли сечение, — допуска нет. -/
+theorem TEST_critical_unknown :
+    ¬ FullAdmit six { ctxFull with critical := fun _ => none } 4 bindSix caseAdmit :=
+  T_FULL_CRITICAL six _ 4 bindSix caseAdmit (by decide)
 
 end Canon
 
@@ -804,7 +977,7 @@ end Canon
 #print axioms Canon.TEST_atk_past_cert
 #print axioms Canon.TEST_new_short_task
 #print axioms Canon.TEST_zone_task_removed
-#print axioms Canon.TEST_atk_no_zone
+#print axioms Canon.TEST_atk_no_area
 #print axioms Canon.TEST_no_new_tasks
 #print axioms Canon.TEST_no_history
 #print axioms Canon.TEST_repeat_flag
@@ -823,3 +996,27 @@ end Canon
 #print axioms Canon.TEST_atk_forged_ground
 #print axioms Canon.TEST_ledger_unregistered
 #print axioms Canon.TEST_ledger_registered
+#print axioms Canon.TEST_refuted
+#print axioms Canon.TEST_refuted_no_admit
+#print axioms Canon.TEST_fleet_before
+#print axioms Canon.TEST_refuted_fleet
+#print axioms Canon.TEST_honest_measure
+#print axioms Canon.TEST_atk_refute_other_cell
+#print axioms Canon.TEST_atk_refute_other_tail
+#print axioms Canon.TEST_atk_refute_nosource
+#print axioms Canon.TEST_feature_ok
+#print axioms Canon.TEST_feature_unknown
+#print axioms Canon.TEST_feature_hole
+#print axioms Canon.TEST_feature_strength_gap
+#print axioms Canon.TEST_atk_baseline_nosource
+#print axioms Canon.TEST_atk_baseline_other_tail
+#print axioms Canon.TEST_atk_repair_other_cell
+#print axioms Canon.TEST_atk_renew_by_other_tail
+#print axioms Canon.TEST_atk_refute_after_flight
+#print axioms Canon.TEST_atk_report_no_method
+#print axioms Canon.TEST_allow_ok
+#print axioms Canon.TEST_atk_neighbor_allow
+#print axioms Canon.TEST_atk_wrong_allow
+#print axioms Canon.TEST_part_unknown
+#print axioms Canon.TEST_critical
+#print axioms Canon.TEST_critical_unknown
