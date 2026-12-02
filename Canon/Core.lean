@@ -1,7 +1,30 @@
 import Mathlib
 
 /-!
-# Canon.Core v0.3.10 — единое ядро канона
+# Canon.Core v0.3.11 — единое ядро канона
+
+v0.3.11: итоги пятого прогона.
+* Случай 12: замер или оценка с источником после полёта, в пределах сертификата допуска,
+  достоверно выше коридора решения (худшая оценка глубины плюс потолок роста петли), —
+  ошибка модели или метода. Опровергаются оба узла решения — метод оценки и модель петли
+  (блокировка ветки ЦД; решение переходит к ИТП, контекст И). Честный рост по петле ложной
+  тревоги не даёт (T-FLIGHT-NO-FALSE-ALARM). Запись допуска несёт узлы метода и петли, класс
+  микросреды, коридор решения и предел сертификата (`admitRecord`). Опровержение без полёта —
+  как в v0.3.7, против оценки.
+* Участок блокировки: опровержение действует не на весь метод, а на участок области модели —
+  метод на «материал × конструктивные признаки» зоны, петля на «материал × класс микросреды»
+  (`sliceM`, `sliceL`), на всём парке (T-REFUTED-TAIL). Зона другого материала допуск
+  сохраняет (T-SLICE-NARROW). Участок неизвестен (материал зоны ошибки) — блокируется весь
+  метод и вся петля (T-SLICE-UNKNOWN). Опровержение — условие полного допуска
+  (`unrefuted`), а не разрыв узла: разрыв узла не знает участка; причин разрыва девять.
+* Материал зоны — из октантного дерева; неизвестен — допуска нет (T-FULL-MATERIAL-UNKNOWN).
+  Вид коррозии указывается в issue report и должен входить в область метода и петли; иначе
+  — механизм без канона, допуска нет (T-FULL-TYPE).
+* Случай 16: двойник — градусник. Сертификат — граница «не более N циклов и не позднее
+  D дней»; как уложить её в программу ТО, решают эксплуатант и ИТП. Условие покрытия задачей
+  программы (`coverOK`), программа ТО в контексте и узел программы в привязке удалены
+  (T-COVER-INSPECTION, T-COVER-MONO, T-NO-NEW-TASKS, T-FULL-COVER сняты).
+* Случаи 1, 7, 9: пересмотр модели без опровержения выданные допуски не отзывает (Г10).
 
 v0.3.10: атаки на разделимость.
 * Ремонт закрывает только находки не позже своей даты: новая находка в отремонтированной
@@ -65,7 +88,7 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   решения (`admitRecord`), поэтому повторный допуск на том же графе невозможен
   (T-DERIVED-NO-RENEW).
 
-## Область сертификата двойника (v0.3.10)
+## Область сертификата двойника (v0.3.11)
 
 Сертификат — отложенный дефект конструкции (MEL только на конструкцию): «не более N циклов
 и не позднее D дней — что раньше», N и D — область модели петли. Ниже — что он кроет и что
@@ -85,9 +108,9 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   метод оценки покрыт свидетельствами, процедура одобрена, роли указаны (`Bound`, `Verdict`).
 * К3. Глубина — из issue report этого борта по этой ячейке; класс микросреды установлен
   осмотром и входит в область модели (`reportOK`, `classOK`).
-* К4. Допуск заканчивается задачей программы ТО, в область которой входит ячейка, не позже
-  предела сертификата; задач двойник не создаёт; новая или более короткая задача
-  применимость не ломает (T-COVER-INSPECTION, T-NO-NEW-TASKS, T-COVER-MONO).
+* К4. Сертификат — граница, не план: «не более N циклов и не позднее D дней — что раньше»
+  (`permit`). Задач двойник не создаёт и программу ТО не проверяет: как уложить срок в
+  программу, решают эксплуатант и ИТП (двойник — градусник).
 * К5. История ячейки известна; повторное поражение — всегда флаг в CPCP (T-HIST-UNKNOWN,
   T-FLAG-IFF-REPEAT); допуск — только с текущей толщиной (снятый ремонтами по SRM материал
   вычтен, после замены — заново) и классом микросреды из осмотра после ремонта
@@ -95,10 +118,17 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
 * К6. Самопродления нет: повторный допуск на той же стопке невозможен, нужен новый анализ
   разработчика (T-DERIVED-NO-RENEW, T-NO-SELF-RENEW, T-NO-SELF-EXTEND).
 * К7. Иначе — ремонт по SRM: двойник не хуже сегодняшней процедуры (T-DEFAULT-REPAIR).
-* К8. Метод оценки, опровергнутый замером после зачистки, допуска не даёт ни на одном борту
-  парка (T-FULL-REFUTED-FLEET); честный метод честным замером не опровергается.
-  Опровержение действует сразу, без подписи: ложное схлопывание безопасно, задержка — нет.
-  Восстановление — только новым узлом метода (новый анализ разработчика).
+* К8. Метод оценки, опровергнутый замером после зачистки без полёта (против оценки), допуска
+  не даёт на своём участке ни на одном борту парка (T-FULL-REFUTED-FLEET). Замер или оценка
+  после полёта в пределах сертификата, достоверно выше коридора решения, опровергает и
+  метод, и модель петли решения на их участках по парку (T-FLIGHT-REFUTE-METHOD,
+  T-FLIGHT-REFUTE-LOOP, T-FULL-REFUTED-LOOP-FLEET): ветка ЦД блокируется, решение — у ИТП
+  (контекст И). Участок — материал × признаки (метод), материал × класс среды (петля);
+  неизвестный участок — блокировка всего метода (T-SLICE-UNKNOWN, T-SLICE-NARROW). Честный
+  метод честным замером не опровергается, честный рост по петле — тоже
+  (T-REFUTE-NO-FALSE-ALARM, T-FLIGHT-NO-FALSE-ALARM). Опровержение действует сразу, без
+  подписи: ложное схлопывание безопасно, задержка — нет. Восстановление — только новым узлом
+  (новый анализ разработчика).
 * К9. Конструктивные признаки ячейки входят в область модели петли и модели прочности
   (`featureOK`); неизвестный признак — допуска нет.
 * К10. Допустимая потеря материала — выход цифрового SRM именно для детали ячейки
@@ -107,6 +137,8 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   (T-FULL-CRITICAL); признак ячейки неизвестен — тоже нет допуска.
 * К12. Доминирующий питтинг ячейки разделим со всеми незакрытыми доминирующими питтингами
   борта по правилу цифрового SRM (`sepOK`, T-FULL-SEP).
+* К13. Материал зоны известен (октантное дерево); вид коррозии из issue report входит в
+  область метода и петли (T-FULL-MATERIAL-UNKNOWN, T-FULL-TYPE).
 
 Допущения (сертификат на них опирается; в графе — узлы стопки, в T-FULL-SAFE — гипотезы):
 * Д1. Реальное развитие повреждения подчинено модели петли — гипотеза `hstep`;
@@ -119,22 +151,24 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   сущность: записи не удаляются, после ремонта добавляется запись ремонта. Опровержение
   метода попадает в цепочку типа (общую для парка).
 * Д4. Октантное дерево (индекс из мастер-модели) верно задаёт привязку ячейки к детали, к
-  областям задач программы ТО, к конструктивным признакам и к критическим сечениям; узел
-  `Binding.geometry`.
+  материалу, к конструктивным признакам и к критическим сечениям; узел `Binding.geometry`.
 * Д5. Ввод ИТП: повреждение введено измельчением дерева до покрытия всех питтингов или до
   доминирующих питтингов; доминирующий питтинг — самый глубокий в своей группе. Запись
-  осмотра с ячейкой — всегда находка; чистый осмотр по задаче программы записывается по
-  области задачи, без ячейки.
-* Д6. Прогноз программы ТО борта (остаток до задач) актуален на момент решения.
+  осмотра с ячейкой — всегда находка; чистый осмотр записывается по области осмотра, без
+  ячейки.
+* Д6. Снято в v0.3.11 (прогноз программы ТО в сертификат не входит).
+* Д7. Программа ТО держит механизм; по флоту нет данных о более частых находках по ячейке
+  (в 0.4 — условие интерфейса с мастер-ЦД флота, цифровым CPCP).
 
 Граница (сертификат этого не утверждает):
 * Г1. Расчёт чисел внутри узлов (допуски SRM, q, g, B) — вне ядра.
 * Г2. Зона подозрения: замер выше худшей оценки, но в пределах собственной погрешности
   замера, метод не опровергает (опровержение — только достоверное).
-* Г3. Замер после полёта (на плановом осмотре после допуска) не разделяет ошибку метода и
-  ошибку петли: он опровергает решение своего случая (T-CONTROL-REFUTE), но не метод по
-  парку. Рост на стоянке (по дням без циклов) в опровержении метода не учитывается.
-* Г4. Изменение программы ТО после допуска (увеличение интервала задачи по ячейке).
+* Г3. Замер после полёта не разделяет ошибку метода и ошибку петли: опровергаются оба узла.
+  Замер после истечения сертификата (рост вне области модели) и замер в коридоре решения не
+  опровергают. Без записи допуска (нет коридора) замер после полёта опровергает только
+  решение своего случая (T-CONTROL-REFUTE).
+* Г4. Программа ТО и её изменения (новые задачи, сдвиг интервалов) — вне сертификата.
 * Г5. Несколько повреждений в одной ячейке, другие механизмы, случайные повреждения:
   сертификат — на одно повреждение одной ячейки.
 * Г6. Повторение по ячейке на разных бортах и мероприятия по флоту — флаг в CPCP, 0.4.
@@ -144,6 +178,18 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   многомерного сертификата петли; до того такие ячейки исключены (К11).
 * Г9. Порядок находки и ремонта — по дате в днях: находка и ремонт в один день считаются
   закрытием.
+* Г10. Пересмотр модели без опровержения (новая версия весов, новый узел) выданные допуски
+  не отзывает: допуск действует по стопке, на которой выдан. Пересчёт границ выданных
+  допусков по новой версии — 0.4 (мастер-ЦД флота).
+* Г11. Качество двойника (отданный зря запас, калибровка, польза против бумажного контура) и
+  ввод метода в строй (теневой режим) — вне сертификата: сертификат кроет только
+  безопасность. Петля здоровья — 0.4.
+* Г12. Блокировка ветки ЦД передаёт решение ИТП (контекст И, бумажный контур); режим
+  деградации и его организация — вне канона.
+* Г13. Опровержение действует на участке; обобщение нескольких опровержений на соседних
+  участках (например, на одном материале при разных классах среды) — вне сертификата,
+  мастер-ЦД и петля здоровья, 0.4. Вид коррозии в 0.3 один (питтинг): как ключ участка не
+  используется.
 
 v0.3.5: второй оборот прогона — глубина из issue report, класс микросреды против
 области модели, интервалы осмотров из нормы, контрольные осмотры как опровержение.
@@ -647,6 +693,8 @@ structure Evidence (α : Type) where
   depth : Option Meas := none
   /-- Класс микросреды ячейки, установленный осмотром. -/
   envClass : Option ℕ := none
+  /-- Вид коррозии, установленный осмотром (код из нормы). `none` — не указан. -/
+  ctype : Option ℕ := none
   /-- Стопка решения (для записи допуска): узлы, на которых допуск был выдан. -/
   stack : Finset α := ∅
   /-- Метод оценки (узел-модель), которым получена глубина в записи осмотра. -/
@@ -656,6 +704,13 @@ structure Evidence (α : Type) where
   /-- Запись ремонта: суммарно снятый материал в ячейке после этого ремонта (с последней
   замены; для замены — 0). -/
   removed : ℚ := 0
+  /-- Запись допуска: узел модели петли решения. -/
+  loopNode : Option α := none
+  /-- Запись допуска: коридор решения — худшая оценка глубины плюс потолок роста петли. -/
+  ceiling : Option ℚ := none
+  /-- Запись допуска: предел сертификата (циклы, дни) от наработки и даты решения. -/
+  permCycles : ℕ := 0
+  permDays : ℕ := 0
 
 /-- Правило установления ресурса модели (данные из нормы, не канон). -/
 structure Rule (α : Type) where
@@ -695,15 +750,6 @@ inductive Role where
   | regulator -- регулятор (одобрение процедуры)
   deriving DecidableEq, Repr
 
-/-- Задача программы ТО борта: область (ячейки октантного дерева, вычисленные двойником) и
-остаток до выполнения на борту (прогноз программы, «N циклов или D дней — что раньше»).
-Зонная это задача или по конструкции — не важно. -/
-structure MaintTask (α : Type) where
-  id : String
-  area : Finset α
-  dueCycles : ℕ
-  dueDays : ℕ
-
 /-- Контекст графа: виды узлов, статусы, роли, реестры, правило, свидетельства. -/
 structure Ctx (α : Type) where
   kind : α → NodeKind
@@ -719,8 +765,6 @@ structure Ctx (α : Type) where
   evs : List (Evidence α)
   /-- Классы микросреды, для которых действительна модель (область применимости). -/
   modelClasses : α → Finset ℕ := fun _ => ∅
-  /-- Программа ТО борта: единственный источник задач эксплуатанта. -/
-  program : List (MaintTask α) := []
   /-- Деталь ячейки по октантному дереву. `none` — неизвестна. -/
   partOf : α → Option String := fun _ => none
   /-- Цифровое SRM: допустимая потеря материала детали (коэффициент безопасности в нём). -/
@@ -735,6 +779,10 @@ structure Ctx (α : Type) where
   featuresOf : α → Option (Finset ℕ) := fun _ => none
   /-- Конструктивные признаки, для которых действительна модель (область применимости). -/
   modelFeatures : α → Finset ℕ := fun _ => ∅
+  /-- Материал зоны ячейки по октантному дереву. `none` — неизвестен. -/
+  materialOf : α → Option String := fun _ => none
+  /-- Виды коррозии, для которых действительна модель (область применимости). -/
+  modelTypes : α → Finset ℕ := fun _ => ∅
 
 section Verdict
 
@@ -757,15 +805,90 @@ def refutes : Option Meas → Option Meas → Prop
 instance (est meas : Option Meas) : Decidable (refutes est meas) := by
   unfold refutes; split <;> infer_instance
 
-/-- Метод оценки s опровергнут: есть замер после зачистки (контекст И) с источником и оценка
-методом s по той же ячейке того же борта при той же наработке (без полёта между оценкой и
-замером: рост повреждения исключён), и замер достоверно выше оценки. -/
-abbrev refutedC (c : Ctx α) (s : α) : Prop :=
+/-- Замер `meas` достоверно выше коридора решения `ceil`: нижний край замера выше
+худшей оценки глубины плюс потолок роста. -/
+def exceeds : Option ℚ → Option Meas → Prop
+  | some ceil, some meas => ceil < meas.value - meas.tol
+  | _, _ => False
+
+instance (ceil : Option ℚ) (meas : Option Meas) : Decidable (exceeds ceil meas) := by
+  unfold exceeds; split <;> infer_instance
+
+/-- Участок метода оценки (v0.3.11): ошибка в зоне x блокирует метод в зоне y того же материала
+с теми же конструктивными признаками. Участок x неизвестен — блокируется весь метод. -/
+def sliceM (c : Ctx α) (x y : α) : Prop :=
+  match c.materialOf x, c.featuresOf x with
+  | some p, some S => c.materialOf y = some p ∧ c.featuresOf y = some S
+  | _, _ => True
+
+instance (c : Ctx α) (x y : α) : Decidable (sliceM c x y) := by
+  unfold sliceM; split <;> infer_instance
+
+/-- Участок модели петли: тот же материал и тот же класс микросреды `k` (класс решения из
+записи допуска). Материал зоны x или класс решения неизвестен — блокируется вся модель. -/
+def sliceL (c : Ctx α) (k : Option ℕ) (x y : α) : Prop :=
+  match c.materialOf x, k with
+  | some p, some k => c.materialOf y = some p ∧ ∃ f ∈ c.evs, f.cell = some y ∧ f.envClass = some k
+  | _, _ => True
+
+instance (c : Ctx α) (k : Option ℕ) (x y : α) : Decidable (sliceL c k x y) := by
+  unfold sliceL; split <;> infer_instance
+
+/-- Участок метода по ячейке записи; запись без ячейки не сужает (fail-safe). -/
+def onCellM (c : Ctx α) (o : Option α) (y : α) : Prop :=
+  match o with
+  | some x => sliceM c x y
+  | none => True
+
+instance (c : Ctx α) (o : Option α) (y : α) : Decidable (onCellM c o y) := by
+  unfold onCellM; split <;> infer_instance
+
+/-- Участок петли по ячейке записи; запись без ячейки не сужает (fail-safe). -/
+def onCellL (c : Ctx α) (k : Option ℕ) (o : Option α) (y : α) : Prop :=
+  match o with
+  | some x => sliceL c k x y
+  | none => True
+
+instance (c : Ctx α) (k : Option ℕ) (o : Option α) (y : α) : Decidable (onCellL c k o y) := by
+  unfold onCellL; split <;> infer_instance
+
+/-- Без полёта: замер после зачистки (контекст И) с источником и оценка методом s по той же
+ячейке того же борта при той же наработке; замер достоверно выше оценки. Действует на
+участке метода зоны замера. -/
+abbrev refutedStill (c : Ctx α) (s y : α) : Prop :=
   ∃ m ∈ c.evs, ∃ e ∈ c.evs, m.kind = EvKind.cleaned ∧ m.source ≠ "" ∧
     e.kind = EvKind.inspection ∧ e.method = some s ∧ e.tail = m.tail ∧ e.cell = m.cell ∧
-    e.usage = m.usage ∧ refutes e.depth m.depth
+    e.usage = m.usage ∧ onCellM c m.cell y ∧ refutes e.depth m.depth
 
-/-- Разрыв: узел не выведен по одной из десяти причин. -/
+/-- После полёта (случай 12): замер или оценка с источником по ячейке, где действует допуск,
+в пределах сертификата этого допуска, достоверно выше коридора решения. Метод решения
+опровергнут на участке метода зоны допуска. -/
+abbrev refutedFlightM (c : Ctx α) (s y : α) : Prop :=
+  ∃ m ∈ c.evs, ∃ a ∈ c.evs, (m.kind = EvKind.cleaned ∨ m.kind = EvKind.inspection) ∧
+    m.source ≠ "" ∧ a.kind = EvKind.dtAdmit ∧ a.method = some s ∧
+    a.tail = m.tail ∧ a.cell = m.cell ∧ a.usage ≤ m.usage ∧
+    m.usage ≤ a.usage + a.permCycles ∧ m.date ≤ a.date + a.permDays ∧
+    onCellM c a.cell y ∧ exceeds a.ceiling m.depth
+
+/-- То же для модели петли решения — на участке петли зоны допуска. Ошибка метода и петли не
+разделяется: опровергаются оба (блокировка ветки ЦД на участке). -/
+abbrev refutedFlightL (c : Ctx α) (s y : α) : Prop :=
+  ∃ m ∈ c.evs, ∃ a ∈ c.evs, (m.kind = EvKind.cleaned ∨ m.kind = EvKind.inspection) ∧
+    m.source ≠ "" ∧ a.kind = EvKind.dtAdmit ∧ a.loopNode = some s ∧
+    a.tail = m.tail ∧ a.cell = m.cell ∧ a.usage ≤ m.usage ∧
+    m.usage ≤ a.usage + a.permCycles ∧ m.date ≤ a.date + a.permDays ∧
+    onCellL c a.envClass a.cell y ∧ exceeds a.ceiling m.depth
+
+/-- Модель s опровергнута для зоны y: без полёта — против оценки, после полёта — против
+коридора решения; на участке, а не по всему методу. -/
+abbrev refutedAt (c : Ctx α) (s y : α) : Prop :=
+  refutedStill c s y ∨ refutedFlightM c s y ∨ refutedFlightL c s y
+
+instance (c : Ctx α) (s y : α) : Decidable (refutedAt c s y) := by
+  unfold refutedAt refutedStill refutedFlightM refutedFlightL; infer_instance
+
+/-- Разрыв: узел не выведен по одной из девяти причин (v0.3.11: опровержение действует на
+участке и проверяется в полном допуске, а не как разрыв узла). -/
 abbrev isGap (G : Graph α) (c : Ctx α) (s : α) : Prop :=
   c.st s = Status.open ∨
   (∃ d ∈ c.ledger, d.origin = some s) ∨
@@ -775,8 +898,7 @@ abbrev isGap (G : Graph α) (c : Ctx α) (s : α) : Prop :=
   (c.kind s = NodeKind.model ∧ ¬ covered G c s) ∨
   (c.kind s = NodeKind.model ∧ c.rule.source = "") ∨
   (∃ w ∈ G.adj s, w ∈ basisC G s) ∨
-  (c.st s = Status.procedural ∧ c.role s = Role.none) ∨
-  (c.kind s = NodeKind.model ∧ refutedC c s)
+  (c.st s = Status.procedural ∧ c.role s = Role.none)
 
 instance (G : Graph α) (c : Ctx α) (s : α) : Decidable (isGap G c s) := by
   unfold isGap; infer_instance
@@ -865,14 +987,7 @@ theorem T_V_NOROLE (G : Graph α) (c : Ctx α) {s r : α}
     (hn : s ∈ G.nodes) (h : c.st s = Status.procedural) (hr0 : c.role s = Role.none)
     (hr : Reach G s r) : ¬ Verdict G c r :=
   T_V_GAP G c hn
-    (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨h, hr0⟩))))))))) hr
-
-/-- T-V-REFUTED: опровергнутый метод оценки — разрыв. -/
-theorem T_V_REFUTED (G : Graph α) (c : Ctx α) {s r : α}
-    (hn : s ∈ G.nodes) (hk : c.kind s = NodeKind.model) (h : refutedC c s)
-    (hr : Reach G s r) : ¬ Verdict G c r :=
-  T_V_GAP G c hn
-    (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨hk, h⟩))))))))) hr
+    (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨h, hr0⟩)))))))) hr
 
 /-- T-REFUTE-NO-FALSE-ALARM: если истинная глубина лежит в пределах погрешности оценки
 и замер честен, замер оценку не опровергает. -/
@@ -1184,20 +1299,59 @@ theorem T_TAIL_COVER {α : Type} (G : Graph α) (c : Ctx α)
   obtain ⟨e, he, h1, h2, h3, h4, h5⟩ := h
   exact ⟨e, List.mem_append_left _ he, h1, h2, h3, h4, h5⟩
 
-/-- T-REFUTED-TAIL: опровержение метода в цепочке типа сохраняется на любом борту. -/
-theorem T_REFUTED_TAIL {α : Type} (c : Ctx α) (evs : List (Evidence α))
-    (ledger : List (Debt α)) {s : α} (h : refutedC c s) :
-    refutedC (tailCtx c evs ledger) s := by
-  obtain ⟨m, hm, e, he, rest⟩ := h
-  exact ⟨m, List.mem_append_left _ hm, e, List.mem_append_left _ he, rest⟩
+/-- Участок метода не зависит от записей борта. -/
+theorem sliceM_tail {α : Type} (c : Ctx α) (evs : List (Evidence α)) (ledger : List (Debt α))
+    {x y : α} (h : sliceM c x y) : sliceM (tailCtx c evs ledger) x y := h
 
-/-- T-REFUTED-FLEET (пункт 4): опровержение метода в цепочке типа снимает вердикт любой
-стопки, содержащей метод, на любом борту парка — какие бы данные борта ни добавлялись. -/
-theorem T_REFUTED_FLEET {α : Type} [DecidableEq α] (G : Graph α) (c : Ctx α) {s r : α}
-    (hn : s ∈ G.nodes) (hk : c.kind s = NodeKind.model) (h : refutedC c s)
-    (hr : Reach G s r) (evs : List (Evidence α)) (ledger : List (Debt α)) :
-    ¬ Verdict G (tailCtx c evs ledger) r :=
-  T_V_REFUTED G _ hn hk (T_REFUTED_TAIL c evs ledger h) hr
+/-- Участок петли сохраняется при добавлении записей борта. -/
+theorem sliceL_tail {α : Type} (c : Ctx α) (evs : List (Evidence α)) (ledger : List (Debt α))
+    {k : Option ℕ} {x y : α} (h : sliceL c k x y) : sliceL (tailCtx c evs ledger) k x y := by
+  have e1 : (tailCtx c evs ledger).materialOf = c.materialOf := rfl
+  have e2 : (tailCtx c evs ledger).evs = c.evs ++ evs := rfl
+  unfold sliceL at h ⊢
+  rw [e1, e2]
+  cases hx : c.materialOf x <;> cases k <;> simp only [hx] at h ⊢
+  obtain ⟨h1, f, hf, h2⟩ := h
+  exact ⟨h1, f, List.mem_append_left _ hf, h2⟩
+
+/-- T-REFUTED-TAIL: опровержение в цепочке типа сохраняется на любом борту. -/
+theorem T_REFUTED_TAIL {α : Type} (c : Ctx α) (evs : List (Evidence α))
+    (ledger : List (Debt α)) {s y : α} (h : refutedAt c s y) :
+    refutedAt (tailCtx c evs ledger) s y := by
+  have hS : ∀ o : Option α, onCellM c o y → onCellM (tailCtx c evs ledger) o y := by
+    intro o ho; cases o <;> exact ho
+  have hL : ∀ (k : Option ℕ) (o : Option α), onCellL c k o y →
+      onCellL (tailCtx c evs ledger) k o y := by
+    intro k o ho
+    cases o with
+    | none => trivial
+    | some x => exact sliceL_tail c evs ledger ho
+  rcases h with ⟨m, hm, e, he, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ |
+    ⟨m, hm, e, he, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩ |
+    ⟨m, hm, e, he, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩
+  · exact Or.inl ⟨m, List.mem_append_left _ hm, e, List.mem_append_left _ he, h1, h2, h3, h4,
+      h5, h6, h7, hS _ h8, h9⟩
+  · exact Or.inr (Or.inl ⟨m, List.mem_append_left _ hm, e, List.mem_append_left _ he, h1, h2,
+      h3, h4, h5, h6, h7, h8, h9, hS _ h10, h11⟩)
+  · exact Or.inr (Or.inr ⟨m, List.mem_append_left _ hm, e, List.mem_append_left _ he, h1, h2,
+      h3, h4, h5, h6, h7, h8, h9, hL _ _ h10, h11⟩)
+
+/-- T-SLICE-UNKNOWN (v0.3.11): материал зоны ошибки неизвестен — участок не сужается,
+блокируется весь метод и вся модель петли (ветка ЦД, контекст И). -/
+theorem T_SLICE_UNKNOWN {α : Type} (c : Ctx α) {x : α} (h : c.materialOf x = none) (y : α) :
+    sliceM c x y ∧ ∀ k, sliceL c k x y := by
+  refine ⟨?_, fun k => ?_⟩
+  · simp [sliceM, h]
+  · cases k <;> simp [sliceL, h]
+
+/-- T-SLICE-NARROW: зона другого известного материала опровержением не блокируется. -/
+theorem T_SLICE_NARROW {α : Type} (c : Ctx α) {x y : α} {p q : String} {S : Finset ℕ}
+    (hx : c.materialOf x = some p) (hfx : c.featuresOf x = some S)
+    (hy : c.materialOf y = some q) (hpq : p ≠ q) :
+    ¬ sliceM c x y ∧ ∀ k : ℕ, ¬ sliceL c (some k) x y := by
+  refine ⟨?_, fun k => ?_⟩
+  · simp [sliceM, hx, hfx, hy, Ne.symm hpq]
+  · simp [sliceL, hx, hy, Ne.symm hpq]
 
 /-! ### Привязка чисел решения к узлам графа и записям борта
 
@@ -1218,19 +1372,16 @@ structure Binding (α : Type) where
   loop : α
   /-- Одобренная процедура цифрового двойника (норма; одобряет регулятор). -/
   procedure : α
-  /-- Программа ТО борта: задачи с областями (единственный источник осмотров). -/
-  schedule : α
   /-- Цепочка записей истории борта (Д3): записи есть только как результат решений. -/
   ledger : α
-  /-- Октантное дерево из мастер-модели (Д4): привязка ячейки к детали, областям задач,
-  признакам и критическим сечениям. -/
+  /-- Октантное дерево из мастер-модели (Д4): привязка ячейки к детали, признакам и
+  критическим сечениям. -/
   geometry : α
 
 /-- Требования к узлам привязки: узел и его вид. -/
 def Binding.reqs {α : Type} (b : Binding α) : List (α × NodeKind) :=
   [(b.sizing, NodeKind.model), (b.strength, NodeKind.model), (b.loop, NodeKind.model),
-   (b.procedure, NodeKind.norm), (b.schedule, NodeKind.norm), (b.ledger, NodeKind.norm),
-   (b.geometry, NodeKind.norm)]
+   (b.procedure, NodeKind.norm), (b.ledger, NodeKind.norm), (b.geometry, NodeKind.norm)]
 
 section Full
 
@@ -1308,59 +1459,11 @@ instance (c : Ctx α) (cell : α) (d : DamageCase) (e : Evidence α) :
 abbrev sepOK (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
   ∀ e ∈ c.evs, e.kind = EvKind.inspection → e.tail = d.tail → sepWith c cell d e
 
-/-! ### v0.3.6. Осмотры только из программы ТО (пункт 2)
+/-! ### v0.3.11. Сертификат — граница, не план
 
-Сертификат двойника (предел N циклов / D дней) выводится из моделей и от программы ТО не
-зависит. Программа нужна только для применимости: задача, в область которой входит ячейка
-(v0.3.8: область — по октантному дереву), должна наступить не позже предела сертификата.
-Тогда допуск заканчивается плановым осмотром, а не пределом сертификата, и эксплуатанту не
-нужна новая задача. Новая или более короткая задача программы применимость не ломает. -/
-
-/-- Предел «N циклов или D дней — что раньше» достигнут в день n при наработке `u n`. -/
-abbrev reached (N D : ℕ) (u : ℕ → ℕ) (n : ℕ) : Prop := N ≤ u n ∨ D ≤ n
-
-/-- Программа ТО покрывает сертификат: есть задача, в область которой входит ячейка, не
-позже предела по циклам, и такая же задача не позже предела по дням. -/
-abbrev coverOK (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
-  (∃ t ∈ c.program, cell ∈ t.area ∧ t.dueCycles ≤ d.maxCycles) ∧
-  (∃ t ∈ c.program, cell ∈ t.area ∧ t.dueDays ≤ d.maxDays)
-
-omit [DecidableEq α] in
-/-- T-COVER-INSPECTION: при любом темпе налёта к моменту, когда достигнут предел
-сертификата, срок задачи, в область которой входит ячейка, уже наступил. -/
-theorem T_COVER_INSPECTION (c : Ctx α) (cell : α) (d : DamageCase)
-    (hs : coverOK c cell d) (u : ℕ → ℕ) (n : ℕ) (h : reached d.maxCycles d.maxDays u n) :
-    ∃ t ∈ c.program, cell ∈ t.area ∧ reached t.dueCycles t.dueDays u n := by
-  obtain ⟨⟨tc, htc, hzc, hc⟩, ⟨td, htd, hzd, hd⟩⟩ := hs
-  rcases h with h | h
-  · exact ⟨tc, htc, hzc, Or.inl (le_trans hc h)⟩
-  · exact ⟨td, htd, hzd, Or.inr (le_trans hd h)⟩
-
-omit [DecidableEq α] in
-/-- T-COVER-MONO: если в новой программе для каждой задачи есть задача с не меньшей
-областью и не позже (добавлена задача, сокращён интервал, область расширена при переходе по
-MSG-3), применимость сертификата сохраняется. -/
-theorem T_COVER_MONO (c : Ctx α) (cell : α) (d : DamageCase) (p' : List (MaintTask α))
-    (hs : coverOK c cell d)
-    (hp : ∀ t ∈ c.program, ∃ t' ∈ p', t.area ⊆ t'.area ∧ t'.dueCycles ≤ t.dueCycles ∧
-      t'.dueDays ≤ t.dueDays) :
-    coverOK { c with program := p' } cell d := by
-  obtain ⟨⟨tc, htc, hzc, hc⟩, ⟨td, htd, hzd, hd⟩⟩ := hs
-  obtain ⟨tc', htc', hsc, hc', -⟩ := hp tc htc
-  obtain ⟨td', htd', hsd, -, hd'⟩ := hp td htd
-  exact ⟨⟨tc', htc', hsc hzc, le_trans hc' hc⟩, ⟨td', htd', hsd hzd, le_trans hd' hd⟩⟩
-
-omit [DecidableEq α] in
-/-- T-NO-NEW-TASKS («нет лапши»): сколько бы находок ни было решено двойником, к пределу
-любого сертификата уже наступил срок задачи, стоящей в программе ТО. Новых моментов
-действия у эксплуатанта не появляется. -/
-theorem T_NO_NEW_TASKS (c : Ctx α) (found : List (α × DamageCase))
-    (hs : ∀ p ∈ found, coverOK c p.1 p.2) (u : ℕ → ℕ) (n : ℕ)
-    (h : ∃ p ∈ found, reached p.2.maxCycles p.2.maxDays u n) :
-    ∃ t ∈ c.program, reached t.dueCycles t.dueDays u n := by
-  obtain ⟨p, hp, hr⟩ := h
-  obtain ⟨t, ht, -, htr⟩ := T_COVER_INSPECTION c p.1 p.2 (hs p hp) u n hr
-  exact ⟨t, ht, htr⟩
+Двойник — градусник: сертификат задаёт границу «не более N циклов и не позднее D дней».
+Как уложить её в программу ТО — решение эксплуатанта и ИТП; программа ТО в канон не входит
+(v0.3.6–0.3.10: условие покрытия задачей программы, снято по итогам пятого прогона). -/
 
 /-! ### v0.3.6. Память ячейки (пункт 3)
 
@@ -1439,11 +1542,25 @@ abbrev renewOK (G : Graph α) (c : Ctx α) (cell : α) (d : DamageCase) : Prop :
   ∀ e ∈ c.evs, e.kind = EvKind.dtAdmit → e.tail = d.tail → e.cell = some cell →
     ∃ s ∈ basisC G cell, s ∉ e.stack ∧ c.kind s = NodeKind.model ∧ c.role s = Role.developer
 
+/-- Вид коррозии из записи осмотра входит в области метода и петли. -/
+def typeIn (o : Option ℕ) (S T : Finset ℕ) : Prop :=
+  match o with
+  | some k => k ∈ S ∧ k ∈ T
+  | none => False
+
+instance (o : Option ℕ) (S T : Finset ℕ) : Decidable (typeIn o S T) := by
+  unfold typeIn; split <;> infer_instance
+
+/-- Вид коррозии (v0.3.11): issue report случая указывает вид, и он входит в область метода
+оценки и модели петли. Другой механизм — нет допуска (механизм без канона). -/
+abbrev typeOK (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) : Prop :=
+  ∃ e ∈ c.evs, e.kind = EvKind.inspection ∧ e.source = d.report ∧ e.tail = d.tail ∧
+    e.cell = some cell ∧ typeIn e.ctype (c.modelTypes b.sizing) (c.modelTypes b.loop)
+
 /-- Полный допуск: единый вердикт стопки ячейки, привязка чисел к узлам, глубина из
 issue report, класс микросреды и конструктивные признаки в области моделей, допуск SRM
-детали, ячейка не в критическом сечении, известная история ячейки, плановый
-осмотр зоны не позже предела сертификата, новое основание при повторном допуске и допуск
-в решении. -/
+детали, ячейка не в критическом сечении, разделимость, известная история ячейки, новое
+основание при повторном допуске, допуск в решении, текущая толщина и свежий класс среды. -/
 structure FullAdmit (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) :
     Prop where
   verdict : Verdict G c cell
@@ -1455,11 +1572,16 @@ structure FullAdmit (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d 
   noncrit : c.critical cell = some false
   sep : sepOK c cell d
   hist : histKnown c cell d
-  cover : coverOK c cell d
   renew : renewOK G c cell d
   allow : (dispose c cell d).outcome = Outcome.allow
   thick : thickOK c cell d
   fresh : classFresh c cell d
+  /-- Материал зоны известен (участок блокировки определён). -/
+  mat : c.materialOf cell ≠ none
+  /-- Вид коррозии в области моделей. -/
+  ctype : typeOK c cell b d
+  /-- Метод и петля не опровергнуты на участке зоны. -/
+  unrefuted : ¬ refutedAt c b.sizing cell ∧ ¬ refutedAt c b.loop cell
 
 /-- T-FULL-SAFE (К1): полный допуск безопасен — истинный размер повреждения не достигает
 критического (T-ADMIT-SAFE). Гипотезы теоремы — допущения сертификата:
@@ -1582,31 +1704,43 @@ theorem T_FULL_SEP (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d :
     (h : ¬ sepOK c cell d) : ¬ FullAdmit G c cell b d :=
   fun hf => h hf.sep
 
-/-- T-FULL-REFUTED: метод оценки опровергнут — полного допуска нет. -/
+/-- T-FULL-REFUTED: метод оценки опровергнут на участке зоны — полного допуска нет. -/
 theorem T_FULL_REFUTED (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase)
-    (h : refutedC c b.sizing) : ¬ FullAdmit G c cell b d := by
-  intro hf
-  have hp : (b.sizing, NodeKind.model) ∈ b.reqs := by simp [Binding.reqs]
-  obtain ⟨hk, hn, hbs⟩ := hf.bound _ hp
-  exact T_V_REFUTED G c hn hk h (basisC_sound G cell hbs) hf.verdict
+    (h : refutedAt c b.sizing cell) : ¬ FullAdmit G c cell b d :=
+  fun hf => hf.unrefuted.1 h
 
-/-- T-FULL-REFUTED-FLEET (пункт 4): метод опровергнут в цепочке типа — ни на одном борту
-парка, ни по одной ячейке полного допуска на этом методе нет. -/
-theorem T_FULL_REFUTED_FLEET (G : Graph α) (c : Ctx α) (b : Binding α)
-    (h : refutedC c b.sizing) (evs : List (Evidence α)) (ledger : List (Debt α))
-    (cell : α) (d : DamageCase) : ¬ FullAdmit G (tailCtx c evs ledger) cell b d :=
+/-- T-FULL-REFUTED-FLEET: опровержение в цепочке типа — на участке допуска нет ни на одном
+борту парка. -/
+theorem T_FULL_REFUTED_FLEET (G : Graph α) (c : Ctx α) (b : Binding α) (cell : α)
+    (h : refutedAt c b.sizing cell) (evs : List (Evidence α)) (ledger : List (Debt α))
+    (d : DamageCase) : ¬ FullAdmit G (tailCtx c evs ledger) cell b d :=
   T_FULL_REFUTED G _ cell b d (T_REFUTED_TAIL c evs ledger h)
+
+/-- T-FULL-REFUTED-LOOP: модель петли опровергнута на участке зоны — полного допуска нет. -/
+theorem T_FULL_REFUTED_LOOP (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) (h : refutedAt c b.loop cell) : ¬ FullAdmit G c cell b d :=
+  fun hf => hf.unrefuted.2 h
+
+/-- T-FULL-REFUTED-LOOP-FLEET: то же по парку. -/
+theorem T_FULL_REFUTED_LOOP_FLEET (G : Graph α) (c : Ctx α) (b : Binding α) (cell : α)
+    (h : refutedAt c b.loop cell) (evs : List (Evidence α)) (ledger : List (Debt α))
+    (d : DamageCase) : ¬ FullAdmit G (tailCtx c evs ledger) cell b d :=
+  T_FULL_REFUTED_LOOP G _ cell b d (T_REFUTED_TAIL c evs ledger h)
+
+/-- T-FULL-MATERIAL-UNKNOWN: материал зоны неизвестен — полного допуска нет (контекст И). -/
+theorem T_FULL_MATERIAL_UNKNOWN (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) (h : c.materialOf cell = none) : ¬ FullAdmit G c cell b d :=
+  fun hf => hf.mat h
+
+/-- T-FULL-TYPE: вид коррозии не указан или вне области моделей — полного допуска нет. -/
+theorem T_FULL_TYPE (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase)
+    (h : ¬ typeOK c cell b d) : ¬ FullAdmit G c cell b d :=
+  fun hf => h hf.ctype
 
 /-- T-HIST-UNKNOWN: история ячейки борта неизвестна — полного допуска нет. -/
 theorem T_HIST_UNKNOWN (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase)
     (h : ¬ histKnown c cell d) : ¬ FullAdmit G c cell b d :=
   fun hf => h hf.hist
-
-/-- T-FULL-COVER: нет задачи программы по ячейке не позже предела сертификата (понадобилась
-бы новая задача эксплуатанта) — полного допуска нет. -/
-theorem T_FULL_COVER (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase)
-    (h : ¬ coverOK c cell d) : ¬ FullAdmit G c cell b d :=
-  fun hf => h hf.cover
 
 /-- T-FULL-THICK: снятый ремонтами материал не учтён или запас исчерпан — полного допуска
 нет. -/
@@ -1635,31 +1769,64 @@ theorem T_NO_SELF_RENEW (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
 Запись в истории есть только как результат решения; её содержание не пишется отдельно.
 Запись допуска несёт стопку решения — вычисленную стопку ячейки. -/
 
-/-- Запись допуска, порождаемая решением по ячейке на графе G. -/
-def admitRecord (G : Graph α) (cell : α) (d : DamageCase) (src : String) : Evidence α :=
+/-- Запись допуска, порождаемая решением по ячейке на графе G при наработке `u`, дате `t` и
+классе микросреды `k`: стопка решения, узлы метода и петли, коридор решения, предел
+сертификата. -/
+def admitRecord (G : Graph α) (cell : α) (b : Binding α) (d : DamageCase) (src : String)
+    (u t : ℕ) (k : Option ℕ) : Evidence α :=
   { node := cell, kind := EvKind.dtAdmit, covers := ∅, value := 0, finding := none,
-    tail := d.tail, source := src, cell := some cell, stack := basisC G cell }
+    tail := d.tail, source := src, cell := some cell, stack := basisC G cell, envClass := k,
+    usage := u, date := t, method := some b.sizing, loopNode := some b.loop,
+    ceiling := some (d.depth.worst + d.loop.B), permCycles := d.maxCycles,
+    permDays := d.maxDays }
 
 /-- История борта после допуска: запись решения добавлена в цепочку. -/
-def afterAdmit (G : Graph α) (c : Ctx α) (cell : α) (d : DamageCase) (src : String) : Ctx α :=
-  tailCtx c [admitRecord G cell d src] []
+def afterAdmit (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase)
+    (src : String) (u t : ℕ) (k : Option ℕ) : Ctx α :=
+  tailCtx c [admitRecord G cell b d src u t k] []
 
 /-- T-DERIVED-NO-RENEW: после допуска на графе G любое новое решение по той же ячейке того
 же борта на том же графе допуска не даёт — нужен новый анализ разработчика. -/
-theorem T_DERIVED_NO_RENEW (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
-    (d d' : DamageCase) (src : String) (ht : d'.tail = d.tail) :
-    ¬ FullAdmit G (afterAdmit G c cell d src) cell b d' :=
-  T_NO_SELF_RENEW G (afterAdmit G c cell d src) cell b d'
-    ⟨admitRecord G cell d src,
+theorem T_DERIVED_NO_RENEW (G : Graph α) (c : Ctx α) (cell : α) (b b' : Binding α)
+    (d d' : DamageCase) (src : String) (u t : ℕ) (k : Option ℕ) (ht : d'.tail = d.tail) :
+    ¬ FullAdmit G (afterAdmit G c cell b d src u t k) cell b' d' :=
+  T_NO_SELF_RENEW G (afterAdmit G c cell b d src u t k) cell b' d'
+    ⟨admitRecord G cell b d src u t k,
       (List.mem_append.mpr (Or.inr (List.mem_singleton_self _)) :
-        admitRecord G cell d src ∈ c.evs ++ [admitRecord G cell d src]),
+        admitRecord G cell b d src u t k ∈ c.evs ++ [admitRecord G cell b d src u t k]),
       rfl, ht.symm, rfl, Finset.Subset.refl _⟩
+
+/-- T-FLIGHT-REFUTE-METHOD (случай 12): после допуска замер или оценка с источником по той же
+ячейке того же борта, в пределах сертификата, достоверно выше коридора решения, —
+метод оценки опровергнут на участке метода зоны допуска (зона y того же участка). -/
+theorem T_FLIGHT_REFUTE_METHOD (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) (src : String) (u t : ℕ) (k : Option ℕ) {m : Evidence α} {y : α}
+    (hm : m ∈ c.evs) (hk : m.kind = EvKind.cleaned ∨ m.kind = EvKind.inspection)
+    (hs : m.source ≠ "") (ht : m.tail = d.tail) (hc : m.cell = some cell)
+    (hu : u ≤ m.usage) (hu' : m.usage ≤ u + d.maxCycles) (hd : m.date ≤ t + d.maxDays)
+    (hy : sliceM c cell y) (hx : exceeds (some (d.depth.worst + d.loop.B)) m.depth) :
+    refutedAt (afterAdmit G c cell b d src u t k) b.sizing y :=
+  Or.inr (Or.inl ⟨m, List.mem_append_left _ hm, admitRecord G cell b d src u t k,
+    List.mem_append_right _ (List.mem_singleton_self _), hk, hs, rfl, rfl, ht.symm,
+    hc.symm, hu, hu', hd, sliceM_tail c _ [] hy, hx⟩)
+
+/-- T-FLIGHT-REFUTE-LOOP: тот же замер опровергает модель петли решения на участке петли. -/
+theorem T_FLIGHT_REFUTE_LOOP (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) (src : String) (u t : ℕ) (k : Option ℕ) {m : Evidence α} {y : α}
+    (hm : m ∈ c.evs) (hk : m.kind = EvKind.cleaned ∨ m.kind = EvKind.inspection)
+    (hs : m.source ≠ "") (ht : m.tail = d.tail) (hc : m.cell = some cell)
+    (hu : u ≤ m.usage) (hu' : m.usage ≤ u + d.maxCycles) (hd : m.date ≤ t + d.maxDays)
+    (hy : sliceL c k cell y) (hx : exceeds (some (d.depth.worst + d.loop.B)) m.depth) :
+    refutedAt (afterAdmit G c cell b d src u t k) b.loop y :=
+  Or.inr (Or.inr ⟨m, List.mem_append_left _ hm, admitRecord G cell b d src u t k,
+    List.mem_append_right _ (List.mem_singleton_self _), hk, hs, rfl, rfl, ht.symm,
+    hc.symm, hu, hu', hd, sliceL_tail c _ [] hy, hx⟩)
 
 end Full
 
 /-! ### Осмотры после допуска (контур K)
 
-v0.3.6: осмотры — только задачи программы ТО (см. `coverOK`); пересмотр не продлевает
+v0.3.6: пересмотр не продлевает
 допуск: допуск после пересмотра — это исходный допуск с тем же сроком (T-RECHECK-ALLOW).
 Каждый осмотр — оценка глубины с погрешностью. Допуск сохраняется, только если
 ни один осмотр не опровергает модель (нижний край не выше потолка) и не выходит
@@ -1720,6 +1887,19 @@ theorem T_CONTROL_NO_FALSE_ALARM (d : DamageCase) (hL : d.loop.ok) (a : ℕ → 
   have hl := (abs_le.mp hm).1
   linarith
 
+/-- T-FLIGHT-NO-FALSE-ALARM (v0.3.11): при допущениях Д1 и Д2 (повреждение развивается по
+затухающей петле, начальная глубина в пределах погрешности метода) честный замер после
+полёта никогда не выходит за коридор решения: опровержение после полёта ложной тревоги не
+даёт. -/
+theorem T_FLIGHT_NO_FALSE_ALARM (d : DamageCase) (hL : d.loop.ok) (a : ℕ → ℚ)
+    (h0 : 0 ≤ a 0) (hmeas : |a 0 - d.depth.value| ≤ d.depth.tol)
+    (hstep : ∀ n, a (n + 1) ≤ d.loop.q * a n + d.loop.g) (n : ℕ) (m : Meas)
+    (hm : |a n - m.value| ≤ m.tol) : ¬ exceeds (some (d.depth.worst + d.loop.B)) (some m) := by
+  intro h
+  change d.depth.worst + d.loop.B < m.value - m.tol at h
+  have := T_CONTROL_NO_FALSE_ALARM d hL a h0 hmeas hstep n m hm
+  linarith
+
 end Canon
 
 #print axioms Canon.Reach.trans
@@ -1760,7 +1940,6 @@ end Canon
 #print axioms Canon.T_V_UNGROUNDED
 #print axioms Canon.T_V_CYCLE
 #print axioms Canon.T_V_NOROLE
-#print axioms Canon.T_V_REFUTED
 #print axioms Canon.T_REFUTE_NO_FALSE_ALARM
 #print axioms Canon.T_V_COMPUTE
 #print axioms Canon.envOf_le
@@ -1786,11 +1965,11 @@ end Canon
 #print axioms Canon.T_TAIL_DEBT
 #print axioms Canon.T_TAIL_COVER
 #print axioms Canon.T_REFUTED_TAIL
-#print axioms Canon.T_REFUTED_FLEET
+#print axioms Canon.sliceM_tail
+#print axioms Canon.sliceL_tail
+#print axioms Canon.T_SLICE_UNKNOWN
+#print axioms Canon.T_SLICE_NARROW
 #print axioms Canon.T_TAIL_REPORT
-#print axioms Canon.T_COVER_INSPECTION
-#print axioms Canon.T_COVER_MONO
-#print axioms Canon.T_NO_NEW_TASKS
 #print axioms Canon.dispose_allow
 #print axioms Canon.T_REPEAT_FLAG
 #print axioms Canon.T_FLAG_IFF_REPEAT
@@ -1811,14 +1990,20 @@ end Canon
 #print axioms Canon.T_FULL_SEP
 #print axioms Canon.T_FULL_REFUTED
 #print axioms Canon.T_FULL_REFUTED_FLEET
+#print axioms Canon.T_FULL_REFUTED_LOOP
+#print axioms Canon.T_FULL_REFUTED_LOOP_FLEET
+#print axioms Canon.T_FULL_MATERIAL_UNKNOWN
+#print axioms Canon.T_FULL_TYPE
 #print axioms Canon.T_HIST_UNKNOWN
-#print axioms Canon.T_FULL_COVER
 #print axioms Canon.T_FULL_THICK
 #print axioms Canon.T_FULL_CLASS_STALE
 #print axioms Canon.T_NO_SELF_RENEW
 #print axioms Canon.T_DERIVED_NO_RENEW
+#print axioms Canon.T_FLIGHT_REFUTE_METHOD
+#print axioms Canon.T_FLIGHT_REFUTE_LOOP
 #print axioms Canon.T_RECHECK_ALLOW
 #print axioms Canon.T_RECHECK_KEEP
 #print axioms Canon.T_CONTROL_REFUTE
 #print axioms Canon.T_CONTROL_UNSAFE
 #print axioms Canon.T_CONTROL_NO_FALSE_ALARM
+#print axioms Canon.T_FLIGHT_NO_FALSE_ALARM
