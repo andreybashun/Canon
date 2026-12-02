@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Andrey Bashun. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Andrey Bashun
+-/
 import Canon.Core
 
 /-!
