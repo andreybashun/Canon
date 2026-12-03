@@ -1,4 +1,4 @@
-# N-GATE-CI v2 отчёт — 2026-12-03T02:02:55
+# N-GATE-CI v2 отчёт — 2026-12-04T00:41:21
 
 Режим: **core**
 
@@ -217,6 +217,10 @@
 - **TEST_full_material_unknown** (Canon.TEST_full_material_unknown): propext, Classical.choice, Quot.sound
 - **TEST_full_type_other** (Canon.TEST_full_type_other): propext, Classical.choice, Quot.sound
 - **TEST_full_type_missing** (Canon.TEST_full_type_missing): propext, Classical.choice, Quot.sound
+- **T_FULL_CLASS_SOURCE** (Canon.T_FULL_CLASS_SOURCE): propext, Classical.choice, Quot.sound
+- **T_FULL_ENVIRONMENT** (Canon.T_FULL_ENVIRONMENT): propext, Classical.choice, Quot.sound
+- **TEST_env_class_debt** (Canon.TEST_env_class_debt): propext, Classical.choice, Quot.sound
+- **TEST_atk_class_by_inspection** (Canon.TEST_atk_class_by_inspection): propext, Classical.choice, Quot.sound
 - **Reach.trans** (Canon.Reach.trans): propext, Classical.choice, Quot.sound
 - **mem_taint** (Canon.mem_taint): propext, Classical.choice, Quot.sound
 - **reach_undconn** (Canon.reach_undconn): propext, Classical.choice, Quot.sound
@@ -254,7 +258,7 @@
 ## Скан
 
 - файлов просмотрено: **2**
-- теорем найдено: 246
+- теорем найдено: 250
 - типизированных sorry: 0; именованных долгов-аксиом: 0
 
 ## Taint (долг)

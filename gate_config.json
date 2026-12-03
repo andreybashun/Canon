@@ -217,7 +217,11 @@
     "TEST_slice_unknown_blocks",
     "TEST_full_material_unknown",
     "TEST_full_type_other",
-    "TEST_full_type_missing"
+    "TEST_full_type_missing",
+    "T_FULL_CLASS_SOURCE",
+    "T_FULL_ENVIRONMENT",
+    "TEST_env_class_debt",
+    "TEST_atk_class_by_inspection"
   ],
   "assumptions": [],
   "debt_axioms": []

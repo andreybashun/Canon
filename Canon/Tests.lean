@@ -20,6 +20,9 @@ v0.3.8: области задач по октантному дереву, доп
 v0.3.9: цифровое SRM, разделимость доминирующих питтингов.
 v0.3.10: ремонт закрывает только прежние находки; находка без глубины учитывается;
 повторное поражение по виду ремонта.
+v0.3.11: опровержение после полёта, участок блокировки, материал и вид коррозии.
+v0.3.13: класс среды выдаёт модель класса среды (мастер-ЦД); в 0.3 она висит долгом.
+v0.3.14: тесты не менялись (правка текста Г8 в ядре).
 -/
 
 namespace Canon
@@ -431,14 +434,14 @@ theorem TEST_case_deep_repair : caseDeep.outcome = Outcome.repair :=
 процедура двойника — норма 5. -/
 def bindSix : Binding ℕ :=
   { sizing := 3, strength := 2, loop := 3, procedure := 5, ledger := 5,
-    geometry := 5 }
+    geometry := 5, environment := 3 }
 
 /-- Issue report по ячейке 4: глубина 0,30 ± 0,05 мм, класс микросреды 1. -/
 def evIssueCase : Evidence ℕ :=
   { node := 1, kind := .inspection, covers := {3}, value := 9000, finding := none,
     tail := "TEST-TAIL", date := 330, usage := 9000, source := "IR-TEST-001",
     cell := some 4, depth := some caseAdmit.depth, envClass := some 1, method := some 3,
-    ctype := some 0 }
+    ctype := some 0, classBy := some 3 }
 
 /-- Контекст борта без записи исходного состояния ячейки. -/
 def ctxBase : Ctx ℕ :=
@@ -1153,6 +1156,28 @@ def ctxNoType : Ctx ℕ :=
 theorem TEST_full_type_missing : ¬ FullAdmit six ctxNoType 4 bindSix caseAdmit :=
   T_FULL_TYPE six _ 4 bindSix caseAdmit (by decide)
 
+/-! ### Тесты v0.3.13: класс среды (числа и записи ТЕСТОВЫЕ, не норма)
+
+В тестовом графе модель класса среды — узел 3 (тот же, что метод и петля: тестовое
+упрощение). Класс в issue report `evIssueCase` выдан этим узлом. -/
+
+/-- Модель класса среды висит долгом sorry_fw (мастер-ЦД, 0.4). -/
+def envDebt : Debt ℕ :=
+  { id := "S_ENV_CLASS", cls := .futureWork, owner := "master-DT",
+    plan := "class model of digital CPCP, canon 0.4", origin := some 3 }
+
+/-- Пока модель класса среды висит долгом, полного допуска нет. -/
+theorem TEST_env_class_debt :
+    ¬ FullAdmit six { ctxFull with ledger := [envDebt] } 4 bindSix caseAdmit :=
+  T_FULL_ENVIRONMENT six _ 4 bindSix caseAdmit (List.mem_singleton_self envDebt) rfl
+
+/-- Атака: класс среды установлен только осмотром, без модели мастер-ЦД. -/
+def ctxInspClass : Ctx ℕ :=
+  { ctxFull with evs := [evStand, evLead12, { evIssueCase with classBy := none }, evBaseline] }
+
+theorem TEST_atk_class_by_inspection : ¬ FullAdmit six ctxInspClass 4 bindSix caseAdmit :=
+  T_FULL_CLASS_SOURCE six _ 4 bindSix caseAdmit (by decide)
+
 end Canon
 
 #print axioms Canon.chainAdj_wf
@@ -1296,3 +1321,5 @@ end Canon
 #print axioms Canon.TEST_full_material_unknown
 #print axioms Canon.TEST_full_type_other
 #print axioms Canon.TEST_full_type_missing
+#print axioms Canon.TEST_env_class_debt
+#print axioms Canon.TEST_atk_class_by_inspection

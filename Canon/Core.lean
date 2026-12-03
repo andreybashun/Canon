@@ -6,7 +6,18 @@ Authors: Andrey Bashun
 import Mathlib
 
 /-!
-# Canon.Core v0.3.12 — единое ядро канона
+# Canon.Core v0.3.14 — единое ядро канона
+
+v0.3.14: только текст Г8 (связанная петля «питтинг ↔ трещина» — 0.5) и описание
+T-FULL-CRITICAL. Логика и теоремы не менялись.
+
+v0.3.13: класс среды ячейки. Осмотр даёт состояние среды в момент контроля, а не класс:
+класс ячейки выдаёт модель класса среды — цифровой CPCP мастер-ЦД (модель → данные
+повреждений → модель). Узел модели класса среды входит в привязку (`Binding.environment`);
+класс в записи действителен, только если выдан этим узлом (`classBy`), в том числе после
+ремонта (`classFresh`). В 0.3 узел висит долгом sorry_fw (владелец — мастер-ЦД, 0.4):
+полного допуска нет (T-FULL-ENVIRONMENT). Класс из осмотра не принимается
+(T-FULL-CLASS-SOURCE). Классы долга сведены к B-8 (см. `DebtClass`).
 
 v0.3.12: Г10 переписана. Пересмотр весов — новая версия модели, новым узлом: прежний допуск
 по ячейке закрыт, ячейка решается заново по новой версии. Логика и теоремы не менялись.
@@ -64,7 +75,7 @@ v0.3.8: находки четвёртого прогона.
   октантному дереву); деталь неизвестна или число не то — нет допуска (T-FULL-PART-UNKNOWN,
   T-FULL-ALLOW-MISMATCH).
 * Ячейка критического сечения с ограниченным ресурсом — нет допуска: связанная петля
-  коррозия–усталость не сертифицирована одномерной петлёй (T-FULL-CRITICAL); случай уходит в
+  «питтинг ↔ трещина» не сертифицирована одномерной петлёй (T-FULL-CRITICAL); случай уходит в
   контекст И (SRM направляет к разработчику).
 
 v0.3.7: пункты 4 и 6 третьего прогона, тесты-атаки.
@@ -96,7 +107,7 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   решения (`admitRecord`), поэтому повторный допуск на том же графе невозможен
   (T-DERIVED-NO-RENEW).
 
-## Область сертификата двойника (v0.3.12)
+## Область сертификата двойника (v0.3.14)
 
 Сертификат — отложенный дефект конструкции (MEL только на конструкцию): «не более N циклов
 и не позднее D дней — что раньше», N и D — область модели петли. Ниже — что он кроет и что
@@ -114,15 +125,16 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   кроме влияния на прочность, нет.
 * К2. Числа решения берутся из узлов стопки ячейки, стопка проходит единый вердикт:
   метод оценки покрыт свидетельствами, процедура одобрена, роли указаны (`Bound`, `Verdict`).
-* К3. Глубина — из issue report этого борта по этой ячейке; класс микросреды установлен
-  осмотром и входит в область модели (`reportOK`, `classOK`).
+* К3. Глубина — из issue report этого борта по этой ячейке; класс микросреды выдан моделью
+  класса среды (мастер-ЦД, узел `Binding.environment`) и входит в область модели петли
+  (`reportOK`, `classOK`); класс из осмотра не принимается (T-FULL-CLASS-SOURCE).
 * К4. Сертификат — граница, не план: «не более N циклов и не позднее D дней — что раньше»
   (`permit`). Задач двойник не создаёт и программу ТО не проверяет: как уложить срок в
   программу, решают эксплуатант и ИТП (двойник — градусник).
 * К5. История ячейки известна; повторное поражение — всегда флаг в CPCP (T-HIST-UNKNOWN,
   T-FLAG-IFF-REPEAT); допуск — только с текущей толщиной (снятый ремонтами по SRM материал
-  вычтен, после замены — заново) и классом микросреды из осмотра после ремонта
-  (T-FULL-THICK, T-FULL-CLASS-STALE).
+  вычтен, после замены — заново) и классом микросреды, пересчитанным моделью класса среды
+  после ремонта (T-FULL-THICK, T-FULL-CLASS-STALE).
 * К6. Самопродления нет: повторный допуск на той же стопке невозможен, нужен новый анализ
   разработчика (T-DERIVED-NO-RENEW, T-NO-SELF-RENEW, T-NO-SELF-EXTEND).
 * К7. Иначе — ремонт по SRM: двойник не хуже сегодняшней процедуры (T-DEFAULT-REPAIR).
@@ -180,10 +192,13 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
 * Г5. Несколько повреждений в одной ячейке, другие механизмы, случайные повреждения:
   сертификат — на одно повреждение одной ячейки.
 * Г6. Повторение по ячейке на разных бортах и мероприятия по флоту — флаг в CPCP, 0.4.
-* Г7. Реальные данные: числа и правила тестов — тестовые; пока одобрение процедуры висит
-  долгом, полного допуска нет (T-FULL-PROCEDURE).
-* Г8. Связанная петля коррозия–усталость (критические сечения) — в 0.4, после переноса
-  многомерного сертификата петли; до того такие ячейки исключены (К11).
+* Г7. Реальные данные: числа и правила тестов — тестовые; пока одобрение процедуры или
+  модель класса среды (мастер-ЦД, 0.4) висят долгом, полного допуска нет
+  (T-FULL-PROCEDURE, T-FULL-ENVIRONMENT).
+* Г8. Связанная петля «питтинг ↔ трещина» (критические сечения с ограниченным ресурсом) —
+  в 0.5, после переноса многомерного сертификата петли (проверка — SoundSlices). Связь в
+  одну сторону (последовательная композиция 0.4) такие ячейки не открывает. До 0.5 такие
+  ячейки исключены (К11).
 * Г9. Порядок находки и ремонта — по дате в днях: находка и ремонт в один день считаются
   закрытием.
 * Г10. Пересмотр весов модели — не опровержение, а новая версия модели. Версия вводится новым
@@ -253,7 +268,13 @@ inductive Kernel where
   deriving DecidableEq, Repr
 
 /-- D-023 R2 (ред. 0.3.2): классы незавершённости — почему узел не закрыт.
-Класс `assumption` убран по G1: принятое допущение — запись регистра A, а не долг. -/
+Класс `assumption` убран по G1: принятое допущение — запись регистра A, а не долг.
+
+Соответствие базе B-8 (v0.3.13): `futureWork`, `empirical`, `procedural` — подвиды sorry_fw
+(закрываются доказательством, данными, процедурой); `rule` — sorry_rul; sorry_obs(Δ) — в 0.4
+вместе с Δ. Долг доказательства в Lean — именованная аксиома (реестр — `#print axioms`,
+гейт в режиме work); долг узла графа вне Lean — запись реестра; мост — запись реестра на
+узле работы для каждой её именованной аксиомы. -/
 inductive DebtClass where
   | empirical
   | procedural
@@ -704,8 +725,11 @@ structure Evidence (α : Type) where
   cell : Option α := none
   /-- Оценка глубины повреждения в записи осмотра. -/
   depth : Option Meas := none
-  /-- Класс микросреды ячейки, установленный осмотром. -/
+  /-- Класс микросреды ячейки в записи. Действителен для допуска, только если выдан моделью
+  класса среды (`classBy`): осмотр даёт состояние среды в момент контроля, а не класс. -/
   envClass : Option ℕ := none
+  /-- Узел-модель, выдавший класс среды в записи (модель класса среды мастер-ЦД). -/
+  classBy : Option α := none
   /-- Вид коррозии, установленный осмотром (код из нормы). `none` — не указан. -/
   ctype : Option ℕ := none
   /-- Стопка решения (для записи допуска): узлы, на которых допуск был выдан. -/
@@ -1390,11 +1414,15 @@ structure Binding (α : Type) where
   /-- Октантное дерево из мастер-модели (Д4): привязка ячейки к детали, признакам и
   критическим сечениям. -/
   geometry : α
+  /-- Модель класса среды ячейки — цифровой CPCP мастер-ЦД (модель → данные повреждений →
+  модель). В 0.3 узел висит долгом sorry_fw (владелец — мастер-ЦД, 0.4). -/
+  environment : α
 
 /-- Требования к узлам привязки: узел и его вид. -/
 def Binding.reqs {α : Type} (b : Binding α) : List (α × NodeKind) :=
   [(b.sizing, NodeKind.model), (b.strength, NodeKind.model), (b.loop, NodeKind.model),
-   (b.procedure, NodeKind.norm), (b.ledger, NodeKind.norm), (b.geometry, NodeKind.norm)]
+   (b.procedure, NodeKind.norm), (b.ledger, NodeKind.norm), (b.geometry, NodeKind.norm),
+   (b.environment, NodeKind.model)]
 
 section Full
 
@@ -1418,10 +1446,11 @@ theorem T_TAIL_REPORT (c : Ctx α) (evs : List (Evidence α)) (ledger : List (De
   obtain ⟨e, he, h1, h2, h3, h4, h5, h6, h7⟩ := h
   exact ⟨e, List.mem_append_left _ he, h1, h2, h3, h4, h5, h6, h7⟩
 
-/-- Класс микросреды ячейки установлен осмотром борта и входит в область модели петли;
-ни одна запись по ячейке не указывает класс вне области. -/
+/-- Класс микросреды ячейки выдан моделью класса среды (мастер-ЦД) и входит в область модели
+петли; ни одна запись по ячейке не указывает класс вне области. -/
 abbrev classOK (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) : Prop :=
-  (∃ e ∈ c.evs, e.tail = d.tail ∧ e.cell = some cell ∧ e.envClass ≠ none) ∧
+  (∃ e ∈ c.evs, e.tail = d.tail ∧ e.cell = some cell ∧ e.envClass ≠ none ∧
+    e.classBy = some b.environment) ∧
   (∀ e ∈ c.evs, e.tail = d.tail → e.cell = some cell →
     e.envClass = none ∨ ∃ k ∈ c.modelClasses b.loop, e.envClass = some k)
 
@@ -1539,10 +1568,11 @@ abbrev thickOK (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
       r'.replaced = true ∧ r.date < r'.date) ∨ r.removed ≤ d.removed
 
 /-- Предохранитель повторного поражения: после каждого ремонта ячейки класс микросреды
-установлен осмотром позже ремонта (среда, не удержавшая защиту, оценена заново). -/
-abbrev classFresh (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
+пересчитан моделью класса среды позже ремонта (среда, не удержавшая защиту, оценена заново). -/
+abbrev classFresh (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) : Prop :=
   ∀ r ∈ c.evs, r.kind = EvKind.repair → r.tail = d.tail → r.cell = some cell →
-    ∃ e ∈ c.evs, e.tail = d.tail ∧ e.cell = some cell ∧ e.envClass ≠ none ∧ r.date < e.date
+    ∃ e ∈ c.evs, e.tail = d.tail ∧ e.cell = some cell ∧ e.envClass ≠ none ∧
+      e.classBy = some b.environment ∧ r.date < e.date
 
 /-! ### v0.3.6. Продление двойника только через разработчика (пункт 5)
 
@@ -1588,7 +1618,7 @@ structure FullAdmit (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d 
   renew : renewOK G c cell d
   allow : (dispose c cell d).outcome = Outcome.allow
   thick : thickOK c cell d
-  fresh : classFresh c cell d
+  fresh : classFresh c cell b d
   /-- Материал зоны известен (участок блокировки определён). -/
   mat : c.materialOf cell ≠ none
   /-- Вид коррозии в области моделей. -/
@@ -1657,8 +1687,30 @@ theorem T_FULL_NOCLASS (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) 
     (h : ∀ e ∈ c.evs, e.tail = d.tail → e.cell = some cell → e.envClass = none) :
     ¬ FullAdmit G c cell b d := by
   intro hf
-  obtain ⟨⟨e, he, ht, hc, hne⟩, -⟩ := hf.cls
+  obtain ⟨⟨e, he, ht, hc, hne, -⟩, -⟩ := hf.cls
   exact hne (h e he ht hc)
+
+/-- T-FULL-CLASS-SOURCE (v0.3.13): ни одна запись по ячейке не несёт класса, выданного моделью
+класса среды (например, класс установлен только осмотром), — полного допуска нет. -/
+theorem T_FULL_CLASS_SOURCE (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase)
+    (h : ∀ e ∈ c.evs, e.tail = d.tail → e.cell = some cell → e.envClass ≠ none →
+      e.classBy ≠ some b.environment) :
+    ¬ FullAdmit G c cell b d := by
+  intro hf
+  obtain ⟨⟨e, he, ht, hc, hne, hby⟩, -⟩ := hf.cls
+  exact h e he ht hc hne hby
+
+/-- T-FULL-ENVIRONMENT (v0.3.13): пока модель класса среды (мастер-ЦД) висит долгом, полного
+допуска нет. В 0.3 это долг sorry_fw с владельцем «мастер-ЦД, 0.4». -/
+theorem T_FULL_ENVIRONMENT (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) {dbt : Debt α}
+    (hd : dbt ∈ c.ledger) (ho : dbt.origin = some b.environment) :
+    ¬ FullAdmit G c cell b d := by
+  intro hf
+  have hp : (b.environment, NodeKind.model) ∈ b.reqs := by simp [Binding.reqs]
+  obtain ⟨-, hn, hbs⟩ := hf.bound _ hp
+  exact T_V_DEBT G c hn hd ho (basisC_sound G cell hbs) hf.verdict
 
 /-- T-FULL-FEATURE-UNKNOWN: конструктивные признаки ячейки неизвестны — полного допуска нет. -/
 theorem T_FULL_FEATURE_UNKNOWN (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
@@ -1706,7 +1758,7 @@ theorem T_FULL_ALLOW_MISMATCH (G : Graph α) (c : Ctx α) (cell : α) (b : Bindi
   exact hne h0
 
 /-- T-FULL-CRITICAL: ячейка в критическом сечении с ограниченным ресурсом или признак
-неизвестен — полного допуска нет (связанная петля коррозия–усталость — 0.4). -/
+неизвестен — полного допуска нет (связанная петля «питтинг ↔ трещина» — 0.5, Г8). -/
 theorem T_FULL_CRITICAL (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
     (d : DamageCase) (h : c.critical cell ≠ some false) : ¬ FullAdmit G c cell b d :=
   fun hf => h hf.noncrit
@@ -1761,10 +1813,10 @@ theorem T_FULL_THICK (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d
     (h : ¬ thickOK c cell d) : ¬ FullAdmit G c cell b d :=
   fun hf => h hf.thick
 
-/-- T-FULL-CLASS-STALE: после ремонта класс микросреды заново не установлен — полного
-допуска нет. -/
+/-- T-FULL-CLASS-STALE: после ремонта класс микросреды моделью класса среды не пересчитан —
+полного допуска нет. -/
 theorem T_FULL_CLASS_STALE (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
-    (d : DamageCase) (h : ¬ classFresh c cell d) : ¬ FullAdmit G c cell b d :=
+    (d : DamageCase) (h : ¬ classFresh c cell b d) : ¬ FullAdmit G c cell b d :=
   fun hf => h hf.fresh
 
 /-- T-NO-SELF-RENEW: прежний допуск по ячейке, стопка которого содержит всю нынешнюю стопку
@@ -1994,6 +2046,8 @@ end Canon
 #print axioms Canon.T_FULL_REPORT
 #print axioms Canon.T_FULL_CLASS
 #print axioms Canon.T_FULL_NOCLASS
+#print axioms Canon.T_FULL_CLASS_SOURCE
+#print axioms Canon.T_FULL_ENVIRONMENT
 #print axioms Canon.T_FULL_FEATURE_UNKNOWN
 #print axioms Canon.T_FULL_FEATURE_OUT
 #print axioms Canon.allowOK_of
