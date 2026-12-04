@@ -474,7 +474,7 @@ def ctxBase : Ctx ℕ :=
                  ruleClasses := {1},
                  intervalRule := fun _ n => n / 2,
                  modelDays := fun n => if n = 3 then 365 else 0,
-                 lifeLeft := fun _ => some 3650 }
+                 lifeLeft := fun _ _ => some 3650 }
 
 /-- Исходное состояние ячейки 4 борта: с этой записи история ячейки известна. -/
 def evBaseline : Evidence ℕ :=
@@ -516,7 +516,7 @@ theorem TEST_full_admit : FullAdmit six ctxFull 4 bindSix caseAdmit :=
     by decide, by decide, by decide,
     dispose_allow ctxFull 4 caseAdmit TEST_case_admit, by decide,
     by decide, by decide, by decide, by decide,
-    by decide, shrink_half _ rfl, by decide, by decide⟩
+    by decide, shrink_half _ rfl, by decide, by decide, by decide⟩
 
 /-- R2: осмотр установил класс 2 (застойная влага), модель петли — только для класса 1. -/
 def evIssueWet : Evidence ℕ := { evIssueCase with envClass := some 2 }
@@ -635,7 +635,7 @@ theorem TEST_ledger_registered : FullAdmit six ctxLedgerReg 4 bindSix caseAdmit 
     by decide, by decide,
     dispose_allow ctxLedgerReg 4 caseAdmit TEST_case_admit, by decide,
     by decide, by decide, by decide, by decide,
-    by decide, shrink_half _ rfl, by decide, by decide⟩
+    by decide, shrink_half _ rfl, by decide, by decide, by decide⟩
 
 /-! Пункт 3: память ячейки. -/
 
@@ -666,7 +666,7 @@ theorem TEST_repeat_replaced_admit : FullAdmit six ctxRepeat 4 bindSix caseAdmit
     by decide, by decide, by decide, by decide,
     dispose_allow ctxRepeat 4 caseAdmit TEST_case_admit, by decide, by decide, by decide,
     by decide, by decide,
-    by decide, shrink_half _ rfl, by decide, by decide⟩
+    by decide, shrink_half _ rfl, by decide, by decide, by decide⟩
 
 /-- Прежний ремонт по SRM: снято 0,2 мм (день 200). Случай с текущей толщиной: потеря
 материала 0,35 + 0,20 + 0,20 ≤ 1 мм — остаточная долговечность 5000 циклов. -/
@@ -785,7 +785,7 @@ theorem TEST_full_renewed : FullAdmit six ctxRenew 4 bindSix caseAdmit :=
     TEST_renew_ok,
     dispose_allow ctxRenew 4 caseAdmit TEST_case_admit, by decide,
     by decide, by decide, by decide, by decide,
-    by decide, shrink_half _ rfl, by decide, by decide⟩
+    by decide, shrink_half _ rfl, by decide, by decide, by decide⟩
 
 /-- Новая запись лидеров (новый источник): 14 000 циклов без замечаний. -/
 def evLeadNew : Evidence ℕ :=
@@ -875,7 +875,7 @@ theorem TEST_fleet_before :
     by decide, by decide, by decide, by decide,
     dispose_allow _ 4 caseB TEST_case_admit, by decide,
     by decide, by decide, by decide, by decide,
-    by decide, shrink_half _ rfl, by decide, by decide⟩
+    by decide, shrink_half _ rfl, by decide, by decide, by decide⟩
 
 /-- После опровержения на борту TEST-TAIL — допуска на борту B нет (схлопывание по парку). -/
 theorem TEST_refuted_fleet :
@@ -1226,7 +1226,8 @@ theorem TEST_atk_class_by_inspection : ¬ FullAdmit six ctxInspClass 4 bindSix c
 theorem TEST_full_boundary :
     caseAdmit.maxCycles ≤ caseAdmit.resid ∧
       caseAdmit.maxCycles ≤ ctxFull.rule.f bindSix.loop ctxFull.evs ∧
-      caseAdmit.maxDays ≤ ctxFull.modelDays bindSix.loop ∧ serviceOK ctxFull caseAdmit :=
+      cellResOK six ctxFull 4 caseAdmit ∧
+      caseAdmit.maxDays ≤ ctxFull.modelDays bindSix.loop ∧ serviceOK ctxFull 4 caseAdmit :=
   T_FULL_BOUNDARY six ctxFull 4 bindSix caseAdmit TEST_full_admit
 
 /-- Правило интервала по живучести висит долгом sorry_rul — полного допуска нет. -/
@@ -1264,14 +1265,14 @@ theorem TEST_atk_interval_long :
     ¬ FullAdmit six ctxFull 4 bindSix { caseAdmit with maxCycles := 3000 } :=
   fun hf => absurd hf.interval (by decide)
 
-/-- Остаток срока службы борта неизвестен — полного допуска нет. -/
+/-- Остаток срока службы ячейки неизвестен — полного допуска нет. -/
 theorem TEST_life_unknown :
-    ¬ FullAdmit six { ctxFull with lifeLeft := fun _ => none } 4 bindSix caseAdmit :=
+    ¬ FullAdmit six { ctxFull with lifeLeft := fun _ _ => none } 4 bindSix caseAdmit :=
   T_FULL_LIFE_UNKNOWN six _ 4 bindSix caseAdmit rfl
 
 /-- Атака: D = 365 дней позже остатка срока службы (100 дней) — полного допуска нет. -/
 theorem TEST_atk_days_beyond_life :
-    ¬ FullAdmit six { ctxFull with lifeLeft := fun _ => some 100 } 4 bindSix caseAdmit :=
+    ¬ FullAdmit six { ctxFull with lifeLeft := fun _ _ => some 100 } 4 bindSix caseAdmit :=
   fun hf => absurd hf.life (by decide)
 
 /-- Атака: N вписан при модели петли без свидетельств (ресурс 0) — полного допуска нет. -/
@@ -1279,12 +1280,30 @@ def ctxNoLoopEv : Ctx ℕ :=
   { ctxFull with evs := [evStand, { evIssueCase with covers := ∅ }, evBaseline] }
 
 theorem TEST_atk_no_loop_domain : ¬ FullAdmit six ctxNoLoopEv 4 bindSix caseAdmit :=
-  fun hf => absurd hf.domain.1 (by decide)
+  fun hf => absurd hf.cellRes (by decide)
 
 /-- Атака: D больше календарной области модели петли (400 > 365) — полного допуска нет. -/
 theorem TEST_atk_days_beyond_model :
     ¬ FullAdmit six ctxFull 4 bindSix { caseAdmit with maxDays := 400 } :=
-  fun hf => absurd hf.domain.2 (by decide)
+  fun hf => absurd hf.domain (by decide)
+
+/-! ### Тесты v0.3.16: ресурс ячейки (ТЕСТОВЫЕ данные). Модели стопки ячейки 4 — прочность 2
+(стенд 75000 / 5 = 15000, лидеры 12000) и петля 3 (лидеры 12000, осмотр 9000): ресурс ячейки
+— 12000 циклов; наработка борта на issue report — 9000. -/
+
+/-- Непустота: 9000 + 2000 ≤ 12000. -/
+theorem TEST_cell_resource_ok : cellResOK six ctxFull 4 caseAdmit := by decide
+
+/-- Атака: N = 3100 — наработка 12100 выше ресурса ячейки 12000, полного допуска нет. -/
+theorem TEST_atk_cell_resource :
+    ¬ FullAdmit six ctxFull 4 bindSix { caseAdmit with maxCycles := 3100 } :=
+  fun hf => absurd hf.cellRes (by decide)
+
+/-- Ресурс ячейки растёт только со свидетельствами: лидеры 14000 поднимают ресурс петли, и та
+же граница с N = 3100 проходит условие ресурса ячейки (правило из нормы, проектной цели нет). -/
+theorem TEST_cell_resource_grows :
+    cellResOK six (tailCtx ctxFull [evLead14] []) 4 { caseAdmit with maxCycles := 3100 } := by
+  decide
 
 end Canon
 
@@ -1444,3 +1463,6 @@ end Canon
 #print axioms Canon.TEST_atk_days_beyond_life
 #print axioms Canon.TEST_atk_no_loop_domain
 #print axioms Canon.TEST_atk_days_beyond_model
+#print axioms Canon.TEST_cell_resource_ok
+#print axioms Canon.TEST_atk_cell_resource
+#print axioms Canon.TEST_cell_resource_grows

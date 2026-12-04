@@ -1,4 +1,4 @@
-# N-GATE-CI v2 отчёт — 2026-12-05T00:19:17
+# N-GATE-CI v2 отчёт — 2026-12-05T01:16:47
 
 Режим: **core**
 
@@ -258,6 +258,7 @@
 - **sliceL_tail** (Canon.sliceL_tail): propext, Quot.sound
 - **residOK_of** (Canon.residOK_of): propext, Classical.choice, Quot.sound
 - **dispose_allow** (Canon.dispose_allow): propext, Classical.choice, Quot.sound
+- **T_FULL_CELL_LOOP** (Canon.T_FULL_CELL_LOOP): propext, Classical.choice, Quot.sound
 - **chainAdj_wf** (Canon.chainAdj_wf): propext, Classical.choice, Quot.sound
 - **chainAdj_src** (Canon.chainAdj_src): propext, Classical.choice, Quot.sound
 - **sixAdj_wf** (Canon.sixAdj_wf): propext, Classical.choice, Quot.sound
@@ -274,11 +275,14 @@
 - **residT_panel2** (Canon.residT_panel2): propext, Quot.sound
 - **resid_panel** (Canon.resid_panel): propext, Classical.choice, Quot.sound
 - **shrink_half** (Canon.shrink_half): propext, Quot.sound
+- **TEST_cell_resource_ok** (Canon.TEST_cell_resource_ok): propext, Classical.choice, Quot.sound
+- **TEST_atk_cell_resource** (Canon.TEST_atk_cell_resource): propext, Classical.choice, Quot.sound
+- **TEST_cell_resource_grows** (Canon.TEST_cell_resource_grows): propext, Classical.choice, Quot.sound
 
 ## Скан
 
 - файлов просмотрено: **2**
-- теорем найдено: 270
+- теорем найдено: 274
 - типизированных sorry: 0; именованных долгов-аксиом: 0
 
 ## Taint (долг)

@@ -6,7 +6,23 @@ Authors: Andrey Bashun
 import Mathlib
 
 /-!
-# Canon.Core v0.3.15 — единое ядро канона
+# Canon.Core v0.3.16 — единое ядро канона
+
+v0.3.16: граница — по ресурсу ячейки (находка при сверке базы). В 0.3.15 D было связано с
+остатком срока службы борта, а N с ресурсом борта не было связано. Теперь обе координаты —
+по ячейке. Ресурс ячейки — минимум ресурсов моделей её стопки, каждая подтверждена
+свидетельствами по правилу (B-13, `envM`); проектной цели в нём нет: он растёт только с
+новыми свидетельствами, в том числе сверх проектного. Наработка борта на issue report плюс N
+не больше ресурса ячейки (`cellResOK`); прежнее «N не больше ресурса модели петли» —
+следствие (T-FULL-CELL-LOOP). Остаток срока службы — по ячейке (`lifeLeft` борта и ячейки):
+ограничения по ресурсу и сроку службы есть у всех деталей силового каркаса, D не позже
+остатка срока службы детали ячейки. Проектные ресурс и срок службы — общая цель
+проектирования для всех деталей: оптимизация безопасности и совершенства конструкции, в том
+числе весового (разные ресурсные характеристики деталей дают плохую конструкцию); от них
+строятся программы испытаний. Подтверждённая область растёт до проектного и сверх него
+только по новому основанию. Условие корректности ресурсного
+сертификата изделия «подтверждено не выше проектного» двойником не используется; его
+правка — 0.4.
 
 v0.3.15: граница сертификата выводится, а не вписывается (находка при сверке базы, B-10).
 Числа N и D разрешения были полями случая, ни одно условие полного допуска их не проверяло.
@@ -129,7 +145,7 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   решения (`admitRecord`), поэтому повторный допуск на том же графе невозможен
   (T-DERIVED-NO-RENEW).
 
-## Область сертификата двойника (v0.3.15)
+## Область сертификата двойника (v0.3.16)
 
 Сертификат — отложенный дефект конструкции (MEL только на конструкцию): «не более N циклов
 и не позднее D дней — что раньше». N и D выводятся (К14): остаточная долговечность, правило
@@ -187,8 +203,9 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
 * К14. Граница выводится (v0.3.15). N не больше интервала по правилу живучести из нормы для
   класса элемента — класса отказного состояния и типа силовой линии из анализа безопасности
   отказов по октантному дереву; правило не удлиняет интервал сверх остаточной долговечности.
-  N не больше ресурса модели петли из свидетельств по правилу (B-13), D — не больше её
-  календарной области и остатка срока службы борта (T-FULL-BOUNDARY, T-FULL-ELEM-UNKNOWN,
+  Наработка борта плюс N не больше ресурса ячейки — минимума ресурсов моделей её стопки из
+  свидетельств по правилу (B-13; с v0.3.16, T-FULL-CELL-LOOP); D — не больше календарной
+  области модели петли и остатка срока службы ячейки (T-FULL-BOUNDARY, T-FULL-ELEM-UNKNOWN,
   T-FULL-ELEM-OUT, T-FULL-NO-DOMAIN, T-FULL-LIFE-UNKNOWN). Узлы правила интервала и срока
   службы — нормы в привязке (T-FULL-INTERVAL, T-FULL-SERVICE).
 
@@ -871,8 +888,9 @@ structure Ctx (α : Type) where
   ruleClasses : Finset ℕ := ∅
   /-- Календарная область модели (дни). -/
   modelDays : α → ℕ := fun _ => 0
-  /-- Остаток срока службы борта (дни) по документу срока службы типа. `none` — неизвестен. -/
-  lifeLeft : String → Option ℕ := fun _ => none
+  /-- v0.3.16: остаток срока службы детали ячейки борта (дни); ограничения по сроку службы
+  есть у всех деталей силового каркаса. `none` — неизвестен. -/
+  lifeLeft : String → α → Option ℕ := fun _ _ => none
 
 section Verdict
 
@@ -1554,13 +1572,13 @@ def intervalOK (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
 instance (c : Ctx α) (cell : α) (d : DamageCase) : Decidable (intervalOK c cell d) := by
   unfold intervalOK; split <;> infer_instance
 
-/-- v0.3.15: остаток срока службы борта известен, и D не позже него. -/
-def serviceOK (c : Ctx α) (d : DamageCase) : Prop :=
-  match c.lifeLeft d.tail with
+/-- v0.3.16: остаток срока службы ячейки борта известен, и D не позже него. -/
+def serviceOK (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
+  match c.lifeLeft d.tail cell with
   | some L => d.maxDays ≤ L
   | none => False
 
-instance (c : Ctx α) (d : DamageCase) : Decidable (serviceOK c d) := by
+instance (c : Ctx α) (cell : α) (d : DamageCase) : Decidable (serviceOK c cell d) := by
   unfold serviceOK; split <;> infer_instance
 
 /-- Доминирующий питтинг записи `e` не мешает ячейке: это та же ячейка, или повреждение там
@@ -1681,6 +1699,12 @@ abbrev typeOK (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) : Prop 
   ∃ e ∈ c.evs, e.kind = EvKind.inspection ∧ e.source = d.report ∧ e.tail = d.tail ∧
     e.cell = some cell ∧ typeIn e.ctype (c.modelTypes b.sizing) (c.modelTypes b.loop)
 
+/-- v0.3.16: наработка борта на issue report случая плюс N не больше ресурса ячейки —
+минимума ресурсов моделей её стопки по свидетельствам (`envM`). -/
+abbrev cellResOK (G : Graph α) (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
+  ∃ e ∈ c.evs, e.kind = EvKind.inspection ∧ e.source = d.report ∧ e.tail = d.tail ∧
+    e.cell = some cell ∧ e.usage + d.maxCycles ≤ envM G c cell
+
 /-- Полный допуск: единый вердикт стопки ячейки, привязка чисел к узлам, глубина из
 issue report, класс микросреды и конструктивные признаки в области моделей, допуск SRM
 детали, ячейка не в критическом сечении, разделимость, известная история ячейки, новое
@@ -1711,10 +1735,12 @@ structure FullAdmit (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d 
   interval : intervalOK c cell d
   /-- Правило интервала не удлиняет: интервал не больше остаточной долговечности. -/
   shrink : ∀ k n, c.intervalRule k n ≤ n
-  /-- N — в ресурсе модели петли из свидетельств по правилу, D — в её календарной области. -/
-  domain : d.maxCycles ≤ c.rule.f b.loop c.evs ∧ d.maxDays ≤ c.modelDays b.loop
-  /-- D — не позже остатка срока службы борта. -/
-  life : serviceOK c d
+  /-- v0.3.16: наработка борта плюс N — в ресурсе ячейки. -/
+  cellRes : cellResOK G c cell d
+  /-- D — в календарной области модели петли. -/
+  domain : d.maxDays ≤ c.modelDays b.loop
+  /-- D — не позже остатка срока службы ячейки. -/
+  life : serviceOK c cell d
 
 /-- T-FULL-SAFE (К1): полный допуск безопасен — истинный размер повреждения не выходит за
 потолок петли, для которого выведена остаточная долговечность, а N её не превышает
@@ -1958,23 +1984,36 @@ theorem T_FULL_ELEM_OUT (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
   obtain ⟨h1, -⟩ := h0
   exact hk h1
 
-/-- T-FULL-LIFE-UNKNOWN: остаток срока службы борта неизвестен — полного допуска нет. -/
+/-- T-FULL-LIFE-UNKNOWN: остаток срока службы ячейки неизвестен — полного допуска нет. -/
 theorem T_FULL_LIFE_UNKNOWN (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
-    (d : DamageCase) (h : c.lifeLeft d.tail = none) : ¬ FullAdmit G c cell b d := by
+    (d : DamageCase) (h : c.lifeLeft d.tail cell = none) : ¬ FullAdmit G c cell b d := by
   intro hf
   have h0 := hf.life
   unfold serviceOK at h0
   rw [h] at h0
   exact h0
 
-/-- T-FULL-BOUNDARY (К14): при полном допуске N не больше остаточной долговечности и ресурса
-модели петли из свидетельств, D — не больше календарной области модели и остатка срока
-службы борта. -/
+/-- T-FULL-CELL-LOOP (v0.3.16): ресурс ячейки не больше ресурса модели петли (петля — в
+стопке ячейки), поэтому при полном допуске N не больше ресурса модели петли. -/
+theorem T_FULL_CELL_LOOP (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) (hf : FullAdmit G c cell b d) : d.maxCycles ≤ c.rule.f b.loop c.evs := by
+  have hp : (b.loop, NodeKind.model) ∈ b.reqs := by simp [Binding.reqs]
+  obtain ⟨hk, -, hbs⟩ := hf.bound _ hp
+  have hm : b.loop ∈ modelsIn G c.kind cell := Finset.mem_filter.mpr ⟨hbs, hk⟩
+  have hle : envM G c cell ≤ c.rule.f b.loop c.evs := by
+    unfold envM
+    exact envOf_le hm
+  obtain ⟨e, -, -, -, -, -, he⟩ := hf.cellRes
+  omega
+
+/-- T-FULL-BOUNDARY (К14): при полном допуске N не больше остаточной долговечности, ресурса
+модели петли, а наработка борта плюс N — ресурса ячейки; D — не больше календарной области
+модели и остатка срока службы ячейки. -/
 theorem T_FULL_BOUNDARY (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
     (d : DamageCase) (hf : FullAdmit G c cell b d) :
-    d.maxCycles ≤ d.resid ∧ d.maxCycles ≤ c.rule.f b.loop c.evs ∧
-      d.maxDays ≤ c.modelDays b.loop ∧ serviceOK c d := by
-  refine ⟨?_, hf.domain.1, hf.domain.2, hf.life⟩
+    d.maxCycles ≤ d.resid ∧ d.maxCycles ≤ c.rule.f b.loop c.evs ∧ cellResOK G c cell d ∧
+      d.maxDays ≤ c.modelDays b.loop ∧ serviceOK c cell d := by
+  refine ⟨?_, T_FULL_CELL_LOOP G c cell b d hf, hf.cellRes, hf.domain, hf.life⟩
   have hi := hf.interval
   unfold intervalOK at hi
   split at hi
@@ -1991,7 +2030,7 @@ theorem T_FULL_NO_DOMAIN (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α
   intro hf
   have h0 : c.rule.f b.loop c.evs = 0 := hr.zero b.loop c.evs hnc
   obtain ⟨-, hpos, -, -⟩ := (T_OUTCOME_ADMIT d).mp (T_DISPOSE_ALLOW c cell d hf.allow)
-  have hdom := hf.domain.1
+  have hdom := T_FULL_CELL_LOOP G c cell b d hf
   rw [h0] at hdom
   omega
 
@@ -2237,6 +2276,7 @@ end Canon
 #print axioms Canon.T_FULL_ELEM_UNKNOWN
 #print axioms Canon.T_FULL_ELEM_OUT
 #print axioms Canon.T_FULL_LIFE_UNKNOWN
+#print axioms Canon.T_FULL_CELL_LOOP
 #print axioms Canon.T_FULL_BOUNDARY
 #print axioms Canon.T_FULL_NO_DOMAIN
 #print axioms Canon.T_FULL_CRITICAL
