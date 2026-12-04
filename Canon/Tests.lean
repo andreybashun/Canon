@@ -388,13 +388,14 @@ theorem TEST_loop_ok : loopDecay.ok := by
 theorem TEST_loop_grow_bad : ¬ loopGrow.ok := by
   norm_num [LoopCert.ok, loopGrow]
 
-/-- Питтинг 0,30 ± 0,05 мм, критический размер 1 мм, область петли 2000 циклов / 365 дней. -/
+/-- Питтинг 0,30 ± 0,05 мм; остаточная долговечность детали при потолке 0,55 мм — 5000 циклов;
+граница 2000 циклов / 365 дней. -/
 def caseAdmit : DamageCase :=
   { tail := "TEST-TAIL", report := "IR-TEST-001",
-    depth := { value := 3 / 10, tol := 1 / 20 }, loop := loopDecay, aCrit := 1,
+    depth := { value := 3 / 10, tol := 1 / 20 }, loop := loopDecay, resid := 5000,
     maxCycles := 2000, maxDays := 365 }
 
-/-- Допуск: 0,35 + 0,20 ≤ 1. -/
+/-- Допуск: свидетель затухания, 0 < 2000 ≤ 5000 циклов, 365 дней. -/
 theorem TEST_case_admit : caseAdmit.outcome = Outcome.allow :=
   (T_OUTCOME_ADMIT caseAdmit).mpr
     (by norm_num [DamageCase.admitOK, LoopCert.ok, Meas.worst, caseAdmit, loopDecay])
@@ -409,12 +410,12 @@ def trajA (n : ℕ) : ℚ := 1 / 5 + 1 / 10 * (1 / 2) ^ n
 theorem trajA_step : ∀ n, trajA (n + 1) ≤ caseAdmit.loop.q * trajA n + caseAdmit.loop.g :=
   fun n => le_of_eq (by simp only [trajA, caseAdmit, loopDecay]; ring)
 
-/-- Непустота T-ADMIT-SAFE: гипотезы выполнимы, повреждение не достигает 1 мм. -/
-theorem TEST_admit_safe_traj : ∀ n, trajA n ≤ caseAdmit.aCrit :=
-  T_ADMIT_SAFE caseAdmit TEST_case_admit trajA
+/-- Непустота T-ADMIT-SAFE: гипотезы выполнимы, повреждение не выходит за потолок 0,55 мм. -/
+theorem TEST_admit_safe_traj : ∀ n, trajA n ≤ caseAdmit.depth.worst + caseAdmit.loop.B :=
+  (T_ADMIT_SAFE caseAdmit TEST_case_admit trajA
     (by norm_num [trajA])
     (by norm_num [trajA, caseAdmit])
-    trajA_step
+    trajA_step).1
 
 /-- Растущая петля — свидетеля затухания нет — ремонт. -/
 def caseGrow : DamageCase := { caseAdmit with loop := loopGrow }
@@ -422,9 +423,10 @@ def caseGrow : DamageCase := { caseAdmit with loop := loopGrow }
 theorem TEST_case_grow_repair : caseGrow.outcome = Outcome.repair :=
   T_NO_WITNESS caseGrow (by norm_num [LoopCert.ok, caseGrow, loopGrow])
 
-/-- Глубокий питтинг 0,90 ± 0,05 мм: 0,95 + 0,20 > 1 — ремонт. -/
+/-- Глубокий питтинг 0,90 ± 0,05 мм: потолок 1,15 мм вне модели ресурса детали, остаточная
+долговечность 0 — ремонт. -/
 def caseDeep : DamageCase :=
-  { caseAdmit with depth := { value := 9 / 10, tol := 1 / 20 } }
+  { caseAdmit with depth := { value := 9 / 10, tol := 1 / 20 }, resid := 0 }
 
 theorem TEST_case_deep_repair : caseDeep.outcome = Outcome.repair :=
   T_DEFAULT_REPAIR caseDeep
@@ -434,7 +436,7 @@ theorem TEST_case_deep_repair : caseDeep.outcome = Outcome.repair :=
 процедура двойника — норма 5. -/
 def bindSix : Binding ℕ :=
   { sizing := 3, strength := 2, loop := 3, procedure := 5, ledger := 5,
-    geometry := 5, environment := 3 }
+    geometry := 5, environment := 3, interval := 5, service := 5 }
 
 /-- Issue report по ячейке 4: глубина 0,30 ± 0,05 мм, класс микросреды 1. -/
 def evIssueCase : Evidence ℕ :=
@@ -443,18 +445,36 @@ def evIssueCase : Evidence ℕ :=
     cell := some 4, depth := some caseAdmit.depth, envClass := some 1, method := some 3,
     ctype := some 0, classBy := some 3 }
 
+/-- ТЕСТОВАЯ модель ресурса (цифровое SRM): PANEL-1 — 5000 циклов при потере до 1 мм,
+PANEL-2 — 8000 циклов при потере до 2 мм; глубже — 0. -/
+def residT (p : String) (x : ℚ) : Option ℕ :=
+  if p = "PANEL-1" then (if x ≤ 1 then some 5000 else some 0)
+  else if p = "PANEL-2" then (if x ≤ 2 then some 8000 else some 0) else none
+
+theorem residT_panel1 {x : ℚ} (hx : x ≤ 1) : residT "PANEL-1" x = some 5000 := by
+  unfold residT
+  rw [if_pos rfl, if_pos hx]
+
+theorem residT_panel2 {x : ℚ} (hx : x ≤ 2) : residT "PANEL-2" x = some 8000 := by
+  unfold residT
+  rw [if_neg (show ¬ ("PANEL-2" = "PANEL-1") by decide), if_pos rfl, if_pos hx]
+
 /-- Контекст борта без записи исходного состояния ячейки. -/
 def ctxBase : Ctx ℕ :=
   { ctxGood with evs := [evStand, evLead12, evIssueCase],
                  partOf := fun n => if n = 4 then some "PANEL-1" else none,
-                 allowable := fun p => if p = "PANEL-1" then some 1 else
-                   if p = "PANEL-2" then some 2 else none,
+                 residual := residT,
                  critical := fun n => if n = 4 then some false else none,
                  featuresOf := fun n => if n = 4 then some {0} else none,
                  modelFeatures := fun n => if n = 2 ∨ n = 3 then {0} else ∅,
                  materialOf := fun n => if n = 4 then some "D16T" else
                    if n = 2 then some "1163" else none,
-                 modelTypes := fun n => if n = 3 then {0} else ∅ }
+                 modelTypes := fun n => if n = 3 then {0} else ∅,
+                 elemClass := fun n => if n = 4 then some 1 else none,
+                 ruleClasses := {1},
+                 intervalRule := fun _ n => n / 2,
+                 modelDays := fun n => if n = 3 then 365 else 0,
+                 lifeLeft := fun _ => some 3650 }
 
 /-- Исходное состояние ячейки 4 борта: с этой записи история ячейки известна. -/
 def evBaseline : Evidence ℕ :=
@@ -463,10 +483,19 @@ def evBaseline : Evidence ℕ :=
 
 def ctxFull : Ctx ℕ := tailCtx ctxBase [evBaseline] []
 
-/-- Помощник тестов: ячейка 4 — деталь PANEL-1 с допуском 1 мм. -/
-theorem allow_panel (c : Ctx ℕ) (d : DamageCase) (h1 : c.partOf 4 = some "PANEL-1")
-    (h2 : c.allowable "PANEL-1" = some 1) (hd : d.aCrit + d.removed = 1) : allowOK c 4 d :=
-  allowOK_of c 4 d h1 (by rw [h2, hd])
+/-- Помощник тестов: ячейка 4 — деталь PANEL-1, потеря материала не больше 1 мм —
+остаточная долговечность 5000 циклов. -/
+theorem resid_panel (c : Ctx ℕ) (d : DamageCase) (h1 : c.partOf 4 = some "PANEL-1")
+    (hr : c.residual = residT) (hx : d.depth.worst + d.loop.B + d.removed ≤ 1)
+    (hd : d.resid = 5000) : residOK c 4 d :=
+  residOK_of c 4 d h1 (by rw [hr, hd]; exact residT_panel1 hx)
+
+/-- Помощник тестов: ТЕСТОВОЕ правило интервала — половина остаточной долговечности. -/
+theorem shrink_half (c : Ctx ℕ) (h : c.intervalRule = fun _ n => n / 2) :
+    ∀ k n, c.intervalRule k n ≤ n := by
+  intro k n
+  rw [h]
+  exact Nat.div_le_self n 2
 
 theorem TEST_bound_six : Bound six ctxFull 4 bindSix := by decide
 
@@ -482,10 +511,12 @@ theorem TEST_class_ok : classOK ctxFull 4 bindSix caseAdmit := by decide
 theorem TEST_full_admit : FullAdmit six ctxFull 4 bindSix caseAdmit :=
   ⟨(T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩,
     TEST_bound_six, T_TAIL_REPORT ctxBase [evBaseline] [] TEST_report_ok, TEST_class_ok,
-    by decide, allow_panel _ _ rfl rfl (by norm_num [caseAdmit]), by decide,
+    by decide, resid_panel _ _ rfl rfl
+      (by norm_num [caseAdmit, loopDecay, Meas.worst]) rfl, by decide,
     by decide, by decide, by decide,
     dispose_allow ctxFull 4 caseAdmit TEST_case_admit, by decide,
-    by decide, by decide, by decide, by decide⟩
+    by decide, by decide, by decide, by decide,
+    by decide, shrink_half _ rfl, by decide, by decide⟩
 
 /-- R2: осмотр установил класс 2 (застойная влага), модель петли — только для класса 1. -/
 def evIssueWet : Evidence ℕ := { evIssueCase with envClass := some 2 }
@@ -599,10 +630,12 @@ def ctxLedgerReg : Ctx ℕ := { ctxLedgerUnreg with areg := {5} }
 theorem TEST_ledger_registered : FullAdmit six ctxLedgerReg 4 bindSix caseAdmit :=
   ⟨(T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩,
     by decide, T_TAIL_REPORT ctxBase [evBaseline] [] TEST_report_ok, by decide, by decide,
-    allow_panel _ _ rfl rfl (by norm_num [caseAdmit]), by decide, by decide,
+    resid_panel _ _ rfl rfl
+      (by norm_num [caseAdmit, loopDecay, Meas.worst]) rfl, by decide, by decide,
     by decide, by decide,
     dispose_allow ctxLedgerReg 4 caseAdmit TEST_case_admit, by decide,
-    by decide, by decide, by decide, by decide⟩
+    by decide, by decide, by decide, by decide,
+    by decide, shrink_half _ rfl, by decide, by decide⟩
 
 /-! Пункт 3: память ячейки. -/
 
@@ -628,18 +661,20 @@ theorem TEST_repeat_replaced_admit : FullAdmit six ctxRepeat 4 bindSix caseAdmit
   ⟨(T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩,
     by decide, T_TAIL_REPORT ctxFull [evRepair] [] (T_TAIL_REPORT ctxBase [evBaseline] []
       TEST_report_ok),
-    by decide, by decide, allow_panel _ _ rfl rfl (by norm_num [caseAdmit]),
+    by decide, by decide, resid_panel _ _ rfl rfl
+      (by norm_num [caseAdmit, loopDecay, Meas.worst]) rfl,
     by decide, by decide, by decide, by decide,
     dispose_allow ctxRepeat 4 caseAdmit TEST_case_admit, by decide, by decide, by decide,
-    by decide, by decide⟩
+    by decide, by decide,
+    by decide, shrink_half _ rfl, by decide, by decide⟩
 
-/-- Прежний ремонт по SRM: снято 0,2 мм (день 200). Случай с текущей толщиной: остаток
-допустимой потери 0,8 мм; 0,35 + 0,20 ≤ 0,8. -/
+/-- Прежний ремонт по SRM: снято 0,2 мм (день 200). Случай с текущей толщиной: потеря
+материала 0,35 + 0,20 + 0,20 ≤ 1 мм — остаточная долговечность 5000 циклов. -/
 def evBlend : Evidence ℕ := { evRepair with replaced := false, removed := 1 / 5 }
 
 def ctxBlend : Ctx ℕ := tailCtx ctxFull [evBlend] []
 
-def caseBlend : DamageCase := { caseAdmit with aCrit := 4 / 5, removed := 1 / 5 }
+def caseBlend : DamageCase := { caseAdmit with removed := 1 / 5 }
 
 theorem TEST_case_blend : caseBlend.outcome = Outcome.allow :=
   (T_OUTCOME_ADMIT caseBlend).mpr
@@ -654,8 +689,8 @@ theorem TEST_blend_thick : thickOK ctxBlend 4 caseBlend := by
     | (exact absurd hk (by decide))
     | (right; norm_num [evBlend, evRepair, caseBlend, caseAdmit])
 
-theorem TEST_blend_allow : allowOK ctxBlend 4 caseBlend :=
-  allow_panel _ _ rfl rfl (by norm_num [caseBlend, caseAdmit])
+theorem TEST_blend_allow : residOK ctxBlend 4 caseBlend :=
+  resid_panel _ _ rfl rfl (by norm_num [caseBlend, caseAdmit, loopDecay, Meas.worst]) rfl
 
 /-- Атака: снятый материал не учтён (случай с полным допуском 1 мм) — допуска нет. -/
 theorem TEST_atk_removed_ignored : ¬ FullAdmit six ctxBlend 4 bindSix caseAdmit := by
@@ -669,9 +704,9 @@ theorem TEST_atk_removed_ignored : ¬ FullAdmit six ctxBlend 4 bindSix caseAdmit
       first | exact absurd hk (by decide) | exact absurd hrep (by decide)
   · norm_num [evBlend, evRepair, caseAdmit] at hle
 
-/-- Запас исчерпан: снято 1 мм при допуске 1 мм — остаток 0, допуска нет. -/
+/-- Запас исчерпан: снято 1 мм — остаточная долговечность 0, допуска нет. -/
 theorem TEST_atk_blend_exhausted :
-    ¬ FullAdmit six ctxBlend 4 bindSix { caseAdmit with aCrit := 0, removed := 1 } := by
+    ¬ FullAdmit six ctxBlend 4 bindSix { caseAdmit with resid := 0, removed := 1 } := by
   apply T_FULL_THICK
   rintro ⟨-, h, -⟩
   norm_num at h
@@ -744,11 +779,13 @@ theorem TEST_full_renewed : FullAdmit six ctxRenew 4 bindSix caseAdmit :=
     by decide,
     T_TAIL_REPORT ctxFull [evAdmitPrior] []
       (T_TAIL_REPORT ctxBase [evBaseline] [] TEST_report_ok),
-    by decide, by decide, allow_panel _ _ rfl rfl (by norm_num [caseAdmit]),
+    by decide, by decide, resid_panel _ _ rfl rfl
+      (by norm_num [caseAdmit, loopDecay, Meas.worst]) rfl,
     by decide, by decide, by decide,
     TEST_renew_ok,
     dispose_allow ctxRenew 4 caseAdmit TEST_case_admit, by decide,
-    by decide, by decide, by decide, by decide⟩
+    by decide, by decide, by decide, by decide,
+    by decide, shrink_half _ rfl, by decide, by decide⟩
 
 /-- Новая запись лидеров (новый источник): 14 000 циклов без замечаний. -/
 def evLeadNew : Evidence ℕ :=
@@ -833,10 +870,12 @@ theorem TEST_fleet_before :
     by decide,
     ⟨evIssueB, List.mem_append_right _ List.mem_cons_self, rfl, rfl, by decide, rfl, rfl,
       rfl, rfl⟩,
-    by decide, by decide, allow_panel _ _ rfl rfl (by norm_num [caseB, caseAdmit]),
+    by decide, by decide, resid_panel _ _ rfl rfl
+      (by norm_num [caseB, caseAdmit, loopDecay, Meas.worst]) rfl,
     by decide, by decide, by decide, by decide,
     dispose_allow _ 4 caseB TEST_case_admit, by decide,
-    by decide, by decide, by decide, by decide⟩
+    by decide, by decide, by decide, by decide,
+    by decide, shrink_half _ rfl, by decide, by decide⟩
 
 /-- После опровержения на борту TEST-TAIL — допуска на борту B нет (схлопывание по парку). -/
 theorem TEST_refuted_fleet :
@@ -925,20 +964,21 @@ theorem TEST_atk_renew_by_other_tail :
 /-! ### Тесты v0.3.8: допуск SRM детали и критические сечения (ТЕСТОВЫЕ данные).
 Ячейка 4 — деталь PANEL-1 (допуск 1 мм); у соседней детали PANEL-2 допуск 2 мм. -/
 
-theorem TEST_allow_ok : allowOK ctxFull 4 caseAdmit :=
-  allow_panel _ _ rfl rfl (by norm_num [caseAdmit])
+theorem TEST_allow_ok : residOK ctxFull 4 caseAdmit :=
+  resid_panel _ _ rfl rfl
+      (by norm_num [caseAdmit, loopDecay, Meas.worst]) rfl
 
-/-- Атака: ячейку привязали к соседней детали (допуск 2 мм при случае с 1 мм) — допуска нет. -/
+/-- Атака: ячейку привязали к соседней детали (8000 циклов при случае с 5000) — допуска нет. -/
 theorem TEST_atk_neighbor_allow :
     ¬ FullAdmit six { ctxFull with partOf := fun _ => some "PANEL-2" } 4 bindSix caseAdmit :=
-  T_FULL_ALLOW_MISMATCH six _ 4 bindSix caseAdmit (p := "PANEL-2") rfl
-    (by change some (2 : ℚ) ≠ some (1 + 0); norm_num)
+  T_FULL_RESID_MISMATCH six _ 4 bindSix caseAdmit (p := "PANEL-2") rfl
+    (residT_panel2 (by norm_num [caseAdmit, loopDecay, Meas.worst])) (by decide)
 
-/-- Атака: в случае взят допуск соседней детали (2 мм) для ячейки детали PANEL-1. -/
+/-- Атака: в случае взята остаточная долговечность не той детали (8000 циклов) для PANEL-1. -/
 theorem TEST_atk_wrong_allow :
-    ¬ FullAdmit six ctxFull 4 bindSix { caseAdmit with aCrit := 2 } :=
-  T_FULL_ALLOW_MISMATCH six ctxFull 4 bindSix _ (p := "PANEL-1") rfl
-    (by change some (1 : ℚ) ≠ some (2 + 0); norm_num)
+    ¬ FullAdmit six ctxFull 4 bindSix { caseAdmit with resid := 8000 } :=
+  T_FULL_RESID_MISMATCH six ctxFull 4 bindSix _ (p := "PANEL-1") rfl
+    (residT_panel1 (by norm_num [caseAdmit, loopDecay, Meas.worst])) (by decide)
 
 /-- Деталь ячейки неизвестна — допуска нет. -/
 theorem TEST_part_unknown :
@@ -1178,6 +1218,74 @@ def ctxInspClass : Ctx ℕ :=
 theorem TEST_atk_class_by_inspection : ¬ FullAdmit six ctxInspClass 4 bindSix caseAdmit :=
   T_FULL_CLASS_SOURCE six _ 4 bindSix caseAdmit (by decide)
 
+/-! ### Тесты v0.3.15: граница выводится (ТЕСТОВЫЕ данные). Класс элемента ячейки 4 — 1;
+правило интервала — половина остаточной долговечности (5000 → 2500 циклов); календарная
+область петли — 365 дней; остаток срока службы — 3650 дней. -/
+
+/-- Непустота К14: при полном допуске граница выведена. -/
+theorem TEST_full_boundary :
+    caseAdmit.maxCycles ≤ caseAdmit.resid ∧
+      caseAdmit.maxCycles ≤ ctxFull.rule.f bindSix.loop ctxFull.evs ∧
+      caseAdmit.maxDays ≤ ctxFull.modelDays bindSix.loop ∧ serviceOK ctxFull caseAdmit :=
+  T_FULL_BOUNDARY six ctxFull 4 bindSix caseAdmit TEST_full_admit
+
+/-- Правило интервала по живучести висит долгом sorry_rul — полного допуска нет. -/
+def intervalDebt : Debt ℕ :=
+  { id := "S_DT_INTERVAL", cls := .rule, owner := "canon owner",
+    plan := "damage-tolerance interval rule for established damage from the norm",
+    origin := some 5 }
+
+theorem TEST_interval_debt :
+    ¬ FullAdmit six { ctxFull with ledger := [intervalDebt] } 4 bindSix caseAdmit :=
+  T_FULL_INTERVAL six _ 4 bindSix caseAdmit (List.mem_singleton_self intervalDebt) rfl
+
+/-- Срок службы типа висит долгом — полного допуска нет. -/
+def serviceDebt : Debt ℕ :=
+  { id := "S_SERVICE_LIFE", cls := .futureWork, owner := "developer",
+    plan := "type service life document", origin := some 5 }
+
+theorem TEST_service_debt :
+    ¬ FullAdmit six { ctxFull with ledger := [serviceDebt] } 4 bindSix caseAdmit :=
+  T_FULL_SERVICE six _ 4 bindSix caseAdmit (List.mem_singleton_self serviceDebt) rfl
+
+/-- Класс элемента ячейки неизвестен — полного допуска нет. -/
+theorem TEST_elem_unknown :
+    ¬ FullAdmit six { ctxFull with elemClass := fun _ => none } 4 bindSix caseAdmit :=
+  T_FULL_ELEM_UNKNOWN six _ 4 bindSix caseAdmit rfl
+
+/-- Для класса элемента 2 правило нормой не задано — полного допуска нет. -/
+theorem TEST_elem_out :
+    ¬ FullAdmit six { ctxFull with elemClass := fun _ => some 2 } 4 bindSix caseAdmit :=
+  T_FULL_ELEM_OUT six _ 4 bindSix caseAdmit (k := 2) rfl (by decide)
+
+/-- Атака: N = 3000 не больше остаточной долговечности 5000, но больше интервала по правилу
+(2500) — полного допуска нет. -/
+theorem TEST_atk_interval_long :
+    ¬ FullAdmit six ctxFull 4 bindSix { caseAdmit with maxCycles := 3000 } :=
+  fun hf => absurd hf.interval (by decide)
+
+/-- Остаток срока службы борта неизвестен — полного допуска нет. -/
+theorem TEST_life_unknown :
+    ¬ FullAdmit six { ctxFull with lifeLeft := fun _ => none } 4 bindSix caseAdmit :=
+  T_FULL_LIFE_UNKNOWN six _ 4 bindSix caseAdmit rfl
+
+/-- Атака: D = 365 дней позже остатка срока службы (100 дней) — полного допуска нет. -/
+theorem TEST_atk_days_beyond_life :
+    ¬ FullAdmit six { ctxFull with lifeLeft := fun _ => some 100 } 4 bindSix caseAdmit :=
+  fun hf => absurd hf.life (by decide)
+
+/-- Атака: N вписан при модели петли без свидетельств (ресурс 0) — полного допуска нет. -/
+def ctxNoLoopEv : Ctx ℕ :=
+  { ctxFull with evs := [evStand, { evIssueCase with covers := ∅ }, evBaseline] }
+
+theorem TEST_atk_no_loop_domain : ¬ FullAdmit six ctxNoLoopEv 4 bindSix caseAdmit :=
+  fun hf => absurd hf.domain.1 (by decide)
+
+/-- Атака: D больше календарной области модели петли (400 > 365) — полного допуска нет. -/
+theorem TEST_atk_days_beyond_model :
+    ¬ FullAdmit six ctxFull 4 bindSix { caseAdmit with maxDays := 400 } :=
+  fun hf => absurd hf.domain.2 (by decide)
+
 end Canon
 
 #print axioms Canon.chainAdj_wf
@@ -1285,7 +1393,10 @@ end Canon
 #print axioms Canon.TEST_atk_renew_by_other_tail
 #print axioms Canon.TEST_atk_refute_after_flight
 #print axioms Canon.TEST_atk_report_no_method
-#print axioms Canon.allow_panel
+#print axioms Canon.resid_panel
+#print axioms Canon.shrink_half
+#print axioms Canon.residT_panel1
+#print axioms Canon.residT_panel2
 #print axioms Canon.TEST_allow_ok
 #print axioms Canon.TEST_atk_neighbor_allow
 #print axioms Canon.TEST_atk_wrong_allow
@@ -1323,3 +1434,13 @@ end Canon
 #print axioms Canon.TEST_full_type_missing
 #print axioms Canon.TEST_env_class_debt
 #print axioms Canon.TEST_atk_class_by_inspection
+#print axioms Canon.TEST_full_boundary
+#print axioms Canon.TEST_interval_debt
+#print axioms Canon.TEST_service_debt
+#print axioms Canon.TEST_elem_unknown
+#print axioms Canon.TEST_elem_out
+#print axioms Canon.TEST_atk_interval_long
+#print axioms Canon.TEST_life_unknown
+#print axioms Canon.TEST_atk_days_beyond_life
+#print axioms Canon.TEST_atk_no_loop_domain
+#print axioms Canon.TEST_atk_days_beyond_model

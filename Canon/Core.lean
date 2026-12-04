@@ -6,7 +6,29 @@ Authors: Andrey Bashun
 import Mathlib
 
 /-!
-# Canon.Core v0.3.14 — единое ядро канона
+# Canon.Core v0.3.15 — единое ядро канона
+
+v0.3.15: граница сертификата выводится, а не вписывается (находка при сверке базы, B-10).
+Числа N и D разрешения были полями случая, ни одно условие полного допуска их не проверяло.
+Теперь допуск ограничен остаточной долговечностью, а не допустимой потерей SRM: цифровое
+SRM — модель ресурса, бумажное SRM — её упрощённое следствие, поэтому контексты И и ЦД
+сходятся на одной величине.
+* Остаточная долговечность детали ячейки (циклы) при потере материала «потолок петли плюс
+  снятый ремонтами» — выход цифрового SRM (`residual`, `residOK`); поле случая `aCrit`
+  заменено на `resid`. Допуск — свидетель затухания и 0 < N ≤ остаточной долговечности,
+  0 < D (`admitOK`).
+* N не больше интервала по правилу живучести из нормы для класса элемента (класс отказного
+  состояния и тип силовой линии из анализа безопасности отказов, по октантному дереву);
+  правило не удлиняет интервал сверх остаточной долговечности (`intervalOK`, `shrink`).
+  Узел правила — норма в привязке (`Binding.interval`); класс неизвестен или вне области
+  правила — допуска нет (T-FULL-INTERVAL, T-FULL-ELEM-UNKNOWN, T-FULL-ELEM-OUT).
+* N не больше ресурса модели петли из свидетельств по правилу (B-13), D — не больше её
+  календарной области; нет свидетельств петли — допуска нет (T-FULL-NO-DOMAIN).
+* D не позже остатка срока службы борта (ресурс — циклы, срок службы — календарь); узел
+  срока службы — норма в привязке (`Binding.service`, `serviceOK`, T-FULL-SERVICE,
+  T-FULL-LIFE-UNKNOWN). Сводка — T-FULL-BOUNDARY.
+* Контрольный осмотр: верхний край выше потолка петли — ремонт (остаточная долговечность
+  выведена для повреждения не глубже потолка).
 
 v0.3.14: только текст Г8 (связанная петля «питтинг ↔ трещина» — 0.5) и описание
 T-FULL-CRITICAL. Логика и теоремы не менялись.
@@ -73,7 +95,7 @@ v0.3.8: находки четвёртого прогона.
   зон удалены.
 * Допустимая потеря материала случая равна допуску SRM для детали ячейки (деталь — по
   октантному дереву); деталь неизвестна или число не то — нет допуска (T-FULL-PART-UNKNOWN,
-  T-FULL-ALLOW-MISMATCH).
+  T-FULL-ALLOW-MISMATCH; с v0.3.15 — остаточная долговечность, T-FULL-RESID-MISMATCH).
 * Ячейка критического сечения с ограниченным ресурсом — нет допуска: связанная петля
   «питтинг ↔ трещина» не сертифицирована одномерной петлёй (T-FULL-CRITICAL); случай уходит в
   контекст И (SRM направляет к разработчику).
@@ -107,22 +129,25 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   решения (`admitRecord`), поэтому повторный допуск на том же графе невозможен
   (T-DERIVED-NO-RENEW).
 
-## Область сертификата двойника (v0.3.14)
+## Область сертификата двойника (v0.3.15)
 
 Сертификат — отложенный дефект конструкции (MEL только на конструкцию): «не более N циклов
-и не позднее D дней — что раньше», N и D — область модели петли. Ниже — что он кроет и что
+и не позднее D дней — что раньше». N и D выводятся (К14): остаточная долговечность, правило
+живучести для класса элемента, область модели петли, остаток срока службы. Ниже — что он кроет и что
 нет. В граф входит только то, на что сертификат опирается: допущения — узлами стопки ячейки
 (статус `assumption` допустим только из регистра A), долги — разрывами. То, что за границей,
 в стопку не входит: долг на стопке снял бы любой допуск.
 
 Кроет (доказано при полном допуске `FullAdmit`):
-* К1. Потеря материала не превышает допустимую (выход цифрового SRM для детали,
-  коэффициент безопасности в нём) в пределах сертификата (T-FULL-SAFE) — при допущениях Д1
-  и Д2 ниже. Что цифровое SRM не менее консервативно, чем прочностной расчёт по сетке
+* К1. Повреждение не выходит за потолок петли (худшая глубина плюс потолок роста), а N не
+  больше остаточной долговечности детали ячейки при этом повреждении с учётом снятого
+  материала — выхода цифрового SRM (модели ресурса) — T-FULL-SAFE, при допущениях Д1, Д2,
+  Д8 ниже. Что цифровое SRM не менее консервативно, чем прочностной расчёт по сетке
   опасных сечений и бумажное SRM, — условие вердикта: узел `Binding.strength` покрыт
-  свидетельством сверки, иначе допуска нет. Новых моделей у двойника три: метод оценки
-  глубины без зачистки, модель развития повреждения, цифровое SRM. Требований к коррозии,
-  кроме влияния на прочность, нет.
+  свидетельством сверки, иначе допуска нет. Бумажное SRM — упрощённое следствие модели
+  ресурса и работает в контексте И. Новых моделей у двойника три: метод оценки глубины без
+  зачистки, модель развития повреждения, цифровое SRM. Требований к коррозии, кроме влияния
+  на прочность и ресурс, нет.
 * К2. Числа решения берутся из узлов стопки ячейки, стопка проходит единый вердикт:
   метод оценки покрыт свидетельствами, процедура одобрена, роли указаны (`Bound`, `Verdict`).
 * К3. Глубина — из issue report этого борта по этой ячейке; класс микросреды выдан моделью
@@ -151,14 +176,21 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   (новый анализ разработчика).
 * К9. Конструктивные признаки ячейки входят в область модели петли и модели прочности
   (`featureOK`); неизвестный признак — допуска нет.
-* К10. Допустимая потеря материала — выход цифрового SRM именно для детали ячейки
-  (`allowOK`).
+* К10. Остаточная долговечность — выход цифрового SRM именно для детали ячейки при потере
+  материала «потолок петли плюс снятый» (`residOK`, T-FULL-RESID-MISMATCH).
 * К11. Ячейки критического сечения с ограниченным ресурсом двойник не допускает
   (T-FULL-CRITICAL); признак ячейки неизвестен — тоже нет допуска.
 * К12. Доминирующий питтинг ячейки разделим со всеми незакрытыми доминирующими питтингами
   борта по правилу цифрового SRM (`sepOK`, T-FULL-SEP).
 * К13. Материал зоны известен (октантное дерево); вид коррозии из issue report входит в
   область метода и петли (T-FULL-MATERIAL-UNKNOWN, T-FULL-TYPE).
+* К14. Граница выводится (v0.3.15). N не больше интервала по правилу живучести из нормы для
+  класса элемента — класса отказного состояния и типа силовой линии из анализа безопасности
+  отказов по октантному дереву; правило не удлиняет интервал сверх остаточной долговечности.
+  N не больше ресурса модели петли из свидетельств по правилу (B-13), D — не больше её
+  календарной области и остатка срока службы борта (T-FULL-BOUNDARY, T-FULL-ELEM-UNKNOWN,
+  T-FULL-ELEM-OUT, T-FULL-NO-DOMAIN, T-FULL-LIFE-UNKNOWN). Узлы правила интервала и срока
+  службы — нормы в привязке (T-FULL-INTERVAL, T-FULL-SERVICE).
 
 Допущения (сертификат на них опирается; в графе — узлы стопки, в T-FULL-SAFE — гипотезы):
 * Д1. Реальное развитие повреждения подчинено модели петли — гипотеза `hstep`;
@@ -179,6 +211,9 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
 * Д6. Снято в v0.3.11 (прогноз программы ТО в сертификат не входит).
 * Д7. Программа ТО держит механизм; по флоту нет данных о более частых находках по ячейке
   (в 0.4 — условие интерфейса с мастер-ЦД флота, цифровым CPCP).
+* Д8. Модель ресурса (цифровое SRM) не завышает остаточную долговечность детали при потере
+  материала не больше расчётной; узел `Binding.strength`. Канон проверяет привязку числа к
+  детали и к потолку петли, но не физику ресурса.
 
 Граница (сертификат этого не утверждает):
 * Г1. Расчёт чисел внутри узлов (допуски SRM, q, g, B) — вне ядра.
@@ -192,9 +227,10 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
 * Г5. Несколько повреждений в одной ячейке, другие механизмы, случайные повреждения:
   сертификат — на одно повреждение одной ячейки.
 * Г6. Повторение по ячейке на разных бортах и мероприятия по флоту — флаг в CPCP, 0.4.
-* Г7. Реальные данные: числа и правила тестов — тестовые; пока одобрение процедуры или
-  модель класса среды (мастер-ЦД, 0.4) висят долгом, полного допуска нет
-  (T-FULL-PROCEDURE, T-FULL-ENVIRONMENT).
+* Г7. Реальные данные: числа и правила тестов — тестовые; пока одобрение процедуры,
+  модель класса среды (мастер-ЦД, 0.4), правило интервала по живучести или срок службы висят
+  долгом, полного допуска нет
+  (T-FULL-PROCEDURE, T-FULL-ENVIRONMENT, T-FULL-INTERVAL, T-FULL-SERVICE).
 * Г8. Связанная петля «питтинг ↔ трещина» (критические сечения с ограниченным ресурсом) —
   в 0.5, после переноса многомерного сертификата петли (проверка — SoundSlices). Связь в
   одну сторону (последовательная композиция 0.4) такие ячейки не открывает. До 0.5 такие
@@ -218,6 +254,10 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   участках (например, на одном материале при разных классах среды) — вне сертификата,
   мастер-ЦД и петля здоровья, 0.4. Вид коррозии в 0.3 один (питтинг): как ключ участка не
   используется.
+* Г14. Значения правила интервала по живучести для классов элементов — данные нормы; в
+  нормах они для установленного повреждения не найдены (долг sorry_rul). В rc класс один:
+  силовой элемент вне критических сечений (К11). Уровень ПО двойника выводится из худшего
+  класса в его области (база B-9) — вне ядра.
 
 v0.3.5: второй оборот прогона — глубина из issue report, класс микросреды против
 области модели, интервалы осмотров из нормы, контрольные осмотры как опровержение.
@@ -804,8 +844,9 @@ structure Ctx (α : Type) where
   modelClasses : α → Finset ℕ := fun _ => ∅
   /-- Деталь ячейки по октантному дереву. `none` — неизвестна. -/
   partOf : α → Option String := fun _ => none
-  /-- Цифровое SRM: допустимая потеря материала детали (коэффициент безопасности в нём). -/
-  allowable : String → Option ℚ := fun _ => none
+  /-- Цифровое SRM (модель ресурса): остаточная долговечность детали (циклы) при суммарной
+  потере материала. `none` — деталь вне модели. -/
+  residual : String → ℚ → Option ℕ := fun _ _ => none
   /-- Цифровое SRM: доминирующие питтинги в двух ячейках разделимы (шаг по материалу и
   геометрия питтинга — внутри модели). По умолчанию — не разделимы. -/
   separate : α → α → Bool := fun _ _ => false
@@ -820,6 +861,18 @@ structure Ctx (α : Type) where
   materialOf : α → Option String := fun _ => none
   /-- Виды коррозии, для которых действительна модель (область применимости). -/
   modelTypes : α → Finset ℕ := fun _ => ∅
+  /-- v0.3.15: класс элемента ячейки — класс отказного состояния и тип силовой линии из
+  анализа безопасности отказов (код), по октантному дереву. `none` — неизвестен. -/
+  elemClass : α → Option ℕ := fun _ => none
+  /-- Правило интервала по живучести (из нормы): класс элемента и остаточная долговечность →
+  допустимый интервал, циклы. По умолчанию — 0 (интервала нет). -/
+  intervalRule : ℕ → ℕ → ℕ := fun _ _ => 0
+  /-- Классы элементов, для которых правило интервала задано нормой. -/
+  ruleClasses : Finset ℕ := ∅
+  /-- Календарная область модели (дни). -/
+  modelDays : α → ℕ := fun _ => 0
+  /-- Остаток срока службы борта (дни) по документу срока службы типа. `none` — неизвестен. -/
+  lifeLeft : String → Option ℕ := fun _ => none
 
 section Verdict
 
@@ -1230,8 +1283,8 @@ inductive Outcome where
   deriving DecidableEq, Repr
 
 /-- Данные решения по одному повреждению одного борта. Числа берутся из узлов графа
-(см. `Binding`): глубина — из проверенного метода оценки, `aCrit` — из остаточной
-прочности, петля — из модели класса микросреды ячейки. -/
+(см. `Binding`): глубина — из проверенного метода оценки, `resid` — из модели ресурса
+(цифровое SRM), петля — из модели класса микросреды ячейки. -/
 structure DamageCase where
   /-- Борт. -/
   tail : String
@@ -1241,21 +1294,21 @@ structure DamageCase where
   depth : Meas
   /-- Сертификат петли (модель процесса — развития повреждения) для класса микросреды. -/
   loop : LoopCert
-  /-- Допустимая потеря материала (глубина) для детали ячейки: допуск SRM из прочностного
-  расчёта по сетке опасных сечений, коэффициент безопасности в нём (сверяется в `allowOK`).
-  Имя поля историческое: это не размер разрушения. -/
-  aCrit : ℚ
-  /-- Область применимости модели петли: циклы и дни. Это и есть предел сертификата
-  двойника; программа ТО в него не входит. -/
+  /-- v0.3.15: остаточная долговечность детали ячейки (циклы) при потере материала «потолок
+  петли плюс снятый» — выход цифрового SRM (сверяется в `residOK`). -/
+  resid : ℕ
+  /-- Граница сертификата двойника: циклы и дни. Выводится в полном допуске (К14): правило
+  живучести, область модели петли, остаток срока службы; программа ТО в неё не входит. -/
   maxCycles : ℕ
   maxDays : ℕ
-  /-- Материал, уже снятый в ячейке ремонтами по SRM (текущая толщина); `aCrit` — остаток
-  допустимой потери с его учётом. -/
+  /-- Материал, уже снятый в ячейке ремонтами по SRM (текущая толщина); входит в потерю
+  материала, по которой считается `resid`. -/
   removed : ℚ := 0
 
-/-- Условия допуска с ограничением. -/
+/-- Условия допуска с ограничением (v0.3.15): свидетель затухания, граница не пуста и N не
+больше остаточной долговечности. -/
 def DamageCase.admitOK (d : DamageCase) : Prop :=
-  d.loop.ok ∧ d.depth.worst + d.loop.B ≤ d.aCrit
+  d.loop.ok ∧ 0 < d.maxCycles ∧ d.maxCycles ≤ d.resid ∧ 0 < d.maxDays
 
 instance (d : DamageCase) : Decidable d.admitOK := by
   unfold DamageCase.admitOK; infer_instance
@@ -1294,13 +1347,15 @@ theorem permit_of_repair (d : DamageCase) (hd : d.outcome = Outcome.repair) :
     d.permit = none := by
   simp [DamageCase.permit, hd]
 
-/-- T-ADMIT-SAFE: при допуске истинный размер повреждения (в пределах погрешности
-оценки, по любой траектории, подчинённой петле) никогда не достигает критического. -/
+/-- T-ADMIT-SAFE (v0.3.15): при допуске истинный размер повреждения (в пределах погрешности
+оценки, по любой траектории, подчинённой петле) не выходит за потолок, для которого выведена
+остаточная долговечность, а N её не превышает. -/
 theorem T_ADMIT_SAFE (d : DamageCase) (hd : d.outcome = Outcome.allow) (a : ℕ → ℚ)
     (h0 : 0 ≤ a 0) (hmeas : |a 0 - d.depth.value| ≤ d.depth.tol)
-    (hstep : ∀ n, a (n + 1) ≤ d.loop.q * a n + d.loop.g) : ∀ n, a n ≤ d.aCrit := by
-  obtain ⟨hL, hcrit⟩ := (T_OUTCOME_ADMIT d).mp hd
-  intro n
+    (hstep : ∀ n, a (n + 1) ≤ d.loop.q * a n + d.loop.g) :
+    (∀ n, a n ≤ d.depth.worst + d.loop.B) ∧ d.maxCycles ≤ d.resid := by
+  obtain ⟨hL, -, hres, -⟩ := (T_OUTCOME_ADMIT d).mp hd
+  refine ⟨fun n => ?_, hres⟩
   have hb := T_LOOP_BOUND d.loop hL a h0 hstep n
   have hw := T_MEAS_WORST d.depth (a 0) hmeas
   linarith
@@ -1417,12 +1472,18 @@ structure Binding (α : Type) where
   /-- Модель класса среды ячейки — цифровой CPCP мастер-ЦД (модель → данные повреждений →
   модель). В 0.3 узел висит долгом sorry_fw (владелец — мастер-ЦД, 0.4). -/
   environment : α
+  /-- v0.3.15: правило интервала по живучести (норма): интервал по классу элемента из
+  остаточной долговечности. Нормы для установленного повреждения нет — долг sorry_rul. -/
+  interval : α
+  /-- v0.3.15: срок службы типа (норма, документ разработчика): остаток срока службы борта. -/
+  service : α
 
 /-- Требования к узлам привязки: узел и его вид. -/
 def Binding.reqs {α : Type} (b : Binding α) : List (α × NodeKind) :=
   [(b.sizing, NodeKind.model), (b.strength, NodeKind.model), (b.loop, NodeKind.model),
    (b.procedure, NodeKind.norm), (b.ledger, NodeKind.norm), (b.geometry, NodeKind.norm),
-   (b.environment, NodeKind.model)]
+   (b.environment, NodeKind.model), (b.interval, NodeKind.norm),
+   (b.service, NodeKind.norm)]
 
 section Full
 
@@ -1464,23 +1525,43 @@ def featureOK (c : Ctx α) (cell : α) (b : Binding α) : Prop :=
 instance (c : Ctx α) (cell : α) (b : Binding α) : Decidable (featureOK c cell b) := by
   unfold featureOK; split <;> infer_instance
 
-/-- Остаток допустимой потери случая плюс уже снятый материал — допуск цифрового SRM детали
-ячейки (деталь — по октантному дереву). -/
-def allowOK (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
+/-- v0.3.15: остаточная долговечность случая — выход цифрового SRM для детали ячейки (деталь —
+по октантному дереву) при потере материала «потолок петли плюс снятый ремонтами». -/
+def residOK (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
   match c.partOf cell with
-  | some p => c.allowable p = some (d.aCrit + d.removed)
+  | some p => c.residual p (d.depth.worst + d.loop.B + d.removed) = some d.resid
   | none => False
 
-instance (c : Ctx α) (cell : α) (d : DamageCase) : Decidable (allowOK c cell d) := by
-  unfold allowOK; split <;> infer_instance
+instance (c : Ctx α) (cell : α) (d : DamageCase) : Decidable (residOK c cell d) := by
+  unfold residOK; split <;> infer_instance
 
 omit [DecidableEq α] in
-theorem allowOK_of (c : Ctx α) (cell : α) (d : DamageCase) {p : String}
-    (h1 : c.partOf cell = some p) (h2 : c.allowable p = some (d.aCrit + d.removed)) :
-    allowOK c cell d := by
-  unfold allowOK
+theorem residOK_of (c : Ctx α) (cell : α) (d : DamageCase) {p : String}
+    (h1 : c.partOf cell = some p)
+    (h2 : c.residual p (d.depth.worst + d.loop.B + d.removed) = some d.resid) :
+    residOK c cell d := by
+  unfold residOK
   rw [h1]
   exact h2
+
+/-- v0.3.15: класс элемента ячейки известен, входит в область правила интервала, и N не
+больше интервала, который правило даёт из остаточной долговечности. -/
+def intervalOK (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
+  match c.elemClass cell with
+  | some k => k ∈ c.ruleClasses ∧ d.maxCycles ≤ c.intervalRule k d.resid
+  | none => False
+
+instance (c : Ctx α) (cell : α) (d : DamageCase) : Decidable (intervalOK c cell d) := by
+  unfold intervalOK; split <;> infer_instance
+
+/-- v0.3.15: остаток срока службы борта известен, и D не позже него. -/
+def serviceOK (c : Ctx α) (d : DamageCase) : Prop :=
+  match c.lifeLeft d.tail with
+  | some L => d.maxDays ≤ L
+  | none => False
+
+instance (c : Ctx α) (d : DamageCase) : Decidable (serviceOK c d) := by
+  unfold serviceOK; split <;> infer_instance
 
 /-- Доминирующий питтинг записи `e` не мешает ячейке: это та же ячейка, или повреждение там
 закрыто ремонтом не раньше даты находки, или питтинги разделимы по правилу цифрового SRM. -/
@@ -1559,10 +1640,10 @@ theorem T_FLAG_IFF_REPEAT (c : Ctx α) (cell : α) (d : DamageCase) :
 theorem T_DISPOSE_ALLOW (c : Ctx α) (cell : α) (d : DamageCase)
     (h : (dispose c cell d).outcome = Outcome.allow) : d.outcome = Outcome.allow := h
 
-/-- Текущая толщина: снятый материал неотрицателен, остаток допустимой потери положителен, и
+/-- Текущая толщина: снятый материал неотрицателен, остаточная долговечность положительна, и
 снятый материал не меньше записанного любым ремонтом ячейки, кроме ремонтов до замены. -/
 abbrev thickOK (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
-  0 ≤ d.removed ∧ 0 < d.aCrit ∧
+  0 ≤ d.removed ∧ 0 < d.resid ∧
   ∀ r ∈ c.evs, r.kind = EvKind.repair → r.tail = d.tail → r.cell = some cell →
     (∃ r' ∈ c.evs, r'.kind = EvKind.repair ∧ r'.tail = d.tail ∧ r'.cell = some cell ∧
       r'.replaced = true ∧ r.date < r'.date) ∨ r.removed ≤ d.removed
@@ -1603,7 +1684,8 @@ abbrev typeOK (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) : Prop 
 /-- Полный допуск: единый вердикт стопки ячейки, привязка чисел к узлам, глубина из
 issue report, класс микросреды и конструктивные признаки в области моделей, допуск SRM
 детали, ячейка не в критическом сечении, разделимость, известная история ячейки, новое
-основание при повторном допуске, допуск в решении, текущая толщина и свежий класс среды. -/
+основание при повторном допуске, допуск в решении, текущая толщина и свежий класс среды;
+с v0.3.15 — граница по правилу живучести, области модели петли и сроку службы. -/
 structure FullAdmit (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) :
     Prop where
   verdict : Verdict G c cell
@@ -1611,7 +1693,7 @@ structure FullAdmit (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d 
   report : reportOK c cell b d
   cls : classOK c cell b d
   feature : featureOK c cell b
-  part : allowOK c cell d
+  part : residOK c cell d
   noncrit : c.critical cell = some false
   sep : sepOK c cell d
   hist : histKnown c cell d
@@ -1625,15 +1707,26 @@ structure FullAdmit (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d 
   ctype : typeOK c cell b d
   /-- Метод и петля не опровергнуты на участке зоны. -/
   unrefuted : ¬ refutedAt c b.sizing cell ∧ ¬ refutedAt c b.loop cell
+  /-- v0.3.15: N — по правилу живучести для класса элемента. -/
+  interval : intervalOK c cell d
+  /-- Правило интервала не удлиняет: интервал не больше остаточной долговечности. -/
+  shrink : ∀ k n, c.intervalRule k n ≤ n
+  /-- N — в ресурсе модели петли из свидетельств по правилу, D — в её календарной области. -/
+  domain : d.maxCycles ≤ c.rule.f b.loop c.evs ∧ d.maxDays ≤ c.modelDays b.loop
+  /-- D — не позже остатка срока службы борта. -/
+  life : serviceOK c d
 
-/-- T-FULL-SAFE (К1): полный допуск безопасен — истинный размер повреждения не достигает
-критического (T-ADMIT-SAFE). Гипотезы теоремы — допущения сертификата:
+/-- T-FULL-SAFE (К1): полный допуск безопасен — истинный размер повреждения не выходит за
+потолок петли, для которого выведена остаточная долговечность, а N её не превышает
+(T-ADMIT-SAFE). Гипотезы теоремы — допущения сертификата:
 `hmeas` — Д2 (истинная глубина в пределах погрешности метода оценки),
-`hstep` — Д1 (развитие повреждения подчинено модели петли). -/
+`hstep` — Д1 (развитие повреждения подчинено модели петли); Д8 — вне теоремы (физика
+ресурса). -/
 theorem T_FULL_SAFE (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase)
     (hf : FullAdmit G c cell b d) (a : ℕ → ℚ) (h0 : 0 ≤ a 0)
     (hmeas : |a 0 - d.depth.value| ≤ d.depth.tol)
-    (hstep : ∀ n, a (n + 1) ≤ d.loop.q * a n + d.loop.g) : ∀ n, a n ≤ d.aCrit :=
+    (hstep : ∀ n, a (n + 1) ≤ d.loop.q * a n + d.loop.g) :
+    (∀ n, a n ≤ d.depth.worst + d.loop.B) ∧ d.maxCycles ≤ d.resid :=
   T_ADMIT_SAFE d (T_DISPOSE_ALLOW c cell d hf.allow) a h0 hmeas hstep
 
 /-- T-FULL-PROCEDURE: пока одобрение процедуры висит долгом, полного допуска нет. -/
@@ -1742,20 +1835,25 @@ theorem T_FULL_PART_UNKNOWN (G : Graph α) (c : Ctx α) (cell : α) (b : Binding
     (d : DamageCase) (h : c.partOf cell = none) : ¬ FullAdmit G c cell b d := by
   intro hf
   have h0 := hf.part
-  unfold allowOK at h0
+  unfold residOK at h0
   rw [h] at h0
   exact h0
 
-/-- T-FULL-ALLOW-MISMATCH: допустимая потеря материала случая не равна допуску SRM детали
-ячейки (например, взят допуск соседней детали) — полного допуска нет. -/
-theorem T_FULL_ALLOW_MISMATCH (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
-    (d : DamageCase) {p : String} (h : c.partOf cell = some p)
-    (hne : c.allowable p ≠ some (d.aCrit + d.removed)) : ¬ FullAdmit G c cell b d := by
+/-- T-FULL-RESID-MISMATCH (v0.3.15): остаточная долговечность случая не равна выходу
+цифрового SRM для детали ячейки (например, взята соседняя деталь или потеря материала без
+потолка петли) — полного допуска нет. -/
+theorem T_FULL_RESID_MISMATCH (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) {p : String} {r : ℕ} (h : c.partOf cell = some p)
+    (hx : c.residual p (d.depth.worst + d.loop.B + d.removed) = some r)
+    (hne : r ≠ d.resid) : ¬ FullAdmit G c cell b d := by
   intro hf
-  have h0 := hf.part
-  unfold allowOK at h0
-  rw [h] at h0
-  exact hne h0
+  have h0 : c.residual p (d.depth.worst + d.loop.B + d.removed) = some d.resid := by
+    have h1 := hf.part
+    unfold residOK at h1
+    rw [h] at h1
+    exact h1
+  rw [hx] at h0
+  exact hne (Option.some.inj h0)
 
 /-- T-FULL-CRITICAL: ячейка в критическом сечении с ограниченным ресурсом или признак
 неизвестен — полного допуска нет (связанная петля «питтинг ↔ трещина» — 0.5, Г8). -/
@@ -1818,6 +1916,84 @@ theorem T_FULL_THICK (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d
 theorem T_FULL_CLASS_STALE (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
     (d : DamageCase) (h : ¬ classFresh c cell b d) : ¬ FullAdmit G c cell b d :=
   fun hf => h hf.fresh
+
+/-! ### v0.3.15. Граница выводится: правило живучести, область модели, срок службы -/
+
+/-- T-FULL-INTERVAL: пока правило интервала по живучести висит долгом, полного допуска нет. -/
+theorem T_FULL_INTERVAL (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) {dbt : Debt α}
+    (hd : dbt ∈ c.ledger) (ho : dbt.origin = some b.interval) : ¬ FullAdmit G c cell b d := by
+  intro hf
+  have hp : (b.interval, NodeKind.norm) ∈ b.reqs := by simp [Binding.reqs]
+  obtain ⟨-, hn, hbs⟩ := hf.bound _ hp
+  exact T_V_DEBT G c hn hd ho (basisC_sound G cell hbs) hf.verdict
+
+/-- T-FULL-SERVICE: пока срок службы типа висит долгом, полного допуска нет. -/
+theorem T_FULL_SERVICE (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) {dbt : Debt α}
+    (hd : dbt ∈ c.ledger) (ho : dbt.origin = some b.service) : ¬ FullAdmit G c cell b d := by
+  intro hf
+  have hp : (b.service, NodeKind.norm) ∈ b.reqs := by simp [Binding.reqs]
+  obtain ⟨-, hn, hbs⟩ := hf.bound _ hp
+  exact T_V_DEBT G c hn hd ho (basisC_sound G cell hbs) hf.verdict
+
+/-- T-FULL-ELEM-UNKNOWN: класс элемента ячейки неизвестен — полного допуска нет. -/
+theorem T_FULL_ELEM_UNKNOWN (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) (h : c.elemClass cell = none) : ¬ FullAdmit G c cell b d := by
+  intro hf
+  have h0 := hf.interval
+  unfold intervalOK at h0
+  rw [h] at h0
+  exact h0
+
+/-- T-FULL-ELEM-OUT: для класса элемента правило интервала нормой не задано — полного
+допуска нет. -/
+theorem T_FULL_ELEM_OUT (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) {k : ℕ} (h : c.elemClass cell = some k) (hk : k ∉ c.ruleClasses) :
+    ¬ FullAdmit G c cell b d := by
+  intro hf
+  have h0 := hf.interval
+  unfold intervalOK at h0
+  rw [h] at h0
+  obtain ⟨h1, -⟩ := h0
+  exact hk h1
+
+/-- T-FULL-LIFE-UNKNOWN: остаток срока службы борта неизвестен — полного допуска нет. -/
+theorem T_FULL_LIFE_UNKNOWN (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) (h : c.lifeLeft d.tail = none) : ¬ FullAdmit G c cell b d := by
+  intro hf
+  have h0 := hf.life
+  unfold serviceOK at h0
+  rw [h] at h0
+  exact h0
+
+/-- T-FULL-BOUNDARY (К14): при полном допуске N не больше остаточной долговечности и ресурса
+модели петли из свидетельств, D — не больше календарной области модели и остатка срока
+службы борта. -/
+theorem T_FULL_BOUNDARY (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) (hf : FullAdmit G c cell b d) :
+    d.maxCycles ≤ d.resid ∧ d.maxCycles ≤ c.rule.f b.loop c.evs ∧
+      d.maxDays ≤ c.modelDays b.loop ∧ serviceOK c d := by
+  refine ⟨?_, hf.domain.1, hf.domain.2, hf.life⟩
+  have hi := hf.interval
+  unfold intervalOK at hi
+  split at hi
+  · obtain ⟨-, h2⟩ := hi
+    exact le_trans h2 (hf.shrink _ _)
+  · exact hi.elim
+
+/-- T-FULL-NO-DOMAIN: при правиле ресурса со свойствами RuleOK, если ни одно свидетельство
+не покрывает модель петли, её ресурс — 0, и полного допуска нет: граница N не бывает
+больше того, что подтверждено свидетельствами. -/
+theorem T_FULL_NO_DOMAIN (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) (hr : RuleOK c.rule) (hnc : ∀ e ∈ c.evs, b.loop ∉ e.covers) :
+    ¬ FullAdmit G c cell b d := by
+  intro hf
+  have h0 : c.rule.f b.loop c.evs = 0 := hr.zero b.loop c.evs hnc
+  obtain ⟨-, hpos, -, -⟩ := (T_OUTCOME_ADMIT d).mp (T_DISPOSE_ALLOW c cell d hf.allow)
+  have hdom := hf.domain.1
+  rw [h0] at hdom
+  omega
 
 /-- T-NO-SELF-RENEW: прежний допуск по ячейке, стопка которого содержит всю нынешнюю стопку
 (новых узлов нет), — нового допуска нет. -/
@@ -1894,12 +2070,14 @@ end Full
 v0.3.6: пересмотр не продлевает
 допуск: допуск после пересмотра — это исходный допуск с тем же сроком (T-RECHECK-ALLOW).
 Каждый осмотр — оценка глубины с погрешностью. Допуск сохраняется, только если
-ни один осмотр не опровергает модель (нижний край не выше потолка) и не выходит
-за критический размер (верхний край не выше критического). -/
+ни один осмотр не опровергает модель (нижний край не выше потолка) и не выходит за
+повреждение, для которого выведена остаточная долговечность (верхний край не выше потолка,
+v0.3.15). -/
 
 /-- Результаты контрольных осмотров согласуются с моделью и безопасны. -/
 abbrev obsOK (d : DamageCase) (obs : List Meas) : Prop :=
-  ∀ m ∈ obs, m.value - m.tol ≤ d.depth.worst + d.loop.B ∧ m.value + m.tol ≤ d.aCrit
+  ∀ m ∈ obs, m.value - m.tol ≤ d.depth.worst + d.loop.B ∧
+    m.value + m.tol ≤ d.depth.worst + d.loop.B
 
 /-- Пересмотр решения по результатам контрольных осмотров. -/
 def DamageCase.recheck (d : DamageCase) (obs : List Meas) : Outcome :=
@@ -1932,9 +2110,10 @@ theorem T_CONTROL_REFUTE (d : DamageCase) (obs : List Meas) {m : Meas} (hm : m �
     | exact absurd (hc.2 m hm).1 (not_le.mpr hlt)
     | rfl
 
-/-- T-CONTROL-UNSAFE: осмотр, верхний край которого выше критического размера, — ремонт. -/
+/-- T-CONTROL-UNSAFE (v0.3.15): осмотр, верхний край которого выше потолка петли, — ремонт:
+остаточная долговечность выведена для повреждения не глубже потолка. -/
 theorem T_CONTROL_UNSAFE (d : DamageCase) (obs : List Meas) {m : Meas} (hm : m ∈ obs)
-    (hlt : d.aCrit < m.value + m.tol) : d.recheck obs = Outcome.repair := by
+    (hlt : d.depth.worst + d.loop.B < m.value + m.tol) : d.recheck obs = Outcome.repair := by
   unfold DamageCase.recheck
   split_ifs with hc
   all_goals first
@@ -2050,9 +2229,16 @@ end Canon
 #print axioms Canon.T_FULL_ENVIRONMENT
 #print axioms Canon.T_FULL_FEATURE_UNKNOWN
 #print axioms Canon.T_FULL_FEATURE_OUT
-#print axioms Canon.allowOK_of
+#print axioms Canon.residOK_of
 #print axioms Canon.T_FULL_PART_UNKNOWN
-#print axioms Canon.T_FULL_ALLOW_MISMATCH
+#print axioms Canon.T_FULL_RESID_MISMATCH
+#print axioms Canon.T_FULL_INTERVAL
+#print axioms Canon.T_FULL_SERVICE
+#print axioms Canon.T_FULL_ELEM_UNKNOWN
+#print axioms Canon.T_FULL_ELEM_OUT
+#print axioms Canon.T_FULL_LIFE_UNKNOWN
+#print axioms Canon.T_FULL_BOUNDARY
+#print axioms Canon.T_FULL_NO_DOMAIN
 #print axioms Canon.T_FULL_CRITICAL
 #print axioms Canon.T_FULL_SEP
 #print axioms Canon.T_FULL_REFUTED

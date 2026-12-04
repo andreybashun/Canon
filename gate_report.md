@@ -1,4 +1,4 @@
-# N-GATE-CI v2 отчёт — 2026-12-04T00:41:21
+# N-GATE-CI v2 отчёт — 2026-12-05T00:19:17
 
 Режим: **core**
 
@@ -65,7 +65,7 @@
 - **T_FULL_FEATURE_UNKNOWN** (Canon.T_FULL_FEATURE_UNKNOWN): propext, Classical.choice, Quot.sound
 - **T_FULL_FEATURE_OUT** (Canon.T_FULL_FEATURE_OUT): propext, Classical.choice, Quot.sound
 - **T_FULL_PART_UNKNOWN** (Canon.T_FULL_PART_UNKNOWN): propext, Classical.choice, Quot.sound
-- **T_FULL_ALLOW_MISMATCH** (Canon.T_FULL_ALLOW_MISMATCH): propext, Classical.choice, Quot.sound
+- **T_FULL_RESID_MISMATCH** (Canon.T_FULL_RESID_MISMATCH): propext, Classical.choice, Quot.sound
 - **T_FULL_CRITICAL** (Canon.T_FULL_CRITICAL): propext, Classical.choice, Quot.sound
 - **T_FULL_SEP** (Canon.T_FULL_SEP): propext, Classical.choice, Quot.sound
 - **T_FULL_REFUTED** (Canon.T_FULL_REFUTED): propext, Classical.choice, Quot.sound
@@ -221,6 +221,23 @@
 - **T_FULL_ENVIRONMENT** (Canon.T_FULL_ENVIRONMENT): propext, Classical.choice, Quot.sound
 - **TEST_env_class_debt** (Canon.TEST_env_class_debt): propext, Classical.choice, Quot.sound
 - **TEST_atk_class_by_inspection** (Canon.TEST_atk_class_by_inspection): propext, Classical.choice, Quot.sound
+- **T_FULL_INTERVAL** (Canon.T_FULL_INTERVAL): propext, Classical.choice, Quot.sound
+- **T_FULL_SERVICE** (Canon.T_FULL_SERVICE): propext, Classical.choice, Quot.sound
+- **T_FULL_ELEM_UNKNOWN** (Canon.T_FULL_ELEM_UNKNOWN): propext, Classical.choice, Quot.sound
+- **T_FULL_ELEM_OUT** (Canon.T_FULL_ELEM_OUT): propext, Classical.choice, Quot.sound
+- **T_FULL_LIFE_UNKNOWN** (Canon.T_FULL_LIFE_UNKNOWN): propext, Classical.choice, Quot.sound
+- **T_FULL_BOUNDARY** (Canon.T_FULL_BOUNDARY): propext, Classical.choice, Quot.sound
+- **T_FULL_NO_DOMAIN** (Canon.T_FULL_NO_DOMAIN): propext, Classical.choice, Quot.sound
+- **TEST_full_boundary** (Canon.TEST_full_boundary): propext, Classical.choice, Quot.sound
+- **TEST_interval_debt** (Canon.TEST_interval_debt): propext, Classical.choice, Quot.sound
+- **TEST_service_debt** (Canon.TEST_service_debt): propext, Classical.choice, Quot.sound
+- **TEST_elem_unknown** (Canon.TEST_elem_unknown): propext, Classical.choice, Quot.sound
+- **TEST_elem_out** (Canon.TEST_elem_out): propext, Classical.choice, Quot.sound
+- **TEST_atk_interval_long** (Canon.TEST_atk_interval_long): propext, Classical.choice, Quot.sound
+- **TEST_life_unknown** (Canon.TEST_life_unknown): propext, Classical.choice, Quot.sound
+- **TEST_atk_days_beyond_life** (Canon.TEST_atk_days_beyond_life): propext, Classical.choice, Quot.sound
+- **TEST_atk_no_loop_domain** (Canon.TEST_atk_no_loop_domain): propext, Classical.choice, Quot.sound
+- **TEST_atk_days_beyond_model** (Canon.TEST_atk_days_beyond_model): propext, Classical.choice, Quot.sound
 - **Reach.trans** (Canon.Reach.trans): propext, Classical.choice, Quot.sound
 - **mem_taint** (Canon.mem_taint): propext, Classical.choice, Quot.sound
 - **reach_undconn** (Canon.reach_undconn): propext, Classical.choice, Quot.sound
@@ -239,7 +256,7 @@
 - **permit_of_repair** (Canon.permit_of_repair): propext, Classical.choice, Quot.sound
 - **sliceM_tail** (Canon.sliceM_tail): propext, Quot.sound
 - **sliceL_tail** (Canon.sliceL_tail): propext, Quot.sound
-- **allowOK_of** (Canon.allowOK_of): propext, Classical.choice, Quot.sound
+- **residOK_of** (Canon.residOK_of): propext, Classical.choice, Quot.sound
 - **dispose_allow** (Canon.dispose_allow): propext, Classical.choice, Quot.sound
 - **chainAdj_wf** (Canon.chainAdj_wf): propext, Classical.choice, Quot.sound
 - **chainAdj_src** (Canon.chainAdj_src): propext, Classical.choice, Quot.sound
@@ -253,12 +270,15 @@
 - **cycAdj_wf** (Canon.cycAdj_wf): propext, Classical.choice, Quot.sound
 - **cycAdj_src** (Canon.cycAdj_src): propext, Classical.choice, Quot.sound
 - **trajA_step** (Canon.trajA_step): propext, Classical.choice, Quot.sound
-- **allow_panel** (Canon.allow_panel): propext, Classical.choice, Quot.sound
+- **residT_panel1** (Canon.residT_panel1): propext, Quot.sound
+- **residT_panel2** (Canon.residT_panel2): propext, Quot.sound
+- **resid_panel** (Canon.resid_panel): propext, Classical.choice, Quot.sound
+- **shrink_half** (Canon.shrink_half): propext, Quot.sound
 
 ## Скан
 
 - файлов просмотрено: **2**
-- теорем найдено: 250
+- теорем найдено: 270
 - типизированных sorry: 0; именованных долгов-аксиом: 0
 
 ## Taint (долг)
