@@ -1,4 +1,4 @@
-⚠ [18250/18256] Built Canon.Core (21s)
+⚠ [18250/18256] Replayed Canon.Core
 warning: Canon\Core.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
 info: Canon/Core.lean:2188:0: 'Canon.Reach.trans' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Canon/Core.lean:2189:0: 'Canon.mem_taint' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -117,7 +117,7 @@ info: Canon/Core.lean:2301:0: 'Canon.T_CONTROL_NO_FALSE_ALARM' depends on axioms
 info: Canon/Core.lean:2302:0: 'Canon.T_FLIGHT_NO_FALSE_ALARM' depends on axioms: [propext, Classical.choice, Quot.sound]
 ⚠ [18251/18256] Ran Canon.Core:irArts
 warning: Canon\Core.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
-⚠ [18252/18256] Built Canon.Tests (25s)
+⚠ [18252/18256] Replayed Canon.Tests
 warning: Canon/Tests.lean:456:6: `if_pos` has been deprecated: Use `ite_eq_left` instead
 
 Hint: Replace the deprecated name:
@@ -297,5 +297,4 @@ info: Canon/Tests.lean:1465:0: 'Canon.TEST_atk_days_beyond_model' depends on axi
 info: Canon/Tests.lean:1466:0: 'Canon.TEST_cell_resource_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Canon/Tests.lean:1467:0: 'Canon.TEST_atk_cell_resource' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Canon/Tests.lean:1468:0: 'Canon.TEST_cell_resource_grows' depends on axioms: [propext, Classical.choice, Quot.sound]
-✔ [18254/18256] Built Canon (18s)
 Build completed successfully (18256 jobs).

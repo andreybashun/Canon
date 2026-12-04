@@ -238,7 +238,11 @@
     "TEST_life_unknown",
     "TEST_atk_days_beyond_life",
     "TEST_atk_no_loop_domain",
-    "TEST_atk_days_beyond_model"
+    "TEST_atk_days_beyond_model",
+    "T_FULL_CELL_LOOP",
+    "TEST_cell_resource_ok",
+    "TEST_atk_cell_resource",
+    "TEST_cell_resource_grows"
   ],
   "assumptions": [],
   "debt_axioms": []
