@@ -253,7 +253,17 @@
     "TEST_atk_tail_usage",
     "TEST_atk_bound",
     "TEST_atk_allow",
-    "TEST_atk_shrink"
+    "TEST_atk_shrink",
+    "T_FULL_ENV_CLASS",
+    "T_FULL_CASE_CLASS",
+    "T_FULL_CLASS_AUTHORED",
+    "T_FULL_NO_WEIGHTS",
+    "TEST_env_node",
+    "TEST_record_class",
+    "TEST_atk_case_class",
+    "TEST_atk_class_authored",
+    "TEST_env_spill",
+    "TEST_atk_no_weights"
   ],
   "assumptions": [],
   "debt_axioms": []

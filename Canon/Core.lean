@@ -6,7 +6,21 @@ Authors: Andrey Bashun
 import Mathlib
 
 /-!
-# Canon.Core v0.3.18 — единое ядро канона
+# Canon.Core v0.3.19 — единое ядро канона
+
+v0.3.19: класс среды — выход модели с весами (находка Н9 G1-3, решение автора 5 дек).
+Состояние среды — модель класса среды (цифровой CPCP мастер-ЦД) с глобальными весами МЦД
+флота и локальными весами ЦД борта (местное событие, например пролитая жидкость).
+* Запись класса несёт версии весов: глобальных (`wFleet`, не пусто) и локальных (`wTail`).
+  Класс в записи — выход модели среды при этих весах (`envModel`); иначе класс вписан руками
+  и допуска нет (T-FULL-CLASS-AUTHORED, T-FULL-NO-WEIGHTS).
+* Класс решения — поле случая (`DamageCase.envClass`), как наработка и дата report: он равен
+  классу последней записи класса (`envOK`, T-FULL-CASE-CLASS), петля — выход узла петли при
+  этом классе (T-FULL-ENV-CLASS).
+* Запись допуска берёт класс из случая: свободного аргумента больше нет (`admitRecord`).
+  Опровержение петли после полёта действует на участке «материал × класс решения» (К8).
+* Новые веса — новая запись класса моделью (Д3): последняя запись класса несёт текущие веса.
+* Полный допуск — 22 условия (`FullAdmit`).
 
 v0.3.18: системная находка после G1-3 (решение автора 5 дек) — «отработанный ресурс»
 означал две разные вещи. Наработка детали — вход в остаточную долговечность, её ведёт
@@ -196,7 +210,7 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   решения (`admitRecord`), поэтому повторный допуск на том же графе невозможен
   (T-DERIVED-NO-RENEW).
 
-## Область сертификата двойника (v0.3.18)
+## Область сертификата двойника (v0.3.19)
 
 Сертификат — отложенный дефект конструкции (MEL только на конструкцию): «не более N циклов
 и не позднее D дней — что раньше». N и D выводятся (К14): остаточная долговечность детали при
@@ -225,7 +239,10 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   (v0.3.17, `reportOK`, T-FULL-REPORT-STALE); класс микросреды выдан моделью класса среды
   (мастер-ЦД, узел `Binding.environment`) и входит в область модели петли (`classOK`); класс
   решения — последняя запись класса (`classLatest`); класс из осмотра не принимается
-  (T-FULL-CLASS-SOURCE).
+  (T-FULL-CLASS-SOURCE). Класс в записи — выход модели среды при версиях глобальных (МЦД)
+  и локальных (ЦД борта) весов; класс решения — поле случая, равное классу последней записи
+  (v0.3.19, `envOK`, T-FULL-CLASS-AUTHORED, T-FULL-NO-WEIGHTS, T-FULL-CASE-CLASS,
+  T-FULL-ENV-CLASS).
 * К4. Сертификат — граница, не план: «не более N циклов и не позднее D дней — что раньше»
   (`permit`). Задач двойник не создаёт и программу ТО не проверяет: как уложить срок в
   программу, решают эксплуатант и ИТП (двойник — градусник).
@@ -241,7 +258,8 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   после полёта в пределах сертификата, достоверно выше коридора решения, опровергает и
   метод, и модель петли решения на их участках по парку (T-FLIGHT-REFUTE-METHOD,
   T-FLIGHT-REFUTE-LOOP, T-FULL-REFUTED-LOOP-FLEET): ветка ЦД блокируется, решение — у ИТП
-  (контекст И). Участок — материал × признаки (метод), материал × класс среды (петля);
+  (контекст И). Участок — материал × признаки (метод), материал × класс решения (петля;
+  класс записи допуска — из случая, v0.3.19);
   неизвестный участок — блокировка всего метода (T-SLICE-UNKNOWN, T-SLICE-NARROW). Честный
   метод честным замером не опровергается, честный рост по петле — тоже
   (T-REFUTE-NO-FALSE-ALARM, T-FLIGHT-NO-FALSE-ALARM). Опровержение действует сразу, без
@@ -283,6 +301,8 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   сущность: записи не удаляются, после ремонта добавляется запись ремонта. Опровержение
   метода попадает в цепочку типа (общую для парка). Исправленный issue report — новая запись
   с новым номером; доработка конструкции в зоне — запись доработки по ячейке (v0.3.17).
+  Новые веса модели среды (глобальные или локальные) — новая запись класса моделью, поэтому
+  последняя запись класса несёт текущие веса (v0.3.19).
 * Д4. Октантное дерево (индекс из мастер-модели) верно задаёт привязку ячейки к детали, к
   материалу, к конструктивным признакам и к критическим сечениям; узел `Binding.geometry`.
 * Д5. Ввод ИТП: повреждение введено измельчением дерева до покрытия всех питтингов или до
@@ -324,7 +344,9 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   допуск проходит (`renewOK`, TEST-FULL-RENEWED); обновление весов без нового узла нового
   допуска не даёт (T-NO-SELF-RENEW, T-DERIVED-NO-RENEW). Статус действующего допуска канон
   не ведёт: новое решение по ячейке заменяет прежнее. Перерешение всех бортов с действующими
-  допусками на этой модели — вне канона (мастер-ЦД флота, 0.4).
+  допусками на этой модели — вне канона (мастер-ЦД флота, 0.4). Веса модели среды
+  (глобальные МЦД, локальные ЦД борта) — вход модели, а не новая версия узла: новые веса дают
+  новую запись класса (Д3), решение — по последней (v0.3.19).
 * Г11. Качество двойника (отданный зря запас, калибровка, польза против бумажного контура) и
   ввод метода в строй (теневой режим) — вне сертификата: сертификат кроет только
   безопасность. Петля здоровья — 0.4.
@@ -867,6 +889,11 @@ structure Evidence (α : Type) where
   envClass : Option ℕ := none
   /-- Узел-модель, выдавший класс среды в записи (модель класса среды мастер-ЦД). -/
   classBy : Option α := none
+  /-- v0.3.19: версия глобальных весов модели среды (МЦД флота), при которой выдан класс в
+  записи. Пусто — класс выдан не моделью. -/
+  wFleet : String := ""
+  /-- v0.3.19: версия локальных весов модели среды (ЦД борта: местные события). -/
+  wTail : String := ""
   /-- Вид коррозии, установленный осмотром (код из нормы). `none` — не указан. -/
   ctype : Option ℕ := none
   /-- Стопка решения (для записи допуска): узлы, на которых допуск был выдан. -/
@@ -990,6 +1017,9 @@ structure Ctx (α : Type) where
   /-- v0.3.17: выход модели петли — сертификат петли (q, g, B) по материалу зоны и классу
   микросреды. `none` — вне области модели. -/
   loopOf : α → String → ℕ → Option LoopCert := fun _ _ _ => none
+  /-- v0.3.19: выход модели класса среды (узел): класс микросреды ячейки при версиях
+  глобальных (МЦД) и локальных (ЦД борта) весов. `none` — вне области модели. -/
+  envModel : α → String → String → α → Option ℕ := fun _ _ _ _ => none
   /-- v0.3.17: материалы, для которых действительна модель (область применимости). -/
   modelMaterials : α → Finset String := fun _ => ∅
 
@@ -1414,6 +1444,9 @@ structure DamageCase where
   границы; сверяются с записью report (`reportOK`). -/
   usage : ℕ := 0
   date : ℕ := 0
+  /-- v0.3.19 (Н9): класс микросреды решения — класс последней записи класса модели среды
+  (`envOK`); запись допуска берёт его из случая. -/
+  envClass : ℕ := 0
 
 /-- Условия допуска с ограничением (v0.3.15): свидетель затухания, граница не пуста и N не
 больше остаточной долговечности. -/
@@ -1646,6 +1679,12 @@ abbrev loopOK (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) : Prop 
   ∃ e ∈ c.evs, classLatest c cell b d e ∧
     loopAt c b.loop (c.materialOf cell) e.envClass = some d.loop
 
+/-- v0.3.19 (Н9): класс решения — класс последней записи класса модели среды, и этот класс —
+выход модели среды при версиях весов записи (глобальные веса указаны). -/
+abbrev envOK (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) : Prop :=
+  ∃ e ∈ c.evs, classLatest c cell b d e ∧ e.envClass = some d.envClass ∧ e.wFleet ≠ "" ∧
+    c.envModel b.environment e.wFleet e.wTail cell = e.envClass
+
 /-- v0.3.17 (Н4): материал зоны известен и входит в область метода оценки и модели петли. -/
 def matOK (c : Ctx α) (cell : α) (b : Binding α) : Prop :=
   match c.materialOf cell with
@@ -1841,7 +1880,8 @@ issue report, класс микросреды и конструктивные п
 основание при повторном допуске, допуск в решении, текущая толщина и свежий класс среды;
 с v0.3.15 — граница по правилу живучести и области модели петли; с v0.3.17 — петля из узла,
 последний report, доработка; v0.3.18 — ресурс ячейки по записям снят: остаточная
-долговечность считается при наработке детали. -/
+долговечность считается при наработке детали; v0.3.19 — класс решения из модели среды с
+весами. -/
 structure FullAdmit (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) :
     Prop where
   verdict : Verdict G c cell
@@ -1873,6 +1913,8 @@ structure FullAdmit (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d 
   loop : loopOK c cell b d
   /-- v0.3.17: после доработки конструкции — новое исходное состояние и класс среды. -/
   modif : modFresh c cell b d
+  /-- v0.3.19: класс решения — выход модели среды с весами в последней записи класса. -/
+  env : envOK c cell b d
 
 /-- T-FULL-SAFE (К1): полный допуск безопасен — истинный размер повреждения не выходит за
 потолок петли, для которого выведена остаточная долговечность, а N её не превышает
@@ -2172,6 +2214,54 @@ theorem T_FULL_LOOP_AUTHORED (G : Graph α) (c : Ctx α) (cell : α) (b : Bindin
   obtain ⟨p, k, -, hl⟩ := T_FULL_LOOP_NODE G c cell b d hf
   exact h p k hl
 
+/-- T-FULL-ENV-CLASS (v0.3.19, Н9): при полном допуске петля случая — выход узла петли для
+материала зоны и класса решения из случая. -/
+theorem T_FULL_ENV_CLASS (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) (hf : FullAdmit G c cell b d) :
+    loopAt c b.loop (c.materialOf cell) (some d.envClass) = some d.loop := by
+  obtain ⟨e1, he1, hl1, hloop⟩ := hf.loop
+  obtain ⟨e2, he2, hl2, hk2, -, -⟩ := hf.env
+  have heq : e1.envClass = e2.envClass := by
+    obtain ⟨ht1, hc1, hb1, hn1, h1⟩ := hl1
+    obtain ⟨ht2, hc2, hb2, hn2, h2⟩ := hl2
+    rcases h1 e2 he2 ht2 hc2 hb2 hn2 with h | h
+    · rcases h2 e1 he1 ht1 hc1 hb1 hn1 with h' | h'
+      · exact absurd (lt_trans h h') (lt_irrefl _)
+      · exact h'
+    · exact h.symm
+  rw [heq, hk2] at hloop
+  exact hloop
+
+/-- T-FULL-CASE-CLASS (v0.3.19, Н9): класс случая не равен классу последней записи класса —
+полного допуска нет. -/
+theorem T_FULL_CASE_CLASS (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase)
+    (h : ∀ e ∈ c.evs, classLatest c cell b d e → e.envClass ≠ some d.envClass) :
+    ¬ FullAdmit G c cell b d := by
+  intro hf
+  obtain ⟨e, he, hl, hk, -, -⟩ := hf.env
+  exact h e he hl hk
+
+/-- T-FULL-CLASS-AUTHORED (v0.3.19): класс в последней записи не равен выходу модели среды
+при весах записи (класс вписан руками) — полного допуска нет. -/
+theorem T_FULL_CLASS_AUTHORED (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase)
+    (h : ∀ e ∈ c.evs, classLatest c cell b d e →
+      c.envModel b.environment e.wFleet e.wTail cell ≠ e.envClass) :
+    ¬ FullAdmit G c cell b d := by
+  intro hf
+  obtain ⟨e, he, hl, -, -, hm⟩ := hf.env
+  exact h e he hl hm
+
+/-- T-FULL-NO-WEIGHTS (v0.3.19): в последней записи класса не указана версия глобальных весов
+модели среды — полного допуска нет. -/
+theorem T_FULL_NO_WEIGHTS (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) (h : ∀ e ∈ c.evs, classLatest c cell b d e → e.wFleet = "") :
+    ¬ FullAdmit G c cell b d := by
+  intro hf
+  obtain ⟨e, he, hl, -, hw, -⟩ := hf.env
+  exact hw (h e he hl)
+
 /-- T-FULL-REPORT-STALE (v0.3.17, Н2): по ячейке борта есть запись состояния (осмотр, замер,
 ремонт, доработка) не раньше report случая и с другим номером — полного допуска нет. -/
 theorem T_FULL_REPORT_STALE (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
@@ -2205,13 +2295,15 @@ theorem T_NO_SELF_RENEW (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
 Запись в истории есть только как результат решения; её содержание не пишется отдельно.
 Запись допуска несёт стопку решения — вычисленную стопку ячейки. -/
 
-/-- Запись допуска, порождаемая решением по ячейке на графе G при классе микросреды `k`:
-стопка решения, узлы метода и петли, коридор решения, предел сертификата. Наработка, дата и
-календарная наработка — с issue report случая (v0.3.17: отсчёт границы — от report). -/
-def admitRecord (G : Graph α) (cell : α) (b : Binding α) (d : DamageCase) (src : String)
-    (k : Option ℕ) : Evidence α :=
+/-- Запись допуска, порождаемая решением по ячейке на графе G: стопка решения, узлы метода и
+петли, коридор решения, предел сертификата. Наработка и дата — с issue report случая
+(v0.3.17: отсчёт границы — от report); класс микросреды — класс решения из случая (v0.3.19,
+Н9: свободного аргумента нет). -/
+def admitRecord (G : Graph α) (cell : α) (b : Binding α) (d : DamageCase) (src : String) :
+    Evidence α :=
   { node := cell, kind := EvKind.dtAdmit, covers := ∅, value := 0, finding := none,
-    tail := d.tail, source := src, cell := some cell, stack := basisC G cell, envClass := k,
+    tail := d.tail, source := src, cell := some cell, stack := basisC G cell,
+    envClass := some d.envClass,
     usage := d.usage, date := d.date, method := some b.sizing,
     loopNode := some b.loop,
     ceiling := some (d.depth.worst + d.loop.B), permCycles := d.maxCycles,
@@ -2219,45 +2311,46 @@ def admitRecord (G : Graph α) (cell : α) (b : Binding α) (d : DamageCase) (sr
 
 /-- История борта после допуска: запись решения добавлена в цепочку. -/
 def afterAdmit (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase)
-    (src : String) (k : Option ℕ) : Ctx α :=
-  tailCtx c [admitRecord G cell b d src k] []
+    (src : String) : Ctx α :=
+  tailCtx c [admitRecord G cell b d src] []
 
 /-- T-DERIVED-NO-RENEW: после допуска на графе G любое новое решение по той же ячейке того
 же борта на том же графе допуска не даёт — нужен новый анализ разработчика. -/
 theorem T_DERIVED_NO_RENEW (G : Graph α) (c : Ctx α) (cell : α) (b b' : Binding α)
-    (d d' : DamageCase) (src : String) (k : Option ℕ) (ht : d'.tail = d.tail) :
-    ¬ FullAdmit G (afterAdmit G c cell b d src k) cell b' d' :=
-  T_NO_SELF_RENEW G (afterAdmit G c cell b d src k) cell b' d'
-    ⟨admitRecord G cell b d src k,
+    (d d' : DamageCase) (src : String) (ht : d'.tail = d.tail) :
+    ¬ FullAdmit G (afterAdmit G c cell b d src) cell b' d' :=
+  T_NO_SELF_RENEW G (afterAdmit G c cell b d src) cell b' d'
+    ⟨admitRecord G cell b d src,
       (List.mem_append.mpr (Or.inr (List.mem_singleton_self _)) :
-        admitRecord G cell b d src k ∈ c.evs ++ [admitRecord G cell b d src k]),
+        admitRecord G cell b d src ∈ c.evs ++ [admitRecord G cell b d src]),
       rfl, ht.symm, rfl, Finset.Subset.refl _⟩
 
 /-- T-FLIGHT-REFUTE-METHOD (случай 12): после допуска замер или оценка с источником по той же
 ячейке того же борта, в пределах сертификата, достоверно выше коридора решения, —
 метод оценки опровергнут на участке метода зоны допуска (зона y того же участка). -/
 theorem T_FLIGHT_REFUTE_METHOD (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
-    (d : DamageCase) (src : String) (k : Option ℕ) {m : Evidence α} {y : α}
+    (d : DamageCase) (src : String) {m : Evidence α} {y : α}
     (hm : m ∈ c.evs) (hk : m.kind = EvKind.cleaned ∨ m.kind = EvKind.inspection)
     (hs : m.source ≠ "") (ht : m.tail = d.tail) (hc : m.cell = some cell)
     (hu : d.usage ≤ m.usage) (hu' : m.usage ≤ d.usage + d.maxCycles)
     (hd : m.date ≤ d.date + d.maxDays)
     (hy : sliceM c cell y) (hx : exceeds (some (d.depth.worst + d.loop.B)) m.depth) :
-    refutedAt (afterAdmit G c cell b d src k) b.sizing y :=
-  Or.inr (Or.inl ⟨m, List.mem_append_left _ hm, admitRecord G cell b d src k,
+    refutedAt (afterAdmit G c cell b d src) b.sizing y :=
+  Or.inr (Or.inl ⟨m, List.mem_append_left _ hm, admitRecord G cell b d src,
     List.mem_append_right _ (List.mem_singleton_self _), hk, hs, rfl, rfl, ht.symm,
     hc.symm, hu, hu', hd, sliceM_tail c _ [] hy, hx⟩)
 
 /-- T-FLIGHT-REFUTE-LOOP: тот же замер опровергает модель петли решения на участке петли. -/
 theorem T_FLIGHT_REFUTE_LOOP (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
-    (d : DamageCase) (src : String) (k : Option ℕ) {m : Evidence α} {y : α}
+    (d : DamageCase) (src : String) {m : Evidence α} {y : α}
     (hm : m ∈ c.evs) (hk : m.kind = EvKind.cleaned ∨ m.kind = EvKind.inspection)
     (hs : m.source ≠ "") (ht : m.tail = d.tail) (hc : m.cell = some cell)
     (hu : d.usage ≤ m.usage) (hu' : m.usage ≤ d.usage + d.maxCycles)
     (hd : m.date ≤ d.date + d.maxDays)
-    (hy : sliceL c k cell y) (hx : exceeds (some (d.depth.worst + d.loop.B)) m.depth) :
-    refutedAt (afterAdmit G c cell b d src k) b.loop y :=
-  Or.inr (Or.inr ⟨m, List.mem_append_left _ hm, admitRecord G cell b d src k,
+    (hy : sliceL c (some d.envClass) cell y)
+    (hx : exceeds (some (d.depth.worst + d.loop.B)) m.depth) :
+    refutedAt (afterAdmit G c cell b d src) b.loop y :=
+  Or.inr (Or.inr ⟨m, List.mem_append_left _ hm, admitRecord G cell b d src,
     List.mem_append_right _ (List.mem_singleton_self _), hk, hs, rfl, rfl, ht.symm,
     hc.symm, hu, hu', hd, sliceL_tail c _ [] hy, hx⟩)
 
@@ -2435,6 +2528,10 @@ end Canon
 #print axioms Canon.T_FULL_BOUNDARY
 #print axioms Canon.T_FULL_LOOP_NODE
 #print axioms Canon.T_FULL_LOOP_AUTHORED
+#print axioms Canon.T_FULL_ENV_CLASS
+#print axioms Canon.T_FULL_CASE_CLASS
+#print axioms Canon.T_FULL_CLASS_AUTHORED
+#print axioms Canon.T_FULL_NO_WEIGHTS
 #print axioms Canon.T_FULL_REPORT_STALE
 #print axioms Canon.T_FULL_MOD_STALE
 #print axioms Canon.T_FULL_CRITICAL

@@ -591,7 +591,7 @@ theorem loopT_ok : loopT 3 "D16T" 1 = some loopDecay := by
 def caseAdmit : DamageCase :=
   { tail := "TEST-TAIL", report := "IR-TEST-001",
     depth := { value := 3 / 10, tol := 1 / 20 }, loop := loopDecay, resid := 5000,
-    maxCycles := 2000, maxDays := 365, usage := 9000, date := 330 }
+    maxCycles := 2000, maxDays := 365, usage := 9000, date := 330, envClass := 1 }
 
 /-- Допуск: свидетель затухания, 0 < 2000 ≤ 5000 циклов, 365 дней. -/
 theorem TEST_case_admit : caseAdmit.outcome = Outcome.allow :=
@@ -641,7 +641,7 @@ def evIssueCase : Evidence ℕ :=
   { node := 1, kind := .inspection, covers := {3}, value := 9000, finding := none,
     tail := "TEST-TAIL", date := 330, usage := 9000, source := "IR-TEST-001",
     cell := some 4, depth := some caseAdmit.depth, envClass := some 1, method := some 3,
-    ctype := some 0, classBy := some 3 }
+    ctype := some 0, classBy := some 3, wFleet := "MDT-W1" }
 
 /-- ТЕСТОВАЯ модель ресурса (цифровое SRM): остаточная долговечность детали при наработке
 детали `u`: PANEL-1 — 14000 − u циклов при потере до 1 мм, PANEL-2 — 17000 − u циклов при
@@ -664,6 +664,13 @@ theorem residT_panel1 {x : ℚ} (hx : x ≤ 1) : residT "PANEL-1" x 9000 = some 
 theorem residT_panel2 {x : ℚ} (hx : x ≤ 2) : residT "PANEL-2" x 9000 = some 8000 :=
   residT_p2 hx 9000
 
+/-- ТЕСТОВАЯ модель класса среды (v0.3.19, узел 3): при глобальных весах MDT-W1 ячейка 4 —
+класс 1; при локальных весах борта CDT-SPILL (местное событие: пролитая жидкость) — класс 2.
+Другие веса и ячейки — вне области модели. -/
+def envT (m : ℕ) (wf wt : String) (n : ℕ) : Option ℕ :=
+  if m = 3 ∧ wf = "MDT-W1" ∧ n = 4 then (if wt = "CDT-SPILL" then some 2 else some 1)
+  else none
+
 /-- Контекст борта без записи исходного состояния ячейки. -/
 def ctxBase : Ctx ℕ :=
   { ctxGood with evs := [evStand, evLead12, evIssueCase],
@@ -680,6 +687,7 @@ def ctxBase : Ctx ℕ :=
                  intervalRule := fun _ n => n / 2,
                  modelDays := fun n => if n = 3 then 365 else 0,
                  loopOf := loopT,
+                 envModel := envT,
                  modelMaterials := fun n => if n = 3 then {"D16T"} else ∅ }
 
 /-- Исходное состояние ячейки 4 борта: с этой записи история ячейки известна. -/
@@ -726,6 +734,10 @@ theorem TEST_report_ok : reportOK ctxFull 4 bindSix caseAdmit :=
 
 theorem TEST_class_ok : classOK ctxFull 4 bindSix caseAdmit := by decide
 
+/-- v0.3.19: класс решения 1 — выход модели среды при весах MDT-W1 в последней записи. -/
+theorem TEST_env_node : envOK ctxFull 4 bindSix caseAdmit :=
+  ⟨evIssueCase, mem_issue_full, by decide⟩
+
 /-- Н1: петля случая — выход узла петли для материала D16T и класса решения 1. -/
 theorem TEST_loop_node : loopOK ctxFull 4 bindSix caseAdmit :=
   ⟨evIssueCase, mem_issue_full, by decide,
@@ -742,7 +754,7 @@ theorem TEST_full_admit : FullAdmit six ctxFull 4 bindSix caseAdmit :=
     dispose_allow ctxFull 4 caseAdmit TEST_case_admit, by decide,
     by decide, by decide, by decide, by decide,
     by decide, shrink_half _ rfl, by decide,
-    TEST_loop_node, by decide⟩
+    TEST_loop_node, by decide, TEST_env_node⟩
 
 /-- R2: осмотр установил класс 2 (застойная влага), модель петли — только для класса 1. -/
 def evIssueWet : Evidence ℕ := { evIssueCase with envClass := some 2 }
@@ -866,7 +878,8 @@ theorem TEST_ledger_registered : FullAdmit six ctxLedgerReg 4 bindSix caseAdmit 
     by decide, by decide, by decide, by decide,
     by decide, shrink_half _ rfl, by decide,
     ⟨evIssueCase, mem_issue_full, by decide,
-      loop_full ctxLedgerReg rfl rfl evIssueCase rfl⟩, by decide⟩
+      loop_full ctxLedgerReg rfl rfl evIssueCase rfl⟩, by decide,
+    ⟨evIssueCase, mem_issue_full, by decide⟩⟩
 
 /-! Пункт 3: память ячейки. -/
 
@@ -901,7 +914,8 @@ theorem TEST_repeat_replaced_admit : FullAdmit six ctxRepeat 4 bindSix caseAdmit
     by decide, by decide,
     by decide, shrink_half _ rfl, by decide,
     ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide,
-      loop_full ctxRepeat rfl rfl evIssueCase rfl⟩, by decide⟩
+      loop_full ctxRepeat rfl rfl evIssueCase rfl⟩, by decide,
+    ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide⟩⟩
 
 /-- Прежний ремонт по SRM: снято 0,2 мм (день 200). Случай с текущей толщиной: потеря
 материала 0,35 + 0,20 + 0,20 ≤ 1 мм — остаточная долговечность 5000 циклов. -/
@@ -995,10 +1009,10 @@ theorem TEST_no_self_renew :
 
 /-- Запись допуска, порождённая решением: повторного допуска на том же графе нет. -/
 theorem TEST_derived_no_renew :
-    ¬ FullAdmit six (afterAdmit six ctxFull 4 bindSix caseAdmit "DT-ADM-002" (some 1))
+    ¬ FullAdmit six (afterAdmit six ctxFull 4 bindSix caseAdmit "DT-ADM-002")
       4 bindSix caseAdmit :=
   T_DERIVED_NO_RENEW six ctxFull 4 bindSix bindSix caseAdmit caseAdmit "DT-ADM-002"
-    (some 1) rfl
+    rfl
 
 /-- Прежний допуск был выдан без узла 2; теперь узел 2 — анализ разработчика. -/
 def evAdmitPrior : Evidence ℕ := { evAdmitSelf with stack := {0, 1, 3, 4, 5} }
@@ -1024,7 +1038,8 @@ theorem TEST_full_renewed : FullAdmit six ctxRenew 4 bindSix caseAdmit :=
     by decide, by decide, by decide, by decide,
     by decide, shrink_half _ rfl, by decide,
     ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide,
-      loop_full ctxRenew rfl rfl evIssueCase rfl⟩, by decide⟩
+      loop_full ctxRenew rfl rfl evIssueCase rfl⟩, by decide,
+    ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide⟩⟩
 
 /-- Новая запись лидеров (новый источник): 14 000 циклов без замечаний. -/
 def evLeadNew : Evidence ℕ :=
@@ -1117,7 +1132,8 @@ theorem TEST_fleet_before :
     by decide, by decide, by decide, by decide,
     by decide, shrink_half _ rfl, by decide,
     ⟨evIssueB, List.mem_append_right _ List.mem_cons_self, by decide,
-      loop_full (tailCtx ctxFull [evIssueB, evBaselineB] []) rfl rfl evIssueB rfl⟩, by decide⟩
+      loop_full (tailCtx ctxFull [evIssueB, evBaselineB] []) rfl rfl evIssueB rfl⟩, by decide,
+    ⟨evIssueB, List.mem_append_right _ List.mem_cons_self, by decide⟩⟩
 
 /-- После опровержения на борту TEST-TAIL — допуска на борту B нет (схлопывание по парку). -/
 theorem TEST_refuted_fleet :
@@ -1291,11 +1307,10 @@ def evFlightBad : Evidence ℕ :=
 
 def ctxFlight : Ctx ℕ :=
   afterAdmit six (tailCtx ctxFull [evFlightBad] []) 4 bindSix caseAdmit "DT-ADM-010"
-    (some 1)
 
 /-- Метод решения опровергнут замером после полёта. -/
 theorem TEST_flight_refuted : refutedAt ctxFlight bindSix.sizing 4 :=
-  T_FLIGHT_REFUTE_METHOD six _ 4 bindSix caseAdmit "DT-ADM-010" (some 1)
+  T_FLIGHT_REFUTE_METHOD six _ 4 bindSix caseAdmit "DT-ADM-010"
     (m := evFlightBad)
     (List.mem_append_right _ (List.mem_singleton_self _)) (Or.inr rfl) (by decide) rfl rfl
     (by decide) (by decide) (by decide) (by decide)
@@ -1304,7 +1319,7 @@ theorem TEST_flight_refuted : refutedAt ctxFlight bindSix.sizing 4 :=
 
 /-- Модель петли решения опровергнута тем же замером. -/
 theorem TEST_flight_refuted_loop : refutedAt ctxFlight bindSix.loop 4 :=
-  T_FLIGHT_REFUTE_LOOP six _ 4 bindSix caseAdmit "DT-ADM-010" (some 1)
+  T_FLIGHT_REFUTE_LOOP six _ 4 bindSix caseAdmit "DT-ADM-010"
     (m := evFlightBad)
     (List.mem_append_right _ (List.mem_singleton_self _)) (Or.inr rfl) (by decide) rfl rfl
     (by decide) (by decide) (by decide) (by decide)
@@ -1337,7 +1352,7 @@ theorem TEST_flight_within :
 
 /-- Контекст борта с записью `x` и допуском по ячейке 4 (наработка 9000, день 330). -/
 def ctxAdmX (x : Evidence ℕ) : Ctx ℕ :=
-  afterAdmit six (tailCtx ctxFull [x] []) 4 bindSix caseAdmit "DT-ADM-010" (some 1)
+  afterAdmit six (tailCtx ctxFull [x] []) 4 bindSix caseAdmit "DT-ADM-010"
 
 /-- Атака: замер после истечения сертификата (наработка 11 500 > 9000 + 2000) — рост вне
 области модели, метод не опровергнут. Issue report самого решения (0,30 ± 0,05) в коридоре. -/
@@ -1410,9 +1425,9 @@ theorem TEST_slice_narrow : ¬ sliceM ctxFull 4 2 ∧ ∀ k : ℕ, ¬ sliceL ctx
 def ctxNoMatX : Ctx ℕ := { tailCtx ctxFull [evFlightBad] [] with materialOf := fun _ => none }
 
 theorem TEST_slice_unknown_blocks :
-    refutedAt (afterAdmit six ctxNoMatX 4 bindSix caseAdmit "DT-ADM-010" (some 1))
+    refutedAt (afterAdmit six ctxNoMatX 4 bindSix caseAdmit "DT-ADM-010")
       3 2 :=
-  T_FLIGHT_REFUTE_METHOD six _ 4 bindSix caseAdmit "DT-ADM-010" (some 1)
+  T_FLIGHT_REFUTE_METHOD six _ 4 bindSix caseAdmit "DT-ADM-010"
     (m := evFlightBad)
     (List.mem_append_right _ (List.mem_singleton_self _)) (Or.inr rfl) (by decide) rfl rfl
     (by decide) (by decide) (by decide) (T_SLICE_UNKNOWN ctxNoMatX rfl 2).1
@@ -1605,7 +1620,8 @@ theorem TEST_mod_admit : FullAdmit six ctxMod 4 bindSix caseAdmit :=
     by decide, by decide,
     by decide, shrink_half _ rfl, by decide,
     ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide,
-      loop_full ctxMod rfl rfl evIssueCase rfl⟩, by decide⟩
+      loop_full ctxMod rfl rfl evIssueCase rfl⟩, by decide,
+    ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide⟩⟩
 
 /-! ### Тесты v0.3.18: наработка детали в остаточной долговечности (ТЕСТОВЫЕ данные).
 Остаточную долговечность цифровое SRM считает от наработки детали: наработка борта в report
@@ -1644,6 +1660,45 @@ theorem TEST_atk_allow : ¬ FullAdmit six ctxFull 4 bindSix caseGrow := by
 theorem TEST_atk_shrink :
     ¬ FullAdmit six { ctxFull with intervalRule := fun _ n => 2 * n } 4 bindSix caseAdmit :=
   fun hf => absurd (hf.shrink 1 1) (by decide)
+
+/-! ### Тесты v0.3.19: класс среды — выход модели с весами (Н9 G1-3; ТЕСТОВЫЕ данные).
+Модель класса среды `envT`: при глобальных весах MDT-W1 ячейка 4 — класс 1, при локальных весах
+борта CDT-SPILL — класс 2. -/
+
+/-- Н9: запись допуска несёт класс решения из случая (класс 1), свободного аргумента нет. -/
+theorem TEST_record_class :
+    (admitRecord six 4 bindSix caseAdmit "DT-ADM-001").envClass = some 1 := rfl
+
+/-- Атака (Н9): в случае класс 2, а последняя запись класса — класс 1: допуска нет. -/
+theorem TEST_atk_case_class :
+    ¬ FullAdmit six ctxFull 4 bindSix { caseAdmit with envClass := 2 } :=
+  T_FULL_CASE_CLASS six _ 4 bindSix _ (by decide)
+
+/-- Локальные веса борта CDT-SPILL: запись класса по-прежнему говорит «класс 1». -/
+def ctxSpill : Ctx ℕ :=
+  { ctxFull with
+    evs := [evStand, evLead12, { evIssueCase with wTail := "CDT-SPILL" }, evBaseline] }
+
+/-- Атака: класс в записи не равен выходу модели среды при весах записи (модель при локальных
+весах даёт класс 2) — класс вписан руками, допуска нет. -/
+theorem TEST_atk_class_authored : ¬ FullAdmit six ctxSpill 4 bindSix caseAdmit :=
+  T_FULL_CLASS_AUTHORED six _ 4 bindSix _ (by decide)
+
+/-- Непустота: при локальных весах CDT-SPILL запись класса 2 — выход модели, и случай с
+классом 2 проходит условие класса (локальные веса меняют класс решения). -/
+theorem TEST_env_spill :
+    envOK { ctxFull with
+      evs := [evStand, evLead12, { evIssueCase with wTail := "CDT-SPILL", envClass := some 2 },
+        evBaseline] } 4 bindSix { caseAdmit with envClass := 2 } :=
+  ⟨{ evIssueCase with wTail := "CDT-SPILL", envClass := some 2 },
+    List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self), by decide⟩
+
+/-- Атака: в последней записи класса нет версии глобальных весов — допуска нет. -/
+theorem TEST_atk_no_weights :
+    ¬ FullAdmit six
+      { ctxFull with evs := [evStand, evLead12, { evIssueCase with wFleet := "" }, evBaseline] }
+      4 bindSix caseAdmit :=
+  T_FULL_NO_WEIGHTS six _ 4 bindSix _ (by decide)
 
 end Canon
 
@@ -1833,3 +1888,9 @@ end Canon
 #print axioms Canon.TEST_atk_bound
 #print axioms Canon.TEST_atk_allow
 #print axioms Canon.TEST_atk_shrink
+#print axioms Canon.TEST_env_node
+#print axioms Canon.TEST_record_class
+#print axioms Canon.TEST_atk_case_class
+#print axioms Canon.TEST_atk_class_authored
+#print axioms Canon.TEST_env_spill
+#print axioms Canon.TEST_atk_no_weights
