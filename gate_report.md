@@ -1,4 +1,4 @@
-# N-GATE-CI v2 отчёт — 2026-12-05T23:22:04
+# N-GATE-CI v2 отчёт — 2026-12-06T01:43:57
 
 Режим: **core**
 
@@ -280,11 +280,23 @@
 - **TEST_atk_recon_nosource** (Canon.TEST_atk_recon_nosource): propext, Classical.choice, Quot.sound
 - **T_FULL_SUPERSEDED** (Canon.T_FULL_SUPERSEDED): propext, Classical.choice, Quot.sound
 - **T_FULL_TAIL_WEIGHTS** (Canon.T_FULL_TAIL_WEIGHTS): propext, Classical.choice, Quot.sound
-- **TEST_part_used** (Canon.TEST_part_used): propext, Classical.choice, Quot.sound
+- **TEST_atk_part_used** (Canon.TEST_atk_part_used): propext, Classical.choice, Quot.sound
 - **TEST_atk_repl_noinit** (Canon.TEST_atk_repl_noinit): propext, Classical.choice, Quot.sound
 - **TEST_atk_superseded** (Canon.TEST_atk_superseded): propext, Classical.choice, Quot.sound
-- **TEST_superseded_outside** (Canon.TEST_superseded_outside): propext, Classical.choice, Quot.sound
+- **TEST_atk_superseded_outside** (Canon.TEST_atk_superseded_outside): propext, Classical.choice, Quot.sound
 - **TEST_atk_tail_weights** (Canon.TEST_atk_tail_weights): propext, Classical.choice, Quot.sound
+- **T_FULL_TAIL_WEIGHTS_DEBT** (Canon.T_FULL_TAIL_WEIGHTS_DEBT): propext, Classical.choice, Quot.sound
+- **T_FULL_REPL_USED** (Canon.T_FULL_REPL_USED): propext, Classical.choice, Quot.sound
+- **T_FULL_DISORDER** (Canon.T_FULL_DISORDER): propext, Classical.choice, Quot.sound
+- **T_FULL_SRM_FINDING** (Canon.T_FULL_SRM_FINDING): propext, Classical.choice, Quot.sound
+- **T_FULL_NEG_TOL** (Canon.T_FULL_NEG_TOL): propext, Classical.choice, Quot.sound
+- **TEST_atk_tail_weights_debt** (Canon.TEST_atk_tail_weights_debt): propext, Classical.choice, Quot.sound
+- **TEST_atk_class_other_model** (Canon.TEST_atk_class_other_model): propext, Classical.choice, Quot.sound
+- **TEST_atk_disorder** (Canon.TEST_atk_disorder): propext, Classical.choice, Quot.sound
+- **TEST_order_ok** (Canon.TEST_order_ok): propext, Classical.choice, Quot.sound
+- **TEST_atk_baseline_late** (Canon.TEST_atk_baseline_late): propext, Classical.choice, Quot.sound
+- **TEST_atk_srm_finding** (Canon.TEST_atk_srm_finding): propext, Classical.choice, Quot.sound
+- **TEST_atk_neg_tol** (Canon.TEST_atk_neg_tol): propext, Classical.choice, Quot.sound
 - **Reach.trans** (Canon.Reach.trans): propext, Classical.choice, Quot.sound
 - **mem_taint** (Canon.mem_taint): propext, Classical.choice, Quot.sound
 - **reach_undconn** (Canon.reach_undconn): propext, Classical.choice, Quot.sound
@@ -341,7 +353,7 @@
 ## Скан
 
 - файлов просмотрено: **2**
-- теорем найдено: 333
+- теорем найдено: 345
 - типизированных sorry: 0; именованных долгов-аксиом: 0
 
 ## Taint (долг)
