@@ -265,7 +265,7 @@
     "TEST_env_spill",
     "TEST_atk_no_weights",
     "T_REPL_GHOST",
-    "T_FULL_REPL_LATE",
+    "T_FULL_REPL",
     "T_CLASS_SOURCE_LATEST",
     "T_FULL_SIZING_UNCLEANED",
     "T_FULL_SRM_UNRECONCILED",
@@ -278,7 +278,14 @@
     "TEST_class_ghost_blocks",
     "TEST_atk_self_cover",
     "TEST_atk_srm_unreconciled",
-    "TEST_atk_recon_nosource"
+    "TEST_atk_recon_nosource",
+    "T_FULL_SUPERSEDED",
+    "T_FULL_TAIL_WEIGHTS",
+    "TEST_part_used",
+    "TEST_atk_repl_noinit",
+    "TEST_atk_superseded",
+    "TEST_superseded_outside",
+    "TEST_atk_tail_weights"
   ],
   "assumptions": [],
   "debt_axioms": []

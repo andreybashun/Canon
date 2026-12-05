@@ -27,7 +27,9 @@ v0.3.17: тестовые правила ресурса (циклы и дни) �
 узла по материалу и классу; последний report; ресурс ячейки по основаниям; доработка;
 атаки проверки G1-2 (А1–А4) — отрицательные тесты.
 v0.3.20: записи без источника не ослабляют допуск (Н10 G1-4); модели решения покрыты
-свидетельством своей роли: замер после зачистки для метода, сверка для цифрового SRM (Н12).
+свидетельством своей роли: замер после зачистки для метода, сверка для цифрового SRM (Н12);
+наработка устанавливаемой детали (Н11); заменённая версия узла (Н13); узел локальных весов ЦД
+борта в привязке (Н14).
 -/
 
 namespace Canon
@@ -636,7 +638,7 @@ theorem TEST_case_deep_repair : caseDeep.outcome = Outcome.repair :=
 процедура двойника — норма 5. -/
 def bindSix : Binding ℕ :=
   { sizing := 3, strength := 2, loop := 3, procedure := 5, ledger := 5,
-    geometry := 5, environment := 3, interval := 5 }
+    geometry := 5, environment := 3, interval := 5, tailWeights := 3 }
 
 /-- Issue report по ячейке 4: глубина 0,30 ± 0,05 мм, класс микросреды 1. -/
 def evIssueCase : Evidence ℕ :=
@@ -766,7 +768,7 @@ theorem TEST_full_admit : FullAdmit six ctxFull 4 bindSix caseAdmit :=
     dispose_allow ctxFull 4 caseAdmit TEST_case_admit, by decide,
     by decide, by decide, by decide, by decide,
     by decide, shrink_half _ rfl, by decide,
-    TEST_loop_node, by decide, TEST_env_node, by decide, by decide⟩
+    TEST_loop_node, by decide, TEST_env_node, by decide, by decide, by decide⟩
 
 /-- R2: осмотр установил класс 2 (застойная влага), модель петли — только для класса 1. -/
 def evIssueWet : Evidence ℕ := { evIssueCase with envClass := some 2 }
@@ -892,7 +894,7 @@ theorem TEST_ledger_registered : FullAdmit six ctxLedgerReg 4 bindSix caseAdmit 
     ⟨evIssueCase, mem_issue_full, by decide,
       loop_full ctxLedgerReg rfl rfl evIssueCase rfl⟩, by decide,
     ⟨evIssueCase, mem_issue_full,
-      by decide, by decide, by decide, by decide⟩, by decide, by decide⟩
+      by decide, by decide, by decide, by decide⟩, by decide, by decide, by decide⟩
 
 /-! Пункт 3: память ячейки. -/
 
@@ -904,7 +906,7 @@ theorem TEST_no_history : ¬ FullAdmit six ctxBase 4 bindSix caseAdmit :=
 def evRepair : Evidence ℕ :=
   { node := 1, kind := .repair, covers := ∅, value := 0, finding := none,
     tail := "TEST-TAIL", date := 200, source := "RR-TEST-001", cell := some 4,
-    replaced := true }
+    replaced := true, partInit := some 0 }
 
 /-- Новая находка в отремонтированной ячейке — повторное поражение. -/
 def ctxRepeat : Ctx ℕ := tailCtx ctxFull [evRepair] []
@@ -929,7 +931,7 @@ theorem TEST_repeat_replaced_admit : FullAdmit six ctxRepeat 4 bindSix caseAdmit
     ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide,
       loop_full ctxRepeat rfl rfl evIssueCase rfl⟩, by decide,
     ⟨evIssueCase, List.mem_append_left _ mem_issue_full,
-      by decide, by decide, by decide, by decide⟩, by decide, by decide⟩
+      by decide, by decide, by decide, by decide⟩, by decide, by decide, by decide⟩
 
 /-- Прежний ремонт по SRM: снято 0,2 мм (день 200). Случай с текущей толщиной: потеря
 материала 0,35 + 0,20 + 0,20 ≤ 1 мм — остаточная долговечность 5000 циклов. -/
@@ -1054,7 +1056,7 @@ theorem TEST_full_renewed : FullAdmit six ctxRenew 4 bindSix caseAdmit :=
     ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide,
       loop_full ctxRenew rfl rfl evIssueCase rfl⟩, by decide,
     ⟨evIssueCase, List.mem_append_left _ mem_issue_full,
-      by decide, by decide, by decide, by decide⟩, by decide, by decide⟩
+      by decide, by decide, by decide, by decide⟩, by decide, by decide, by decide⟩
 
 /-- Новая запись лидеров (новый источник): 14 000 циклов без замечаний. -/
 def evLeadNew : Evidence ℕ :=
@@ -1149,7 +1151,7 @@ theorem TEST_fleet_before :
     ⟨evIssueB, List.mem_append_right _ List.mem_cons_self, by decide,
       loop_full (tailCtx ctxFull [evIssueB, evBaselineB] []) rfl rfl evIssueB rfl⟩, by decide,
     ⟨evIssueB, List.mem_append_right _ List.mem_cons_self,
-      by decide, by decide, by decide, by decide⟩, by decide, by decide⟩
+      by decide, by decide, by decide, by decide⟩, by decide, by decide, by decide⟩
 
 /-- После опровержения на борту TEST-TAIL — допуска на борту B нет (схлопывание по парку). -/
 theorem TEST_refuted_fleet :
@@ -1638,7 +1640,7 @@ theorem TEST_mod_admit : FullAdmit six ctxMod 4 bindSix caseAdmit :=
     ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide,
       loop_full ctxMod rfl rfl evIssueCase rfl⟩, by decide,
     ⟨evIssueCase, List.mem_append_left _ mem_issue_full,
-      by decide, by decide, by decide, by decide⟩, by decide, by decide⟩
+      by decide, by decide, by decide, by decide⟩, by decide, by decide, by decide⟩
 
 /-! ### Тесты v0.3.18: наработка детали в остаточной долговечности (ТЕСТОВЫЕ данные).
 Остаточную долговечность цифровое SRM считает от наработки детали: наработка борта в report
@@ -1737,7 +1739,7 @@ theorem TEST_repl_honest :
 theorem TEST_atk_repl_late :
     ¬ FullAdmit six (tailCtx ctxFull [{ evRepair with usage := 12000 }] []) 4 bindSix
       caseAdmit :=
-  T_FULL_REPL_LATE six _ 4 bindSix caseAdmit (by decide)
+  T_FULL_REPL six _ 4 bindSix caseAdmit (by decide)
 
 /-- Н10: ремонт ячейки 5 без источника (день 340) находку там не закрывает. -/
 theorem TEST_atk_sep_ghost :
@@ -1790,6 +1792,37 @@ theorem TEST_atk_recon_nosource :
           evBaseline] }
       2 EvKind.isReconciled := by
   decide
+
+/-- Н11: на место детали поставлена деталь с другого борта с наработкой 30000 (замена при
+наработке борта 8000): наработка детали на report — 31000, а не 1000. -/
+theorem TEST_part_used :
+    partUsage (tailCtx ctxFull [{ evRepair with usage := 8000, partInit := some 30000 }] [])
+      4 caseAdmit = 31000 := by
+  decide
+
+/-- Н11: в записи замены не указана наработка устанавливаемой детали — допуска нет. -/
+theorem TEST_atk_repl_noinit :
+    ¬ FullAdmit six (tailCtx ctxFull [{ evRepair with partInit := none }] []) 4 bindSix
+      caseAdmit :=
+  T_FULL_REPL six _ 4 bindSix caseAdmit (by decide)
+
+/-- Н13: модель 3 (метод, петля, среда) объявлена заменённой узлом 2, который есть в стопке
+ячейки 4, — решение по старой версии не принимается. -/
+theorem TEST_atk_superseded :
+    ¬ FullAdmit six { ctxFull with supersededBy := fun n => if n = 3 then {2} else ∅ } 4
+      bindSix caseAdmit :=
+  T_FULL_SUPERSEDED six _ 4 bindSix caseAdmit (3, NodeKind.model) (by decide) 2 (by decide)
+    (by decide)
+
+/-- Н13, контроль: новая версия вне стопки ячейки (узел 7) к ячейке не относится. -/
+theorem TEST_superseded_outside :
+    versOK six { ctxFull with supersededBy := fun n => if n = 3 then {7} else ∅ } 4 bindSix := by
+  decide
+
+/-- Н14: узел локальных весов ЦД борта не в стопке ячейки — допуска нет. -/
+theorem TEST_atk_tail_weights :
+    ¬ FullAdmit six ctxFull 4 { bindSix with tailWeights := 7 } caseAdmit :=
+  T_FULL_TAIL_WEIGHTS six _ 4 _ caseAdmit (by decide)
 
 end Canon
 
@@ -1994,3 +2027,8 @@ end Canon
 #print axioms Canon.TEST_atk_self_cover
 #print axioms Canon.TEST_atk_srm_unreconciled
 #print axioms Canon.TEST_atk_recon_nosource
+#print axioms Canon.TEST_part_used
+#print axioms Canon.TEST_atk_repl_noinit
+#print axioms Canon.TEST_atk_superseded
+#print axioms Canon.TEST_superseded_outside
+#print axioms Canon.TEST_atk_tail_weights
