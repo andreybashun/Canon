@@ -2425,8 +2425,8 @@ theorem T_FULL_ENV_CLASS (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α
   have heq : e1.envClass = e2.envClass := by
     obtain ⟨ht1, hc1, hb1, hn1, -, h1⟩ := hl1
     obtain ⟨ht2, hc2, hb2, hn2, -, h2⟩ := hl2
-    rcases h1 e2 he2 ht2 hc2 hb2 hn2 with h | h
-    · rcases h2 e1 he1 ht1 hc1 hb1 hn1 with h' | h'
+    rcases h1 e2 he2 ht2 hc2 (by simp [hb2]) hn2 with h | h
+    · rcases h2 e1 he1 ht1 hc1 (by simp [hb1]) hn1 with h' | h'
       · exact absurd (lt_trans h h') (lt_irrefl _)
       · exact h'
     · exact h.symm
