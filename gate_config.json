@@ -263,7 +263,22 @@
     "TEST_atk_case_class",
     "TEST_atk_class_authored",
     "TEST_env_spill",
-    "TEST_atk_no_weights"
+    "TEST_atk_no_weights",
+    "T_REPL_GHOST",
+    "T_FULL_REPL_LATE",
+    "T_CLASS_SOURCE_LATEST",
+    "T_FULL_SIZING_UNCLEANED",
+    "T_FULL_SRM_UNRECONCILED",
+    "T_FULL_LOOP_UNGROUNDED",
+    "TEST_repl_ghost",
+    "TEST_repl_honest",
+    "TEST_atk_repl_late",
+    "TEST_atk_sep_ghost",
+    "TEST_atk_class_ghost",
+    "TEST_class_ghost_blocks",
+    "TEST_atk_self_cover",
+    "TEST_atk_srm_unreconciled",
+    "TEST_atk_recon_nosource"
   ],
   "assumptions": [],
   "debt_axioms": []

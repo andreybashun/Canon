@@ -26,6 +26,8 @@ v0.3.14: тесты не менялись (правка текста Г8 в яд
 v0.3.17: тестовые правила ресурса (циклы и дни) со свойствами RuleOK — доказаны; петля из
 узла по материалу и классу; последний report; ресурс ячейки по основаниям; доработка;
 атаки проверки G1-2 (А1–А4) — отрицательные тесты.
+v0.3.20: записи без источника не ослабляют допуск (Н10 G1-4); модели решения покрыты
+свидетельством своей роли: замер после зачистки для метода, сверка для цифрового SRM (Н12).
 -/
 
 namespace Canon
@@ -671,9 +673,19 @@ def envT (m : ℕ) (wf wt : String) (n : ℕ) : Option ℕ :=
   if m = 3 ∧ wf = "MDT-W1" ∧ n = 4 then (if wt = "CDT-SPILL" then some 2 else some 1)
   else none
 
+/-- v0.3.20 (Н12): замер после зачистки по парку, сверенный с оценкой метода (узел 3). -/
+def evSizeVal : Evidence ℕ :=
+  { node := 1, kind := .cleaned, covers := {3}, value := 0, finding := none,
+    source := "CL-TEST-VAL" }
+
+/-- v0.3.20 (Н12): сверка цифрового SRM (узел 2) с прочностным расчётом и бумажным SRM. -/
+def evRecon : Evidence ℕ :=
+  { node := 0, kind := .reconciled, covers := {2}, value := 0, finding := none,
+    source := "REC-TEST-001" }
+
 /-- Контекст борта без записи исходного состояния ячейки. -/
 def ctxBase : Ctx ℕ :=
-  { ctxGood with evs := [evStand, evLead12, evIssueCase],
+  { ctxGood with evs := [evSizeVal, evRecon, evStand, evLead12, evIssueCase],
                  partOf := fun n => if n = 4 then some "PANEL-1" else none,
                  residual := residT,
                  critical := fun n => if n = 4 then some false else none,
@@ -725,7 +737,7 @@ theorem loop_full (c : Ctx ℕ) (hm : c.materialOf 4 = some "D16T") (hl : c.loop
 
 theorem mem_issue_full : evIssueCase ∈ ctxFull.evs :=
   List.mem_append_left _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _
-    (List.mem_singleton_self _)))
+    (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_singleton_self _)))))
 
 /-- Н2: issue report случая — последний по ячейке и единственный под своим номером. -/
 theorem TEST_report_ok : reportOK ctxFull 4 bindSix caseAdmit :=
@@ -754,7 +766,7 @@ theorem TEST_full_admit : FullAdmit six ctxFull 4 bindSix caseAdmit :=
     dispose_allow ctxFull 4 caseAdmit TEST_case_admit, by decide,
     by decide, by decide, by decide, by decide,
     by decide, shrink_half _ rfl, by decide,
-    TEST_loop_node, by decide, TEST_env_node⟩
+    TEST_loop_node, by decide, TEST_env_node, by decide, by decide⟩
 
 /-- R2: осмотр установил класс 2 (застойная влага), модель петли — только для класса 1. -/
 def evIssueWet : Evidence ℕ := { evIssueCase with envClass := some 2 }
@@ -880,7 +892,7 @@ theorem TEST_ledger_registered : FullAdmit six ctxLedgerReg 4 bindSix caseAdmit 
     ⟨evIssueCase, mem_issue_full, by decide,
       loop_full ctxLedgerReg rfl rfl evIssueCase rfl⟩, by decide,
     ⟨evIssueCase, mem_issue_full,
-      by decide, by decide, by decide, by decide⟩⟩
+      by decide, by decide, by decide, by decide⟩, by decide, by decide⟩
 
 /-! Пункт 3: память ячейки. -/
 
@@ -917,7 +929,7 @@ theorem TEST_repeat_replaced_admit : FullAdmit six ctxRepeat 4 bindSix caseAdmit
     ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide,
       loop_full ctxRepeat rfl rfl evIssueCase rfl⟩, by decide,
     ⟨evIssueCase, List.mem_append_left _ mem_issue_full,
-      by decide, by decide, by decide, by decide⟩⟩
+      by decide, by decide, by decide, by decide⟩, by decide, by decide⟩
 
 /-- Прежний ремонт по SRM: снято 0,2 мм (день 200). Случай с текущей толщиной: потеря
 материала 0,35 + 0,20 + 0,20 ≤ 1 мм — остаточная долговечность 5000 циклов. -/
@@ -1042,7 +1054,7 @@ theorem TEST_full_renewed : FullAdmit six ctxRenew 4 bindSix caseAdmit :=
     ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide,
       loop_full ctxRenew rfl rfl evIssueCase rfl⟩, by decide,
     ⟨evIssueCase, List.mem_append_left _ mem_issue_full,
-      by decide, by decide, by decide, by decide⟩⟩
+      by decide, by decide, by decide, by decide⟩, by decide, by decide⟩
 
 /-- Новая запись лидеров (новый источник): 14 000 циклов без замечаний. -/
 def evLeadNew : Evidence ℕ :=
@@ -1137,7 +1149,7 @@ theorem TEST_fleet_before :
     ⟨evIssueB, List.mem_append_right _ List.mem_cons_self, by decide,
       loop_full (tailCtx ctxFull [evIssueB, evBaselineB] []) rfl rfl evIssueB rfl⟩, by decide,
     ⟨evIssueB, List.mem_append_right _ List.mem_cons_self,
-      by decide, by decide, by decide, by decide⟩⟩
+      by decide, by decide, by decide, by decide⟩, by decide, by decide⟩
 
 /-- После опровержения на борту TEST-TAIL — допуска на борту B нет (схлопывание по парку). -/
 theorem TEST_refuted_fleet :
@@ -1626,7 +1638,7 @@ theorem TEST_mod_admit : FullAdmit six ctxMod 4 bindSix caseAdmit :=
     ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide,
       loop_full ctxMod rfl rfl evIssueCase rfl⟩, by decide,
     ⟨evIssueCase, List.mem_append_left _ mem_issue_full,
-      by decide, by decide, by decide, by decide⟩⟩
+      by decide, by decide, by decide, by decide⟩, by decide, by decide⟩
 
 /-! ### Тесты v0.3.18: наработка детали в остаточной долговечности (ТЕСТОВЫЕ данные).
 Остаточную долговечность цифровое SRM считает от наработки детали: наработка борта в report
@@ -1705,6 +1717,79 @@ theorem TEST_atk_no_weights :
       { ctxFull with evs := [evStand, evLead12, { evIssueCase with wFleet := "" }, evBaseline] }
       4 bindSix caseAdmit :=
   T_FULL_NO_WEIGHTS six _ 4 bindSix _ (by decide)
+
+/-! ### v0.3.20: находки G1-4 — записи без источника (Н10) и покрытие по роли (Н12) -/
+
+/-- Н10: запись замены детали в ячейке 4 без источника (наработка борта 8000). -/
+def evReplGhost : Evidence ℕ := { evRepair with source := "", usage := 8000 }
+
+/-- Н10: замена без источника наработку детали не сбрасывает — остаётся 9000. -/
+theorem TEST_repl_ghost : partUsage (tailCtx ctxFull [evReplGhost] []) 4 caseAdmit = 9000 := by
+  decide
+
+/-- Н10, контроль: та же замена с источником — наработка детали 1000 (от замены). -/
+theorem TEST_repl_honest :
+    partUsage (tailCtx ctxFull [{ evRepair with usage := 8000 }] []) 4 caseAdmit = 1000 := by
+  decide
+
+/-- Н10: замена с источником при наработке 12000, а report — при 9000: история противоречива,
+полного допуска нет (иначе наработка детали обнулилась бы). -/
+theorem TEST_atk_repl_late :
+    ¬ FullAdmit six (tailCtx ctxFull [{ evRepair with usage := 12000 }] []) 4 bindSix
+      caseAdmit :=
+  T_FULL_REPL_LATE six _ 4 bindSix caseAdmit (by decide)
+
+/-- Н10: ремонт ячейки 5 без источника (день 340) находку там не закрывает. -/
+theorem TEST_atk_sep_ghost :
+    ¬ sepOK (tailCtx ctxNear [{ evRepair with cell := some 5, date := 340, source := "" }] [])
+      4 caseAdmit := by
+  decide
+
+/-- Н10: запись класса без источника (день 335). -/
+def evClassGhost (k : ℕ) : Evidence ℕ :=
+  { node := 1, kind := .inspection, covers := ∅, value := 0, finding := none,
+    tail := "TEST-TAIL", date := 335, cell := some 4, envClass := some k, classBy := some 3,
+    wFleet := "MDT-W1" }
+
+/-- Н10: запись класса без источника не может быть последней записью класса. -/
+theorem TEST_atk_class_ghost :
+    ¬ classLatest (tailCtx ctxFull [evClassGhost 1] []) 4 bindSix caseAdmit
+      (evClassGhost 1) := by
+  decide
+
+/-- Н10: запись без источника с другим классом позже report всё равно снимает закрепление
+класса (ошибка в сторону ремонта) — полного допуска нет. -/
+theorem TEST_class_ghost_blocks :
+    ¬ FullAdmit six (tailCtx ctxFull [evClassGhost 2] []) 4 bindSix caseAdmit := by
+  intro hf
+  obtain ⟨e, he, hcl, -⟩ := hf.loop
+  have h : ∀ x ∈ (tailCtx ctxFull [evClassGhost 2] []).evs,
+      ¬ classLatest (tailCtx ctxFull [evClassGhost 2] []) 4 bindSix caseAdmit x := by
+    decide
+  exact h e he hcl
+
+/-- Н12: метод оценки «подтверждён» только собственным issue report — замера после зачистки
+нет, полного допуска нет. -/
+theorem TEST_atk_self_cover :
+    ¬ FullAdmit six { ctxFull with evs := [evRecon, evStand, evLead12, evIssueCase, evBaseline] }
+      4 bindSix caseAdmit :=
+  T_FULL_SIZING_UNCLEANED six _ 4 bindSix caseAdmit (by decide)
+
+/-- Н12: цифровое SRM без записи сверки — полного допуска нет. -/
+theorem TEST_atk_srm_unreconciled :
+    ¬ FullAdmit six
+      { ctxFull with evs := [evSizeVal, evStand, evLead12, evIssueCase, evBaseline] }
+      4 bindSix caseAdmit :=
+  T_FULL_SRM_UNRECONCILED six _ 4 bindSix caseAdmit (by decide)
+
+/-- Н12: запись сверки без источника не покрывает цифровое SRM. -/
+theorem TEST_atk_recon_nosource :
+    ¬ coveredBy six
+      { ctxFull with
+        evs := [evSizeVal, { evRecon with source := "" }, evStand, evLead12, evIssueCase,
+          evBaseline] }
+      2 EvKind.isReconciled := by
+  decide
 
 end Canon
 
@@ -1900,3 +1985,12 @@ end Canon
 #print axioms Canon.TEST_atk_class_authored
 #print axioms Canon.TEST_env_spill
 #print axioms Canon.TEST_atk_no_weights
+#print axioms Canon.TEST_repl_ghost
+#print axioms Canon.TEST_repl_honest
+#print axioms Canon.TEST_atk_repl_late
+#print axioms Canon.TEST_atk_sep_ghost
+#print axioms Canon.TEST_atk_class_ghost
+#print axioms Canon.TEST_class_ghost_blocks
+#print axioms Canon.TEST_atk_self_cover
+#print axioms Canon.TEST_atk_srm_unreconciled
+#print axioms Canon.TEST_atk_recon_nosource
