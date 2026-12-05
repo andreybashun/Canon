@@ -722,7 +722,7 @@ theorem mem_issue_full : evIssueCase ∈ ctxFull.evs :=
 /-- Н2: issue report случая — последний по ячейке и единственный под своим номером. -/
 theorem TEST_report_ok : reportOK ctxFull 4 bindSix caseAdmit :=
   ⟨by decide, by decide,
-    ⟨evIssueCase, mem_issue_full, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, by decide⟩
+    ⟨evIssueCase, mem_issue_full, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, by decide⟩
 
 theorem TEST_class_ok : classOK ctxFull 4 bindSix caseAdmit := by decide
 
@@ -857,7 +857,7 @@ theorem TEST_ledger_registered : FullAdmit six ctxLedgerReg 4 bindSix caseAdmit 
   ⟨(T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩,
     by decide,
     ⟨by decide, by decide,
-      ⟨evIssueCase, mem_issue_full, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, by decide⟩,
+      ⟨evIssueCase, mem_issue_full, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, by decide⟩,
     by decide, by decide,
     resid_panel _ _ rfl rfl (by decide)
       (by norm_num [caseAdmit, loopDecay, Meas.worst]) rfl, by decide, by decide,
@@ -893,7 +893,7 @@ theorem TEST_repeat_replaced_admit : FullAdmit six ctxRepeat 4 bindSix caseAdmit
     by decide,
     ⟨by decide, by decide,
       ⟨evIssueCase, List.mem_append_left _ mem_issue_full, rfl, rfl, rfl, rfl, rfl, rfl,
-        rfl, rfl, rfl⟩, by decide⟩,
+        rfl, rfl⟩, by decide⟩,
     by decide, by decide, resid_panel _ _ rfl rfl (by decide)
       (by norm_num [caseAdmit, loopDecay, Meas.worst]) rfl,
     by decide, by decide, by decide, by decide,
@@ -1015,7 +1015,7 @@ theorem TEST_full_renewed : FullAdmit six ctxRenew 4 bindSix caseAdmit :=
     by decide,
     ⟨by decide, by decide,
       ⟨evIssueCase, List.mem_append_left _ mem_issue_full, rfl, rfl, rfl, rfl, rfl, rfl,
-        rfl, rfl, rfl⟩, by decide⟩,
+        rfl, rfl⟩, by decide⟩,
     by decide, by decide, resid_panel _ _ rfl rfl (by decide)
       (by norm_num [caseAdmit, loopDecay, Meas.worst]) rfl,
     by decide, by decide, by decide,
@@ -1109,7 +1109,7 @@ theorem TEST_fleet_before :
     by decide,
     ⟨by decide, by decide,
       ⟨evIssueB, List.mem_append_right _ List.mem_cons_self, rfl, rfl, rfl, rfl, rfl, rfl,
-        rfl, rfl, rfl⟩, by decide⟩,
+        rfl, rfl⟩, by decide⟩,
     by decide, by decide, resid_panel _ _ rfl rfl (by decide)
       (by norm_num [caseB, caseAdmit, loopDecay, Meas.worst]) rfl,
     by decide, by decide, by decide, by decide,
@@ -1597,7 +1597,7 @@ theorem TEST_mod_admit : FullAdmit six ctxMod 4 bindSix caseAdmit :=
     by decide,
     ⟨by decide, by decide,
       ⟨evIssueCase, List.mem_append_left _ mem_issue_full, rfl, rfl, rfl, rfl, rfl, rfl,
-        rfl, rfl, rfl⟩, by decide⟩,
+        rfl, rfl⟩, by decide⟩,
     by decide, by decide, resid_panel _ _ rfl rfl (by decide)
       (by norm_num [caseAdmit, loopDecay, Meas.worst]) rfl,
     by decide, by decide, by decide, by decide,
@@ -1754,6 +1754,8 @@ end Canon
 #print axioms Canon.TEST_atk_report_no_method
 #print axioms Canon.resid_panel
 #print axioms Canon.shrink_half
+#print axioms Canon.residT_p1
+#print axioms Canon.residT_p2
 #print axioms Canon.residT_panel1
 #print axioms Canon.residT_panel2
 #print axioms Canon.TEST_allow_ok
