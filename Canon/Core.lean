@@ -6,7 +6,16 @@ Authors: Andrey Bashun
 import Mathlib
 
 /-!
-# Canon.Core v0.3.21 — единое ядро канона
+# Canon.Core v0.3.22 — единое ядро канона
+
+v0.3.22: числа цифрового SRM и правила интервала — от узла привязки (находка Н19 G1-5).
+* Остаточная долговечность, правило разделимости питтингов, правило интервала и его область
+  — выходы узла: SRM — узла `Binding.strength`, правило интервала — узла нормы
+  `Binding.interval` (`residual`, `separate`, `intervalRule`, `ruleClasses` берут узел первым
+  аргументом). Раньше смена версии SRM или нормы в привязке числа не меняла: покрытие и
+  сверка проверялись у одного узла, а число бралось общее (`residOK`, `sepOK`,
+  `intervalOK`, `shrink`, T-FULL-SRM-NODE).
+* Полный допуск — по-прежнему 26 условий (`FullAdmit`).
 
 v0.3.21: закрытие находок G1-5 (три независимых прогона `0.3.20-rc1`, сводка 5 дек).
 * Н15: узел привязки, объявленный заменённым новой версией, допуска не даёт — где бы ни была
@@ -254,7 +263,7 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   решения (`admitRecord`), поэтому повторный допуск на том же графе невозможен
   (T-DERIVED-NO-RENEW).
 
-## Область сертификата двойника (v0.3.21)
+## Область сертификата двойника (v0.3.22)
 
 Сертификат — отложенный дефект конструкции (MEL только на конструкцию): «не более N циклов
 и не позднее D дней — что раньше». N и D выводятся (К14): остаточная долговечность детали при
@@ -281,7 +290,8 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   замером после зачистки, петля — основанием (v0.3.20, `roleOK`, T-FULL-SIZING-UNCLEANED,
   T-FULL-LOOP-UNGROUNDED). Запись без источника допуск не ослабляет (v0.3.20). Ни один
   узел привязки не объявлен заменённым новой версией (v0.3.21, `versOK`,
-  T-FULL-SUPERSEDED).
+  T-FULL-SUPERSEDED). Остаточная долговечность, правило разделимости и правило интервала —
+  выходы узлов привязки (SRM и нормы), а не общие числа (v0.3.22, T-FULL-SRM-NODE).
   Петля решения (q, g, B) — выход узла петли для материала зоны и класса решения
   (v0.3.17, `loopOK`, T-FULL-LOOP-NODE).
 * К3. Глубина — из последнего issue report этого борта по этой ячейке: позже него по ячейке
@@ -1069,11 +1079,12 @@ structure Ctx (α : Type) where
   /-- Деталь ячейки по октантному дереву. `none` — неизвестна. -/
   partOf : α → Option String := fun _ => none
   /-- Цифровое SRM (модель ресурса): остаточная долговечность детали (циклы) при суммарной
-  потере материала и наработке детали (v0.3.18). `none` — деталь вне модели. -/
-  residual : String → ℚ → ℕ → Option ℕ := fun _ _ _ => none
+  потере материала и наработке детали (v0.3.18). `none` — деталь вне модели. v0.3.22 (Н19
+  G1-5): выход узла SRM — первый аргумент; число берётся у узла привязки. -/
+  residual : α → String → ℚ → ℕ → Option ℕ := fun _ _ _ _ => none
   /-- Цифровое SRM: доминирующие питтинги в двух ячейках разделимы (шаг по материалу и
-  геометрия питтинга — внутри модели). По умолчанию — не разделимы. -/
-  separate : α → α → Bool := fun _ _ => false
+  геометрия питтинга — внутри модели). По умолчанию — не разделимы. v0.3.22: по узлу SRM. -/
+  separate : α → α → α → Bool := fun _ _ _ => false
   /-- Ячейка в критическом сечении с ограниченным ресурсом (по октантному дереву из
   прочностного расчёта). `none` — неизвестно. -/
   critical : α → Option Bool := fun _ => none
@@ -1089,10 +1100,10 @@ structure Ctx (α : Type) where
   анализа безопасности отказов (код), по октантному дереву. `none` — неизвестен. -/
   elemClass : α → Option ℕ := fun _ => none
   /-- Правило интервала по живучести (из нормы): класс элемента и остаточная долговечность →
-  допустимый интервал, циклы. По умолчанию — 0 (интервала нет). -/
-  intervalRule : ℕ → ℕ → ℕ := fun _ _ => 0
-  /-- Классы элементов, для которых правило интервала задано нормой. -/
-  ruleClasses : Finset ℕ := ∅
+  допустимый интервал, циклы. По умолчанию — 0 (интервала нет). v0.3.22: по узлу нормы. -/
+  intervalRule : α → ℕ → ℕ → ℕ := fun _ _ _ => 0
+  /-- Классы элементов, для которых правило интервала задано нормой (по узлу нормы). -/
+  ruleClasses : α → Finset ℕ := fun _ => ∅
   /-- Календарная область модели (дни). -/
   modelDays : α → ℕ := fun _ => 0
   /-- v0.3.17: выход модели петли — сертификат петли (q, g, B) по материалу зоны и классу
@@ -1849,54 +1860,60 @@ abbrev replOK (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
 
 /-- v0.3.15: остаточная долговечность случая — выход цифрового SRM для детали ячейки (деталь —
 по октантному дереву) при потере материала «потолок петли плюс снятый ремонтами»; v0.3.18 —
-и при наработке детали (`partUsage`). -/
-def residOK (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
+и при наработке детали (`partUsage`). v0.3.22 (Н19 G1-5): выход узла SRM привязки
+(`b.strength`); число другого узла (старой версии SRM) не принимается. -/
+def residOK (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) : Prop :=
   match c.partOf cell with
-  | some p => c.residual p (d.depth.worst + d.loop.B + d.removed) (partUsage c cell d) =
-      some d.resid
+  | some p =>
+      c.residual b.strength p (d.depth.worst + d.loop.B + d.removed) (partUsage c cell d) =
+        some d.resid
   | none => False
 
-instance (c : Ctx α) (cell : α) (d : DamageCase) : Decidable (residOK c cell d) := by
+instance (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) :
+    Decidable (residOK c cell b d) := by
   unfold residOK; split <;> infer_instance
 
-theorem residOK_of (c : Ctx α) (cell : α) (d : DamageCase) {p : String} {u : ℕ}
-    (h1 : c.partOf cell = some p) (hu : partUsage c cell d = u)
-    (h2 : c.residual p (d.depth.worst + d.loop.B + d.removed) u = some d.resid) :
-    residOK c cell d := by
+theorem residOK_of (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) {p : String}
+    {u : ℕ} (h1 : c.partOf cell = some p) (hu : partUsage c cell d = u)
+    (h2 : c.residual b.strength p (d.depth.worst + d.loop.B + d.removed) u = some d.resid) :
+    residOK c cell b d := by
   subst hu
   unfold residOK
   rw [h1]
   exact h2
 
 /-- v0.3.15: класс элемента ячейки известен, входит в область правила интервала, и N не
-больше интервала, который правило даёт из остаточной долговечности. -/
-def intervalOK (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
+больше интервала, который правило даёт из остаточной долговечности. v0.3.22 (Н19 G1-5):
+область и правило — узла нормы привязки (`b.interval`). -/
+def intervalOK (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) : Prop :=
   match c.elemClass cell with
-  | some k => k ∈ c.ruleClasses ∧ d.maxCycles ≤ c.intervalRule k d.resid
+  | some k => k ∈ c.ruleClasses b.interval ∧ d.maxCycles ≤ c.intervalRule b.interval k d.resid
   | none => False
 
-instance (c : Ctx α) (cell : α) (d : DamageCase) : Decidable (intervalOK c cell d) := by
+instance (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) :
+    Decidable (intervalOK c cell b d) := by
   unfold intervalOK; split <;> infer_instance
 
 /-- Доминирующий питтинг записи `e` не мешает ячейке: это та же ячейка, или повреждение там
 закрыто ремонтом не раньше даты находки, или питтинги разделимы по правилу цифрового SRM.
-v0.3.20 (Н10 G1-4): закрывает только ремонт с источником. -/
-def sepWith (c : Ctx α) (cell : α) (d : DamageCase) (e : Evidence α) : Prop :=
+v0.3.20 (Н10 G1-4): закрывает только ремонт с источником. v0.3.22 (Н19 G1-5): правило
+разделимости — узла SRM привязки (`b.strength`). -/
+def sepWith (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) (e : Evidence α) : Prop :=
   match e.cell with
   | some c' => c' = cell ∨
       (∃ r ∈ c.evs, r.kind = EvKind.repair ∧ r.source ≠ "" ∧ r.tail = d.tail ∧
         r.cell = some c' ∧ e.date ≤ r.date) ∨
-      c.separate cell c' = true
+      c.separate b.strength cell c' = true
   | none => True
 
-instance (c : Ctx α) (cell : α) (d : DamageCase) (e : Evidence α) :
-    Decidable (sepWith c cell d e) := by
+instance (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) (e : Evidence α) :
+    Decidable (sepWith c cell b d e) := by
   unfold sepWith; split <;> infer_instance
 
 /-- Разделимость: каждая находка этого борта (запись осмотра с ячейкой, с оценкой глубины
 или без) не мешает ячейке. -/
-abbrev sepOK (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
-  ∀ e ∈ c.evs, e.kind = EvKind.inspection → e.tail = d.tail → sepWith c cell d e
+abbrev sepOK (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) : Prop :=
+  ∀ e ∈ c.evs, e.kind = EvKind.inspection → e.tail = d.tail → sepWith c cell b d e
 
 /-! ### v0.3.11. Сертификат — граница, не план
 
@@ -2074,7 +2091,8 @@ issue report, класс микросреды и конструктивные п
 долговечность считается при наработке детали; v0.3.19 — класс решения из модели среды с
 весами; v0.3.20 — замена не позже report, модели покрыты свидетельством своей роли;
 v0.3.21 — только новая деталь, ни одной заменённой версии, сверка без замечания, порядок
-истории, неотрицательная погрешность. -/
+истории, неотрицательная погрешность; v0.3.22 — числа SRM и правила интервала от узлов
+привязки. -/
 structure FullAdmit (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) :
     Prop where
   verdict : Verdict G c cell
@@ -2082,9 +2100,9 @@ structure FullAdmit (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d 
   report : reportOK c cell b d
   cls : classOK c cell b d
   feature : featureOK c cell b
-  part : residOK c cell d
+  part : residOK c cell b d
   noncrit : c.critical cell = some false
-  sep : sepOK c cell d
+  sep : sepOK c cell b d
   hist : histKnown c cell d
   renew : renewOK G c cell d
   allow : (dispose c cell d).outcome = Outcome.allow
@@ -2097,9 +2115,9 @@ structure FullAdmit (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d 
   /-- Метод и петля не опровергнуты на участке зоны. -/
   unrefuted : ¬ refutedAt c b.sizing cell ∧ ¬ refutedAt c b.loop cell
   /-- v0.3.15: N — по правилу живучести для класса элемента. -/
-  interval : intervalOK c cell d
+  interval : intervalOK c cell b d
   /-- Правило интервала не удлиняет: интервал не больше остаточной долговечности. -/
-  shrink : ∀ k n, c.intervalRule k n ≤ n
+  shrink : ∀ k n, c.intervalRule b.interval k n ≤ n
   /-- D — в календарной области модели петли. -/
   domain : d.maxDays ≤ c.modelDays b.loop
   /-- v0.3.17: петля случая — выход узла петли для материала и класса решения. -/
@@ -2246,12 +2264,13 @@ theorem T_FULL_PART_UNKNOWN (G : Graph α) (c : Ctx α) (cell : α) (b : Binding
 theorem T_FULL_RESID_MISMATCH (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
     (d : DamageCase) {p : String} {u r : ℕ} (h : c.partOf cell = some p)
     (hu : partUsage c cell d = u)
-    (hx : c.residual p (d.depth.worst + d.loop.B + d.removed) u = some r)
+    (hx : c.residual b.strength p (d.depth.worst + d.loop.B + d.removed) u = some r)
     (hne : r ≠ d.resid) : ¬ FullAdmit G c cell b d := by
   intro hf
   subst hu
-  have h0 : c.residual p (d.depth.worst + d.loop.B + d.removed) (partUsage c cell d) =
-      some d.resid := by
+  have h0 :
+      c.residual b.strength p (d.depth.worst + d.loop.B + d.removed) (partUsage c cell d) =
+        some d.resid := by
     have h1 := hf.part
     unfold residOK at h1
     rw [h] at h1
@@ -2268,7 +2287,7 @@ theorem T_FULL_CRITICAL (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
 /-- T-FULL-SEP: рядом незакрытый доминирующий питтинг, не разделимый с ячейкой по правилу
 цифрового SRM, — полного допуска нет (объединённое повреждение двойник не оценивает). -/
 theorem T_FULL_SEP (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase)
-    (h : ¬ sepOK c cell d) : ¬ FullAdmit G c cell b d :=
+    (h : ¬ sepOK c cell b d) : ¬ FullAdmit G c cell b d :=
   fun hf => h hf.sep
 
 /-- T-FULL-REFUTED: метод оценки опровергнут на участке зоны — полного допуска нет. -/
@@ -2363,7 +2382,7 @@ theorem T_FULL_ELEM_UNKNOWN (G : Graph α) (c : Ctx α) (cell : α) (b : Binding
 /-- T-FULL-ELEM-OUT: для класса элемента правило интервала нормой не задано — полного
 допуска нет. -/
 theorem T_FULL_ELEM_OUT (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
-    (d : DamageCase) {k : ℕ} (h : c.elemClass cell = some k) (hk : k ∉ c.ruleClasses) :
+    (d : DamageCase) {k : ℕ} (h : c.elemClass cell = some k) (hk : k ∉ c.ruleClasses b.interval) :
     ¬ FullAdmit G c cell b d := by
   intro hf
   have h0 := hf.interval
@@ -2377,7 +2396,7 @@ theorem T_FULL_ELEM_OUT (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
 долговечности), а D — не больше календарной области модели петли. -/
 theorem T_FULL_BOUNDARY (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
     (d : DamageCase) (hf : FullAdmit G c cell b d) :
-    d.maxCycles ≤ d.resid ∧ residOK c cell d ∧ d.maxDays ≤ c.modelDays b.loop := by
+    d.maxCycles ≤ d.resid ∧ residOK c cell b d ∧ d.maxDays ≤ c.modelDays b.loop := by
   refine ⟨?_, hf.part, hf.domain⟩
   have hi := hf.interval
   unfold intervalOK at hi
@@ -2385,6 +2404,30 @@ theorem T_FULL_BOUNDARY (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
   · obtain ⟨-, h2⟩ := hi
     exact le_trans h2 (hf.shrink _ _)
   · exact hi.elim
+
+/-- T-FULL-SRM-NODE (v0.3.22, Н19 G1-5): при полном допуске остаточная долговечность — выход
+узла SRM привязки для детали ячейки, а N — по правилу узла нормы привязки для класса элемента
+из области этого правила. Число другого узла (например, старой версии SRM) допуска не даёт. -/
+theorem T_FULL_SRM_NODE (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) (hf : FullAdmit G c cell b d) :
+    (∃ p, c.partOf cell = some p ∧
+      c.residual b.strength p (d.depth.worst + d.loop.B + d.removed) (partUsage c cell d) =
+        some d.resid) ∧
+    (∃ k, c.elemClass cell = some k ∧ k ∈ c.ruleClasses b.interval ∧
+      d.maxCycles ≤ c.intervalRule b.interval k d.resid) := by
+  have hr := hf.part
+  have hi := hf.interval
+  unfold residOK at hr
+  unfold intervalOK at hi
+  refine ⟨?_, ?_⟩
+  · revert hr
+    cases hp : c.partOf cell with
+    | none => intro h; exact False.elim h
+    | some p => intro h; exact ⟨p, rfl, h⟩
+  · revert hi
+    cases hk : c.elemClass cell with
+    | none => intro h; exact False.elim h
+    | some k => intro h; exact ⟨k, rfl, h⟩
 
 /-- T-FULL-LOOP-NODE (v0.3.17, Н1): при полном допуске петля случая — выход узла петли для
 материала зоны и некоторого класса микросреды. -/
@@ -2828,6 +2871,7 @@ end Canon
 #print axioms Canon.T_FULL_ELEM_UNKNOWN
 #print axioms Canon.T_FULL_ELEM_OUT
 #print axioms Canon.T_FULL_BOUNDARY
+#print axioms Canon.T_FULL_SRM_NODE
 #print axioms Canon.T_FULL_LOOP_NODE
 #print axioms Canon.T_FULL_LOOP_AUTHORED
 #print axioms Canon.T_FULL_ENV_CLASS

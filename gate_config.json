@@ -297,7 +297,11 @@
     "TEST_order_ok",
     "TEST_atk_baseline_late",
     "TEST_atk_srm_finding",
-    "TEST_atk_neg_tol"
+    "TEST_atk_neg_tol",
+    "T_FULL_SRM_NODE",
+    "TEST_atk_srm_old_node",
+    "TEST_atk_rule_other_node",
+    "TEST_srm_node"
   ],
   "assumptions": [],
   "debt_axioms": []

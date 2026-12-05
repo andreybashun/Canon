@@ -689,7 +689,7 @@ def evRecon : Evidence ℕ :=
 def ctxBase : Ctx ℕ :=
   { ctxGood with evs := [evSizeVal, evRecon, evStand, evLead12, evIssueCase],
                  partOf := fun n => if n = 4 then some "PANEL-1" else none,
-                 residual := residT,
+                 residual := fun _ => residT,
                  critical := fun n => if n = 4 then some false else none,
                  featuresOf := fun n => if n = 4 then some {0} else none,
                  modelFeatures := fun n => if n = 2 ∨ n = 3 then {0} else ∅,
@@ -697,8 +697,8 @@ def ctxBase : Ctx ℕ :=
                    if n = 2 then some "1163" else none,
                  modelTypes := fun n => if n = 3 then {0} else ∅,
                  elemClass := fun n => if n = 4 then some 1 else none,
-                 ruleClasses := {1},
-                 intervalRule := fun _ n => n / 2,
+                 ruleClasses := fun _ => {1},
+                 intervalRule := fun _ _ n => n / 2,
                  modelDays := fun n => if n = 3 then 365 else 0,
                  loopOf := loopT,
                  envModel := envT,
@@ -713,15 +713,16 @@ def ctxFull : Ctx ℕ := tailCtx ctxBase [evBaseline] []
 
 /-- Помощник тестов: ячейка 4 — деталь PANEL-1, наработка детали 9000, потеря материала не
 больше 1 мм — остаточная долговечность 5000 циклов. -/
-theorem resid_panel (c : Ctx ℕ) (d : DamageCase) (h1 : c.partOf 4 = some "PANEL-1")
-    (hr : c.residual = residT) (hu : partUsage c 4 d = 9000)
+theorem resid_panel (c : Ctx ℕ) (d : DamageCase) {b : Binding ℕ}
+    (h1 : c.partOf 4 = some "PANEL-1")
+    (hr : c.residual b.strength = residT) (hu : partUsage c 4 d = 9000)
     (hx : d.depth.worst + d.loop.B + d.removed ≤ 1)
-    (hd : d.resid = 5000) : residOK c 4 d :=
-  residOK_of c 4 d h1 hu (by rw [hr, hd]; exact residT_panel1 hx)
+    (hd : d.resid = 5000) : residOK c 4 b d :=
+  residOK_of c 4 b d h1 hu (by rw [hr, hd]; exact residT_panel1 hx)
 
 /-- Помощник тестов: ТЕСТОВОЕ правило интервала — половина остаточной долговечности. -/
-theorem shrink_half (c : Ctx ℕ) (h : c.intervalRule = fun _ n => n / 2) :
-    ∀ k n, c.intervalRule k n ≤ n := by
+theorem shrink_half (c : Ctx ℕ) {m : ℕ} (h : c.intervalRule = fun _ _ n => n / 2) :
+    ∀ k n, c.intervalRule m k n ≤ n := by
   intro k n
   rw [h]
   exact Nat.div_le_self n 2
@@ -956,7 +957,7 @@ theorem TEST_blend_thick : thickOK ctxBlend 4 caseBlend := by
     | (exact absurd hk (by decide))
     | (right; norm_num [evBlend, evRepair, caseBlend, caseAdmit])
 
-theorem TEST_blend_allow : residOK ctxBlend 4 caseBlend :=
+theorem TEST_blend_allow : residOK ctxBlend 4 bindSix caseBlend :=
   resid_panel _ _ rfl rfl (by decide)
     (by norm_num [caseBlend, caseAdmit, loopDecay, Meas.worst]) rfl
 
@@ -1241,7 +1242,7 @@ theorem TEST_atk_renew_by_other_tail :
 /-! ### Тесты v0.3.8: допуск SRM детали и критические сечения (ТЕСТОВЫЕ данные).
 Ячейка 4 — деталь PANEL-1 (допуск 1 мм); у соседней детали PANEL-2 допуск 2 мм. -/
 
-theorem TEST_allow_ok : residOK ctxFull 4 caseAdmit :=
+theorem TEST_allow_ok : residOK ctxFull 4 bindSix caseAdmit :=
   resid_panel _ _ rfl rfl (by decide)
       (by norm_num [caseAdmit, loopDecay, Meas.worst]) rfl
 
@@ -1285,12 +1286,13 @@ theorem TEST_atk_pits_interact : ¬ FullAdmit six ctxNear 4 bindSix caseAdmit :=
 
 /-- Цифровое SRM признаёт питтинги в ячейках 4 и 5 разделимыми — условие выполнено. -/
 theorem TEST_pits_separate :
-    sepOK { ctxNear with separate := fun a b => (a = 4 ∧ b = 5) || (a = 5 ∧ b = 4) } 4
-      caseAdmit := by decide
+    sepOK { ctxNear with separate := fun _ x y => (x = 4 ∧ y = 5) || (x = 5 ∧ y = 4) } 4
+      bindSix caseAdmit := by decide
 
 /-- Питтинг в ячейке 5 (находка в день 330) закрыт ремонтом в день 340 — не мешает. -/
 theorem TEST_pit_closed_by_repair :
-    sepOK (tailCtx ctxNear [{ evRepair with cell := some 5, date := 340 }] []) 4 caseAdmit := by
+    sepOK (tailCtx ctxNear [{ evRepair with cell := some 5, date := 340 }] []) 4 bindSix
+      caseAdmit := by
   decide
 
 /-- Атака: ремонт ячейки 5 в день 200, новая находка там же в день 330 — старый ремонт её не
@@ -1308,7 +1310,8 @@ theorem TEST_atk_pit_no_depth :
 
 /-- Питтинг другого борта в ячейке 5 не мешает ячейке 4 этого борта. -/
 theorem TEST_pit_other_tail :
-    sepOK (tailCtx ctxFull [{ evIssueNear with tail := "TEST-TAIL-B" }] []) 4 caseAdmit := by
+    sepOK (tailCtx ctxFull [{ evIssueNear with tail := "TEST-TAIL-B" }] []) 4 bindSix
+      caseAdmit := by
   decide
 
 /-! ### Тесты v0.3.11 (числа и записи ТЕСТОВЫЕ, не норма)
@@ -1502,7 +1505,7 @@ theorem TEST_atk_class_by_inspection : ¬ FullAdmit six ctxInspClass 4 bindSix c
 
 /-- Непустота К14: при полном допуске граница выведена. -/
 theorem TEST_full_boundary :
-    caseAdmit.maxCycles ≤ caseAdmit.resid ∧ residOK ctxFull 4 caseAdmit ∧
+    caseAdmit.maxCycles ≤ caseAdmit.resid ∧ residOK ctxFull 4 bindSix caseAdmit ∧
       caseAdmit.maxDays ≤ ctxFull.modelDays bindSix.loop :=
   T_FULL_BOUNDARY six ctxFull 4 bindSix caseAdmit TEST_full_admit
 
@@ -1680,7 +1683,7 @@ theorem TEST_atk_allow : ¬ FullAdmit six ctxFull 4 bindSix caseGrow := by
 
 /-- Атака: правило интервала удлиняет интервал (вдвое) — допуска нет. -/
 theorem TEST_atk_shrink :
-    ¬ FullAdmit six { ctxFull with intervalRule := fun _ n => 2 * n } 4 bindSix caseAdmit :=
+    ¬ FullAdmit six { ctxFull with intervalRule := fun _ _ n => 2 * n } 4 bindSix caseAdmit :=
   fun hf => absurd (hf.shrink 1 1) (by decide)
 
 /-! ### Тесты v0.3.19: класс среды — выход модели с весами (Н9 G1-3; ТЕСТОВЫЕ данные).
@@ -1747,7 +1750,7 @@ theorem TEST_atk_repl_late :
 /-- Н10: ремонт ячейки 5 без источника (день 340) находку там не закрывает. -/
 theorem TEST_atk_sep_ghost :
     ¬ sepOK (tailCtx ctxNear [{ evRepair with cell := some 5, date := 340, source := "" }] [])
-      4 caseAdmit := by
+      4 bindSix caseAdmit := by
   decide
 
 /-- Н10: запись класса без источника (день 335). -/
@@ -1890,6 +1893,38 @@ theorem TEST_atk_neg_tol :
     ¬ FullAdmit six ctxFull 4 bindSix
       { caseAdmit with depth := { value := 9 / 10, tol := -1 / 5 } } :=
   T_FULL_NEG_TOL six _ 4 bindSix _ (by norm_num)
+
+/-! ### Тесты v0.3.22: числа SRM и правила интервала — от узла привязки (Н19 G1-5;
+ТЕСТОВЫЕ данные). Узел 2 — SRM привязки, узел 7 — старая версия SRM. -/
+
+/-- Две версии цифрового SRM: узел привязки 2 даёт для PANEL-1 3000 циклов, прочие узлы (в
+том числе старая версия 7) — 5000, как в случае. -/
+def srmTwoNodes : ℕ → String → ℚ → ℕ → Option ℕ :=
+  fun m => if m = 2 then fun _ _ _ => some 3000 else residT
+
+/-- Н19: остаточная долговечность случая взята у старой версии SRM (5000), узел привязки
+даёт 3000 — допуска нет. -/
+theorem TEST_atk_srm_old_node :
+    ¬ FullAdmit six { ctxFull with residual := srmTwoNodes } 4 bindSix caseAdmit :=
+  T_FULL_RESID_MISMATCH six _ 4 bindSix caseAdmit (p := "PANEL-1") (u := 9000) (r := 3000)
+    rfl (by decide) (by decide) (by decide)
+
+/-- Н19: правило интервала узла нормы привязки (5) не задано для класса элемента 1, хотя у
+другого узла нормы оно есть, — допуска нет. -/
+theorem TEST_atk_rule_other_node :
+    ¬ FullAdmit six { ctxFull with ruleClasses := fun m => if m = 5 then ∅ else {1} } 4
+      bindSix caseAdmit :=
+  T_FULL_ELEM_OUT six _ 4 bindSix caseAdmit (k := 1) rfl (by decide)
+
+/-- Непустота T-FULL-SRM-NODE: при полном допуске число — выход узла SRM привязки (узел 2),
+N — по правилу узла нормы привязки (узел 5). -/
+theorem TEST_srm_node :
+    (∃ p, ctxFull.partOf 4 = some p ∧
+      ctxFull.residual 2 p (caseAdmit.depth.worst + caseAdmit.loop.B + caseAdmit.removed)
+        (partUsage ctxFull 4 caseAdmit) = some caseAdmit.resid) ∧
+    (∃ k, ctxFull.elemClass 4 = some k ∧ k ∈ ctxFull.ruleClasses 5 ∧
+      caseAdmit.maxCycles ≤ ctxFull.intervalRule 5 k caseAdmit.resid) :=
+  T_FULL_SRM_NODE six ctxFull 4 bindSix caseAdmit TEST_full_admit
 
 end Canon
 
@@ -2106,3 +2141,6 @@ end Canon
 #print axioms Canon.TEST_atk_baseline_late
 #print axioms Canon.TEST_atk_srm_finding
 #print axioms Canon.TEST_atk_neg_tol
+#print axioms Canon.TEST_atk_srm_old_node
+#print axioms Canon.TEST_atk_rule_other_node
+#print axioms Canon.TEST_srm_node
