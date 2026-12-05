@@ -1725,9 +1725,16 @@ abbrev classLatest (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) (e
   ∀ x ∈ c.evs, x.tail = d.tail → x.cell = some cell → x.classBy = some b.environment →
     x.envClass ≠ none → x.date < e.date ∨ x.envClass = e.envClass
 
+set_option synthInstance.maxSize 1024 in
+/-- v0.3.20: разрешимость условия «последняя запись класса» (шесть частей) — отдельным
+экземпляром, чтобы проверки, где оно вложено, не превышали предел поиска. -/
 instance (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) (e : Evidence α) :
     Decidable (classLatest c cell b d e) := by
-  unfold classLatest; infer_instance
+  unfold classLatest
+  have : ∀ x : Evidence α, Decidable (x.tail = d.tail → x.cell = some cell →
+      x.classBy = some b.environment → x.envClass ≠ none →
+      x.date < e.date ∨ x.envClass = e.envClass) := fun _ => inferInstance
+  infer_instance
 
 /-- Выход модели петли `m` для материала и класса; что-то неизвестно — выхода нет. -/
 def loopAt (c : Ctx α) (m : α) : Option String → Option ℕ → Option LoopCert
@@ -2404,10 +2411,10 @@ theorem T_REPL_GHOST (c : Ctx α) (cell : α) (d : DamageCase) (r : Evidence α)
     partUsage { c with evs := c.evs ++ [r] } cell d = partUsage c cell d := by
   have h1 : replacedAt { c with evs := c.evs ++ [r] } cell d = replacedAt c cell d := by
     unfold replacedAt
-    simp [List.filter_append, List.filter_cons, hr]
+    simp [List.filter_append, hr]
   unfold partUsage initAt
   rw [h1]
-  simp [List.filter_append, List.filter_cons, hr]
+  simp [List.filter_append, hr]
 
 /-- T-FULL-REPL (v0.3.20, Н10, Н11 G1-4): запись замены с источником и наработкой больше,
 чем на report, или без наработки устанавливаемой детали — полного допуска нет. -/
