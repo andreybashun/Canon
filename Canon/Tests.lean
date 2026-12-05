@@ -744,7 +744,8 @@ theorem mem_issue_full : evIssueCase ∈ ctxFull.evs :=
 /-- Н2: issue report случая — последний по ячейке и единственный под своим номером. -/
 theorem TEST_report_ok : reportOK ctxFull 4 bindSix caseAdmit :=
   ⟨by decide, by decide,
-    ⟨evIssueCase, mem_issue_full, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, by decide⟩
+    ⟨evIssueCase, mem_issue_full, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, by decide,
+    by norm_num [caseAdmit], by norm_num [caseAdmit]⟩
 
 theorem TEST_class_ok : classOK ctxFull 4 bindSix caseAdmit := by decide
 
@@ -768,7 +769,7 @@ theorem TEST_full_admit : FullAdmit six ctxFull 4 bindSix caseAdmit :=
     dispose_allow ctxFull 4 caseAdmit TEST_case_admit, by decide,
     by decide, by decide, by decide, by decide,
     by decide, shrink_half _ rfl, by decide,
-    TEST_loop_node, by decide, TEST_env_node, by decide, by decide, by decide⟩
+    TEST_loop_node, by decide, TEST_env_node, by decide, by decide, by decide, by decide⟩
 
 /-- R2: осмотр установил класс 2 (застойная влага), модель петли — только для класса 1. -/
 def evIssueWet : Evidence ℕ := { evIssueCase with envClass := some 2 }
@@ -883,7 +884,8 @@ theorem TEST_ledger_registered : FullAdmit six ctxLedgerReg 4 bindSix caseAdmit 
   ⟨(T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩,
     by decide,
     ⟨by decide, by decide,
-      ⟨evIssueCase, mem_issue_full, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, by decide⟩,
+      ⟨evIssueCase, mem_issue_full, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, by decide,
+    by norm_num [caseAdmit], by norm_num [caseAdmit]⟩,
     by decide, by decide,
     resid_panel _ _ rfl rfl (by decide)
       (by norm_num [caseAdmit, loopDecay, Meas.worst]) rfl, by decide, by decide,
@@ -894,7 +896,7 @@ theorem TEST_ledger_registered : FullAdmit six ctxLedgerReg 4 bindSix caseAdmit 
     ⟨evIssueCase, mem_issue_full, by decide,
       loop_full ctxLedgerReg rfl rfl evIssueCase rfl⟩, by decide,
     ⟨evIssueCase, mem_issue_full,
-      by decide, by decide, by decide, by decide⟩, by decide, by decide, by decide⟩
+      by decide, by decide, by decide, by decide⟩, by decide, by decide, by decide, by decide⟩
 
 /-! Пункт 3: память ячейки. -/
 
@@ -921,7 +923,7 @@ theorem TEST_repeat_replaced_admit : FullAdmit six ctxRepeat 4 bindSix caseAdmit
     by decide,
     ⟨by decide, by decide,
       ⟨evIssueCase, List.mem_append_left _ mem_issue_full, rfl, rfl, rfl, rfl, rfl, rfl,
-        rfl, rfl⟩, by decide⟩,
+        rfl, rfl⟩, by decide, by norm_num [caseAdmit], by norm_num [caseAdmit]⟩,
     by decide, by decide, resid_panel _ _ rfl rfl (by decide)
       (by norm_num [caseAdmit, loopDecay, Meas.worst]) rfl,
     by decide, by decide, by decide, by decide,
@@ -931,7 +933,7 @@ theorem TEST_repeat_replaced_admit : FullAdmit six ctxRepeat 4 bindSix caseAdmit
     ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide,
       loop_full ctxRepeat rfl rfl evIssueCase rfl⟩, by decide,
     ⟨evIssueCase, List.mem_append_left _ mem_issue_full,
-      by decide, by decide, by decide, by decide⟩, by decide, by decide, by decide⟩
+      by decide, by decide, by decide, by decide⟩, by decide, by decide, by decide, by decide⟩
 
 /-- Прежний ремонт по SRM: снято 0,2 мм (день 200). Случай с текущей толщиной: потеря
 материала 0,35 + 0,20 + 0,20 ≤ 1 мм — остаточная долговечность 5000 циклов. -/
@@ -1045,7 +1047,7 @@ theorem TEST_full_renewed : FullAdmit six ctxRenew 4 bindSix caseAdmit :=
     by decide,
     ⟨by decide, by decide,
       ⟨evIssueCase, List.mem_append_left _ mem_issue_full, rfl, rfl, rfl, rfl, rfl, rfl,
-        rfl, rfl⟩, by decide⟩,
+        rfl, rfl⟩, by decide, by norm_num [caseAdmit], by norm_num [caseAdmit]⟩,
     by decide, by decide, resid_panel _ _ rfl rfl (by decide)
       (by norm_num [caseAdmit, loopDecay, Meas.worst]) rfl,
     by decide, by decide, by decide,
@@ -1056,7 +1058,7 @@ theorem TEST_full_renewed : FullAdmit six ctxRenew 4 bindSix caseAdmit :=
     ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide,
       loop_full ctxRenew rfl rfl evIssueCase rfl⟩, by decide,
     ⟨evIssueCase, List.mem_append_left _ mem_issue_full,
-      by decide, by decide, by decide, by decide⟩, by decide, by decide, by decide⟩
+      by decide, by decide, by decide, by decide⟩, by decide, by decide, by decide, by decide⟩
 
 /-- Новая запись лидеров (новый источник): 14 000 циклов без замечаний. -/
 def evLeadNew : Evidence ℕ :=
@@ -1140,7 +1142,7 @@ theorem TEST_fleet_before :
     by decide,
     ⟨by decide, by decide,
       ⟨evIssueB, List.mem_append_right _ List.mem_cons_self, rfl, rfl, rfl, rfl, rfl, rfl,
-        rfl, rfl⟩, by decide⟩,
+        rfl, rfl⟩, by decide, by norm_num [caseB, caseAdmit], by norm_num [caseB, caseAdmit]⟩,
     by decide, by decide, resid_panel _ _ rfl rfl (by decide)
       (by norm_num [caseB, caseAdmit, loopDecay, Meas.worst]) rfl,
     by decide, by decide, by decide, by decide,
@@ -1150,7 +1152,7 @@ theorem TEST_fleet_before :
     ⟨evIssueB, List.mem_append_right _ List.mem_cons_self, by decide,
       loop_full (tailCtx ctxFull [evIssueB, evBaselineB] []) rfl rfl evIssueB rfl⟩, by decide,
     ⟨evIssueB, List.mem_append_right _ List.mem_cons_self,
-      by decide, by decide, by decide, by decide⟩, by decide, by decide, by decide⟩
+      by decide, by decide, by decide, by decide⟩, by decide, by decide, by decide, by decide⟩
 
 /-- После опровержения на борту TEST-TAIL — допуска на борту B нет (схлопывание по парку). -/
 theorem TEST_refuted_fleet :
@@ -1631,7 +1633,7 @@ theorem TEST_mod_admit : FullAdmit six ctxMod 4 bindSix caseAdmit :=
     by decide,
     ⟨by decide, by decide,
       ⟨evIssueCase, List.mem_append_left _ mem_issue_full, rfl, rfl, rfl, rfl, rfl, rfl,
-        rfl, rfl⟩, by decide⟩,
+        rfl, rfl⟩, by decide, by norm_num [caseAdmit], by norm_num [caseAdmit]⟩,
     by decide, by decide, resid_panel _ _ rfl rfl (by decide)
       (by norm_num [caseAdmit, loopDecay, Meas.worst]) rfl,
     by decide, by decide, by decide, by decide,
@@ -1641,7 +1643,7 @@ theorem TEST_mod_admit : FullAdmit six ctxMod 4 bindSix caseAdmit :=
     ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide,
       loop_full ctxMod rfl rfl evIssueCase rfl⟩, by decide,
     ⟨evIssueCase, List.mem_append_left _ mem_issue_full,
-      by decide, by decide, by decide, by decide⟩, by decide, by decide, by decide⟩
+      by decide, by decide, by decide, by decide⟩, by decide, by decide, by decide, by decide⟩
 
 /-! ### Тесты v0.3.18: наработка детали в остаточной долговечности (ТЕСТОВЫЕ данные).
 Остаточную долговечность цифровое SRM считает от наработки детали: наработка борта в report
@@ -1794,12 +1796,12 @@ theorem TEST_atk_recon_nosource :
       2 EvKind.isReconciled := by
   decide
 
-/-- Н11: на место детали поставлена деталь с другого борта с наработкой 30000 (замена при
-наработке борта 8000): наработка детали на report — 31000, а не 1000. -/
-theorem TEST_part_used :
-    partUsage (tailCtx ctxFull [{ evRepair with usage := 8000, partInit := some 30000 }] [])
-      4 caseAdmit = 31000 := by
-  decide
+/-- Н16 G1-5 (решение автора): на место детали поставлена деталь с другого борта с
+наработкой 30000 — в 0.3 замена только новой деталью, полного допуска нет. -/
+theorem TEST_atk_part_used :
+    ¬ FullAdmit six (tailCtx ctxFull [{ evRepair with usage := 8000, partInit := some 30000 }]
+      []) 4 bindSix caseAdmit :=
+  T_FULL_REPL six _ 4 bindSix caseAdmit (by decide)
 
 /-- Н11: в записи замены не указана наработка устанавливаемой детали — допуска нет. -/
 theorem TEST_atk_repl_noinit :
@@ -1813,17 +1815,81 @@ theorem TEST_atk_superseded :
     ¬ FullAdmit six { ctxFull with supersededBy := fun n => if n = 3 then {2} else ∅ } 4
       bindSix caseAdmit :=
   T_FULL_SUPERSEDED six _ 4 bindSix caseAdmit (3, NodeKind.model) (by decide) 2 (by decide)
-    (by decide)
 
-/-- Н13, контроль: новая версия вне стопки ячейки (узел 7) к ячейке не относится. -/
-theorem TEST_superseded_outside :
-    versOK six { ctxFull with supersededBy := fun n => if n = 3 then {7} else ∅ } 4 bindSix := by
-  decide
+/-- Н15 G1-5: новая версия (узел 7) объявлена, но к ячейке не подключена и в графе её нет —
+решение по заменённой версии всё равно не принимается (до 0.3.21 это был контроль). -/
+theorem TEST_atk_superseded_outside :
+    ¬ FullAdmit six { ctxFull with supersededBy := fun n => if n = 3 then {7} else ∅ } 4
+      bindSix caseAdmit :=
+  T_FULL_SUPERSEDED six _ 4 bindSix caseAdmit (3, NodeKind.model) (by decide) 7 (by decide)
 
 /-- Н14: узел локальных весов ЦД борта не в стопке ячейки — допуска нет. -/
 theorem TEST_atk_tail_weights :
     ¬ FullAdmit six ctxFull 4 { bindSix with tailWeights := 7 } caseAdmit :=
   T_FULL_TAIL_WEIGHTS six _ 4 _ caseAdmit (by decide)
+
+/-! ### Тесты v0.3.21: закрытие находок G1-5 (ТЕСТОВЫЕ данные). -/
+
+/-- Уточнение G1-5: долг узла локальных весов ЦД борта в реестре — допуска нет. -/
+theorem TEST_atk_tail_weights_debt :
+    ¬ FullAdmit six { ctxFull with ledger := [{ testDebt with origin := some 3 }] } 4 bindSix
+      caseAdmit :=
+  T_FULL_TAIL_WEIGHTS_DEBT six _ 4 bindSix caseAdmit (List.mem_singleton_self _) rfl
+
+/-- Н15: другой узел модели (2) выдал по ячейке класс 2 позже report, замена версии не
+объявлена — неясно, какая модель действует: класс не закреплён, допуска нет. -/
+def evClassOther : Evidence ℕ :=
+  { evClassGhost 2 with classBy := some 2, source := "MDT-OTHER-001" }
+
+theorem TEST_atk_class_other_model :
+    ¬ FullAdmit six (tailCtx ctxFull [evClassOther] []) 4 bindSix caseAdmit := by
+  intro hf
+  obtain ⟨e, he, hcl, -⟩ := hf.loop
+  have h : ∀ x ∈ (tailCtx ctxFull [evClassOther] []).evs,
+      ¬ classLatest (tailCtx ctxFull [evClassOther] []) 4 bindSix caseAdmit x := by
+    decide
+  exact h e he hcl
+
+/-- Н17: замена (день 200, наработка 8000) и выборка 0,2 мм (день 150, наработка 8500): по
+дате выборка до замены, по наработке — на новой детали. История противоречива — допуска
+нет. -/
+theorem TEST_atk_disorder :
+    ¬ FullAdmit six
+      (tailCtx ctxFull [{ evRepair with usage := 8000 },
+        { evBlend with date := 150, usage := 8500 }] []) 4 bindSix caseAdmit :=
+  T_FULL_DISORDER six _ 4 bindSix caseAdmit (by decide)
+
+/-- Н17, контроль: та же история в согласном порядке (выборка при 7500) непротиворечива. -/
+theorem TEST_order_ok :
+    orderOK (tailCtx ctxFull [{ evRepair with usage := 8000 },
+      { evBlend with date := 150, usage := 7500 }] []) 4 caseAdmit := by
+  decide
+
+/-- Н17: исходное состояние ячейки записано позже report (день 340) — решение по report до
+него не принимается. -/
+theorem TEST_atk_baseline_late :
+    ¬ FullAdmit six
+      (tailCtx ctxFull [{ evBaseline with date := 340, source := "BL-TEST-LATE" }] []) 4
+      bindSix caseAdmit :=
+  T_FULL_REPORT_STALE six _ 4 bindSix caseAdmit
+    (e := { evBaseline with date := 340, source := "BL-TEST-LATE" })
+    (List.mem_append_right _ (List.mem_singleton_self _)) rfl rfl rfl (by decide) (by decide)
+
+/-- Н18: единственная сверка цифрового SRM нашла, что оно менее консервативно бумажного
+(замечание) — допуска нет. -/
+theorem TEST_atk_srm_finding :
+    ¬ FullAdmit six
+      { ctxFull with
+        evs := [evSizeVal, { evRecon with finding := some 5000 }, evStand, evLead12,
+          evIssueCase, evBaseline] } 4 bindSix caseAdmit :=
+  T_FULL_SRM_FINDING six _ 4 bindSix caseAdmit (e := { evRecon with finding := some 5000 })
+    (List.mem_cons_of_mem _ List.mem_cons_self) rfl (by decide) (by decide)
+
+/-- Н20: погрешность оценки −0,20 мм — худший край ниже оценки, допуска нет. -/
+theorem TEST_atk_neg_tol :
+    ¬ FullAdmit six ctxFull 4 bindSix
+      { caseAdmit with depth := { value := 9 / 10, tol := -1 / 5 } } :=
+  T_FULL_NEG_TOL six _ 4 bindSix _ (by norm_num)
 
 end Canon
 
@@ -2028,8 +2094,15 @@ end Canon
 #print axioms Canon.TEST_atk_self_cover
 #print axioms Canon.TEST_atk_srm_unreconciled
 #print axioms Canon.TEST_atk_recon_nosource
-#print axioms Canon.TEST_part_used
+#print axioms Canon.TEST_atk_part_used
 #print axioms Canon.TEST_atk_repl_noinit
 #print axioms Canon.TEST_atk_superseded
-#print axioms Canon.TEST_superseded_outside
+#print axioms Canon.TEST_atk_superseded_outside
 #print axioms Canon.TEST_atk_tail_weights
+#print axioms Canon.TEST_atk_tail_weights_debt
+#print axioms Canon.TEST_atk_class_other_model
+#print axioms Canon.TEST_atk_disorder
+#print axioms Canon.TEST_order_ok
+#print axioms Canon.TEST_atk_baseline_late
+#print axioms Canon.TEST_atk_srm_finding
+#print axioms Canon.TEST_atk_neg_tol

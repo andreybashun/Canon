@@ -6,7 +6,26 @@ Authors: Andrey Bashun
 import Mathlib
 
 /-!
-# Canon.Core v0.3.20 — единое ядро канона
+# Canon.Core v0.3.21 — единое ядро канона
+
+v0.3.21: закрытие находок G1-5 (три независимых прогона `0.3.20-rc1`, сводка 5 дек).
+* Н15: узел привязки, объявленный заменённым новой версией, допуска не даёт — где бы ни была
+  новая версия; цепочка версий закрыта тем же (`versOK`, T-FULL-SUPERSEDED). Запись класса по
+  ячейке от любого узла модели с другим классом не раньше последней снимает закрепление
+  класса (`classLatest`): неясно, какая модель действует, — ремонт.
+* Н16 (решение автора 5 дек): в конструкции замена — только новой деталью; наработка при
+  установке 0 по документу детали, иначе допуска нет (`replOK`, T-FULL-REPL-USED). Функция
+  `initAt` снята: наработка детали — от последней замены. Агрегаты систем — другой канон (Г15).
+* Н17: записи состояния ячейки (осмотр, замер, ремонт, замена, доработка, исходное
+  состояние) не убывают по наработке с датой (`orderOK`, T-FULL-DISORDER): иначе замена
+  отсекает снятый материал по дате, а наработку детали — по наработке. Исходное состояние —
+  запись состояния ячейки: позже report — допуска нет (`reportOK`).
+* Н18: сверка цифрового SRM привязки с замечанием — допуска нет (`reconClean` в `roleOK`,
+  T-FULL-SRM-FINDING).
+* Н20: глубина и погрешность в report неотрицательны (`reportOK`, T-FULL-NEG-TOL).
+* Уточнения: T-FULL-TAIL-WEIGHTS-DEBT; Г15 (только новая деталь, агрегаты систем), Г16
+  (календарный срок службы детали), Г17 (измельчение дерева после допуска).
+* Полный допуск — 26 условий (`FullAdmit`).
 
 v0.3.20: закрытие находок G1-4 (три независимых прогона `0.3.19-rc1`, сводка 5 дек).
 * Н10: запись без источника не ослабляет допуск (ошибка — в сторону ремонта, как `repeatC`).
@@ -235,7 +254,7 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   решения (`admitRecord`), поэтому повторный допуск на том же графе невозможен
   (T-DERIVED-NO-RENEW).
 
-## Область сертификата двойника (v0.3.19)
+## Область сертификата двойника (v0.3.21)
 
 Сертификат — отложенный дефект конструкции (MEL только на конструкцию): «не более N циклов
 и не позднее D дней — что раньше». N и D выводятся (К14): остаточная долговечность детали при
@@ -251,31 +270,33 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   материала — выхода цифрового SRM (модели ресурса) — T-FULL-SAFE, при допущениях Д1, Д2,
   Д8 ниже. Что цифровое SRM не менее консервативно, чем прочностной расчёт по сетке
   опасных сечений и бумажное SRM, — условие допуска: узел `Binding.strength` покрыт
-  записью сверки с источником (v0.3.20, `roleOK`, T-FULL-SRM-UNRECONCILED), иначе допуска
-  нет. Бумажное SRM — упрощённое следствие модели
-  ресурса и работает в контексте И. Новых моделей у двойника три: метод оценки глубины без
-  зачистки, модель развития повреждения, цифровое SRM. Требований к коррозии, кроме влияния
-  на прочность и ресурс, нет.
+  записью сверки с источником (v0.3.20, `roleOK`, T-FULL-SRM-UNRECONCILED), и ни одна
+  сверка не несёт замечания (v0.3.21, T-FULL-SRM-FINDING), иначе допуска нет. Бумажное
+  SRM — упрощённое следствие модели ресурса и работает в контексте И. Новых моделей у
+  двойника три: метод оценки глубины без зачистки, модель развития повреждения, цифровое
+  SRM. Требований к коррозии, кроме влияния на прочность и ресурс, нет.
 * К2. Числа решения берутся из узлов стопки ячейки, стопка проходит единый вердикт:
   метод оценки покрыт свидетельствами, процедура одобрена, роли указаны (`Bound`, `Verdict`).
   Модели решения покрыты свидетельством своей роли, а не оценками самого двойника: метод —
   замером после зачистки, петля — основанием (v0.3.20, `roleOK`, T-FULL-SIZING-UNCLEANED,
-  T-FULL-LOOP-UNGROUNDED). Запись без источника допуск не ослабляет (v0.3.20). Узел
-  привязки не заменён новой версией из стопки ячейки (v0.3.20, `versOK`,
+  T-FULL-LOOP-UNGROUNDED). Запись без источника допуск не ослабляет (v0.3.20). Ни один
+  узел привязки не объявлен заменённым новой версией (v0.3.21, `versOK`,
   T-FULL-SUPERSEDED).
   Петля решения (q, g, B) — выход узла петли для материала зоны и класса решения
   (v0.3.17, `loopOK`, T-FULL-LOOP-NODE).
 * К3. Глубина — из последнего issue report этого борта по этой ячейке: позже него по ячейке
-  нет ни осмотра, ни замера, ни ремонта, ни доработки, запись с номером report одна
-  (v0.3.17, `reportOK`, T-FULL-REPORT-STALE); класс микросреды выдан моделью класса среды
+  нет ни осмотра, ни замера, ни ремонта, ни доработки, ни исходного состояния (v0.3.21),
+  запись с номером report одна (v0.3.17, `reportOK`, T-FULL-REPORT-STALE); глубина и
+  погрешность неотрицательны (v0.3.21, T-FULL-NEG-TOL); класс микросреды выдан моделью класса среды
   (мастер-ЦД, узел `Binding.environment`) и входит в область модели петли (`classOK`); класс
   решения — последняя запись класса с источником (`classLatest`, v0.3.20
-  T-CLASS-SOURCE-LATEST); класс из осмотра не принимается
+  T-CLASS-SOURCE-LATEST), и ни один узел модели не выдал по ячейке иной класс не раньше неё
+  (v0.3.21); класс из осмотра не принимается
   (T-FULL-CLASS-SOURCE). Класс в записи — выход модели среды при версиях глобальных (МЦД)
   и локальных (ЦД борта) весов; класс решения — поле случая, равное классу последней записи
   (v0.3.19, `envOK`, T-FULL-CLASS-AUTHORED, T-FULL-NO-WEIGHTS, T-FULL-CASE-CLASS,
   T-FULL-ENV-CLASS). Локальные веса — узел ЦД борта в привязке (v0.3.20,
-  `Binding.tailWeights`, T-FULL-TAIL-WEIGHTS).
+  `Binding.tailWeights`, T-FULL-TAIL-WEIGHTS, T-FULL-TAIL-WEIGHTS-DEBT).
 * К4. Сертификат — граница, не план: «не более N циклов и не позднее D дней — что раньше»
   (`permit`). Задач двойник не создаёт и программу ТО не проверяет: как уложить срок в
   программу, решают эксплуатант и ИТП (двойник — градусник).
@@ -283,6 +304,8 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   T-FLAG-IFF-REPEAT); допуск — только с текущей толщиной (снятый ремонтами по SRM материал
   вычтен, после замены с источником — заново) и классом микросреды, пересчитанным моделью
   класса среды после ремонта записью с источником (T-FULL-THICK, T-FULL-CLASS-STALE).
+  Записи состояния ячейки не убывают по наработке с датой (v0.3.21, `orderOK`,
+  T-FULL-DISORDER).
 * К6. Самопродления нет: повторный допуск на той же стопке невозможен, нужен новый анализ
   разработчика (T-DERIVED-NO-RENEW, T-NO-SELF-RENEW, T-NO-SELF-EXTEND).
 * К7. Иначе — ремонт по SRM: двойник не хуже сегодняшней процедуры (T-DEFAULT-REPAIR).
@@ -302,10 +325,10 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   (`featureOK`); неизвестный признак — допуска нет.
 * К10. Остаточная долговечность — выход цифрового SRM именно для детали ячейки при потере
   материала «потолок петли плюс снятый» и наработке детали (`residOK`, `partUsage`,
-  T-FULL-RESID-MISMATCH). Наработка детали — от последней замены с источником плюс
-  наработка устанавливаемой детали из её документа; замена без источника наработку не
-  сбрасывает; замена позже report по наработке или без наработки детали — допуска нет
-  (v0.3.20, T-REPL-GHOST, T-FULL-REPL).
+  T-FULL-RESID-MISMATCH). Наработка детали — от последней замены с источником; замена
+  только новой деталью (наработка при установке 0 по её документу, v0.3.21,
+  T-FULL-REPL-USED); замена без источника наработку не сбрасывает; замена позже report по
+  наработке — допуска нет (v0.3.20, T-REPL-GHOST, T-FULL-REPL).
 * К11. Ячейки критического сечения с ограниченным ресурсом двойник не допускает
   (T-FULL-CRITICAL); признак ячейки неизвестен — тоже нет допуска.
 * К12. Доминирующий питтинг ячейки разделим со всеми незакрытыми доминирующими питтингами
@@ -399,6 +422,14 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   нормах они для установленного повреждения не найдены (долг sorry_rul). В rc класс один:
   силовой элемент вне критических сечений (К11). Уровень ПО двойника выводится из худшего
   класса в его области (база B-9) — вне ядра.
+* Г15. Замена детали конструкции не новой деталью (с другого борта, после заводского
+  ремонта: её снятый материал и история) — вне 0.3, такой допуск не выдаётся (v0.3.21).
+  Снятие, ремонт и установка той же детали — ремонт, а не замена: наработка и снятый
+  материал детали считаются. Агрегаты систем — другой канон.
+* Г16. Календарный срок службы детали сертификат не утверждает: D ограничено календарной
+  областью модели петли (К14).
+* Г17. Опровержение после измельчения дерева (замер в дочерней ячейке ячейки допуска) — до
+  0.4 не утверждается: измельчение — морфизм Δ (B-8).
 
 v0.3.5: второй оборот прогона — глубина из issue report, класс микросреды против
 области модели, интервалы осмотров из нормы, контрольные осмотры как опровержение.
@@ -882,18 +913,19 @@ def EvKind.grounds : EvKind → Bool
   | .reconciled => false
 
 /-- v0.3.17: запись меняет или фиксирует состояние ячейки борта (осмотр, замер после
-зачистки, ремонт, доработка). Решение — только по issue report не старше любой такой записи
-по ячейке (`reportOK`). -/
+зачистки, ремонт, доработка; v0.3.21 — и исходное состояние). Решение — только по issue
+report не старше любой такой записи по ячейке (`reportOK`); наработка таких записей не
+убывает по датам (`orderOK`). -/
 def EvKind.cellState : EvKind → Bool
   | .inspection => true
   | .cleaned => true
   | .repair => true
   | .modified => true
+  | .baseline => true
   | .static => false
   | .fatigue => false
   | .leaders => false
   | .dtAdmit => false
-  | .baseline => false
   | .reconciled => false
 
 /-- Измерение (оценка) с погрешностью: худший край — значение плюс допуск. -/
@@ -943,11 +975,13 @@ structure Evidence (α : Type) where
   stack : Finset α := ∅
   /-- Метод оценки (узел-модель), которым получена глубина в записи осмотра. -/
   method : Option α := none
-  /-- Запись ремонта: замена детали. -/
+  /-- Запись ремонта: замена детали (v0.3.21: только новой). Деталь снята, отремонтирована и
+  поставлена обратно — ремонт той же детали, не замена: наработка детали идёт дальше, снятый
+  материал считается. -/
   replaced : Bool := false
   /-- v0.3.20 (Н11 G1-4): запись замены — наработка устанавливаемой детали при установке, из
-  документа детали (новая деталь — 0, с другого борта или после ремонта — её наработка).
-  `none` — не указана: допуска нет (`replOK`). -/
+  документа детали. v0.3.21 (Н16 G1-5, решение автора): в 0.3 ставится только новая деталь —
+  наработка 0; другая или не указана — допуска нет (`replOK`). -/
   partInit : Option ℕ := none
   /-- Запись ремонта: суммарно снятый материал в ячейке после этого ремонта (с последней
   замены; для замены — 0). -/
@@ -1698,12 +1732,25 @@ abbrev isReport (cell : α) (b : Binding α) (d : DamageCase) (e : Evidence α) 
 /-- v0.3.17 (Н2): оценка из последнего issue report ячейки. Номер report не пуст, запись с
 этим номером одна (исправленный report — новый номер, Д3) и она — report случая; по ячейке
 борта нет записи состояния (осмотр, замер, ремонт, доработка) не раньше даты report, кроме
-самого report. -/
+самого report. v0.3.21 (Н20 G1-5): оценка глубины и погрешность в report неотрицательны —
+иначе худший край ниже оценки и допущение Д2 невыполнимо. -/
 abbrev reportOK (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) : Prop :=
   d.report ≠ "" ∧ (c.evs.filter (fun e => decide (e.source = d.report))).length = 1 ∧
   (∃ e ∈ c.evs, isReport cell b d e) ∧
-  ∀ e ∈ c.evs, e.kind.cellState = true → e.tail = d.tail → e.cell = some cell →
-    e.date < d.date ∨ e.source = d.report
+  (∀ e ∈ c.evs, e.kind.cellState = true → e.tail = d.tail → e.cell = some cell →
+    e.date < d.date ∨ e.source = d.report) ∧
+  0 ≤ d.depth.value ∧ 0 ≤ d.depth.tol
+
+set_option synthInstance.maxSize 1024 in
+/-- v0.3.21: разрешимость условия «последний report» (шесть частей) — отдельным экземпляром,
+как у `classLatest`: части «∃ report» и «∀ запись» разрешаются отдельно. -/
+instance (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) :
+    Decidable (reportOK c cell b d) := by
+  unfold reportOK
+  have : ∀ e : Evidence α, Decidable (isReport cell b d e) := fun _ => inferInstance
+  have : ∀ e : Evidence α, Decidable (e.kind.cellState = true → e.tail = d.tail →
+      e.cell = some cell → e.date < d.date ∨ e.source = d.report) := fun _ => inferInstance
+  infer_instance
 
 /-- Класс микросреды ячейки выдан моделью класса среды (мастер-ЦД) и входит в область модели
 петли; ни одна запись по ячейке не указывает класс вне области. -/
@@ -1717,12 +1764,14 @@ abbrev classOK (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) : Prop
 такая запись не раньше неё несёт тот же класс. Две последние записи с разными классами —
 класс решения не закреплён. v0.3.20 (Н10 G1-4): последней может быть только запись с
 источником; запись без источника с другим классом не раньше неё всё равно снимает допуск
-(ошибка в сторону ремонта). -/
+(ошибка в сторону ремонта). v0.3.21 (Н15 G1-5): считаются записи класса от любого узла
+модели: другой узел модели среды выдал по ячейке иной класс не раньше — неясно, какая модель
+действует, класс не закреплён. -/
 abbrev classLatest (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) (e : Evidence α) :
     Prop :=
   e.tail = d.tail ∧ e.cell = some cell ∧ e.classBy = some b.environment ∧ e.envClass ≠ none ∧
   e.source ≠ "" ∧
-  ∀ x ∈ c.evs, x.tail = d.tail → x.cell = some cell → x.classBy = some b.environment →
+  ∀ x ∈ c.evs, x.tail = d.tail → x.cell = some cell → x.classBy ≠ none →
     x.envClass ≠ none → x.date < e.date ∨ x.envClass = e.envClass
 
 set_option synthInstance.maxSize 1024 in
@@ -1732,7 +1781,7 @@ instance (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) (e : Evidenc
     Decidable (classLatest c cell b d e) := by
   unfold classLatest
   have : ∀ x : Evidence α, Decidable (x.tail = d.tail → x.cell = some cell →
-      x.classBy = some b.environment → x.envClass ≠ none →
+      x.classBy ≠ none → x.envClass ≠ none →
       x.date < e.date ∨ x.envClass = e.envClass) := fun _ => inferInstance
   infer_instance
 
@@ -1780,26 +1829,23 @@ def replacedAt (c : Ctx α) (cell : α) (d : DamageCase) : ℕ :=
   ((c.evs.filter (fun r => decide (r.kind = EvKind.repair ∧ r.replaced = true ∧
     r.source ≠ "" ∧ r.tail = d.tail ∧ r.cell = some cell))).map Evidence.usage).foldr max 0
 
-/-- v0.3.20 (Н11 G1-4): наработка детали при установке на последней замене с источником
-(из документа детали); две записи на одной наработке — большая (в безопасную сторону);
-замен не было — 0. -/
-def initAt (c : Ctx α) (cell : α) (d : DamageCase) : ℕ :=
-  ((c.evs.filter (fun r => decide (r.kind = EvKind.repair ∧ r.replaced = true ∧
-    r.source ≠ "" ∧ r.tail = d.tail ∧ r.cell = some cell ∧
-    r.usage = replacedAt c cell d))).map (fun r => r.partInit.getD 0)).foldr max 0
-
 /-- v0.3.18: наработка детали ячейки на issue report — от изготовления, после замены — от
-замены. Её считает локальный ЦД борта по истории ремонтов. -/
+замены. Её считает локальный ЦД борта по истории ремонтов. v0.3.21 (Н16 G1-5, решение
+автора): в 0.3 ставится только новая деталь (`replOK`), поэтому наработка детали при
+установке — 0 (функция `initAt` 0.3.20 снята). -/
 def partUsage (c : Ctx α) (cell : α) (d : DamageCase) : ℕ :=
-  d.usage - replacedAt c cell d + initAt c cell d
+  d.usage - replacedAt c cell d
 
 /-- v0.3.20 (Н10 G1-4): записи замены детали в ячейке борта (с источником) не позже report по
 наработке: замена с наработкой больше, чем на report, противоречит истории — допуска нет
 (иначе наработка детали молча обнулилась бы). Замена без источника наработку не сбрасывает
-(`replacedAt`). Наработка устанавливаемой детали указана (Н11): не указана — допуска нет. -/
+(`replacedAt`). v0.3.21 (Н16 G1-5, решение автора): ставится только новая деталь —
+наработка при установке 0 по документу детали; деталь не новая (с другого борта, после
+ремонта) или наработка не указана — допуска нет: её снятый материал и история в 0.3 не
+выражены. -/
 abbrev replOK (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
   ∀ r ∈ c.evs, r.kind = EvKind.repair → r.replaced = true → r.source ≠ "" →
-    r.tail = d.tail → r.cell = some cell → r.usage ≤ d.usage ∧ r.partInit ≠ none
+    r.tail = d.tail → r.cell = some cell → r.usage ≤ d.usage ∧ r.partInit = some 0
 
 /-- v0.3.15: остаточная долговечность случая — выход цифрового SRM для детали ячейки (деталь —
 по октантному дереву) при потере материала «потолок петли плюс снятый ремонтами»; v0.3.18 —
@@ -1961,11 +2007,12 @@ abbrev modFresh (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) : Pro
     (∃ e ∈ c.evs, e.tail = d.tail ∧ e.cell = some cell ∧ e.envClass ≠ none ∧
       e.classBy = some b.environment ∧ e.source ≠ "" ∧ r.date < e.date)
 
-/-- v0.3.20 (Н13 G1-4): привязка не берёт заменённую версию: ни один узел привязки не
-заменён узлом, который есть в стопке ячейки. Новая версия в стопке — решение только по ней
-(Г10); новая версия вне стопки ячейки к ней не относится. -/
-abbrev versOK (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) : Prop :=
-  ∀ p ∈ b.reqs, ∀ n ∈ c.supersededBy p.1, n ∉ basisC G cell
+/-- v0.3.20 (Н13 G1-4): привязка не берёт заменённую версию. v0.3.21 (Н15 G1-5): ни один
+узел привязки не объявлен заменённым — где бы ни была новая версия (в стопке ячейки, вне её
+или вне графа). Цепочка версий закрыта тем же: у заменённого узла объявление уже есть.
+Новая версия ещё не подключена к ячейке — ремонт (Г10). -/
+abbrev versOK (c : Ctx α) (b : Binding α) : Prop :=
+  ∀ p ∈ b.reqs, c.supersededBy p.1 = ∅
 
 /-- v0.3.20 (Н12 G1-4): модель `m` покрыта записью нужного вида `p`: запись с источником от
 узла-свидетельства с ребром в `m` (как в `covered`), но вид записи задан ролью модели. -/
@@ -1983,14 +2030,40 @@ def EvKind.isReconciled : EvKind → Bool
   | .reconciled => true
   | _ => false
 
+/-- v0.3.21 (Н18 G1-5): ни одна сверка цифрового SRM привязки не несёт замечания. Сверка,
+нашедшая, что цифровое SRM менее консервативно прочностного расчёта или бумажного SRM,
+опровергает К1 — допуска нет; запись с замечанием считается и без источника (ошибка в сторону
+ремонта). Замечание в основании петли (трещина на испытании) — исход испытания, а не
+опровержение роли; метод опровергает достоверный замер (`refutedAt`). -/
+abbrev reconClean (c : Ctx α) (b : Binding α) : Prop :=
+  ∀ e ∈ c.evs, e.kind = EvKind.reconciled → b.strength ∈ e.covers → e.finding = none
+
+instance (c : Ctx α) (b : Binding α) : Decidable (reconClean c b) := by
+  unfold reconClean; infer_instance
+
 /-- v0.3.20 (Н12 G1-4): модели решения покрыты свидетельством своей роли, а не собственной
 оценкой двойника. Метод оценки — замером после зачистки (Д2: погрешность метода измерена);
 цифровое SRM — сверкой с прочностным расчётом и бумажным SRM (К1, Д8); модель петли —
 основанием (испытания, лидеры, замер после зачистки). Модель среды строит цифровой CPCP по
-данным повреждений: ей годятся и осмотры (покрытие вердикта). -/
+данным повреждений: ей годятся и осмотры (покрытие вердикта). v0.3.21 (Н18 G1-5): сверка
+SRM без замечания (`reconClean`). -/
 abbrev roleOK (G : Graph α) (c : Ctx α) (b : Binding α) : Prop :=
   coveredBy G c b.sizing EvKind.isCleaned ∧ coveredBy G c b.strength EvKind.isReconciled ∧
-    coveredBy G c b.loop EvKind.grounds
+    coveredBy G c b.loop EvKind.grounds ∧ reconClean c b
+
+/-- v0.3.21 (Н17 G1-5): история ячейки борта непротиворечива по порядку: запись состояния
+ячейки (осмотр, замер, ремонт, замена, доработка, исходное состояние), более ранняя по дате,
+не больше по наработке. Иначе замена отсекает снятый материал по одному порядку (по дате,
+`thickOK`), а наработку детали — по другому (по наработке, `replacedAt`), и канон берёт
+выгодное прочтение. Противоречивая история — допуска нет, как в `replOK`; записи без
+источника считаются (ошибка в сторону ремонта). -/
+def orderOK (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
+  ∀ x ∈ c.evs, ∀ y ∈ c.evs, x.kind.cellState = true → y.kind.cellState = true →
+    x.tail = d.tail → y.tail = d.tail → x.cell = some cell → y.cell = some cell →
+    x.date < y.date → x.usage ≤ y.usage
+
+instance (c : Ctx α) (cell : α) (d : DamageCase) : Decidable (orderOK c cell d) := by
+  unfold orderOK; infer_instance
 
 /-- Полный допуск: единый вердикт стопки ячейки, привязка чисел к узлам, глубина из
 issue report, класс микросреды и конструктивные признаки в области моделей, допуск SRM
@@ -1999,7 +2072,9 @@ issue report, класс микросреды и конструктивные п
 с v0.3.15 — граница по правилу живучести и области модели петли; с v0.3.17 — петля из узла,
 последний report, доработка; v0.3.18 — ресурс ячейки по записям снят: остаточная
 долговечность считается при наработке детали; v0.3.19 — класс решения из модели среды с
-весами; v0.3.20 — замена не позже report, модели покрыты свидетельством своей роли. -/
+весами; v0.3.20 — замена не позже report, модели покрыты свидетельством своей роли;
+v0.3.21 — только новая деталь, ни одной заменённой версии, сверка без замечания, порядок
+истории, неотрицательная погрешность. -/
 structure FullAdmit (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) :
     Prop where
   verdict : Verdict G c cell
@@ -2037,8 +2112,10 @@ structure FullAdmit (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d 
   repl : replOK c cell d
   /-- v0.3.20 (Н12): модели решения покрыты свидетельством своей роли. -/
   role : roleOK G c b
-  /-- v0.3.20 (Н13): в привязке нет версии, заменённой узлом стопки ячейки. -/
-  vers : versOK G c cell b
+  /-- v0.3.20 (Н13), v0.3.21 (Н15): в привязке нет версии, объявленной заменённой. -/
+  vers : versOK c b
+  /-- v0.3.21 (Н17): история ячейки упорядочена одинаково по дате и по наработке. -/
+  order : orderOK c cell d
 
 /-- T-FULL-SAFE (К1): полный допуск безопасен — истинный размер повреждения не выходит за
 потолок петли, для которого выведена остаточная долговечность, а N её не превышает
@@ -2393,7 +2470,7 @@ theorem T_FULL_REPORT_STALE (G : Graph α) (c : Ctx α) (cell : α) (b : Binding
     (ht : e.tail = d.tail) (hc : e.cell = some cell) (hd : d.date ≤ e.date)
     (hs : e.source ≠ d.report) : ¬ FullAdmit G c cell b d := by
   intro hf
-  obtain ⟨-, -, -, hl⟩ := hf.report
+  obtain ⟨-, -, -, hl, -⟩ := hf.report
   rcases hl e he hk ht hc with h | h
   · omega
   · exact hs h
@@ -2409,15 +2486,11 @@ theorem T_FULL_MOD_STALE (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α
 theorem T_REPL_GHOST (c : Ctx α) (cell : α) (d : DamageCase) (r : Evidence α)
     (hr : r.source = "") :
     partUsage { c with evs := c.evs ++ [r] } cell d = partUsage c cell d := by
-  have h1 : replacedAt { c with evs := c.evs ++ [r] } cell d = replacedAt c cell d := by
-    unfold replacedAt
-    simp [List.filter_append, hr]
-  unfold partUsage initAt
-  rw [h1]
+  unfold partUsage replacedAt
   simp [List.filter_append, hr]
 
 /-- T-FULL-REPL (v0.3.20, Н10, Н11 G1-4): запись замены с источником и наработкой больше,
-чем на report, или без наработки устанавливаемой детали — полного допуска нет. -/
+чем на report, или деталь не новая (v0.3.21) — полного допуска нет. -/
 theorem T_FULL_REPL (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
     (d : DamageCase) (h : ¬ replOK c cell d) : ¬ FullAdmit G c cell b d :=
   fun hf => h hf.repl
@@ -2447,14 +2520,18 @@ theorem T_FULL_SRM_UNRECONCILED (G : Graph α) (c : Ctx α) (cell : α) (b : Bin
 theorem T_FULL_LOOP_UNGROUNDED (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
     (d : DamageCase) (h : ¬ coveredBy G c b.loop EvKind.grounds) :
     ¬ FullAdmit G c cell b d :=
-  fun hf => h hf.role.2.2
+  fun hf => h hf.role.2.2.1
 
-/-- T-FULL-SUPERSEDED (v0.3.20, Н13 G1-4): узел привязки заменён новой версией, которая есть
-в стопке ячейки, — полного допуска нет (решение только по новой версии, Г10). -/
+/-- T-FULL-SUPERSEDED (v0.3.20, Н13 G1-4; v0.3.21, Н15 G1-5): узел привязки объявлен
+заменённым новой версией — где бы она ни была — полного допуска нет (решение только по новой
+версии, Г10). -/
 theorem T_FULL_SUPERSEDED (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
     (d : DamageCase) (p : α × NodeKind) (hp : p ∈ b.reqs) (n : α)
-    (hn : n ∈ c.supersededBy p.1) (hs : n ∈ basisC G cell) : ¬ FullAdmit G c cell b d :=
-  fun hf => hf.vers p hp n hn hs
+    (hn : n ∈ c.supersededBy p.1) : ¬ FullAdmit G c cell b d := by
+  intro hf
+  have h0 := hf.vers p hp
+  rw [h0] at hn
+  exact absurd hn (by simp)
 
 /-- T-FULL-TAIL-WEIGHTS (v0.3.20, Н14 G1-4): узла локальных весов ЦД борта нет в стопке
 ячейки — полного допуска нет; пока его долг висит, вердикт стопки не проходит. -/
@@ -2463,6 +2540,47 @@ theorem T_FULL_TAIL_WEIGHTS (G : Graph α) (c : Ctx α) (cell : α) (b : Binding
   intro hf
   have hp : (b.tailWeights, NodeKind.model) ∈ b.reqs := by simp [Binding.reqs]
   exact h (hf.bound _ hp).2.2
+
+/-- T-FULL-TAIL-WEIGHTS-DEBT (v0.3.21, уточнение G1-5): долг узла локальных весов ЦД борта в
+реестре — полного допуска нет (как T-FULL-ENVIRONMENT для модели среды мастер-ЦД). -/
+theorem T_FULL_TAIL_WEIGHTS_DEBT (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) {dbt : Debt α}
+    (hd : dbt ∈ c.ledger) (ho : dbt.origin = some b.tailWeights) :
+    ¬ FullAdmit G c cell b d := by
+  intro hf
+  have hp : (b.tailWeights, NodeKind.model) ∈ b.reqs := by simp [Binding.reqs]
+  obtain ⟨-, hn, hbs⟩ := hf.bound _ hp
+  exact T_V_DEBT G c hn hd ho (basisC_sound G cell hbs) hf.verdict
+
+/-- T-FULL-REPL-USED (v0.3.21, Н16 G1-5, решение автора): замена с источником деталью не
+новой (наработка при установке не 0 или не указана) — полного допуска нет. Агрегаты систем —
+другой канон. -/
+theorem T_FULL_REPL_USED (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) {r : Evidence α} (hr : r ∈ c.evs) (hk : r.kind = EvKind.repair)
+    (hp : r.replaced = true) (hs : r.source ≠ "") (ht : r.tail = d.tail)
+    (hc : r.cell = some cell) (hi : r.partInit ≠ some 0) : ¬ FullAdmit G c cell b d :=
+  fun hf => hi (hf.repl r hr hk hp hs ht hc).2
+
+/-- T-FULL-DISORDER (v0.3.21, Н17 G1-5): запись состояния ячейки раньше другой по дате, но
+больше по наработке — история противоречива, полного допуска нет. -/
+theorem T_FULL_DISORDER (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) (h : ¬ orderOK c cell d) : ¬ FullAdmit G c cell b d :=
+  fun hf => h hf.order
+
+/-- T-FULL-SRM-FINDING (v0.3.21, Н18 G1-5): сверка цифрового SRM привязки с замечанием —
+полного допуска нет (К1 опровергнуто). -/
+theorem T_FULL_SRM_FINDING (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) {e : Evidence α} (he : e ∈ c.evs) (hk : e.kind = EvKind.reconciled)
+    (hc : b.strength ∈ e.covers) (hfd : e.finding ≠ none) : ¬ FullAdmit G c cell b d :=
+  fun hf => hfd (hf.role.2.2.2 e he hk hc)
+
+/-- T-FULL-NEG-TOL (v0.3.21, Н20 G1-5): отрицательная погрешность оценки в report — полного
+допуска нет (иначе Д2 невыполнимо и T-FULL-SAFE пуста). -/
+theorem T_FULL_NEG_TOL (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) (h : d.depth.tol < 0) : ¬ FullAdmit G c cell b d := by
+  intro hf
+  obtain ⟨-, -, -, -, -, ht⟩ := hf.report
+  exact (not_le.mpr h) ht
 
 /-- T-NO-SELF-RENEW: прежний допуск по ячейке, стопка которого содержит всю нынешнюю стопку
 (новых узлов нет), — нового допуска нет. -/
@@ -2726,6 +2844,11 @@ end Canon
 #print axioms Canon.T_FULL_LOOP_UNGROUNDED
 #print axioms Canon.T_FULL_SUPERSEDED
 #print axioms Canon.T_FULL_TAIL_WEIGHTS
+#print axioms Canon.T_FULL_TAIL_WEIGHTS_DEBT
+#print axioms Canon.T_FULL_REPL_USED
+#print axioms Canon.T_FULL_DISORDER
+#print axioms Canon.T_FULL_SRM_FINDING
+#print axioms Canon.T_FULL_NEG_TOL
 #print axioms Canon.T_FULL_CRITICAL
 #print axioms Canon.T_FULL_SEP
 #print axioms Canon.T_FULL_REFUTED
