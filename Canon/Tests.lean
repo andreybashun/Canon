@@ -950,7 +950,7 @@ theorem TEST_blend_thick : thickOK ctxBlend 4 caseBlend := by
   intro r hr hk ht hc
   simp only [ctxBlend, ctxFull, ctxBase, tailCtx, List.mem_append, List.mem_cons,
     List.not_mem_nil, or_false] at hr
-  rcases hr with ((hr | hr | hr) | hr) | hr <;> subst hr <;> first
+  rcases hr with ((hr | hr | hr | hr | hr) | hr) | hr <;> subst hr <;> first
     | (exact absurd hk (by decide))
     | (right; norm_num [evBlend, evRepair, caseBlend, caseAdmit])
 
@@ -966,7 +966,7 @@ theorem TEST_atk_removed_ignored : ¬ FullAdmit six ctxBlend 4 bindSix caseAdmit
   rcases this with ⟨r', hr', hk, -, -, hrep, -⟩ | hle
   · simp only [ctxBlend, ctxFull, ctxBase, tailCtx, List.mem_append, List.mem_cons,
       List.not_mem_nil, or_false] at hr'
-    rcases hr' with ((hr' | hr' | hr') | hr') | hr' <;> subst hr' <;>
+    rcases hr' with ((hr' | hr' | hr' | hr' | hr') | hr') | hr' <;> subst hr' <;>
       first | exact absurd hk (by decide) | exact absurd hrep (by decide)
   · norm_num [evBlend, evRepair, caseAdmit] at hle
 
@@ -991,9 +991,9 @@ theorem TEST_replacement_resets :
   intro r hr hk ht hc
   simp only [ctxFull, ctxBase, tailCtx, List.mem_append, List.mem_cons,
     List.not_mem_nil, or_false] at hr
-  rcases hr with ((hr | hr | hr) | hr) | hr | hr <;> subst hr <;> first
+  rcases hr with ((hr | hr | hr | hr | hr) | hr) | hr | hr <;> subst hr <;> first
     | (exact absurd hk (by decide))
-    | (left; exact ⟨evRepair, by simp [tailCtx], rfl, rfl, rfl, rfl, by decide⟩)
+    | (left; exact ⟨evRepair, by simp [tailCtx], rfl, rfl, rfl, rfl, by decide, by decide⟩)
     | (right; norm_num [evRepair, caseAdmit])
 
 /-- Ремонт той же ячейки на другом борту — не повторение на этом борту. -/
@@ -1115,8 +1115,7 @@ def ctxRefuted : Ctx ℕ := tailCtx ctxFull [evCleanedBad] []
 theorem TEST_refuted : refutedAt ctxRefuted 3 4 := Or.inl
   ⟨evCleanedBad, List.mem_append_right _ (List.mem_singleton_self _),
     evIssueCase,
-    List.mem_append_left _ (List.mem_append_left _
-      (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_singleton_self _)))),
+    List.mem_append_left _ mem_issue_full,
     rfl, by decide, rfl, rfl, rfl, rfl, rfl, by decide,
     by change caseAdmit.depth.worst < (1 / 2 : ℚ) - 1 / 50
        norm_num [caseAdmit, Meas.worst]⟩
@@ -1382,12 +1381,13 @@ theorem TEST_atk_flight_expired :
     obtain ⟨m, hm, a, ha, hk, hs, hak, -, ht, hc, hu, hu', hd, -, hx⟩ := h
     simp only [ctxAdmX, afterAdmit, tailCtx, ctxFull, ctxBase, List.mem_append, List.mem_cons,
       List.not_mem_nil, or_false, or_assoc] at hm ha
-    rcases ha with rfl | rfl | rfl | rfl | rfl | rfl <;>
+    rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
       first
       | exact absurd hak (by decide)
-      | (rcases hm with rfl | rfl | rfl | rfl | rfl | rfl <;>
+      | (rcases hm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
           first
           | exact absurd hk (by decide)
+          | exact absurd ht (by decide)
           | exact absurd hu' (by decide)
           | (simp only [exceeds, admitRecord, evIssueCase] at hx
              norm_num [caseAdmit, loopDecay, Meas.worst] at hx))
@@ -1401,13 +1401,14 @@ theorem TEST_atk_flight_nosource :
     obtain ⟨m, hm, a, ha, hk, hs, hak, -, ht, hc, hu, hu', hd, -, hx⟩ := h
     simp only [ctxAdmX, afterAdmit, tailCtx, ctxFull, ctxBase, List.mem_append, List.mem_cons,
       List.not_mem_nil, or_false, or_assoc] at hm ha
-    rcases ha with rfl | rfl | rfl | rfl | rfl | rfl <;>
+    rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
       first
       | exact absurd hak (by decide)
-      | (rcases hm with rfl | rfl | rfl | rfl | rfl | rfl <;>
+      | (rcases hm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
           first
           | exact absurd hk (by decide)
           | exact absurd hs (by decide)
+          | exact absurd ht (by decide)
           | (simp only [exceeds, admitRecord, evIssueCase] at hx
              norm_num [caseAdmit, loopDecay, Meas.worst] at hx))
 
@@ -1420,10 +1421,10 @@ theorem TEST_atk_flight_other_tail :
     obtain ⟨m, hm, a, ha, hk, hs, hak, -, ht, hc, hu, hu', hd, -, hx⟩ := h
     simp only [ctxAdmX, afterAdmit, tailCtx, ctxFull, ctxBase, List.mem_append, List.mem_cons,
       List.not_mem_nil, or_false, or_assoc] at hm ha
-    rcases ha with rfl | rfl | rfl | rfl | rfl | rfl <;>
+    rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
       first
       | exact absurd hak (by decide)
-      | (rcases hm with rfl | rfl | rfl | rfl | rfl | rfl <;>
+      | (rcases hm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
           first
           | exact absurd hk (by decide)
           | exact absurd ht (by decide)

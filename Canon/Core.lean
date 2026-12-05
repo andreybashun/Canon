@@ -1725,6 +1725,10 @@ abbrev classLatest (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) (e
   ∀ x ∈ c.evs, x.tail = d.tail → x.cell = some cell → x.classBy = some b.environment →
     x.envClass ≠ none → x.date < e.date ∨ x.envClass = e.envClass
 
+instance (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) (e : Evidence α) :
+    Decidable (classLatest c cell b d e) := by
+  unfold classLatest; infer_instance
+
 /-- Выход модели петли `m` для материала и класса; что-то неизвестно — выхода нет. -/
 def loopAt (c : Ctx α) (m : α) : Option String → Option ℕ → Option LoopCert
   | some p, some k => c.loopOf m p k
