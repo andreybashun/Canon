@@ -6,7 +6,39 @@ Authors: Andrey Bashun
 import Mathlib
 
 /-!
-# Canon.Core v0.3.16 — единое ядро канона
+# Canon.Core v0.3.17 — единое ядро канона
+
+v0.3.17: находки независимой проверки G1-2 (Н1–Н7) и уточнение RuleOK.
+* Н1, Н4. Петля решения — выход узла петли, а не число случая: модель петли выдаёт
+  сертификат (q, g, B) по материалу зоны и классу микросреды (`loopOf`). Класс решения —
+  последняя запись класса модели среды по ячейке борта; две последние записи с разными
+  классами — класс не закреплён, допуска нет (`classLatest`, `loopOK`, T-FULL-LOOP-NODE,
+  T-FULL-LOOP-AUTHORED). Материал зоны входит в область метода оценки и модели петли
+  (`modelMaterials`, `matOK`, T-FULL-MATERIAL-OUT).
+* Н2. Решение — по последнему issue report ячейки: после даты report по ячейке борта нет ни
+  осмотра, ни замера, ни ремонта, ни доработки; запись с номером report одна (исправленный
+  report — новый номер, Д3). Наработка, дата и календарная наработка борта на report — поля
+  случая, сверяются с записью (`reportOK`, T-FULL-REPORT-STALE). Отсчёт границы — от report;
+  запись допуска берёт наработку и дату из случая (`admitRecord`).
+* Н3. Ресурс ячейки — только по основаниям (испытания, лидеры, замер после зачистки).
+  Оценки двойника без зачистки показывают состояние, но ресурс не поднимают; выход за
+  отработанный ресурс — контекст И (`groundEvs`, `cellEnv`, T-CELL-NO-ESTIMATE).
+* Н5. Свойства RuleOK правила ресурса — условие полного допуска (`ruleOK`, T-FULL-RULE);
+  T-FULL-NO-DOMAIN больше не требует гипотезы. Для тестового правила RuleOK доказано.
+* Н6. Срок службы типа как отдельная норма снят (`Binding.service`, `lifeLeft`,
+  T-FULL-SERVICE, T-FULL-LIFE-UNKNOWN удалены). Календарная координата границы — тем же путём,
+  что и циклы: календарный ресурс ячейки по основаниям по календарному правилу из нормы
+  (`calRule`, `cellDays`); календарная наработка борта на report плюс D не больше него
+  (`serviceOK`, T-FULL-CAL-LOOP, T-FULL-CAL-UNGROUNDED, T-FULL-CAL-RULE).
+* Н7. Доработка конструкции в зоне ячейки (например, дренаж) — запись `modified`. Записи до
+  неё новую конструкцию не описывают: после доработки нужны новое исходное состояние ячейки
+  и класс микросреды, пересчитанный моделью среды; issue report — позже доработки
+  (`modFresh`, T-FULL-MOD-STALE). Порядок записей задают даты, а не место в списке: правило
+  ресурса по-прежнему не зависит от порядка (`perm`).
+* Уточнение RuleOK: замечание ограничивает ресурс сверху только у наблюдающих записей
+  (`capFinding`). В прежней форме свойство вместе с `records` допускало лишь правила с
+  ресурсом около нуля.
+* Полный допуск — 25 условий (`FullAdmit`).
 
 v0.3.16: граница — по ресурсу ячейки (находка при сверке базы). В 0.3.15 D было связано с
 остатком срока службы борта, а N с ресурсом борта не было связано. Теперь обе координаты —
@@ -145,11 +177,12 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   решения (`admitRecord`), поэтому повторный допуск на том же графе невозможен
   (T-DERIVED-NO-RENEW).
 
-## Область сертификата двойника (v0.3.16)
+## Область сертификата двойника (v0.3.17)
 
 Сертификат — отложенный дефект конструкции (MEL только на конструкцию): «не более N циклов
 и не позднее D дней — что раньше». N и D выводятся (К14): остаточная долговечность, правило
-живучести для класса элемента, область модели петли, остаток срока службы. Ниже — что он кроет и что
+живучести для класса элемента, область модели петли, ресурс ячейки в циклах и днях по
+основаниям. Ниже — что он кроет и что
 нет. В граф входит только то, на что сертификат опирается: допущения — узлами стопки ячейки
 (статус `assumption` допустим только из регистра A), долги — разрывами. То, что за границей,
 в стопку не входит: долг на стопке снял бы любой допуск.
@@ -166,9 +199,14 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   на прочность и ресурс, нет.
 * К2. Числа решения берутся из узлов стопки ячейки, стопка проходит единый вердикт:
   метод оценки покрыт свидетельствами, процедура одобрена, роли указаны (`Bound`, `Verdict`).
-* К3. Глубина — из issue report этого борта по этой ячейке; класс микросреды выдан моделью
-  класса среды (мастер-ЦД, узел `Binding.environment`) и входит в область модели петли
-  (`reportOK`, `classOK`); класс из осмотра не принимается (T-FULL-CLASS-SOURCE).
+  Петля решения (q, g, B) — выход узла петли для материала зоны и класса решения
+  (v0.3.17, `loopOK`, T-FULL-LOOP-NODE).
+* К3. Глубина — из последнего issue report этого борта по этой ячейке: позже него по ячейке
+  нет ни осмотра, ни замера, ни ремонта, ни доработки, запись с номером report одна
+  (v0.3.17, `reportOK`, T-FULL-REPORT-STALE); класс микросреды выдан моделью класса среды
+  (мастер-ЦД, узел `Binding.environment`) и входит в область модели петли (`classOK`); класс
+  решения — последняя запись класса (`classLatest`); класс из осмотра не принимается
+  (T-FULL-CLASS-SOURCE).
 * К4. Сертификат — граница, не план: «не более N циклов и не позднее D дней — что раньше»
   (`permit`). Задач двойник не создаёт и программу ТО не проверяет: как уложить срок в
   программу, решают эксплуатант и ИТП (двойник — градусник).
@@ -198,16 +236,21 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   (T-FULL-CRITICAL); признак ячейки неизвестен — тоже нет допуска.
 * К12. Доминирующий питтинг ячейки разделим со всеми незакрытыми доминирующими питтингами
   борта по правилу цифрового SRM (`sepOK`, T-FULL-SEP).
-* К13. Материал зоны известен (октантное дерево); вид коррозии из issue report входит в
-  область метода и петли (T-FULL-MATERIAL-UNKNOWN, T-FULL-TYPE).
+* К13. Материал зоны известен (октантное дерево) и входит в область метода и петли; вид
+  коррозии из issue report входит в область метода и петли (T-FULL-MATERIAL-UNKNOWN,
+  T-FULL-MATERIAL-OUT, T-FULL-TYPE).
 * К14. Граница выводится (v0.3.15). N не больше интервала по правилу живучести из нормы для
   класса элемента — класса отказного состояния и типа силовой линии из анализа безопасности
   отказов по октантному дереву; правило не удлиняет интервал сверх остаточной долговечности.
-  Наработка борта плюс N не больше ресурса ячейки — минимума ресурсов моделей её стопки из
-  свидетельств по правилу (B-13; с v0.3.16, T-FULL-CELL-LOOP); D — не больше календарной
-  области модели петли и остатка срока службы ячейки (T-FULL-BOUNDARY, T-FULL-ELEM-UNKNOWN,
-  T-FULL-ELEM-OUT, T-FULL-NO-DOMAIN, T-FULL-LIFE-UNKNOWN). Узлы правила интервала и срока
-  службы — нормы в привязке (T-FULL-INTERVAL, T-FULL-SERVICE).
+  Наработка борта на issue report плюс N не больше ресурса ячейки — минимума ресурсов моделей
+  её стопки только по основаниям (испытания, лидеры, замер после зачистки) по правилу со
+  свойствами RuleOK (B-13; v0.3.16–0.3.17, T-FULL-CELL-LOOP, T-CELL-NO-ESTIMATE, T-FULL-RULE).
+  D — не больше календарной области модели петли, а календарная наработка борта на report
+  плюс D — не больше календарного ресурса ячейки по основаниям (v0.3.17, T-FULL-BOUNDARY,
+  T-FULL-CAL-LOOP, T-FULL-ELEM-UNKNOWN, T-FULL-ELEM-OUT, T-FULL-NO-DOMAIN). Узел правила
+  интервала — норма в привязке (T-FULL-INTERVAL). Отсчёт N и D — от наработки и даты report.
+* К15. Доработка конструкции в зоне ячейки отсекает записи до неё: нужны новое исходное
+  состояние и класс микросреды после доработки, report позже неё (v0.3.17, T-FULL-MOD-STALE).
 
 Допущения (сертификат на них опирается; в графе — узлы стопки, в T-FULL-SAFE — гипотезы):
 * Д1. Реальное развитие повреждения подчинено модели петли — гипотеза `hstep`;
@@ -218,7 +261,8 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
 * Д3. Цепочка записей истории борта полна: записи есть только как результат решений;
   узел `Binding.ledger`. Повреждение, введённое ИТП на октантном дереве, — постоянная
   сущность: записи не удаляются, после ремонта добавляется запись ремонта. Опровержение
-  метода попадает в цепочку типа (общую для парка).
+  метода попадает в цепочку типа (общую для парка). Исправленный issue report — новая запись
+  с новым номером; доработка конструкции в зоне — запись доработки по ячейке (v0.3.17).
 * Д4. Октантное дерево (индекс из мастер-модели) верно задаёт привязку ячейки к детали, к
   материалу, к конструктивным признакам и к критическим сечениям; узел `Binding.geometry`.
 * Д5. Ввод ИТП: повреждение введено измельчением дерева до покрытия всех питтингов или до
@@ -245,9 +289,9 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   сертификат — на одно повреждение одной ячейки.
 * Г6. Повторение по ячейке на разных бортах и мероприятия по флоту — флаг в CPCP, 0.4.
 * Г7. Реальные данные: числа и правила тестов — тестовые; пока одобрение процедуры,
-  модель класса среды (мастер-ЦД, 0.4), правило интервала по живучести или срок службы висят
-  долгом, полного допуска нет
-  (T-FULL-PROCEDURE, T-FULL-ENVIRONMENT, T-FULL-INTERVAL, T-FULL-SERVICE).
+  модель класса среды (мастер-ЦД, 0.4) или правило интервала по живучести висят долгом,
+  полного допуска нет (T-FULL-PROCEDURE, T-FULL-ENVIRONMENT, T-FULL-INTERVAL). Календарного
+  правила ресурса без источника нет (T-FULL-CAL-UNGROUNDED).
 * Г8. Связанная петля «питтинг ↔ трещина» (критические сечения с ограниченным ресурсом) —
   в 0.5, после переноса многомерного сертификата петли (проверка — SoundSlices). Связь в
   одну сторону (последовательная композиция 0.4) такие ячейки не открывает. До 0.5 такие
@@ -724,6 +768,7 @@ inductive EvKind where
   | dtAdmit    -- запись допуска двойника по ячейке борта; `stack` — стопка решения
   | baseline   -- исходное состояние ячейки борта: с этой записи история ячейки известна
   | cleaned    -- замер после зачистки (контекст И): физическая глубина с погрешностью замера
+  | modified   -- v0.3.17: доработка конструкции в зоне ячейки борта (например, дренаж)
   deriving DecidableEq, Repr
 
 /-- Запись наблюдает модель (может её покрывать). Записи истории ячейки (ремонт, допуск,
@@ -738,6 +783,7 @@ def EvKind.observes : EvKind → Bool
   | .dtAdmit => false
   | .baseline => false
   | .cleaned => true
+  | .modified => false
 
 /-- Запись — новое физическое основание для продления: испытания и наработка лидеров.
 Осмотр борта без зачистки — новые данные для той же модели, а не основание (пункт 5). -/
@@ -750,6 +796,21 @@ def EvKind.grounds : EvKind → Bool
   | .dtAdmit => false
   | .baseline => false
   | .cleaned => true
+  | .modified => false
+
+/-- v0.3.17: запись меняет или фиксирует состояние ячейки борта (осмотр, замер после
+зачистки, ремонт, доработка). Решение — только по issue report не старше любой такой записи
+по ячейке (`reportOK`). -/
+def EvKind.cellState : EvKind → Bool
+  | .inspection => true
+  | .cleaned => true
+  | .repair => true
+  | .modified => true
+  | .static => false
+  | .fatigue => false
+  | .leaders => false
+  | .dtAdmit => false
+  | .baseline => false
 
 /-- Измерение (оценка) с погрешностью: худший край — значение плюс допуск. -/
 structure Meas where
@@ -776,6 +837,10 @@ structure Evidence (α : Type) where
   date : ℕ := 0
   /-- Наработка борта на дату записи (циклы). -/
   usage : ℕ := 0
+  /-- v0.3.17: календарная наработка (дни) на дату записи: для осмотра — календарная
+  наработка борта, для основания — подтверждённый календарь без замечаний (лидеры,
+  испытания в среде). -/
+  age : ℕ := 0
   /-- Источник: номер отчёта, протокола, карты осмотра. Пусто — запись не покрывает. -/
   source : String := ""
   /-- Ячейка, к которой относится запись осмотра. -/
@@ -822,19 +887,38 @@ structure RuleOK {α : Type} (r : Rule α) : Prop where
   confirm : ∀ m evs (e : Evidence α), e.finding = none → r.f m evs ≤ r.f m (e :: evs)
   refute : ∀ m evs (e : Evidence α), e.finding ≠ none → r.f m (e :: evs) ≤ r.f m evs
   perm : ∀ m (l₁ l₂ : List (Evidence α)), l₁.Perm l₂ → r.f m l₁ = r.f m l₂
-  capFinding : ∀ m evs (e : Evidence α) y, m ∈ e.covers → e.finding = some y →
-    r.f m (e :: evs) ≤ r.bound e y
+  /-- Замечание наблюдающей записи ограничивает ресурс сверху (v0.3.17: только наблюдающей —
+  записи истории ресурс не меняют, `records`). -/
+  capFinding : ∀ m evs (e : Evidence α) y, m ∈ e.covers → e.kind.observes = true →
+    e.finding = some y → r.f m (e :: evs) ≤ r.bound e y
   /-- Записи истории ячейки не меняют ресурс моделей. -/
   records : ∀ m evs (e : Evidence α), e.kind.observes = false → r.f m (e :: evs) = r.f m evs
 
 /-- T-REFUTE-ANYWHERE: замечание в любом месте набора ограничивает ресурс сверху. -/
 theorem T_REFUTE_ANYWHERE {α : Type} (r : Rule α) (hr : RuleOK r) {m : α}
     {evs : List (Evidence α)} {e : Evidence α} {y : ℕ}
-    (he : e ∈ evs) (hm : m ∈ e.covers) (hy : e.finding = some y) :
+    (he : e ∈ evs) (hm : m ∈ e.covers) (ho : e.kind.observes = true)
+    (hy : e.finding = some y) :
     r.f m evs ≤ r.bound e y := by
   obtain ⟨s, t, rfl⟩ := List.append_of_mem he
   exact le_trans (le_of_eq (hr.perm m _ _ List.perm_middle))
-    (hr.capFinding m (s ++ t) e y hm hy)
+    (hr.capFinding m (s ++ t) e y hm ho hy)
+
+/-- Сертификат петли «питтинг → трещина → рост»: за шаг размер a' ≤ q·a + g.
+Свидетель затухания B: q·B + g ≤ B — потолок прироста на всё время. Выход модели петли
+(v0.3.17: определён до контекста, `Ctx.loopOf`). -/
+structure LoopCert where
+  q : ℚ
+  g : ℚ
+  B : ℚ
+  deriving DecidableEq
+
+/-- Петля затухает и свидетель корректен. -/
+def LoopCert.ok (L : LoopCert) : Prop :=
+  0 ≤ L.q ∧ L.q < 1 ∧ 0 ≤ L.g ∧ 0 ≤ L.B ∧ L.q * L.B + L.g ≤ L.B
+
+instance (L : LoopCert) : Decidable L.ok := by
+  unfold LoopCert.ok; infer_instance
 
 /-- Роль подписанта процедурного узла. -/
 inductive Role where
@@ -888,9 +972,14 @@ structure Ctx (α : Type) where
   ruleClasses : Finset ℕ := ∅
   /-- Календарная область модели (дни). -/
   modelDays : α → ℕ := fun _ => 0
-  /-- v0.3.16: остаток срока службы детали ячейки борта (дни); ограничения по сроку службы
-  есть у всех деталей силового каркаса. `none` — неизвестен. -/
-  lifeLeft : String → α → Option ℕ := fun _ _ => none
+  /-- v0.3.17: календарное правило ресурса (из нормы): календарный ресурс модели (дни) по
+  набору свидетельств. По умолчанию — без источника и с ресурсом 0. -/
+  calRule : Rule α := ⟨fun _ _ => 0, fun _ _ => 0, ""⟩
+  /-- v0.3.17: выход модели петли — сертификат петли (q, g, B) по материалу зоны и классу
+  микросреды. `none` — вне области модели. -/
+  loopOf : α → String → ℕ → Option LoopCert := fun _ _ _ => none
+  /-- v0.3.17: материалы, для которых действительна модель (область применимости). -/
+  modelMaterials : α → Finset String := fun _ => ∅
 
 section Verdict
 
@@ -1181,6 +1270,41 @@ theorem T_HISTORY_INERT (G : Graph α) (kind : α → NodeKind) (r : Rule α) (h
     (T_ENV_MONO G kind _ _ x (fun m _ => le_of_eq (hr.records m evs e he)))
     (T_ENV_MONO G kind _ _ x (fun m _ => le_of_eq (hr.records m evs e he).symm))
 
+/-! ### v0.3.17. Ресурс ячейки — только по основаниям (Н3, Н6)
+
+Оценки двойника без зачистки (осмотр) показывают состояние ячейки, но ресурс не поднимают:
+ресурс ячейки в циклах и днях считается только по записям-основаниям (испытания, лидеры,
+замер после зачистки) — как и продление ресурса изделия (T-NO-SELF-EXTEND). Выход за
+отработанный ресурс — контекст И. -/
+
+/-- Записи-основания набора. -/
+def groundEvs (evs : List (Evidence α)) : List (Evidence α) :=
+  evs.filter (fun e => e.kind.grounds)
+
+omit [DecidableEq α] in
+theorem mem_groundEvs {evs : List (Evidence α)} {e : Evidence α} (h : e ∈ groundEvs evs) :
+    e ∈ evs ∧ e.kind.grounds = true :=
+  List.mem_filter.mp h
+
+omit [DecidableEq α] in
+/-- Запись, которая не основание, набор оснований не меняет. -/
+theorem groundEvs_skip (evs : List (Evidence α)) (e : Evidence α)
+    (he : e.kind.grounds = false) : groundEvs (evs ++ [e]) = groundEvs evs := by
+  unfold groundEvs
+  rw [List.filter_append]
+  first
+    | simp [he]
+    | simp [List.filter, he]
+    | simp [List.filter_cons, he]
+
+/-- Ресурс ячейки (циклы): минимум ресурсов моделей её стопки по основаниям. -/
+def cellEnv (G : Graph α) (c : Ctx α) (cell : α) : ℕ :=
+  envOf G c.kind (fun m => c.rule.f m (groundEvs c.evs)) cell
+
+/-- Календарный ресурс ячейки (дни): то же по календарному правилу. -/
+def cellDays (G : Graph α) (c : Ctx α) (cell : α) : ℕ :=
+  envOf G c.kind (fun m => c.calRule.f m (groundEvs c.evs)) cell
+
 /-! ### Ресурсный сертификат, связанный с графом -/
 
 /-- Ресурсный сертификат корректен в контексте: L > 0 и не выше ресурса изделия. -/
@@ -1257,20 +1381,6 @@ theorem T_MEAS_WORST (m : Meas) (x : ℚ) (hx : |x - m.value| ≤ m.tol) : x ≤
   have h := (abs_le.mp hx).2
   linarith
 
-/-- Сертификат петли «питтинг → трещина → рост»: за шаг размер a' ≤ q·a + g.
-Свидетель затухания B: q·B + g ≤ B — потолок прироста на всё время. -/
-structure LoopCert where
-  q : ℚ
-  g : ℚ
-  B : ℚ
-
-/-- Петля затухает и свидетель корректен. -/
-def LoopCert.ok (L : LoopCert) : Prop :=
-  0 ≤ L.q ∧ L.q < 1 ∧ 0 ≤ L.g ∧ 0 ≤ L.B ∧ L.q * L.B + L.g ≤ L.B
-
-instance (L : LoopCert) : Decidable L.ok := by
-  unfold LoopCert.ok; infer_instance
-
 /-- T-LOOP-BOUND: при затухающей петле размер повреждения никогда не превышает
 начальный плюс потолок прироста B. -/
 theorem T_LOOP_BOUND (L : LoopCert) (hL : L.ok) (a : ℕ → ℚ) (h0 : 0 ≤ a 0)
@@ -1316,12 +1426,18 @@ structure DamageCase where
   петли плюс снятый» — выход цифрового SRM (сверяется в `residOK`). -/
   resid : ℕ
   /-- Граница сертификата двойника: циклы и дни. Выводится в полном допуске (К14): правило
-  живучести, область модели петли, остаток срока службы; программа ТО в неё не входит. -/
+  живучести, область модели петли, ресурс ячейки в циклах и днях по основаниям; программа ТО
+  в неё не входит. Отсчёт — от наработки и даты issue report (v0.3.17). -/
   maxCycles : ℕ
   maxDays : ℕ
   /-- Материал, уже снятый в ячейке ремонтами по SRM (текущая толщина); входит в потерю
   материала, по которой считается `resid`. -/
   removed : ℚ := 0
+  /-- v0.3.17: наработка борта (циклы), дата (день) и календарная наработка борта (дни) на
+  issue report решения — отсчёт границы; сверяются с записью report (`reportOK`). -/
+  usage : ℕ := 0
+  date : ℕ := 0
+  age : ℕ := 0
 
 /-- Условия допуска с ограничением (v0.3.15): свидетель затухания, граница не пуста и N не
 больше остаточной долговечности. -/
@@ -1491,17 +1607,15 @@ structure Binding (α : Type) where
   модель). В 0.3 узел висит долгом sorry_fw (владелец — мастер-ЦД, 0.4). -/
   environment : α
   /-- v0.3.15: правило интервала по живучести (норма): интервал по классу элемента из
-  остаточной долговечности. Нормы для установленного повреждения нет — долг sorry_rul. -/
+  остаточной долговечности. Нормы для установленного повреждения нет — долг sorry_rul.
+  v0.3.17: узел срока службы типа снят — календарная граница по основаниям (`serviceOK`). -/
   interval : α
-  /-- v0.3.15: срок службы типа (норма, документ разработчика): остаток срока службы борта. -/
-  service : α
 
 /-- Требования к узлам привязки: узел и его вид. -/
 def Binding.reqs {α : Type} (b : Binding α) : List (α × NodeKind) :=
   [(b.sizing, NodeKind.model), (b.strength, NodeKind.model), (b.loop, NodeKind.model),
    (b.procedure, NodeKind.norm), (b.ledger, NodeKind.norm), (b.geometry, NodeKind.norm),
-   (b.environment, NodeKind.model), (b.interval, NodeKind.norm),
-   (b.service, NodeKind.norm)]
+   (b.environment, NodeKind.model), (b.interval, NodeKind.norm)]
 
 section Full
 
@@ -1511,19 +1625,23 @@ variable {α : Type} [DecidableEq α]
 abbrev Bound (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) : Prop :=
   ∀ p ∈ b.reqs, c.kind p.1 = p.2 ∧ p.1 ∈ G.nodes ∧ p.1 ∈ basisC G cell
 
-/-- Оценка глубины взята из issue report этого борта по этой ячейке, сделанного методом
-оценки из привязки (без указания метода оценка неопровержима — не принимается). -/
-abbrev reportOK (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) : Prop :=
-  ∃ e ∈ c.evs, e.kind = EvKind.inspection ∧ e.source = d.report ∧ e.source ≠ "" ∧
-    e.tail = d.tail ∧ e.cell = some cell ∧ e.method = some b.sizing ∧ e.depth = some d.depth
+/-- Запись — issue report случая: осмотр этого борта по этой ячейке с номером report случая,
+сделанный методом оценки из привязки; наработка, дата, календарная наработка и глубина — те,
+что в случае (без указания метода оценка неопровержима — не принимается). -/
+abbrev isReport (cell : α) (b : Binding α) (d : DamageCase) (e : Evidence α) : Prop :=
+  e.kind = EvKind.inspection ∧ e.source = d.report ∧ e.tail = d.tail ∧ e.cell = some cell ∧
+    e.method = some b.sizing ∧ e.usage = d.usage ∧ e.date = d.date ∧ e.age = d.age ∧
+    e.depth = some d.depth
 
-omit [DecidableEq α] in
-/-- T-TAIL-REPORT: запись issue report не теряется при добавлении данных борта. -/
-theorem T_TAIL_REPORT (c : Ctx α) (evs : List (Evidence α)) (ledger : List (Debt α))
-    {cell : α} {b : Binding α} {d : DamageCase} (h : reportOK c cell b d) :
-    reportOK (tailCtx c evs ledger) cell b d := by
-  obtain ⟨e, he, h1, h2, h3, h4, h5, h6, h7⟩ := h
-  exact ⟨e, List.mem_append_left _ he, h1, h2, h3, h4, h5, h6, h7⟩
+/-- v0.3.17 (Н2): оценка из последнего issue report ячейки. Номер report не пуст, запись с
+этим номером одна (исправленный report — новый номер, Д3) и она — report случая; по ячейке
+борта нет записи состояния (осмотр, замер, ремонт, доработка) не раньше даты report, кроме
+самого report. -/
+abbrev reportOK (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) : Prop :=
+  d.report ≠ "" ∧ (c.evs.filter (fun e => decide (e.source = d.report))).length = 1 ∧
+  (∃ e ∈ c.evs, isReport cell b d e) ∧
+  ∀ e ∈ c.evs, e.kind.cellState = true → e.tail = d.tail → e.cell = some cell →
+    e.date < d.date ∨ e.source = d.report
 
 /-- Класс микросреды ячейки выдан моделью класса среды (мастер-ЦД) и входит в область модели
 петли; ни одна запись по ячейке не указывает класс вне области. -/
@@ -1532,6 +1650,36 @@ abbrev classOK (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) : Prop
     e.classBy = some b.environment) ∧
   (∀ e ∈ c.evs, e.tail = d.tail → e.cell = some cell →
     e.envClass = none ∨ ∃ k ∈ c.modelClasses b.loop, e.envClass = some k)
+
+/-- v0.3.17 (Н1): запись `e` — последняя запись класса модели среды по ячейке борта: любая
+такая запись не раньше неё несёт тот же класс. Две последние записи с разными классами —
+класс решения не закреплён. -/
+abbrev classLatest (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) (e : Evidence α) :
+    Prop :=
+  e.tail = d.tail ∧ e.cell = some cell ∧ e.classBy = some b.environment ∧ e.envClass ≠ none ∧
+  ∀ x ∈ c.evs, x.tail = d.tail → x.cell = some cell → x.classBy = some b.environment →
+    x.envClass ≠ none → x.date < e.date ∨ x.envClass = e.envClass
+
+/-- Выход модели петли `m` для материала и класса; что-то неизвестно — выхода нет. -/
+def loopAt (c : Ctx α) (m : α) : Option String → Option ℕ → Option LoopCert
+  | some p, some k => c.loopOf m p k
+  | some _, none => none
+  | none, _ => none
+
+/-- v0.3.17 (Н1): петля случая — выход узла петли для материала зоны и класса решения
+(последней записи класса модели среды по ячейке). -/
+abbrev loopOK (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) : Prop :=
+  ∃ e ∈ c.evs, classLatest c cell b d e ∧
+    loopAt c b.loop (c.materialOf cell) e.envClass = some d.loop
+
+/-- v0.3.17 (Н4): материал зоны известен и входит в область метода оценки и модели петли. -/
+def matOK (c : Ctx α) (cell : α) (b : Binding α) : Prop :=
+  match c.materialOf cell with
+  | some p => p ∈ c.modelMaterials b.sizing ∧ p ∈ c.modelMaterials b.loop
+  | none => False
+
+instance (c : Ctx α) (cell : α) (b : Binding α) : Decidable (matOK c cell b) := by
+  unfold matOK; split <;> infer_instance
 
 /-- Конструктивные признаки ячейки известны и входят в область модели петли и модели
 прочности (пункт 6). -/
@@ -1572,14 +1720,11 @@ def intervalOK (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
 instance (c : Ctx α) (cell : α) (d : DamageCase) : Decidable (intervalOK c cell d) := by
   unfold intervalOK; split <;> infer_instance
 
-/-- v0.3.16: остаток срока службы ячейки борта известен, и D не позже него. -/
-def serviceOK (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
-  match c.lifeLeft d.tail cell with
-  | some L => d.maxDays ≤ L
-  | none => False
-
-instance (c : Ctx α) (cell : α) (d : DamageCase) : Decidable (serviceOK c cell d) := by
-  unfold serviceOK; split <;> infer_instance
+/-- v0.3.17 (Н6): календарная граница — по основаниям. Календарное правило ресурса из нормы
+(источник не пуст), и календарная наработка борта на issue report плюс D не больше
+календарного ресурса ячейки. Срока службы как отдельного числа нет. -/
+abbrev serviceOK (G : Graph α) (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
+  c.calRule.source ≠ "" ∧ d.age + d.maxDays ≤ cellDays G c cell
 
 /-- Доминирующий питтинг записи `e` не мешает ячейке: это та же ячейка, или повреждение там
 закрыто ремонтом не раньше даты находки, или питтинги разделимы по правилу цифрового SRM. -/
@@ -1699,17 +1844,27 @@ abbrev typeOK (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) : Prop 
   ∃ e ∈ c.evs, e.kind = EvKind.inspection ∧ e.source = d.report ∧ e.tail = d.tail ∧
     e.cell = some cell ∧ typeIn e.ctype (c.modelTypes b.sizing) (c.modelTypes b.loop)
 
-/-- v0.3.16: наработка борта на issue report случая плюс N не больше ресурса ячейки —
-минимума ресурсов моделей её стопки по свидетельствам (`envM`). -/
+/-- v0.3.16–0.3.17 (Н3): наработка борта на issue report случая плюс N не больше ресурса
+ячейки — минимума ресурсов моделей её стопки по основаниям (`cellEnv`). -/
 abbrev cellResOK (G : Graph α) (c : Ctx α) (cell : α) (d : DamageCase) : Prop :=
-  ∃ e ∈ c.evs, e.kind = EvKind.inspection ∧ e.source = d.report ∧ e.tail = d.tail ∧
-    e.cell = some cell ∧ e.usage + d.maxCycles ≤ envM G c cell
+  d.usage + d.maxCycles ≤ cellEnv G c cell
+
+/-- v0.3.17 (Н7): после каждой доработки конструкции в зоне ячейки борта есть новое исходное
+состояние ячейки (с источником) и класс микросреды, пересчитанный моделью класса среды, —
+оба позже доработки. Записи до доработки новую конструкцию не описывают. -/
+abbrev modFresh (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) : Prop :=
+  ∀ r ∈ c.evs, r.kind = EvKind.modified → r.tail = d.tail → r.cell = some cell →
+    (∃ e ∈ c.evs, e.kind = EvKind.baseline ∧ e.tail = d.tail ∧ e.cell = some cell ∧
+      e.source ≠ "" ∧ r.date < e.date) ∧
+    (∃ e ∈ c.evs, e.tail = d.tail ∧ e.cell = some cell ∧ e.envClass ≠ none ∧
+      e.classBy = some b.environment ∧ r.date < e.date)
 
 /-- Полный допуск: единый вердикт стопки ячейки, привязка чисел к узлам, глубина из
 issue report, класс микросреды и конструктивные признаки в области моделей, допуск SRM
 детали, ячейка не в критическом сечении, разделимость, известная история ячейки, новое
 основание при повторном допуске, допуск в решении, текущая толщина и свежий класс среды;
-с v0.3.15 — граница по правилу живучести, области модели петли и сроку службы. -/
+с v0.3.15 — граница по правилу живучести и области модели петли; с v0.3.17 — петля из узла,
+последний report, ресурс ячейки в циклах и днях по основаниям, RuleOK правил, доработка. -/
 structure FullAdmit (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) :
     Prop where
   verdict : Verdict G c cell
@@ -1725,8 +1880,8 @@ structure FullAdmit (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d 
   allow : (dispose c cell d).outcome = Outcome.allow
   thick : thickOK c cell d
   fresh : classFresh c cell b d
-  /-- Материал зоны известен (участок блокировки определён). -/
-  mat : c.materialOf cell ≠ none
+  /-- Материал зоны известен (участок блокировки определён) и в области метода и петли. -/
+  mat : matOK c cell b
   /-- Вид коррозии в области моделей. -/
   ctype : typeOK c cell b d
   /-- Метод и петля не опровергнуты на участке зоны. -/
@@ -1739,8 +1894,16 @@ structure FullAdmit (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d 
   cellRes : cellResOK G c cell d
   /-- D — в календарной области модели петли. -/
   domain : d.maxDays ≤ c.modelDays b.loop
-  /-- D — не позже остатка срока службы ячейки. -/
-  life : serviceOK c cell d
+  /-- v0.3.17: календарная наработка борта плюс D — в календарном ресурсе ячейки. -/
+  life : serviceOK G c cell d
+  /-- v0.3.17: петля случая — выход узла петли для материала и класса решения. -/
+  loop : loopOK c cell b d
+  /-- v0.3.17: правило ресурса со свойствами RuleOK (B-13). -/
+  ruleOK : RuleOK c.rule
+  /-- v0.3.17: календарное правило ресурса со свойствами RuleOK. -/
+  calOK : RuleOK c.calRule
+  /-- v0.3.17: после доработки конструкции — новое исходное состояние и класс среды. -/
+  modif : modFresh c cell b d
 
 /-- T-FULL-SAFE (К1): полный допуск безопасен — истинный размер повреждения не выходит за
 потолок петли, для которого выведена остаточная долговечность, а N её не превышает
@@ -1918,8 +2081,27 @@ theorem T_FULL_REFUTED_LOOP_FLEET (G : Graph α) (c : Ctx α) (b : Binding α) (
 
 /-- T-FULL-MATERIAL-UNKNOWN: материал зоны неизвестен — полного допуска нет (контекст И). -/
 theorem T_FULL_MATERIAL_UNKNOWN (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
-    (d : DamageCase) (h : c.materialOf cell = none) : ¬ FullAdmit G c cell b d :=
-  fun hf => hf.mat h
+    (d : DamageCase) (h : c.materialOf cell = none) : ¬ FullAdmit G c cell b d := by
+  intro hf
+  have h0 := hf.mat
+  unfold matOK at h0
+  rw [h] at h0
+  exact h0
+
+/-- T-FULL-MATERIAL-OUT (v0.3.17, Н4): материал зоны вне области метода оценки или модели
+петли — полного допуска нет. -/
+theorem T_FULL_MATERIAL_OUT (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) {p : String} (h : c.materialOf cell = some p)
+    (hout : p ∉ c.modelMaterials b.sizing ∨ p ∉ c.modelMaterials b.loop) :
+    ¬ FullAdmit G c cell b d := by
+  intro hf
+  have h0 := hf.mat
+  unfold matOK at h0
+  rw [h] at h0
+  obtain ⟨h1, h2⟩ := h0
+  rcases hout with ho | ho
+  · exact ho h1
+  · exact ho h2
 
 /-- T-FULL-TYPE: вид коррозии не указан или вне области моделей — полного допуска нет. -/
 theorem T_FULL_TYPE (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase)
@@ -1954,15 +2136,6 @@ theorem T_FULL_INTERVAL (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
   obtain ⟨-, hn, hbs⟩ := hf.bound _ hp
   exact T_V_DEBT G c hn hd ho (basisC_sound G cell hbs) hf.verdict
 
-/-- T-FULL-SERVICE: пока срок службы типа висит долгом, полного допуска нет. -/
-theorem T_FULL_SERVICE (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
-    (d : DamageCase) {dbt : Debt α}
-    (hd : dbt ∈ c.ledger) (ho : dbt.origin = some b.service) : ¬ FullAdmit G c cell b d := by
-  intro hf
-  have hp : (b.service, NodeKind.norm) ∈ b.reqs := by simp [Binding.reqs]
-  obtain ⟨-, hn, hbs⟩ := hf.bound _ hp
-  exact T_V_DEBT G c hn hd ho (basisC_sound G cell hbs) hf.verdict
-
 /-- T-FULL-ELEM-UNKNOWN: класс элемента ячейки неизвестен — полного допуска нет. -/
 theorem T_FULL_ELEM_UNKNOWN (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
     (d : DamageCase) (h : c.elemClass cell = none) : ¬ FullAdmit G c cell b d := by
@@ -1984,35 +2157,42 @@ theorem T_FULL_ELEM_OUT (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
   obtain ⟨h1, -⟩ := h0
   exact hk h1
 
-/-- T-FULL-LIFE-UNKNOWN: остаток срока службы ячейки неизвестен — полного допуска нет. -/
-theorem T_FULL_LIFE_UNKNOWN (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
-    (d : DamageCase) (h : c.lifeLeft d.tail cell = none) : ¬ FullAdmit G c cell b d := by
-  intro hf
-  have h0 := hf.life
-  unfold serviceOK at h0
-  rw [h] at h0
-  exact h0
-
-/-- T-FULL-CELL-LOOP (v0.3.16): ресурс ячейки не больше ресурса модели петли (петля — в
-стопке ячейки), поэтому при полном допуске N не больше ресурса модели петли. -/
+/-- T-FULL-CELL-LOOP (v0.3.16–0.3.17): ресурс ячейки не больше ресурса модели петли по
+основаниям (петля — в стопке ячейки), поэтому при полном допуске N не больше его. -/
 theorem T_FULL_CELL_LOOP (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
-    (d : DamageCase) (hf : FullAdmit G c cell b d) : d.maxCycles ≤ c.rule.f b.loop c.evs := by
+    (d : DamageCase) (hf : FullAdmit G c cell b d) :
+    d.maxCycles ≤ c.rule.f b.loop (groundEvs c.evs) := by
   have hp : (b.loop, NodeKind.model) ∈ b.reqs := by simp [Binding.reqs]
   obtain ⟨hk, -, hbs⟩ := hf.bound _ hp
   have hm : b.loop ∈ modelsIn G c.kind cell := Finset.mem_filter.mpr ⟨hbs, hk⟩
-  have hle : envM G c cell ≤ c.rule.f b.loop c.evs := by
-    unfold envM
+  have hle : cellEnv G c cell ≤ c.rule.f b.loop (groundEvs c.evs) := by
+    unfold cellEnv
     exact envOf_le hm
-  obtain ⟨e, -, -, -, -, -, he⟩ := hf.cellRes
+  have hc : d.usage + d.maxCycles ≤ cellEnv G c cell := hf.cellRes
   omega
 
-/-- T-FULL-BOUNDARY (К14): при полном допуске N не больше остаточной долговечности, ресурса
-модели петли, а наработка борта плюс N — ресурса ячейки; D — не больше календарной области
-модели и остатка срока службы ячейки. -/
+/-- T-FULL-CAL-LOOP (v0.3.17, Н6): при полном допуске календарная наработка борта на report
+плюс D не больше календарного ресурса модели петли по основаниям. -/
+theorem T_FULL_CAL_LOOP (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) (hf : FullAdmit G c cell b d) :
+    d.age + d.maxDays ≤ c.calRule.f b.loop (groundEvs c.evs) := by
+  have hp : (b.loop, NodeKind.model) ∈ b.reqs := by simp [Binding.reqs]
+  obtain ⟨hk, -, hbs⟩ := hf.bound _ hp
+  have hm : b.loop ∈ modelsIn G c.kind cell := Finset.mem_filter.mpr ⟨hbs, hk⟩
+  have hle : cellDays G c cell ≤ c.calRule.f b.loop (groundEvs c.evs) := by
+    unfold cellDays
+    exact envOf_le hm
+  obtain ⟨-, hs⟩ := hf.life
+  omega
+
+/-- T-FULL-BOUNDARY (К14): при полном допуске N не больше остаточной долговечности и ресурса
+модели петли по основаниям, а наработка борта плюс N — ресурса ячейки; D — не больше
+календарной области модели, а календарная наработка борта плюс D — календарного ресурса
+ячейки. -/
 theorem T_FULL_BOUNDARY (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
     (d : DamageCase) (hf : FullAdmit G c cell b d) :
-    d.maxCycles ≤ d.resid ∧ d.maxCycles ≤ c.rule.f b.loop c.evs ∧ cellResOK G c cell d ∧
-      d.maxDays ≤ c.modelDays b.loop ∧ serviceOK c cell d := by
+    d.maxCycles ≤ d.resid ∧ d.maxCycles ≤ c.rule.f b.loop (groundEvs c.evs) ∧
+      cellResOK G c cell d ∧ d.maxDays ≤ c.modelDays b.loop ∧ serviceOK G c cell d := by
   refine ⟨?_, T_FULL_CELL_LOOP G c cell b d hf, hf.cellRes, hf.domain, hf.life⟩
   have hi := hf.interval
   unfold intervalOK at hi
@@ -2021,18 +2201,99 @@ theorem T_FULL_BOUNDARY (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
     exact le_trans h2 (hf.shrink _ _)
   · exact hi.elim
 
-/-- T-FULL-NO-DOMAIN: при правиле ресурса со свойствами RuleOK, если ни одно свидетельство
-не покрывает модель петли, её ресурс — 0, и полного допуска нет: граница N не бывает
-больше того, что подтверждено свидетельствами. -/
+/-- T-FULL-NO-DOMAIN (v0.3.17): ни одно основание не покрывает модель петли — её ресурс по
+основаниям 0 (RuleOK — условие допуска), и полного допуска нет: граница N не бывает больше
+того, что подтверждено основаниями. Оценки двойника без зачистки покрытием не считаются. -/
 theorem T_FULL_NO_DOMAIN (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
-    (d : DamageCase) (hr : RuleOK c.rule) (hnc : ∀ e ∈ c.evs, b.loop ∉ e.covers) :
+    (d : DamageCase) (hnc : ∀ e ∈ c.evs, e.kind.grounds = true → b.loop ∉ e.covers) :
     ¬ FullAdmit G c cell b d := by
   intro hf
-  have h0 : c.rule.f b.loop c.evs = 0 := hr.zero b.loop c.evs hnc
+  have h0 : c.rule.f b.loop (groundEvs c.evs) = 0 := by
+    apply hf.ruleOK.zero
+    intro e he
+    obtain ⟨he1, he2⟩ := mem_groundEvs he
+    exact hnc e he1 he2
   obtain ⟨-, hpos, -, -⟩ := (T_OUTCOME_ADMIT d).mp (T_DISPOSE_ALLOW c cell d hf.allow)
   have hdom := T_FULL_CELL_LOOP G c cell b d hf
   rw [h0] at hdom
   omega
+
+/-- T-CELL-NO-ESTIMATE (v0.3.17, Н3): запись, которая не основание (оценка двойника без
+зачистки, запись истории), ресурс ячейки в циклах и днях не меняет. -/
+theorem T_CELL_NO_ESTIMATE (G : Graph α) (c : Ctx α) (cell : α) (e : Evidence α)
+    (he : e.kind.grounds = false) :
+    cellEnv G (tailCtx c [e] []) cell = cellEnv G c cell ∧
+      cellDays G (tailCtx c [e] []) cell = cellDays G c cell := by
+  have hg : groundEvs (tailCtx c [e] []).evs = groundEvs c.evs := groundEvs_skip c.evs e he
+  constructor
+  · show envOf G c.kind (fun m => c.rule.f m (groundEvs (tailCtx c [e] []).evs)) cell = _
+    rw [hg] <;> rfl
+  · show envOf G c.kind (fun m => c.calRule.f m (groundEvs (tailCtx c [e] []).evs)) cell = _
+    rw [hg] <;> rfl
+
+/-- T-FULL-LOOP-NODE (v0.3.17, Н1): при полном допуске петля случая — выход узла петли для
+материала зоны и некоторого класса микросреды. -/
+theorem T_FULL_LOOP_NODE (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) (hf : FullAdmit G c cell b d) :
+    ∃ p k, c.materialOf cell = some p ∧ c.loopOf b.loop p k = some d.loop := by
+  obtain ⟨e, -, -, hl⟩ := hf.loop
+  revert hl
+  cases hp : c.materialOf cell with
+  | none =>
+    intro hl
+    simp [loopAt] at hl
+  | some p =>
+    cases hk : e.envClass with
+    | none =>
+      intro hl
+      simp [loopAt] at hl
+    | some k =>
+      intro hl
+      exact ⟨p, k, rfl, hl⟩
+
+/-- T-FULL-LOOP-AUTHORED (v0.3.17, Н1): петля случая не выход узла петли ни для какого
+материала и класса (вписана руками) — полного допуска нет. -/
+theorem T_FULL_LOOP_AUTHORED (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) (h : ∀ p k, c.loopOf b.loop p k ≠ some d.loop) :
+    ¬ FullAdmit G c cell b d := by
+  intro hf
+  obtain ⟨p, k, -, hl⟩ := T_FULL_LOOP_NODE G c cell b d hf
+  exact h p k hl
+
+/-- T-FULL-REPORT-STALE (v0.3.17, Н2): по ячейке борта есть запись состояния (осмотр, замер,
+ремонт, доработка) не раньше report случая и с другим номером — полного допуска нет. -/
+theorem T_FULL_REPORT_STALE (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) {e : Evidence α} (he : e ∈ c.evs) (hk : e.kind.cellState = true)
+    (ht : e.tail = d.tail) (hc : e.cell = some cell) (hd : d.date ≤ e.date)
+    (hs : e.source ≠ d.report) : ¬ FullAdmit G c cell b d := by
+  intro hf
+  obtain ⟨-, -, -, hl⟩ := hf.report
+  rcases hl e he hk ht hc with h | h
+  · omega
+  · exact hs h
+
+/-- T-FULL-RULE (v0.3.17, Н5): правило ресурса без свойств RuleOK — полного допуска нет. -/
+theorem T_FULL_RULE (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase)
+    (h : ¬ RuleOK c.rule) : ¬ FullAdmit G c cell b d :=
+  fun hf => h hf.ruleOK
+
+/-- T-FULL-CAL-RULE (v0.3.17): календарное правило без свойств RuleOK — допуска нет. -/
+theorem T_FULL_CAL_RULE (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) (h : ¬ RuleOK c.calRule) : ¬ FullAdmit G c cell b d :=
+  fun hf => h hf.calOK
+
+/-- T-FULL-CAL-UNGROUNDED (v0.3.17, Н6): календарное правило без источника — допуска нет. -/
+theorem T_FULL_CAL_UNGROUNDED (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) (h : c.calRule.source = "") : ¬ FullAdmit G c cell b d := by
+  intro hf
+  obtain ⟨hs, -⟩ := hf.life
+  exact hs h
+
+/-- T-FULL-MOD-STALE (v0.3.17, Н7): после доработки конструкции в зоне ячейки нет нового
+исходного состояния или пересчитанного класса среды — полного допуска нет. -/
+theorem T_FULL_MOD_STALE (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
+    (d : DamageCase) (h : ¬ modFresh c cell b d) : ¬ FullAdmit G c cell b d :=
+  fun hf => h hf.modif
 
 /-- T-NO-SELF-RENEW: прежний допуск по ячейке, стопка которого содержит всю нынешнюю стопку
 (новых узлов нет), — нового допуска нет. -/
@@ -2049,56 +2310,59 @@ theorem T_NO_SELF_RENEW (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
 Запись в истории есть только как результат решения; её содержание не пишется отдельно.
 Запись допуска несёт стопку решения — вычисленную стопку ячейки. -/
 
-/-- Запись допуска, порождаемая решением по ячейке на графе G при наработке `u`, дате `t` и
-классе микросреды `k`: стопка решения, узлы метода и петли, коридор решения, предел
-сертификата. -/
+/-- Запись допуска, порождаемая решением по ячейке на графе G при классе микросреды `k`:
+стопка решения, узлы метода и петли, коридор решения, предел сертификата. Наработка, дата и
+календарная наработка — с issue report случая (v0.3.17: отсчёт границы — от report). -/
 def admitRecord (G : Graph α) (cell : α) (b : Binding α) (d : DamageCase) (src : String)
-    (u t : ℕ) (k : Option ℕ) : Evidence α :=
+    (k : Option ℕ) : Evidence α :=
   { node := cell, kind := EvKind.dtAdmit, covers := ∅, value := 0, finding := none,
     tail := d.tail, source := src, cell := some cell, stack := basisC G cell, envClass := k,
-    usage := u, date := t, method := some b.sizing, loopNode := some b.loop,
+    usage := d.usage, date := d.date, age := d.age, method := some b.sizing,
+    loopNode := some b.loop,
     ceiling := some (d.depth.worst + d.loop.B), permCycles := d.maxCycles,
     permDays := d.maxDays }
 
 /-- История борта после допуска: запись решения добавлена в цепочку. -/
 def afterAdmit (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase)
-    (src : String) (u t : ℕ) (k : Option ℕ) : Ctx α :=
-  tailCtx c [admitRecord G cell b d src u t k] []
+    (src : String) (k : Option ℕ) : Ctx α :=
+  tailCtx c [admitRecord G cell b d src k] []
 
 /-- T-DERIVED-NO-RENEW: после допуска на графе G любое новое решение по той же ячейке того
 же борта на том же графе допуска не даёт — нужен новый анализ разработчика. -/
 theorem T_DERIVED_NO_RENEW (G : Graph α) (c : Ctx α) (cell : α) (b b' : Binding α)
-    (d d' : DamageCase) (src : String) (u t : ℕ) (k : Option ℕ) (ht : d'.tail = d.tail) :
-    ¬ FullAdmit G (afterAdmit G c cell b d src u t k) cell b' d' :=
-  T_NO_SELF_RENEW G (afterAdmit G c cell b d src u t k) cell b' d'
-    ⟨admitRecord G cell b d src u t k,
+    (d d' : DamageCase) (src : String) (k : Option ℕ) (ht : d'.tail = d.tail) :
+    ¬ FullAdmit G (afterAdmit G c cell b d src k) cell b' d' :=
+  T_NO_SELF_RENEW G (afterAdmit G c cell b d src k) cell b' d'
+    ⟨admitRecord G cell b d src k,
       (List.mem_append.mpr (Or.inr (List.mem_singleton_self _)) :
-        admitRecord G cell b d src u t k ∈ c.evs ++ [admitRecord G cell b d src u t k]),
+        admitRecord G cell b d src k ∈ c.evs ++ [admitRecord G cell b d src k]),
       rfl, ht.symm, rfl, Finset.Subset.refl _⟩
 
 /-- T-FLIGHT-REFUTE-METHOD (случай 12): после допуска замер или оценка с источником по той же
 ячейке того же борта, в пределах сертификата, достоверно выше коридора решения, —
 метод оценки опровергнут на участке метода зоны допуска (зона y того же участка). -/
 theorem T_FLIGHT_REFUTE_METHOD (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
-    (d : DamageCase) (src : String) (u t : ℕ) (k : Option ℕ) {m : Evidence α} {y : α}
+    (d : DamageCase) (src : String) (k : Option ℕ) {m : Evidence α} {y : α}
     (hm : m ∈ c.evs) (hk : m.kind = EvKind.cleaned ∨ m.kind = EvKind.inspection)
     (hs : m.source ≠ "") (ht : m.tail = d.tail) (hc : m.cell = some cell)
-    (hu : u ≤ m.usage) (hu' : m.usage ≤ u + d.maxCycles) (hd : m.date ≤ t + d.maxDays)
+    (hu : d.usage ≤ m.usage) (hu' : m.usage ≤ d.usage + d.maxCycles)
+    (hd : m.date ≤ d.date + d.maxDays)
     (hy : sliceM c cell y) (hx : exceeds (some (d.depth.worst + d.loop.B)) m.depth) :
-    refutedAt (afterAdmit G c cell b d src u t k) b.sizing y :=
-  Or.inr (Or.inl ⟨m, List.mem_append_left _ hm, admitRecord G cell b d src u t k,
+    refutedAt (afterAdmit G c cell b d src k) b.sizing y :=
+  Or.inr (Or.inl ⟨m, List.mem_append_left _ hm, admitRecord G cell b d src k,
     List.mem_append_right _ (List.mem_singleton_self _), hk, hs, rfl, rfl, ht.symm,
     hc.symm, hu, hu', hd, sliceM_tail c _ [] hy, hx⟩)
 
 /-- T-FLIGHT-REFUTE-LOOP: тот же замер опровергает модель петли решения на участке петли. -/
 theorem T_FLIGHT_REFUTE_LOOP (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
-    (d : DamageCase) (src : String) (u t : ℕ) (k : Option ℕ) {m : Evidence α} {y : α}
+    (d : DamageCase) (src : String) (k : Option ℕ) {m : Evidence α} {y : α}
     (hm : m ∈ c.evs) (hk : m.kind = EvKind.cleaned ∨ m.kind = EvKind.inspection)
     (hs : m.source ≠ "") (ht : m.tail = d.tail) (hc : m.cell = some cell)
-    (hu : u ≤ m.usage) (hu' : m.usage ≤ u + d.maxCycles) (hd : m.date ≤ t + d.maxDays)
+    (hu : d.usage ≤ m.usage) (hu' : m.usage ≤ d.usage + d.maxCycles)
+    (hd : m.date ≤ d.date + d.maxDays)
     (hy : sliceL c k cell y) (hx : exceeds (some (d.depth.worst + d.loop.B)) m.depth) :
-    refutedAt (afterAdmit G c cell b d src u t k) b.loop y :=
-  Or.inr (Or.inr ⟨m, List.mem_append_left _ hm, admitRecord G cell b d src u t k,
+    refutedAt (afterAdmit G c cell b d src k) b.loop y :=
+  Or.inr (Or.inr ⟨m, List.mem_append_left _ hm, admitRecord G cell b d src k,
     List.mem_append_right _ (List.mem_singleton_self _), hk, hs, rfl, rfl, ht.symm,
     hc.symm, hu, hu', hd, sliceL_tail c _ [] hy, hx⟩)
 
@@ -2232,6 +2496,8 @@ end Canon
 #print axioms Canon.T_REFUTE
 #print axioms Canon.T_COVERAGE_LOCAL
 #print axioms Canon.T_HISTORY_INERT
+#print axioms Canon.mem_groundEvs
+#print axioms Canon.groundEvs_skip
 #print axioms Canon.T_LIFE_V
 #print axioms Canon.T_LIFE_NOMODELS
 #print axioms Canon.T_NO_SELF_EXTEND
@@ -2252,7 +2518,6 @@ end Canon
 #print axioms Canon.sliceL_tail
 #print axioms Canon.T_SLICE_UNKNOWN
 #print axioms Canon.T_SLICE_NARROW
-#print axioms Canon.T_TAIL_REPORT
 #print axioms Canon.dispose_allow
 #print axioms Canon.T_REPEAT_FLAG
 #print axioms Canon.T_FLAG_IFF_REPEAT
@@ -2272,13 +2537,20 @@ end Canon
 #print axioms Canon.T_FULL_PART_UNKNOWN
 #print axioms Canon.T_FULL_RESID_MISMATCH
 #print axioms Canon.T_FULL_INTERVAL
-#print axioms Canon.T_FULL_SERVICE
 #print axioms Canon.T_FULL_ELEM_UNKNOWN
 #print axioms Canon.T_FULL_ELEM_OUT
-#print axioms Canon.T_FULL_LIFE_UNKNOWN
 #print axioms Canon.T_FULL_CELL_LOOP
 #print axioms Canon.T_FULL_BOUNDARY
 #print axioms Canon.T_FULL_NO_DOMAIN
+#print axioms Canon.T_FULL_CAL_LOOP
+#print axioms Canon.T_CELL_NO_ESTIMATE
+#print axioms Canon.T_FULL_LOOP_NODE
+#print axioms Canon.T_FULL_LOOP_AUTHORED
+#print axioms Canon.T_FULL_REPORT_STALE
+#print axioms Canon.T_FULL_RULE
+#print axioms Canon.T_FULL_CAL_RULE
+#print axioms Canon.T_FULL_CAL_UNGROUNDED
+#print axioms Canon.T_FULL_MOD_STALE
 #print axioms Canon.T_FULL_CRITICAL
 #print axioms Canon.T_FULL_SEP
 #print axioms Canon.T_FULL_REFUTED
@@ -2286,6 +2558,7 @@ end Canon
 #print axioms Canon.T_FULL_REFUTED_LOOP
 #print axioms Canon.T_FULL_REFUTED_LOOP_FLEET
 #print axioms Canon.T_FULL_MATERIAL_UNKNOWN
+#print axioms Canon.T_FULL_MATERIAL_OUT
 #print axioms Canon.T_FULL_TYPE
 #print axioms Canon.T_HIST_UNKNOWN
 #print axioms Canon.T_FULL_THICK

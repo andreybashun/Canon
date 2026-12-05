@@ -23,6 +23,9 @@ v0.3.10: ремонт закрывает только прежние наход�
 v0.3.11: опровержение после полёта, участок блокировки, материал и вид коррозии.
 v0.3.13: класс среды выдаёт модель класса среды (мастер-ЦД); в 0.3 она висит долгом.
 v0.3.14: тесты не менялись (правка текста Г8 в ядре).
+v0.3.17: тестовые правила ресурса (циклы и дни) со свойствами RuleOK — доказаны; петля из
+узла по материалу и классу; последний report; ресурс ячейки по основаниям; доработка;
+атаки проверки G1-2 (А1–А4) — отрицательные тесты.
 -/
 
 namespace Canon
@@ -173,17 +176,205 @@ def kBound (e : Evidence ℕ) (x : ℕ) : ℕ :=
   | EvKind.fatigue => x / 5
   | _ => x
 
-/-- ТЕСТОВОЕ правило: максимум подтверждений, ограниченный минимумом замечаний. -/
-def testF (m : ℕ) (evs : List (Evidence ℕ)) : ℕ :=
-  let cov := evs.filter (fun e => decide (m ∈ e.covers))
-  let conf := (cov.filter (fun e => e.finding.isNone)).foldr
-    (fun e acc => max (kBound e e.value) acc) 0
-  cov.foldr (fun e acc =>
-    match e.finding with
-    | some y => min (kBound e y) acc
-    | none => acc) conf
+/-! ### ТЕСТОВЫЕ правила ресурса (v0.3.17): максимум подтверждений наблюдающих записей,
+покрывающих модель, ограниченный минимумом замечаний. Значение подтверждения `v` и граница
+по замечанию `w` — параметры: циклы (`testRule`) и дни (`calRuleT`). Свойства RuleOK
+доказаны для любых `v`, `w` (`genRule_ok`). -/
 
-def testRule : Rule ℕ := { f := testF, bound := kBound, source := "TEST-ONLY" }
+/-- Запись учитывается правилом для модели m: покрывает m и наблюдает модель. -/
+def useFor (m : ℕ) (e : Evidence ℕ) : Bool := decide (m ∈ e.covers) && e.kind.observes
+
+/-- Шаг подтверждения: запись без замечания поднимает максимум. -/
+def confStep (v : Evidence ℕ → ℕ) (e : Evidence ℕ) (acc : ℕ) : ℕ :=
+  match e.finding with
+  | some _ => acc
+  | none => max (v e) acc
+
+/-- Шаг замечания: запись с замечанием ограничивает минимумом. -/
+def capStep (w : Evidence ℕ → ℕ → ℕ) (e : Evidence ℕ) (acc : ℕ) : ℕ :=
+  match e.finding with
+  | some y => min (w e y) acc
+  | none => acc
+
+/-- Ресурс по учтённым записям: максимум подтверждений, ограниченный замечаниями. -/
+def capOf (v : Evidence ℕ → ℕ) (w : Evidence ℕ → ℕ → ℕ) (l : List (Evidence ℕ)) : ℕ :=
+  l.foldr (capStep w) (l.foldr (confStep v) 0)
+
+/-- ТЕСТОВОЕ правило по образцу. -/
+def genRule (v : Evidence ℕ → ℕ) (w : Evidence ℕ → ℕ → ℕ) (src : String) : Rule ℕ :=
+  { f := fun m evs => capOf v w (evs.filter (useFor m)), bound := w, source := src }
+
+/-- ТЕСТОВОЕ правило ресурса (циклы). -/
+def testRule : Rule ℕ := genRule (fun e => kBound e e.value) kBound "TEST-ONLY"
+
+/-- ТЕСТОВОЕ календарное правило (дни): подтверждённый календарь без замечаний. -/
+def calRuleT : Rule ℕ := genRule (fun e => e.age) (fun e _ => e.age) "TEST-ONLY"
+
+theorem confStep_none {v : Evidence ℕ → ℕ} {e : Evidence ℕ} (he : e.finding = none) (x : ℕ) :
+    confStep v e x = max (v e) x := by
+  first
+    | simp [confStep, he]
+    | (unfold confStep; rw [he])
+
+theorem confStep_some {v : Evidence ℕ → ℕ} {e : Evidence ℕ} {y : ℕ} (he : e.finding = some y)
+    (x : ℕ) : confStep v e x = x := by
+  first
+    | simp [confStep, he]
+    | (unfold confStep; rw [he])
+
+theorem capStep_none {w : Evidence ℕ → ℕ → ℕ} {e : Evidence ℕ} (he : e.finding = none)
+    (x : ℕ) : capStep w e x = x := by
+  first
+    | simp [capStep, he]
+    | (unfold capStep; rw [he])
+
+theorem capStep_some {w : Evidence ℕ → ℕ → ℕ} {e : Evidence ℕ} {y : ℕ}
+    (he : e.finding = some y) (x : ℕ) : capStep w e x = min (w e y) x := by
+  first
+    | simp [capStep, he]
+    | (unfold capStep; rw [he])
+
+theorem confStep_comm (v : Evidence ℕ → ℕ) (a b : Evidence ℕ) (x : ℕ) :
+    confStep v a (confStep v b x) = confStep v b (confStep v a x) := by
+  cases ha : a.finding with
+  | some y => simp only [confStep_some ha]
+  | none =>
+    cases hb : b.finding with
+    | some z => simp only [confStep_some hb]
+    | none =>
+      simp only [confStep_none ha, confStep_none hb]
+      first
+        | exact max_left_comm _ _ _
+        | omega
+
+theorem capStep_comm (w : Evidence ℕ → ℕ → ℕ) (a b : Evidence ℕ) (x : ℕ) :
+    capStep w a (capStep w b x) = capStep w b (capStep w a x) := by
+  cases ha : a.finding with
+  | none => simp only [capStep_none ha]
+  | some y =>
+    cases hb : b.finding with
+    | none => simp only [capStep_none hb]
+    | some z =>
+      simp only [capStep_some ha, capStep_some hb]
+      first
+        | exact min_left_comm _ _ _
+        | omega
+
+/-- Свёртка шагом, перестановочным попарно, не зависит от порядка записей. -/
+theorem foldr_perm (g : Evidence ℕ → ℕ → ℕ) (hg : ∀ a b x, g a (g b x) = g b (g a x))
+    (x : ℕ) {l₁ l₂ : List (Evidence ℕ)} (h : l₁.Perm l₂) : l₁.foldr g x = l₂.foldr g x := by
+  induction h with
+  | nil => rfl
+  | cons a _ ih => exact congrArg (g a) ih
+  | swap a b l =>
+    first
+      | exact hg _ _ _
+      | (simp only [List.foldr_cons]; exact hg _ _ _)
+  | trans _ _ ih1 ih2 => exact ih1.trans ih2
+
+/-- Свёртка замечаниями монотонна по начальному значению. -/
+theorem capFold_mono (w : Evidence ℕ → ℕ → ℕ) (l : List (Evidence ℕ)) {a b : ℕ}
+    (h : a ≤ b) : l.foldr (capStep w) a ≤ l.foldr (capStep w) b := by
+  induction l with
+  | nil => exact h
+  | cons e l ih =>
+    show capStep w e (l.foldr (capStep w) a) ≤ capStep w e (l.foldr (capStep w) b)
+    cases hf : e.finding with
+    | none =>
+      simp only [capStep_none hf]
+      exact ih
+    | some y =>
+      simp only [capStep_some hf]
+      exact le_min (min_le_left _ _) (le_trans (min_le_right _ _) ih)
+
+theorem filter_skip {m : ℕ} {e : Evidence ℕ} {evs : List (Evidence ℕ)}
+    (hu : useFor m e = false) : (e :: evs).filter (useFor m) = evs.filter (useFor m) := by
+  first
+    | simp [List.filter_cons, hu]
+    | simp [List.filter, hu]
+
+theorem filter_take {m : ℕ} {e : Evidence ℕ} {evs : List (Evidence ℕ)}
+    (hu : useFor m e = true) : (e :: evs).filter (useFor m) = e :: evs.filter (useFor m) := by
+  first
+    | simp [List.filter_cons, hu]
+    | simp [List.filter, hu]
+
+theorem filter_none (m : ℕ) : ∀ evs : List (Evidence ℕ), (∀ e ∈ evs, m ∉ e.covers) →
+    evs.filter (useFor m) = []
+  | [], _ => rfl
+  | e :: l, h => by
+    have hm : m ∉ e.covers := h e (by simp)
+    have hu : useFor m e = false := by simp [useFor, hm]
+    rw [filter_skip hu]
+    exact filter_none m l (fun x hx => h x (List.mem_cons_of_mem _ hx))
+
+/-- Свойства RuleOK для правила по образцу (Н5 проверки G1-2). -/
+theorem genRule_ok (v : Evidence ℕ → ℕ) (w : Evidence ℕ → ℕ → ℕ) (src : String) :
+    RuleOK (genRule v w src) :=
+  { zero := by
+      intro m evs h
+      show capOf v w (evs.filter (useFor m)) = 0
+      rw [filter_none m evs h] <;> rfl
+    cov := by
+      intro m evs e hm
+      have hu : useFor m e = false := by simp [useFor, hm]
+      show capOf v w ((e :: evs).filter (useFor m)) = capOf v w (evs.filter (useFor m))
+      rw [filter_skip hu]
+    confirm := by
+      intro m evs e he
+      show capOf v w (evs.filter (useFor m)) ≤ capOf v w ((e :: evs).filter (useFor m))
+      cases hu : useFor m e with
+      | false => exact le_of_eq (by rw [filter_skip hu])
+      | true =>
+        rw [filter_take hu]
+        show _ ≤ capStep w e ((evs.filter (useFor m)).foldr (capStep w)
+          (confStep v e ((evs.filter (useFor m)).foldr (confStep v) 0)))
+        rw [capStep_none he, confStep_none he]
+        exact capFold_mono w _ (le_max_right _ _)
+    refute := by
+      intro m evs e he
+      show capOf v w ((e :: evs).filter (useFor m)) ≤ capOf v w (evs.filter (useFor m))
+      cases hf : e.finding with
+      | none => exact absurd hf he
+      | some y =>
+        cases hu : useFor m e with
+        | false => exact le_of_eq (by rw [filter_skip hu])
+        | true =>
+          rw [filter_take hu]
+          show capStep w e ((evs.filter (useFor m)).foldr (capStep w)
+            (confStep v e ((evs.filter (useFor m)).foldr (confStep v) 0))) ≤ _
+          rw [capStep_some hf, confStep_some hf]
+          exact min_le_right _ _
+    perm := by
+      intro m l₁ l₂ h
+      show capOf v w (l₁.filter (useFor m)) = capOf v w (l₂.filter (useFor m))
+      have hp : (l₁.filter (useFor m)).Perm (l₂.filter (useFor m)) := by
+        first
+          | exact h.filter (useFor m)
+          | exact List.Perm.filter (useFor m) h
+      unfold capOf
+      rw [foldr_perm (confStep v) (confStep_comm v) 0 hp]
+      exact foldr_perm (capStep w) (capStep_comm w) _ hp
+    capFinding := by
+      intro m evs e y hm ho hy
+      have hu : useFor m e = true := by simp [useFor, hm, ho]
+      show capOf v w ((e :: evs).filter (useFor m)) ≤ w e y
+      rw [filter_take hu]
+      show capStep w e ((evs.filter (useFor m)).foldr (capStep w)
+        (confStep v e ((evs.filter (useFor m)).foldr (confStep v) 0))) ≤ _
+      rw [capStep_some hy]
+      exact min_le_left _ _
+    records := by
+      intro m evs e ho
+      have hu : useFor m e = false := by simp [useFor, ho]
+      show capOf v w ((e :: evs).filter (useFor m)) = capOf v w (evs.filter (useFor m))
+      rw [filter_skip hu] }
+
+/-- Н5: тестовое правило ресурса обладает свойствами RuleOK. -/
+theorem testRule_ok : RuleOK testRule := genRule_ok _ _ _
+
+/-- Тестовое календарное правило обладает свойствами RuleOK. -/
+theorem calRuleT_ok : RuleOK calRuleT := genRule_ok _ _ _
 
 def evStand : Evidence ℕ :=
   { node := 0, kind := .fatigue, covers := {2}, value := 75000, finding := none,
@@ -196,7 +387,7 @@ def evStandCrack : Evidence ℕ :=
     source := "TEST-SRC" }
 def evLead12 : Evidence ℕ :=
   { node := 1, kind := .leaders, covers := {2, 3}, value := 12000, finding := none,
-    source := "TEST-SRC" }
+    source := "TEST-SRC", age := 3650 }
 def evLead14 : Evidence ℕ :=
   { node := 1, kind := .leaders, covers := {2, 3}, value := 14000, finding := none,
     source := "TEST-SRC" }
@@ -353,7 +544,7 @@ def dropRule : Rule ℕ := { f := dropF, bound := kBound, source := "TEST-ONLY" 
 
 theorem TEST_atk_drop_crack : ¬ RuleOK dropRule := by
   intro h
-  have hc := h.capFinding 2 [evLead14] evStandCrack 50000 (by decide) rfl
+  have hc := h.capFinding 2 [evLead14] evStandCrack 50000 (by decide) rfl rfl
   revert hc
   decide
 
@@ -388,12 +579,23 @@ theorem TEST_loop_ok : loopDecay.ok := by
 theorem TEST_loop_grow_bad : ¬ loopGrow.ok := by
   norm_num [LoopCert.ok, loopGrow]
 
+/-- ТЕСТОВЫЙ выход модели петли (узел 3): для материала D16T и класса микросреды 1 —
+затухающая петля; иначе вне области модели. -/
+def loopT (m : ℕ) (p : String) (k : ℕ) : Option LoopCert :=
+  if m = 3 ∧ p = "D16T" ∧ k = 1 then some loopDecay else none
+
+theorem loopT_ok : loopT 3 "D16T" 1 = some loopDecay := by
+  first
+    | rfl
+    | simp [loopT]
+    | decide
+
 /-- Питтинг 0,30 ± 0,05 мм; остаточная долговечность детали при потолке 0,55 мм — 5000 циклов;
 граница 2000 циклов / 365 дней. -/
 def caseAdmit : DamageCase :=
   { tail := "TEST-TAIL", report := "IR-TEST-001",
     depth := { value := 3 / 10, tol := 1 / 20 }, loop := loopDecay, resid := 5000,
-    maxCycles := 2000, maxDays := 365 }
+    maxCycles := 2000, maxDays := 365, usage := 9000, date := 330, age := 1800 }
 
 /-- Допуск: свидетель затухания, 0 < 2000 ≤ 5000 циклов, 365 дней. -/
 theorem TEST_case_admit : caseAdmit.outcome = Outcome.allow :=
@@ -436,12 +638,12 @@ theorem TEST_case_deep_repair : caseDeep.outcome = Outcome.repair :=
 процедура двойника — норма 5. -/
 def bindSix : Binding ℕ :=
   { sizing := 3, strength := 2, loop := 3, procedure := 5, ledger := 5,
-    geometry := 5, environment := 3, interval := 5, service := 5 }
+    geometry := 5, environment := 3, interval := 5 }
 
 /-- Issue report по ячейке 4: глубина 0,30 ± 0,05 мм, класс микросреды 1. -/
 def evIssueCase : Evidence ℕ :=
   { node := 1, kind := .inspection, covers := {3}, value := 9000, finding := none,
-    tail := "TEST-TAIL", date := 330, usage := 9000, source := "IR-TEST-001",
+    tail := "TEST-TAIL", date := 330, usage := 9000, age := 1800, source := "IR-TEST-001",
     cell := some 4, depth := some caseAdmit.depth, envClass := some 1, method := some 3,
     ctype := some 0, classBy := some 3 }
 
@@ -474,7 +676,9 @@ def ctxBase : Ctx ℕ :=
                  ruleClasses := {1},
                  intervalRule := fun _ n => n / 2,
                  modelDays := fun n => if n = 3 then 365 else 0,
-                 lifeLeft := fun _ _ => some 3650 }
+                 calRule := calRuleT,
+                 loopOf := loopT,
+                 modelMaterials := fun n => if n = 3 then {"D16T"} else ∅ }
 
 /-- Исходное состояние ячейки 4 борта: с этой записи история ячейки известна. -/
 def evBaseline : Evidence ℕ :=
@@ -499,24 +703,43 @@ theorem shrink_half (c : Ctx ℕ) (h : c.intervalRule = fun _ n => n / 2) :
 
 theorem TEST_bound_six : Bound six ctxFull 4 bindSix := by decide
 
-theorem TEST_report_ok : reportOK ctxBase 4 bindSix caseAdmit :=
-  ⟨evIssueCase,
-    List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_singleton_self _)),
-    rfl, rfl, by decide, rfl, rfl, rfl, rfl⟩
+/-- Помощник тестов: в контексте с материалом D16T у ячейки 4 и выходом петли `loopT` петля
+по записи класса 1 — петля случая `caseAdmit`. -/
+theorem loop_full (c : Ctx ℕ) (hm : c.materialOf 4 = some "D16T") (hl : c.loopOf = loopT)
+    (e : Evidence ℕ) (he : e.envClass = some 1) :
+    loopAt c bindSix.loop (c.materialOf 4) e.envClass = some caseAdmit.loop := by
+  rw [hm, he]
+  show c.loopOf 3 "D16T" 1 = some loopDecay
+  rw [hl] <;> exact loopT_ok
+
+theorem mem_issue_full : evIssueCase ∈ ctxFull.evs :=
+  List.mem_append_left _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _
+    (List.mem_singleton_self _)))
+
+/-- Н2: issue report случая — последний по ячейке и единственный под своим номером. -/
+theorem TEST_report_ok : reportOK ctxFull 4 bindSix caseAdmit :=
+  ⟨by decide, by decide,
+    ⟨evIssueCase, mem_issue_full, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, by decide⟩
 
 theorem TEST_class_ok : classOK ctxFull 4 bindSix caseAdmit := by decide
 
+/-- Н1: петля случая — выход узла петли для материала D16T и класса решения 1. -/
+theorem TEST_loop_node : loopOK ctxFull 4 bindSix caseAdmit :=
+  ⟨evIssueCase, mem_issue_full, by decide,
+    loop_full ctxFull rfl rfl evIssueCase rfl⟩
+
 /-- Полный допуск: вердикт, привязка, issue report, класс микросреды, история, допуск в
-решении. Программа ТО в допуск не входит (v0.3.11). -/
+решении, граница, петля из узла, RuleOK правил. Программа ТО в допуск не входит (v0.3.11). -/
 theorem TEST_full_admit : FullAdmit six ctxFull 4 bindSix caseAdmit :=
   ⟨(T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩,
-    TEST_bound_six, T_TAIL_REPORT ctxBase [evBaseline] [] TEST_report_ok, TEST_class_ok,
+    TEST_bound_six, TEST_report_ok, TEST_class_ok,
     by decide, resid_panel _ _ rfl rfl
       (by norm_num [caseAdmit, loopDecay, Meas.worst]) rfl, by decide,
     by decide, by decide, by decide,
     dispose_allow ctxFull 4 caseAdmit TEST_case_admit, by decide,
     by decide, by decide, by decide, by decide,
-    by decide, shrink_half _ rfl, by decide, by decide, by decide⟩
+    by decide, shrink_half _ rfl, by decide, by decide, by decide,
+    TEST_loop_node, testRule_ok, calRuleT_ok, by decide⟩
 
 /-- R2: осмотр установил класс 2 (застойная влага), модель петли — только для класса 1. -/
 def evIssueWet : Evidence ℕ := { evIssueCase with envClass := some 2 }
@@ -629,13 +852,19 @@ def ctxLedgerReg : Ctx ℕ := { ctxLedgerUnreg with areg := {5} }
 
 theorem TEST_ledger_registered : FullAdmit six ctxLedgerReg 4 bindSix caseAdmit :=
   ⟨(T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩,
-    by decide, T_TAIL_REPORT ctxBase [evBaseline] [] TEST_report_ok, by decide, by decide,
+    by decide,
+    ⟨by decide, by decide,
+      ⟨evIssueCase, mem_issue_full, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, by decide⟩,
+    by decide, by decide,
     resid_panel _ _ rfl rfl
       (by norm_num [caseAdmit, loopDecay, Meas.worst]) rfl, by decide, by decide,
     by decide, by decide,
     dispose_allow ctxLedgerReg 4 caseAdmit TEST_case_admit, by decide,
     by decide, by decide, by decide, by decide,
-    by decide, shrink_half _ rfl, by decide, by decide, by decide⟩
+    by decide, shrink_half _ rfl, by decide, by decide, by decide,
+    ⟨evIssueCase, mem_issue_full, by decide,
+      loop_full ctxLedgerReg rfl rfl evIssueCase rfl⟩, testRule_ok, calRuleT_ok,
+    by decide⟩
 
 /-! Пункт 3: память ячейки. -/
 
@@ -659,14 +888,19 @@ theorem TEST_repeat_flag : (dispose ctxRepeat 4 caseAdmit).escalate = true :=
 флагом CPCP. -/
 theorem TEST_repeat_replaced_admit : FullAdmit six ctxRepeat 4 bindSix caseAdmit :=
   ⟨(T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩,
-    by decide, T_TAIL_REPORT ctxFull [evRepair] [] (T_TAIL_REPORT ctxBase [evBaseline] []
-      TEST_report_ok),
+    by decide,
+    ⟨by decide, by decide,
+      ⟨evIssueCase, List.mem_append_left _ mem_issue_full, rfl, rfl, rfl, rfl, rfl, rfl,
+        rfl, rfl, rfl⟩, by decide⟩,
     by decide, by decide, resid_panel _ _ rfl rfl
       (by norm_num [caseAdmit, loopDecay, Meas.worst]) rfl,
     by decide, by decide, by decide, by decide,
     dispose_allow ctxRepeat 4 caseAdmit TEST_case_admit, by decide, by decide, by decide,
     by decide, by decide,
-    by decide, shrink_half _ rfl, by decide, by decide, by decide⟩
+    by decide, shrink_half _ rfl, by decide, by decide, by decide,
+    ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide,
+      loop_full ctxRepeat rfl rfl evIssueCase rfl⟩, testRule_ok,
+    calRuleT_ok, by decide⟩
 
 /-- Прежний ремонт по SRM: снято 0,2 мм (день 200). Случай с текущей толщиной: потеря
 материала 0,35 + 0,20 + 0,20 ≤ 1 мм — остаточная долговечность 5000 циклов. -/
@@ -759,9 +993,9 @@ theorem TEST_no_self_renew :
 
 /-- Запись допуска, порождённая решением: повторного допуска на том же графе нет. -/
 theorem TEST_derived_no_renew :
-    ¬ FullAdmit six (afterAdmit six ctxFull 4 bindSix caseAdmit "DT-ADM-002" 9000 330 (some 1))
+    ¬ FullAdmit six (afterAdmit six ctxFull 4 bindSix caseAdmit "DT-ADM-002" (some 1))
       4 bindSix caseAdmit :=
-  T_DERIVED_NO_RENEW six ctxFull 4 bindSix bindSix caseAdmit caseAdmit "DT-ADM-002" 9000 330
+  T_DERIVED_NO_RENEW six ctxFull 4 bindSix bindSix caseAdmit caseAdmit "DT-ADM-002"
     (some 1) rfl
 
 /-- Прежний допуск был выдан без узла 2; теперь узел 2 — анализ разработчика. -/
@@ -777,15 +1011,19 @@ theorem TEST_renew_ok : renewOK six ctxRenew 4 caseAdmit := by decide
 theorem TEST_full_renewed : FullAdmit six ctxRenew 4 bindSix caseAdmit :=
   ⟨(T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩,
     by decide,
-    T_TAIL_REPORT ctxFull [evAdmitPrior] []
-      (T_TAIL_REPORT ctxBase [evBaseline] [] TEST_report_ok),
+    ⟨by decide, by decide,
+      ⟨evIssueCase, List.mem_append_left _ mem_issue_full, rfl, rfl, rfl, rfl, rfl, rfl,
+        rfl, rfl, rfl⟩, by decide⟩,
     by decide, by decide, resid_panel _ _ rfl rfl
       (by norm_num [caseAdmit, loopDecay, Meas.worst]) rfl,
     by decide, by decide, by decide,
     TEST_renew_ok,
     dispose_allow ctxRenew 4 caseAdmit TEST_case_admit, by decide,
     by decide, by decide, by decide, by decide,
-    by decide, shrink_half _ rfl, by decide, by decide, by decide⟩
+    by decide, shrink_half _ rfl, by decide, by decide, by decide,
+    ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide,
+      loop_full ctxRenew rfl rfl evIssueCase rfl⟩, testRule_ok,
+    calRuleT_ok, by decide⟩
 
 /-- Новая запись лидеров (новый источник): 14 000 циклов без замечаний. -/
 def evLeadNew : Evidence ℕ :=
@@ -868,14 +1106,18 @@ theorem TEST_fleet_before :
     FullAdmit six (tailCtx ctxFull [evIssueB, evBaselineB] []) 4 bindSix caseB :=
   ⟨(T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩,
     by decide,
-    ⟨evIssueB, List.mem_append_right _ List.mem_cons_self, rfl, rfl, by decide, rfl, rfl,
-      rfl, rfl⟩,
+    ⟨by decide, by decide,
+      ⟨evIssueB, List.mem_append_right _ List.mem_cons_self, rfl, rfl, rfl, rfl, rfl, rfl,
+        rfl, rfl, rfl⟩, by decide⟩,
     by decide, by decide, resid_panel _ _ rfl rfl
       (by norm_num [caseB, caseAdmit, loopDecay, Meas.worst]) rfl,
     by decide, by decide, by decide, by decide,
     dispose_allow _ 4 caseB TEST_case_admit, by decide,
     by decide, by decide, by decide, by decide,
-    by decide, shrink_half _ rfl, by decide, by decide, by decide⟩
+    by decide, shrink_half _ rfl, by decide, by decide, by decide,
+    ⟨evIssueB, List.mem_append_right _ List.mem_cons_self, by decide,
+      loop_full (tailCtx ctxFull [evIssueB, evBaselineB] []) rfl rfl evIssueB rfl⟩, testRule_ok,
+    calRuleT_ok, by decide⟩
 
 /-- После опровержения на борту TEST-TAIL — допуска на борту B нет (схлопывание по парку). -/
 theorem TEST_refuted_fleet :
@@ -1048,12 +1290,12 @@ def evFlightBad : Evidence ℕ :=
     depth := some { value := 7 / 10, tol := 1 / 20 }, method := some 3 }
 
 def ctxFlight : Ctx ℕ :=
-  afterAdmit six (tailCtx ctxFull [evFlightBad] []) 4 bindSix caseAdmit "DT-ADM-010" 9000 330
+  afterAdmit six (tailCtx ctxFull [evFlightBad] []) 4 bindSix caseAdmit "DT-ADM-010"
     (some 1)
 
 /-- Метод решения опровергнут замером после полёта. -/
 theorem TEST_flight_refuted : refutedAt ctxFlight bindSix.sizing 4 :=
-  T_FLIGHT_REFUTE_METHOD six _ 4 bindSix caseAdmit "DT-ADM-010" 9000 330 (some 1)
+  T_FLIGHT_REFUTE_METHOD six _ 4 bindSix caseAdmit "DT-ADM-010" (some 1)
     (m := evFlightBad)
     (List.mem_append_right _ (List.mem_singleton_self _)) (Or.inr rfl) (by decide) rfl rfl
     (by decide) (by decide) (by decide) (by decide)
@@ -1062,7 +1304,7 @@ theorem TEST_flight_refuted : refutedAt ctxFlight bindSix.sizing 4 :=
 
 /-- Модель петли решения опровергнута тем же замером. -/
 theorem TEST_flight_refuted_loop : refutedAt ctxFlight bindSix.loop 4 :=
-  T_FLIGHT_REFUTE_LOOP six _ 4 bindSix caseAdmit "DT-ADM-010" 9000 330 (some 1)
+  T_FLIGHT_REFUTE_LOOP six _ 4 bindSix caseAdmit "DT-ADM-010" (some 1)
     (m := evFlightBad)
     (List.mem_append_right _ (List.mem_singleton_self _)) (Or.inr rfl) (by decide) rfl rfl
     (by decide) (by decide) (by decide) (by decide)
@@ -1095,7 +1337,7 @@ theorem TEST_flight_within :
 
 /-- Контекст борта с записью `x` и допуском по ячейке 4 (наработка 9000, день 330). -/
 def ctxAdmX (x : Evidence ℕ) : Ctx ℕ :=
-  afterAdmit six (tailCtx ctxFull [x] []) 4 bindSix caseAdmit "DT-ADM-010" 9000 330 (some 1)
+  afterAdmit six (tailCtx ctxFull [x] []) 4 bindSix caseAdmit "DT-ADM-010" (some 1)
 
 /-- Атака: замер после истечения сертификата (наработка 11 500 > 9000 + 2000) — рост вне
 области модели, метод не опровергнут. Issue report самого решения (0,30 ± 0,05) в коридоре. -/
@@ -1168,9 +1410,9 @@ theorem TEST_slice_narrow : ¬ sliceM ctxFull 4 2 ∧ ∀ k : ℕ, ¬ sliceL ctx
 def ctxNoMatX : Ctx ℕ := { tailCtx ctxFull [evFlightBad] [] with materialOf := fun _ => none }
 
 theorem TEST_slice_unknown_blocks :
-    refutedAt (afterAdmit six ctxNoMatX 4 bindSix caseAdmit "DT-ADM-010" 9000 330 (some 1))
+    refutedAt (afterAdmit six ctxNoMatX 4 bindSix caseAdmit "DT-ADM-010" (some 1))
       3 2 :=
-  T_FLIGHT_REFUTE_METHOD six _ 4 bindSix caseAdmit "DT-ADM-010" 9000 330 (some 1)
+  T_FLIGHT_REFUTE_METHOD six _ 4 bindSix caseAdmit "DT-ADM-010" (some 1)
     (m := evFlightBad)
     (List.mem_append_right _ (List.mem_singleton_self _)) (Or.inr rfl) (by decide) rfl rfl
     (by decide) (by decide) (by decide) (T_SLICE_UNKNOWN ctxNoMatX rfl 2).1
@@ -1220,14 +1462,16 @@ theorem TEST_atk_class_by_inspection : ¬ FullAdmit six ctxInspClass 4 bindSix c
 
 /-! ### Тесты v0.3.15: граница выводится (ТЕСТОВЫЕ данные). Класс элемента ячейки 4 — 1;
 правило интервала — половина остаточной долговечности (5000 → 2500 циклов); календарная
-область петли — 365 дней; остаток срока службы — 3650 дней. -/
+область петли — 365 дней. v0.3.17: календарный ресурс ячейки по основаниям — 3650 дней
+(лидеры), календарная наработка борта на report — 1800 дней. -/
 
 /-- Непустота К14: при полном допуске граница выведена. -/
 theorem TEST_full_boundary :
     caseAdmit.maxCycles ≤ caseAdmit.resid ∧
-      caseAdmit.maxCycles ≤ ctxFull.rule.f bindSix.loop ctxFull.evs ∧
+      caseAdmit.maxCycles ≤ ctxFull.rule.f bindSix.loop (groundEvs ctxFull.evs) ∧
       cellResOK six ctxFull 4 caseAdmit ∧
-      caseAdmit.maxDays ≤ ctxFull.modelDays bindSix.loop ∧ serviceOK ctxFull 4 caseAdmit :=
+      caseAdmit.maxDays ≤ ctxFull.modelDays bindSix.loop ∧
+      serviceOK six ctxFull 4 caseAdmit :=
   T_FULL_BOUNDARY six ctxFull 4 bindSix caseAdmit TEST_full_admit
 
 /-- Правило интервала по живучести висит долгом sorry_rul — полного допуска нет. -/
@@ -1239,15 +1483,6 @@ def intervalDebt : Debt ℕ :=
 theorem TEST_interval_debt :
     ¬ FullAdmit six { ctxFull with ledger := [intervalDebt] } 4 bindSix caseAdmit :=
   T_FULL_INTERVAL six _ 4 bindSix caseAdmit (List.mem_singleton_self intervalDebt) rfl
-
-/-- Срок службы типа висит долгом — полного допуска нет. -/
-def serviceDebt : Debt ℕ :=
-  { id := "S_SERVICE_LIFE", cls := .futureWork, owner := "developer",
-    plan := "type service life document", origin := some 5 }
-
-theorem TEST_service_debt :
-    ¬ FullAdmit six { ctxFull with ledger := [serviceDebt] } 4 bindSix caseAdmit :=
-  T_FULL_SERVICE six _ 4 bindSix caseAdmit (List.mem_singleton_self serviceDebt) rfl
 
 /-- Класс элемента ячейки неизвестен — полного допуска нет. -/
 theorem TEST_elem_unknown :
@@ -1265,22 +1500,32 @@ theorem TEST_atk_interval_long :
     ¬ FullAdmit six ctxFull 4 bindSix { caseAdmit with maxCycles := 3000 } :=
   fun hf => absurd hf.interval (by decide)
 
-/-- Остаток срока службы ячейки неизвестен — полного допуска нет. -/
-theorem TEST_life_unknown :
-    ¬ FullAdmit six { ctxFull with lifeLeft := fun _ _ => none } 4 bindSix caseAdmit :=
-  T_FULL_LIFE_UNKNOWN six _ 4 bindSix caseAdmit rfl
-
-/-- Атака: D = 365 дней позже остатка срока службы (100 дней) — полного допуска нет. -/
-theorem TEST_atk_days_beyond_life :
-    ¬ FullAdmit six { ctxFull with lifeLeft := fun _ _ => some 100 } 4 bindSix caseAdmit :=
+/-- Н6: календаря без замечаний в основаниях нет (только стенд; лидеры без календаря) —
+календарный ресурс ячейки 0, полного допуска нет. -/
+theorem TEST_life_no_calendar :
+    ¬ FullAdmit six
+      { ctxFull with evs := [evStand, { evLead12 with age := 0 }, evIssueCase, evBaseline] }
+      4 bindSix caseAdmit :=
   fun hf => absurd hf.life (by decide)
 
-/-- Атака: N вписан при модели петли без свидетельств (ресурс 0) — полного допуска нет. -/
+/-- Н6: календарное правило без источника — полного допуска нет. -/
+theorem TEST_cal_ungrounded :
+    ¬ FullAdmit six { ctxFull with calRule := { calRuleT with source := "" } } 4 bindSix
+      caseAdmit :=
+  T_FULL_CAL_UNGROUNDED six _ 4 bindSix caseAdmit rfl
+
+/-- Атака: борту на report 3400 дней; 3400 + 365 больше календарного ресурса ячейки 3650 —
+полного допуска нет. -/
+theorem TEST_atk_days_beyond_life :
+    ¬ FullAdmit six ctxFull 4 bindSix { caseAdmit with age := 3400 } :=
+  fun hf => absurd hf.life (by decide)
+
+/-- Атака: N вписан при модели петли без оснований (ресурс 0) — полного допуска нет. -/
 def ctxNoLoopEv : Ctx ℕ :=
   { ctxFull with evs := [evStand, { evIssueCase with covers := ∅ }, evBaseline] }
 
 theorem TEST_atk_no_loop_domain : ¬ FullAdmit six ctxNoLoopEv 4 bindSix caseAdmit :=
-  fun hf => absurd hf.cellRes (by decide)
+  T_FULL_NO_DOMAIN six _ 4 bindSix caseAdmit (by decide)
 
 /-- Атака: D больше календарной области модели петли (400 > 365) — полного допуска нет. -/
 theorem TEST_atk_days_beyond_model :
@@ -1288,8 +1533,8 @@ theorem TEST_atk_days_beyond_model :
   fun hf => absurd hf.domain (by decide)
 
 /-! ### Тесты v0.3.16: ресурс ячейки (ТЕСТОВЫЕ данные). Модели стопки ячейки 4 — прочность 2
-(стенд 75000 / 5 = 15000, лидеры 12000) и петля 3 (лидеры 12000, осмотр 9000): ресурс ячейки
-— 12000 циклов; наработка борта на issue report — 9000. -/
+(стенд 75000 / 5 = 15000, лидеры 12000) и петля 3 (лидеры 12000; осмотр 9000 с v0.3.17 не
+основание): ресурс ячейки — 12000 циклов; наработка борта на issue report — 9000. -/
 
 /-- Непустота: 9000 + 2000 ≤ 12000. -/
 theorem TEST_cell_resource_ok : cellResOK six ctxFull 4 caseAdmit := by decide
@@ -1304,6 +1549,135 @@ theorem TEST_atk_cell_resource :
 theorem TEST_cell_resource_grows :
     cellResOK six (tailCtx ctxFull [evLead14] []) 4 { caseAdmit with maxCycles := 3100 } := by
   decide
+
+/-! ### Тесты v0.3.17: находки проверки G1-2 (ТЕСТОВЫЕ данные). Атаки А1–А4, которые на
+0.3.16-rc1 давали полный допуск, теперь его не дают. -/
+
+/-- А1 (Н1): петля «без роста» q = g = B = 0, вписанная в случай. -/
+def loopZero : LoopCert := { q := 0, g := 0, B := 0 }
+
+def caseZeroLoop : DamageCase := { caseAdmit with loop := loopZero }
+
+/-- А1: петли «без роста» нет в выходе узла петли — полного допуска нет. -/
+theorem TEST_atk_loop_authored : ¬ FullAdmit six ctxFull 4 bindSix caseZeroLoop := by
+  apply T_FULL_LOOP_AUTHORED
+  intro p k h
+  have h' : loopT 3 p k = some loopZero := h
+  unfold loopT at h'
+  split_ifs at h' <;> norm_num [loopDecay, loopZero] at h'
+
+/-- Н1: класс решения — последняя запись класса. Старая запись класса 2 (день 100) не мешает:
+последний класс 1 (день 330), петля из узла есть. -/
+def evClassOld : Evidence ℕ :=
+  { node := 1, kind := .baseline, covers := ∅, value := 0, finding := none,
+    tail := "TEST-TAIL", date := 100, source := "ENV-TEST-001", cell := some 4,
+    envClass := some 2, classBy := some 3 }
+
+theorem TEST_class_latest :
+    loopOK (tailCtx ctxFull [evClassOld] []) 4 bindSix caseAdmit :=
+  ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide,
+    loop_full (tailCtx ctxFull [evClassOld] []) rfl rfl evIssueCase rfl⟩
+
+/-- Н1: две последние записи класса (день 330) с разными классами — класс решения не
+закреплён, петли решения нет. -/
+def ctxAmb : Ctx ℕ :=
+  { tailCtx ctxFull [{ evClassOld with date := 330 }] [] with
+    modelClasses := fun n => if n = 3 then {1, 2} else ∅ }
+
+theorem TEST_atk_class_ambiguous : ¬ FullAdmit six ctxAmb 4 bindSix caseAdmit := by
+  intro hf
+  obtain ⟨e, he, hcl, -⟩ := hf.loop
+  have h : ∀ x ∈ ctxAmb.evs, ¬ classLatest ctxAmb 4 bindSix caseAdmit x := by decide
+  exact h e he hcl
+
+/-- А2 (Н2): более поздний осмотр той же ячейки (день 400, 0,60 ± 0,05 мм). -/
+def evIssueNewer : Evidence ℕ :=
+  { evIssueCase with
+    source := "IR-TEST-009", date := 400, usage := 11000,
+    depth := some { value := 3 / 5, tol := 1 / 20 }, envClass := none, classBy := none,
+    covers := ∅ }
+
+/-- А2: решение по старому report при более позднем осмотре ячейки — полного допуска нет. -/
+theorem TEST_atk_stale_report :
+    ¬ FullAdmit six (tailCtx ctxFull [evIssueNewer] []) 4 bindSix caseAdmit :=
+  T_FULL_REPORT_STALE six _ 4 bindSix caseAdmit (e := evIssueNewer)
+    (List.mem_append_right _ (List.mem_singleton_self _)) rfl rfl rfl (by decide) (by decide)
+
+/-- Н2: две записи под одним номером report (исправление без нового номера) — допуска нет. -/
+theorem TEST_atk_report_twice :
+    ¬ FullAdmit six
+      (tailCtx ctxFull [{ evIssueCase with depth := some { value := 3 / 5, tol := 1 / 20 } }]
+        []) 4 bindSix caseAdmit :=
+  T_FULL_REPORT six _ 4 bindSix caseAdmit (by decide)
+
+/-- А3 (Н3): осмотр без зачистки на другом борте при наработке 20000 (оценка двойника),
+покрывающий прочность и петлю. -/
+def evInspHigh : Evidence ℕ :=
+  { node := 1, kind := .inspection, covers := {2, 3}, value := 20000, finding := none,
+    tail := "TEST-TAIL-7", usage := 20000, source := "IR-TEST-777", method := some 3 }
+
+/-- А3: оценка двойника ресурс ячейки не поднимает (Н3). -/
+theorem TEST_cell_no_estimate :
+    cellEnv six (tailCtx ctxFull [evInspHigh] []) 4 = cellEnv six ctxFull 4 :=
+  (T_CELL_NO_ESTIMATE six ctxFull 4 evInspHigh rfl).1
+
+/-- А3: report при наработке 11000: 11000 + 2000 больше ресурса ячейки 12000, и оценка
+двойника при 20000 этого не меняет — полного допуска нет. -/
+theorem TEST_atk_resource_by_estimate :
+    ¬ cellResOK six (tailCtx ctxFull [evInspHigh] []) 4 { caseAdmit with usage := 11000 } := by
+  decide
+
+/-- А4 (Н4): материал зоны — титановый сплав, вне области метода и петли. -/
+def ctxTi : Ctx ℕ := { ctxFull with materialOf := fun n => if n = 4 then some "VT6" else none }
+
+theorem TEST_atk_material_outside : ¬ FullAdmit six ctxTi 4 bindSix caseAdmit :=
+  T_FULL_MATERIAL_OUT six ctxTi 4 bindSix caseAdmit (p := "VT6") rfl (Or.inl (by decide))
+
+/-- Н5: правило без свойств RuleOK (выбрасывает трещины) — полного допуска нет. -/
+theorem TEST_atk_rule_not_ok :
+    ¬ FullAdmit six { ctxFull with rule := dropRule } 4 bindSix caseAdmit :=
+  T_FULL_RULE six _ 4 bindSix caseAdmit TEST_atk_drop_crack
+
+/-! Н7: доработка конструкции в зоне ячейки 4 (день 300, например дренаж). -/
+
+def evMod : Evidence ℕ :=
+  { node := 1, kind := .modified, covers := ∅, value := 0, finding := none,
+    tail := "TEST-TAIL", date := 300, source := "SB-TEST-001", cell := some 4 }
+
+/-- Новое исходное состояние ячейки после доработки (день 310). -/
+def evBaselineMod : Evidence ℕ := { evBaseline with date := 310, source := "BL-TEST-002" }
+
+/-- Н7: после доработки нет нового исходного состояния ячейки — полного допуска нет. -/
+theorem TEST_atk_mod_stale :
+    ¬ FullAdmit six (tailCtx ctxFull [evMod] []) 4 bindSix caseAdmit :=
+  T_FULL_MOD_STALE six _ 4 bindSix caseAdmit (by decide)
+
+/-- Н7: доработка позже report (день 340) — решение по report до доработки не принимается. -/
+theorem TEST_atk_mod_after_report :
+    ¬ FullAdmit six (tailCtx ctxFull [{ evMod with date := 340 }, evBaselineMod] []) 4 bindSix
+      caseAdmit :=
+  T_FULL_REPORT_STALE six _ 4 bindSix caseAdmit (e := { evMod with date := 340 })
+    (List.mem_append_right _ List.mem_cons_self) rfl rfl rfl (by decide) (by decide)
+
+def ctxMod : Ctx ℕ := tailCtx ctxFull [evMod, evBaselineMod] []
+
+/-- Непустота Н7: после доработки — новое исходное состояние (день 310), класс среды
+(день 330) и report (день 330) позже доработки: полный допуск есть. -/
+theorem TEST_mod_admit : FullAdmit six ctxMod 4 bindSix caseAdmit :=
+  ⟨(T_V_COMPUTE six _ 4 (by decide)).mpr ⟨by decide, by decide, by decide⟩,
+    by decide,
+    ⟨by decide, by decide,
+      ⟨evIssueCase, List.mem_append_left _ mem_issue_full, rfl, rfl, rfl, rfl, rfl, rfl,
+        rfl, rfl, rfl⟩, by decide⟩,
+    by decide, by decide, resid_panel _ _ rfl rfl
+      (by norm_num [caseAdmit, loopDecay, Meas.worst]) rfl,
+    by decide, by decide, by decide, by decide,
+    dispose_allow ctxMod 4 caseAdmit TEST_case_admit, by decide, by decide, by decide,
+    by decide, by decide,
+    by decide, shrink_half _ rfl, by decide, by decide, by decide,
+    ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide,
+      loop_full ctxMod rfl rfl evIssueCase rfl⟩, testRule_ok,
+    calRuleT_ok, by decide⟩
 
 end Canon
 
@@ -1455,14 +1829,44 @@ end Canon
 #print axioms Canon.TEST_atk_class_by_inspection
 #print axioms Canon.TEST_full_boundary
 #print axioms Canon.TEST_interval_debt
-#print axioms Canon.TEST_service_debt
 #print axioms Canon.TEST_elem_unknown
 #print axioms Canon.TEST_elem_out
 #print axioms Canon.TEST_atk_interval_long
-#print axioms Canon.TEST_life_unknown
 #print axioms Canon.TEST_atk_days_beyond_life
 #print axioms Canon.TEST_atk_no_loop_domain
 #print axioms Canon.TEST_atk_days_beyond_model
 #print axioms Canon.TEST_cell_resource_ok
 #print axioms Canon.TEST_atk_cell_resource
 #print axioms Canon.TEST_cell_resource_grows
+#print axioms Canon.confStep_none
+#print axioms Canon.confStep_some
+#print axioms Canon.capStep_none
+#print axioms Canon.capStep_some
+#print axioms Canon.confStep_comm
+#print axioms Canon.capStep_comm
+#print axioms Canon.foldr_perm
+#print axioms Canon.capFold_mono
+#print axioms Canon.filter_skip
+#print axioms Canon.filter_take
+#print axioms Canon.filter_none
+#print axioms Canon.genRule_ok
+#print axioms Canon.testRule_ok
+#print axioms Canon.calRuleT_ok
+#print axioms Canon.loopT_ok
+#print axioms Canon.mem_issue_full
+#print axioms Canon.TEST_loop_node
+#print axioms Canon.TEST_life_no_calendar
+#print axioms Canon.TEST_cal_ungrounded
+#print axioms Canon.TEST_atk_loop_authored
+#print axioms Canon.TEST_class_latest
+#print axioms Canon.TEST_atk_class_ambiguous
+#print axioms Canon.TEST_atk_stale_report
+#print axioms Canon.TEST_atk_report_twice
+#print axioms Canon.TEST_cell_no_estimate
+#print axioms Canon.TEST_atk_resource_by_estimate
+#print axioms Canon.TEST_atk_material_outside
+#print axioms Canon.TEST_atk_rule_not_ok
+#print axioms Canon.TEST_atk_mod_stale
+#print axioms Canon.TEST_atk_mod_after_report
+#print axioms Canon.TEST_mod_admit
+#print axioms Canon.loop_full
