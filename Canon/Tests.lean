@@ -736,7 +736,7 @@ theorem TEST_class_ok : classOK ctxFull 4 bindSix caseAdmit := by decide
 
 /-- v0.3.19: класс решения 1 — выход модели среды при весах MDT-W1 в последней записи. -/
 theorem TEST_env_node : envOK ctxFull 4 bindSix caseAdmit :=
-  ⟨evIssueCase, mem_issue_full, by decide⟩
+  ⟨evIssueCase, mem_issue_full, by decide, by decide, by decide, by decide⟩
 
 /-- Н1: петля случая — выход узла петли для материала D16T и класса решения 1. -/
 theorem TEST_loop_node : loopOK ctxFull 4 bindSix caseAdmit :=
@@ -879,7 +879,8 @@ theorem TEST_ledger_registered : FullAdmit six ctxLedgerReg 4 bindSix caseAdmit 
     by decide, shrink_half _ rfl, by decide,
     ⟨evIssueCase, mem_issue_full, by decide,
       loop_full ctxLedgerReg rfl rfl evIssueCase rfl⟩, by decide,
-    ⟨evIssueCase, mem_issue_full, by decide⟩⟩
+    ⟨evIssueCase, mem_issue_full,
+      by decide, by decide, by decide, by decide⟩⟩
 
 /-! Пункт 3: память ячейки. -/
 
@@ -915,7 +916,8 @@ theorem TEST_repeat_replaced_admit : FullAdmit six ctxRepeat 4 bindSix caseAdmit
     by decide, shrink_half _ rfl, by decide,
     ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide,
       loop_full ctxRepeat rfl rfl evIssueCase rfl⟩, by decide,
-    ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide⟩⟩
+    ⟨evIssueCase, List.mem_append_left _ mem_issue_full,
+      by decide, by decide, by decide, by decide⟩⟩
 
 /-- Прежний ремонт по SRM: снято 0,2 мм (день 200). Случай с текущей толщиной: потеря
 материала 0,35 + 0,20 + 0,20 ≤ 1 мм — остаточная долговечность 5000 циклов. -/
@@ -1039,7 +1041,8 @@ theorem TEST_full_renewed : FullAdmit six ctxRenew 4 bindSix caseAdmit :=
     by decide, shrink_half _ rfl, by decide,
     ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide,
       loop_full ctxRenew rfl rfl evIssueCase rfl⟩, by decide,
-    ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide⟩⟩
+    ⟨evIssueCase, List.mem_append_left _ mem_issue_full,
+      by decide, by decide, by decide, by decide⟩⟩
 
 /-- Новая запись лидеров (новый источник): 14 000 циклов без замечаний. -/
 def evLeadNew : Evidence ℕ :=
@@ -1133,7 +1136,8 @@ theorem TEST_fleet_before :
     by decide, shrink_half _ rfl, by decide,
     ⟨evIssueB, List.mem_append_right _ List.mem_cons_self, by decide,
       loop_full (tailCtx ctxFull [evIssueB, evBaselineB] []) rfl rfl evIssueB rfl⟩, by decide,
-    ⟨evIssueB, List.mem_append_right _ List.mem_cons_self, by decide⟩⟩
+    ⟨evIssueB, List.mem_append_right _ List.mem_cons_self,
+      by decide, by decide, by decide, by decide⟩⟩
 
 /-- После опровержения на борту TEST-TAIL — допуска на борту B нет (схлопывание по парку). -/
 theorem TEST_refuted_fleet :
@@ -1621,7 +1625,8 @@ theorem TEST_mod_admit : FullAdmit six ctxMod 4 bindSix caseAdmit :=
     by decide, shrink_half _ rfl, by decide,
     ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide,
       loop_full ctxMod rfl rfl evIssueCase rfl⟩, by decide,
-    ⟨evIssueCase, List.mem_append_left _ mem_issue_full, by decide⟩⟩
+    ⟨evIssueCase, List.mem_append_left _ mem_issue_full,
+      by decide, by decide, by decide, by decide⟩⟩
 
 /-! ### Тесты v0.3.18: наработка детали в остаточной долговечности (ТЕСТОВЫЕ данные).
 Остаточную долговечность цифровое SRM считает от наработки детали: наработка борта в report
@@ -1691,7 +1696,8 @@ theorem TEST_env_spill :
       evs := [evStand, evLead12, { evIssueCase with wTail := "CDT-SPILL", envClass := some 2 },
         evBaseline] } 4 bindSix { caseAdmit with envClass := 2 } :=
   ⟨{ evIssueCase with wTail := "CDT-SPILL", envClass := some 2 },
-    List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self), by decide⟩
+    List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self),
+    by decide, by decide, by decide, by decide⟩
 
 /-- Атака: в последней записи класса нет версии глобальных весов — допуска нет. -/
 theorem TEST_atk_no_weights :
