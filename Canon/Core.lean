@@ -6,7 +6,23 @@ Authors: Andrey Bashun
 import Mathlib
 
 /-!
-# Canon.Core v0.3.24 — единое ядро канона
+# Canon.Core v0.3.25 — единое ядро канона
+
+v0.3.25: закрытие G1-7 (сводка `claude/G1-7_SUMMARY.md`; решения автора 6 дек). Обе находки —
+склейки архитектуры 0.3.24, вывод питтинга не менялся. Условий по-прежнему 21.
+* Н30 (С1, место): класс микросреды — выход узла среды для борта случая и ячейки
+  (`envModel` берёт борт, как узел истории). Глобальные веса МЦД и локальные веса ЦД борта
+  (случайные повреждения, условия эксплуатации) — внутри канона среды; узел весов
+  `Binding.tailWeights` из привязки снят вместе с T-FULL-TAIL-WEIGHTS и
+  T-FULL-TAIL-WEIGHTS-DEBT: долг модели среды держит T-FULL-ENVIRONMENT. Раньше узел весов
+  был ничей: борт мог решаться при весах другого борта.
+* Н31 (С4, область) — уточнение: область узла соседнего канона — его выход (`none` — вне
+  области). Канон сам считает область только своих моделей (метод, петля); проверка признаков
+  у модели прочности в `featureOK` снята; Д8 уточнена. Материал соседней ячейки не нужен:
+  каждая ячейка держится своим сертификатом (склейка).
+* Уточнения: К8 (восстановление — новым узлом; кто его вводит, канон не проверяет), Д2
+  (замечание в записи валидации метода — не опровержение), `dispose` (разрешение действительно
+  только при полном допуске).
 
 v0.3.24: архитектура канонов и правила склейки (решение автора 6 дек: «картину не строим
 снизу из нижнего канона — нужны правило границы и правила склейки: последовательно,
@@ -326,16 +342,18 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
 * канон истории борта (узел `b.ledger`, `Ctx.history`; цепочка записей — Д3): ремонты,
   замены, снятый материал, наработка материала ячейки, порядок записей, действующий report,
   открытые находки борта;
-* канон среды (узел `b.environment` при весах узла ЦД борта `b.tailWeights`): класс
-  микросреды ячейки;
+* канон среды (узел `b.environment`; глобальные веса МЦД и локальные веса ЦД борта — внутри
+  него, v0.3.25): класс микросреды ячейки этого борта;
 * прочность и SRM (узел `b.strength`): остаточная долговечность, правило разделимости;
 * нормы (узлы `b.interval`, `b.procedure`): правило интервала, одобрение процедуры.
 
 Правило интерфейса одно: число решения — выход действующего узла привязки (нужного вида, в
 стопке ячейки, не заменён новой версией, покрыт свидетельством своей роли) в его объявленной
-области. Проверка канона атакует только внутри границы. Первый шаг каждой атаки — проверка
-границы: какой узел и какой канон дают атакуемое число. Выход узла соседнего канона — не
-находка канона питтинга. Находка — небезопасный допуск при выполненных допущениях Д.
+области. Область узла соседнего канона — его выход: `none` — вне области (v0.3.25); канон
+сам считает область только своих моделей. Проверка канона атакует только внутри границы.
+Первый шаг каждой атаки — проверка границы: какой узел и какой канон дают атакуемое число.
+Выход узла соседнего канона — не находка канона питтинга. Находка — небезопасный допуск
+при выполненных допущениях Д.
 
 Кроет (доказано при полном допуске `FullAdmit`):
 * К1. Повреждение не выходит за потолок петли (худшая глубина плюс потолок роста), а N не
@@ -359,9 +377,9 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
 * К3. Глубина — выход метода оценки в issue report случая этого борта по этой ячейке;
   действующий report ячейки — по узлу истории (v0.3.23, T-FULL-REPORT-SUPERSEDED); глубина и
   погрешность неотрицательны (v0.3.21, T-FULL-NEG-TOL). Класс решения — выход узла модели
-  среды (мастер-ЦД) при весах узла ЦД борта (v0.3.23, `envOK`, T-FULL-CLASS-AUTHORED,
-  T-FULL-ENV-CLASS) и в области модели петли (T-FULL-CLASS). Узел локальных весов — в
-  привязке (v0.3.20, T-FULL-TAIL-WEIGHTS, T-FULL-TAIL-WEIGHTS-DEBT).
+  среды (мастер-ЦД) для борта случая и ячейки (v0.3.25, `envOK`, T-FULL-CLASS-AUTHORED,
+  T-FULL-ENV-CLASS) и в области модели петли (T-FULL-CLASS). Веса модели среды (глобальные
+  МЦД и локальные ЦД борта) — внутри канона среды (v0.3.25, Н30 G1-7).
 * К4. Сертификат — граница, не план: «не более N циклов и не позднее D дней — что раньше»
   (`permit`). Задач двойник не создаёт и программу ТО не проверяет: как уложить срок в
   программу, решают эксплуатант и ИТП (двойник — градусник).
@@ -380,9 +398,9 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   метод честным замером не опровергается, честный рост по петле — тоже
   (T-REFUTE-NO-FALSE-ALARM, T-FLIGHT-NO-FALSE-ALARM). Опровержение действует сразу, без
   подписи: ложное схлопывание безопасно, задержка — нет. Восстановление — только новым узлом
-  (новый анализ разработчика).
-* К9. Конструктивные признаки ячейки входят в область метода оценки (v0.3.23), модели петли
-  и модели прочности (`featureOK`); неизвестный признак — допуска нет.
+  метода или петли; кто его вводит, канон не проверяет (уточнение G1-7).
+* К9. Конструктивные признаки ячейки входят в область метода оценки (v0.3.23) и модели петли
+  (`featureOK`); неизвестный признак — допуска нет. Область SRM — его выход (v0.3.25).
 * К10. Остаточная долговечность — выход узла SRM для ячейки при потере материала «потолок
   петли плюс снятый» и наработке материала ячейки; снятый материал и наработка — выходы узла
   истории (v0.3.23, `residOK`, T-FULL-RESID-MISMATCH, T-FULL-SRM-NODE).
@@ -407,7 +425,8 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   и налёт, и время на стоянке. Канон проверяет покрытие и область модели, но не физику.
 * Д2. Истинная начальная глубина — в пределах погрешности метода оценки — гипотеза
   `hmeas`; узел `Binding.sizing`. Это качество валидации метода: с v0.3.20 метод покрыт
-  замером после зачистки (`roleOK`); погрешность в report — выход метода оценки.
+  замером после зачистки (`roleOK`); погрешность в report — выход метода оценки. Замечание в
+  записи валидации метода — не опровержение: опровергает только пара «оценка — замер» (К8).
 * Д3. Цепочка записей истории борта (узел `Binding.ledger`) — блокчейн: порядок,
   неизменность, подпись; записи без источника в ней нет, записи есть только как результат
   решений. Её выходы по ячейке — `Ctx.history`. Непротиворечивость истории держит цепочка,
@@ -422,7 +441,8 @@ v0.3.6: итоги третьего прогона, пункты 2, 3, 5.
   (в 0.4 — условие интерфейса с мастер-ЦД флота, цифровым CPCP).
 * Д8. Модель ресурса (цифровое SRM) не завышает остаточную долговечность ячейки при потере
   материала не больше расчётной; узел `Binding.strength`. Канон проверяет привязку числа к
-  узлу и к потолку петли, но не физику ресурса.
+  узлу и к потолку петли, но не физику ресурса. Выходы SRM (остаточная долговечность,
+  разделимость) верны там, где узел их выдаёт; `none` у `residual` — вне области (v0.3.25).
 
 Граница (сертификат этого не утверждает):
 * Г1. Расчёт чисел внутри узлов (SRM, q, g, B, класс среды, история) — вне ядра.
@@ -1110,10 +1130,10 @@ structure Ctx (α : Type) where
   /-- v0.3.17: выход модели петли — сертификат петли (q, g, B) по материалу зоны и классу
   микросреды. `none` — вне области модели. -/
   loopOf : α → String → ℕ → Option LoopCert := fun _ _ _ => none
-  /-- Выход модели класса среды (узел, первый аргумент): класс микросреды ячейки при
-  локальных весах узла ЦД борта (второй аргумент). Глобальные веса (МЦД) — в самом узле
-  модели: новые веса — новая версия узла. `none` — вне области модели. -/
-  envModel : α → α → α → Option ℕ := fun _ _ _ => none
+  /-- Выход модели класса среды (узел, первый аргумент): класс микросреды ячейки этого
+  борта (второй аргумент). v0.3.25: глобальные веса МЦД и локальные веса ЦД борта — внутри
+  канона среды, новые веса — новая версия узла. `none` — вне области модели. -/
+  envModel : α → String → α → Option ℕ := fun _ _ _ => none
   /-- v0.3.23: выход узла истории борта (первый аргумент) по борту и ячейке. `none` — история
   ячейки узлу неизвестна. -/
   history : α → String → α → Option (CellHist α) := fun _ _ _ => none
@@ -1542,8 +1562,8 @@ structure DamageCase where
   границы; сверяются с записью report (`reportOK`). -/
   usage : ℕ := 0
   date : ℕ := 0
-  /-- Класс микросреды решения — выход узла модели среды при весах узла ЦД борта (`envOK`,
-  v0.3.23). -/
+  /-- Класс микросреды решения — выход узла модели среды для борта и ячейки (`envOK`,
+  v0.3.25). -/
   envClass : ℕ := 0
 
 /-- Условия допуска с ограничением (v0.3.15): свидетель затухания, граница не пуста и N не
@@ -1706,17 +1726,12 @@ structure Binding (α : Type) where
   /-- v0.3.15: правило интервала по живучести (норма): интервал по классу элемента из
   остаточной долговечности. Нормы для установленного повреждения нет — долг sorry_rul. -/
   interval : α
-  /-- v0.3.20 (Н14 G1-4): локальные веса модели среды — узел ЦД борта (местные события,
-  например пролитая жидкость). Глобальные веса — в узле `environment` мастер-ЦД. В 0.3 узел
-  висит долгом sorry_fw (владелец — ЦД борта): пока висит, допуска нет. -/
-  tailWeights : α
 
 /-- Требования к узлам привязки: узел и его вид. -/
 def Binding.reqs {α : Type} (b : Binding α) : List (α × NodeKind) :=
   [(b.sizing, NodeKind.model), (b.strength, NodeKind.model), (b.loop, NodeKind.model),
    (b.procedure, NodeKind.norm), (b.ledger, NodeKind.norm), (b.geometry, NodeKind.norm),
-   (b.environment, NodeKind.model), (b.interval, NodeKind.norm),
-   (b.tailWeights, NodeKind.model)]
+   (b.environment, NodeKind.model), (b.interval, NodeKind.norm)]
 
 section Full
 
@@ -1764,10 +1779,11 @@ instance (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) :
     Decidable (histOK c cell b d) := by
   unfold histOK; split <;> infer_instance
 
-/-- v0.3.23: класс микросреды решения — выход узла модели среды привязки при локальных весах
-узла ЦД борта привязки. Записей класса в каноне питтинга нет: класс — выход узла. -/
+/-- v0.3.25 (Н30 G1-7): класс микросреды решения — выход узла модели среды привязки для борта
+случая и ячейки. Записей класса и узла весов в каноне питтинга нет: веса — внутри канона
+среды. -/
 abbrev envOK (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) : Prop :=
-  c.envModel b.environment b.tailWeights cell = some d.envClass
+  c.envModel b.environment d.tail cell = some d.envClass
 
 /-- Выход модели петли `m` для материала и класса; что-то неизвестно — выхода нет. -/
 def loopAt (c : Ctx α) (m : α) : Option String → Option ℕ → Option LoopCert
@@ -1794,8 +1810,7 @@ instance (c : Ctx α) (cell : α) (b : Binding α) : Decidable (matOK c cell b) 
 G1-6), модели петли и модели прочности (пункт 6). -/
 def featureOK (c : Ctx α) (cell : α) (b : Binding α) : Prop :=
   match c.featuresOf cell with
-  | some S => S ⊆ c.modelFeatures b.sizing ∧ S ⊆ c.modelFeatures b.loop ∧
-      S ⊆ c.modelFeatures b.strength
+  | some S => S ⊆ c.modelFeatures b.sizing ∧ S ⊆ c.modelFeatures b.loop
   | none => False
 
 instance (c : Ctx α) (cell : α) (b : Binding α) : Decidable (featureOK c cell b) := by
@@ -1873,7 +1888,9 @@ structure Disposition where
   permit : Option Permit
   escalate : Bool
 
-/-- Решение: исход и разрешение — по повреждению; флаг CPCP — при повторном поражении. -/
+/-- Решение: исход и разрешение — по повреждению; флаг CPCP — при повторном поражении.
+Запись решения, не сертификат: разрешение действительно только при полном допуске
+(`FullAdmit`; уточнение G1-7). -/
 def dispose (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) : Disposition :=
   ⟨d.outcome, d.permit, repeatC c cell b d⟩
 
@@ -1968,7 +1985,7 @@ abbrev roleOK (G : Graph α) (c : Ctx α) (b : Binding α) : Prop :=
 привязки в их области: дерево (`geom`: материал, признаки, критичность, класс элемента —
 выходы узла `b.geometry`), история борта (`hist`, `resid`, `sep`: действующий report,
 снятый материал, наработка, открытые находки — выходы узла `b.ledger`), среда (`env`: класс —
-выход узла `b.environment` при весах узла `b.tailWeights`), SRM (`resid`, `sep` — узла
+выход узла `b.environment` для борта и ячейки), SRM (`resid`, `sep` — узла
 `b.strength`), норма интервала (`interval`, `shrink` — узла `b.interval`). Как соседний канон
 получил число, канон питтинга не проверяет. -/
 structure FullAdmit (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : DamageCase) :
@@ -2106,24 +2123,21 @@ theorem T_FULL_FEATURE_UNKNOWN (G : Graph α) (c : Ctx α) (cell : α) (b : Bind
   rw [h] at hfe
   exact hfe
 
-/-- T-FULL-FEATURE-OUT: признак ячейки вне области метода оценки (v0.3.23, Н24 G1-6), модели
-петли или модели прочности — полного допуска нет. -/
+/-- T-FULL-FEATURE-OUT: признак ячейки вне области метода оценки (v0.3.23, Н24 G1-6) или модели
+петли — полного допуска нет. v0.3.25: область SRM — его выход, здесь не проверяется. -/
 theorem T_FULL_FEATURE_OUT (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
     (d : DamageCase) {S : Finset ℕ} {k : ℕ} (h : c.featuresOf cell = some S) (hk : k ∈ S)
-    (hout : k ∉ c.modelFeatures b.sizing ∨ k ∉ c.modelFeatures b.loop ∨
-      k ∉ c.modelFeatures b.strength) :
+    (hout : k ∉ c.modelFeatures b.sizing ∨ k ∉ c.modelFeatures b.loop) :
     ¬ FullAdmit G c cell b d := by
   intro hf
-  have hfe : S ⊆ c.modelFeatures b.sizing ∧ S ⊆ c.modelFeatures b.loop ∧
-      S ⊆ c.modelFeatures b.strength := by
+  have hfe : S ⊆ c.modelFeatures b.sizing ∧ S ⊆ c.modelFeatures b.loop := by
     have h0 := hf.feature
     unfold featureOK at h0
     rw [h] at h0
     exact h0
-  rcases hout with ho | ho | ho
+  rcases hout with ho | ho
   · exact ho (hfe.1 hk)
-  · exact ho (hfe.2.1 hk)
-  · exact ho (hfe.2.2 hk)
+  · exact ho (hfe.2 hk)
 
 /-- T-FULL-RESID-MISMATCH (v0.3.15): остаточная долговечность случая не равна выходу узла SRM
 для ячейки при потере «потолок петли плюс снятый» и наработке из узла истории — полного
@@ -2324,14 +2338,15 @@ theorem T_FULL_LOOP_AUTHORED (G : Graph α) (c : Ctx α) (cell : α) (b : Bindin
 класса. -/
 theorem T_FULL_ENV_CLASS (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
     (d : DamageCase) (hf : FullAdmit G c cell b d) :
-    c.envModel b.environment b.tailWeights cell = some d.envClass ∧
+    c.envModel b.environment d.tail cell = some d.envClass ∧
       loopAt c b.loop (c.materialOf cell) (some d.envClass) = some d.loop :=
   ⟨hf.env, hf.loop.2⟩
 
-/-- T-FULL-CLASS-AUTHORED (v0.3.23): класс случая не равен выходу узла среды при весах узла
-ЦД борта (вписан руками или взят у другой модели) — полного допуска нет. -/
+/-- T-FULL-CLASS-AUTHORED (v0.3.23, v0.3.25): класс случая не равен выходу узла среды для
+борта случая и ячейки (вписан руками, взят у другой модели или у другого борта) — полного
+допуска нет. -/
 theorem T_FULL_CLASS_AUTHORED (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
-    (d : DamageCase) (h : c.envModel b.environment b.tailWeights cell ≠ some d.envClass) :
+    (d : DamageCase) (h : c.envModel b.environment d.tail cell ≠ some d.envClass) :
     ¬ FullAdmit G c cell b d :=
   fun hf => h hf.env
 
@@ -2366,25 +2381,6 @@ theorem T_FULL_SUPERSEDED (G : Graph α) (c : Ctx α) (cell : α) (b : Binding �
   have h0 := hf.vers p hp
   rw [h0] at hn
   exact absurd hn (by simp)
-
-/-- T-FULL-TAIL-WEIGHTS (v0.3.20, Н14 G1-4): узла локальных весов ЦД борта нет в стопке
-ячейки — полного допуска нет; пока его долг висит, вердикт стопки не проходит. -/
-theorem T_FULL_TAIL_WEIGHTS (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
-    (d : DamageCase) (h : b.tailWeights ∉ basisC G cell) : ¬ FullAdmit G c cell b d := by
-  intro hf
-  have hp : (b.tailWeights, NodeKind.model) ∈ b.reqs := by simp [Binding.reqs]
-  exact h (hf.bound _ hp).2.2
-
-/-- T-FULL-TAIL-WEIGHTS-DEBT (v0.3.21, уточнение G1-5): долг узла локальных весов ЦД борта в
-реестре — полного допуска нет (как T-FULL-ENVIRONMENT для модели среды мастер-ЦД). -/
-theorem T_FULL_TAIL_WEIGHTS_DEBT (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α)
-    (d : DamageCase) {dbt : Debt α}
-    (hd : dbt ∈ c.ledger) (ho : dbt.origin = some b.tailWeights) :
-    ¬ FullAdmit G c cell b d := by
-  intro hf
-  have hp : (b.tailWeights, NodeKind.model) ∈ b.reqs := by simp [Binding.reqs]
-  obtain ⟨-, hn, hbs⟩ := hf.bound _ hp
-  exact T_V_DEBT G c hn hd ho (basisC_sound G cell hbs) hf.verdict
 
 /-- T-FULL-SRM-FINDING (v0.3.21, Н18 G1-5): сверка цифрового SRM привязки с замечанием —
 полного допуска нет (К1 опровергнуто). -/
@@ -2655,8 +2651,6 @@ end Canon
 #print axioms Canon.T_FULL_SRM_UNRECONCILED
 #print axioms Canon.T_FULL_LOOP_UNGROUNDED
 #print axioms Canon.T_FULL_SUPERSEDED
-#print axioms Canon.T_FULL_TAIL_WEIGHTS
-#print axioms Canon.T_FULL_TAIL_WEIGHTS_DEBT
 #print axioms Canon.T_FULL_SRM_FINDING
 #print axioms Canon.T_FULL_NEG_TOL
 #print axioms Canon.T_FULL_CRITICAL

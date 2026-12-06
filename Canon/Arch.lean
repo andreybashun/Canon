@@ -206,7 +206,6 @@ inductive PCanon where
 /-- Входы канона питтинга — узлы привязки (`Binding`). -/
 inductive PPort where
   | sizing | strength | loop | procedure | ledger | geometry | environment | interval
-  | tailWeights
   deriving DecidableEq, Repr
 
 /-- Правило границы (Д-А1): владелец числа на входе — канон-поставщик. -/
@@ -219,7 +218,6 @@ def portOwner : PPort → PCanon
   | .geometry => .tree
   | .environment => .env
   | .interval => .norm
-  | .tailWeights => .env
 
 /-- T-PIT-OWNERS (К-А4): канону питтинга принадлежат только метод оценки и модель петли. -/
 theorem T_PIT_OWNERS (p : PPort) :
@@ -271,7 +269,7 @@ structure PitSeq (G : Graph α) (c : Ctx α) (cell : α) (b : Binding α) (d : D
   report : reportOK c cell b d
   /-- Порт истории борта. -/
   hist : histOK c cell b d
-  /-- Порт среды (узел среды при весах узла ЦД борта). -/
+  /-- Порт среды: класс — выход узла среды для борта и ячейки (v0.3.25, Н30 G1-7). -/
   env : envOK c cell b d
   /-- Порт петли (выход узла петли; класс — в её области). -/
   loop : loopOK c cell b d

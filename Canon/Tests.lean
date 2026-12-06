@@ -34,6 +34,8 @@ v0.3.23: канон питтинга в своей границе. Тесты д
 порядка записей, исходного состояния, доработки и записей класса сняты (каноны дерева, истории,
 среды). Выходы соседних канонов — тестовые узлы: дерево (5), история борта (5, `histT`), среда
 (3 при весах узла 3, `envT`), SRM (2, по ячейке).
+v0.3.25: класс среды — выход узла среды по борту и ячейке (Н30 G1-7), узел весов снят;
+область SRM — его выход (Н31 G1-7), признаки у SRM не проверяются.
 -/
 
 namespace Canon
@@ -642,7 +644,7 @@ theorem TEST_case_deep_repair : caseDeep.outcome = Outcome.repair :=
 процедура двойника, история борта, октантное дерево и правило интервала — норма 5. -/
 def bindSix : Binding ℕ :=
   { sizing := 3, strength := 2, loop := 3, procedure := 5, ledger := 5,
-    geometry := 5, environment := 3, interval := 5, tailWeights := 3 }
+    geometry := 5, environment := 3, interval := 5 }
 
 /-- Issue report по ячейке 4: глубина 0,30 ± 0,05 мм методом 3, вид коррозии 0 (питтинг). -/
 def evIssueCase : Evidence ℕ :=
@@ -668,11 +670,11 @@ theorem residT_deep {x : ℚ} (hx : 1 < x) (u : ℕ) : residT 4 x u = some 0 := 
   unfold residT
   rw [if_pos rfl, if_neg (not_le.mpr hx)]
 
-/-- ТЕСТОВАЯ модель класса среды (узел 3): ячейка 4 — класс 1 при локальных весах узла 3,
-класс 2 при весах другого узла ЦД борта (местное событие: пролитая жидкость). Другие ячейки —
-вне области модели. -/
-def envT (m w n : ℕ) : Option ℕ :=
-  if m = 3 ∧ n = 4 then (if w = 3 then some 1 else some 2) else none
+/-- ТЕСТОВАЯ модель класса среды (узел 3), v0.3.25 — по борту и ячейке: ячейка 4 — класс 1;
+у борта TEST-TAIL-S пролита жидкость (местное событие, локальные веса его ЦД) — класс 2.
+Другие ячейки — вне области модели. -/
+def envT (m : ℕ) (t : String) (n : ℕ) : Option ℕ :=
+  if m = 3 ∧ n = 4 then (if t = "TEST-TAIL-S" then some 2 else some 1) else none
 
 /-- ТЕСТОВЫЙ выход узла истории борта (v0.3.23) для ячейки 4 борта TEST-TAIL: действующий
 report IR-TEST-001, снятого материала нет, наработка 9000, открытая находка только в самой
@@ -1132,13 +1134,14 @@ theorem TEST_feature_hole : ¬ FullAdmit six ctxHole 4 bindSix caseAdmit :=
   T_FULL_FEATURE_OUT six ctxHole 4 bindSix caseAdmit (S := {0, 7}) (k := 7) rfl (by decide)
     (Or.inl (by decide))
 
-/-- Метод и модель петли покрывают отверстие, модель прочности — нет: допуска нет. -/
+/-- Метод и модель петли покрывают отверстие, модель прочности объявила только гладкую
+обшивку. -/
 def ctxHoleLoop : Ctx ℕ :=
   { ctxHole with modelFeatures := fun n => if n = 3 then {0, 7} else if n = 2 then {0} else ∅ }
 
-theorem TEST_feature_strength_gap : ¬ FullAdmit six ctxHoleLoop 4 bindSix caseAdmit :=
-  T_FULL_FEATURE_OUT six ctxHoleLoop 4 bindSix caseAdmit (S := {0, 7}) (k := 7) rfl (by decide)
-    (Or.inr (Or.inr (by decide)))
+/-- v0.3.25 (Н31 G1-7): область SRM — его выход; признаки ячейки у модели прочности канон не
+проверяет, условие признаков выполнено. -/
+theorem TEST_feature_srm_outside : featureOK ctxHoleLoop 4 bindSix := by decide
 
 /-- Н24 G1-6: в привязке метод оценки — узел 2 (только гладкая обшивка), петля и прочность —
 узел 3 (покрывает отверстие): метод вне своей области, допуска нет. -/
@@ -1480,23 +1483,30 @@ theorem TEST_atk_shrink :
     ¬ FullAdmit six { ctxFull with intervalRule := fun _ _ n => 2 * n } 4 bindSix caseAdmit :=
   fun hf => absurd (hf.shrink 1 1) (by decide)
 
-/-! ### Тесты v0.3.23: класс среды — выход узла (ТЕСТОВЫЕ данные). Модель среды `envT`: при
-весах узла ЦД борта 3 ячейка 4 — класс 1, при весах другого узла — класс 2. -/
+/-! ### Тесты v0.3.23, v0.3.25: класс среды — выход узла по борту и ячейке (ТЕСТОВЫЕ данные).
+Модель среды `envT`: ячейка 4 — класс 1, у борта TEST-TAIL-S (пролита жидкость) — класс 2. -/
 
-/-- Атака: в случае класс 2, а узел среды при весах узла 3 даёт класс 1 — допуска нет. -/
+/-- Атака: в случае класс 2, а узел среды для борта TEST-TAIL даёт класс 1 — допуска нет. -/
 theorem TEST_atk_case_class :
     ¬ FullAdmit six ctxFull 4 bindSix { caseAdmit with envClass := 2 } :=
   T_FULL_CLASS_AUTHORED six _ 4 bindSix _ (by decide)
 
-/-- Локальные веса другого узла ЦД борта (2) меняют класс решения на 2. -/
+/-- У борта TEST-TAIL-S пролита жидкость: узел среды даёт ему класс 2. -/
 theorem TEST_env_spill :
-    envOK ctxFull 4 { bindSix with tailWeights := 2 } { caseAdmit with envClass := 2 } := by
+    envOK ctxFull 4 bindSix { caseAdmit with tail := "TEST-TAIL-S", envClass := 2 } := by
   decide
 
-/-- Атака: при весах узла 2 класс 2, а в случае класс 1 по старым весам — допуска нет. -/
+/-- Атака: у борта TEST-TAIL-S класс 2, а в случае класс 1 — допуска нет. -/
 theorem TEST_atk_spill_ignored :
-    ¬ FullAdmit six ctxFull 4 { bindSix with tailWeights := 2 } caseAdmit :=
-  T_FULL_CLASS_AUTHORED six _ 4 _ caseAdmit (by decide)
+    ¬ FullAdmit six ctxFull 4 bindSix { caseAdmit with tail := "TEST-TAIL-S" } :=
+  T_FULL_CLASS_AUTHORED six _ 4 bindSix _ (by decide)
+
+/-- Н30 G1-7: тот же узел среды, та же ячейка, разные борта — разные классы. Класс решения
+берётся для борта случая: веса другого борта подставить нельзя. -/
+theorem TEST_env_tail :
+    ctxFull.envModel bindSix.environment "TEST-TAIL" 4 ≠
+      ctxFull.envModel bindSix.environment "TEST-TAIL-S" 4 := by
+  decide
 
 /-! ### Тесты v0.3.23: выходы дерева — от узла дерева привязки (Н21 G1-6). -/
 
@@ -1548,18 +1558,7 @@ theorem TEST_atk_superseded_outside :
       bindSix caseAdmit :=
   T_FULL_SUPERSEDED six _ 4 bindSix caseAdmit (3, NodeKind.model) (by decide) 7 (by decide)
 
-/-- Н14: узел локальных весов ЦД борта не в стопке ячейки — допуска нет. -/
-theorem TEST_atk_tail_weights :
-    ¬ FullAdmit six ctxFull 4 { bindSix with tailWeights := 7 } caseAdmit :=
-  T_FULL_TAIL_WEIGHTS six _ 4 _ caseAdmit (by decide)
-
 /-! ### Тесты v0.3.21: закрытие находок G1-5 (ТЕСТОВЫЕ данные). -/
-
-/-- Уточнение G1-5: долг узла локальных весов ЦД борта в реестре — допуска нет. -/
-theorem TEST_atk_tail_weights_debt :
-    ¬ FullAdmit six { ctxFull with ledger := [{ testDebt with origin := some 3 }] } 4 bindSix
-      caseAdmit :=
-  T_FULL_TAIL_WEIGHTS_DEBT six _ 4 bindSix caseAdmit (List.mem_singleton_self _) rfl
 
 /-- Н18: единственная сверка цифрового SRM нашла, что оно менее консервативно бумажного
 (замечание) — допуска нет. -/
@@ -1738,7 +1737,7 @@ end Canon
 #print axioms Canon.TEST_feature_ok
 #print axioms Canon.TEST_feature_unknown
 #print axioms Canon.TEST_feature_hole
-#print axioms Canon.TEST_feature_strength_gap
+#print axioms Canon.TEST_feature_srm_outside
 #print axioms Canon.TEST_feature_sizing_gap
 #print axioms Canon.TEST_atk_renew_by_other_tail
 #print axioms Canon.TEST_atk_wrong_allow
@@ -1779,6 +1778,7 @@ end Canon
 #print axioms Canon.TEST_atk_case_class
 #print axioms Canon.TEST_env_spill
 #print axioms Canon.TEST_atk_spill_ignored
+#print axioms Canon.TEST_env_tail
 #print axioms Canon.TEST_atk_tree_other_node
 #print axioms Canon.TEST_atk_tree_undeclared
 #print axioms Canon.TEST_atk_self_cover
@@ -1786,8 +1786,6 @@ end Canon
 #print axioms Canon.TEST_atk_recon_nosource
 #print axioms Canon.TEST_atk_superseded
 #print axioms Canon.TEST_atk_superseded_outside
-#print axioms Canon.TEST_atk_tail_weights
-#print axioms Canon.TEST_atk_tail_weights_debt
 #print axioms Canon.TEST_atk_srm_finding
 #print axioms Canon.TEST_atk_neg_tol
 #print axioms Canon.TEST_atk_srm_old_node
