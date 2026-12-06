@@ -383,7 +383,7 @@ run_cmd do
   let mut count := 0
   IO.println "CANON_ENV_BEGIN"
   for m in modules do
-    if wanted.contains m.toString then
+    if wanted.contains m.toString || (!includeLocal && (m.toString == "Canon" || m.toString.startsWith "Canon.")) then
       IO.println ("CANON_ENV_MODULE " ++ (toJson m.toString).compress)
   if includeLocal then
     IO.println ("CANON_ENV_MODULE " ++ (toJson ("__local__" : String)).compress)
@@ -467,7 +467,7 @@ def check_inventory(records, profile, cfg, mode):
         if rec["kind"] == "axiom" and (mode == "core" or name not in cfg["debt_axioms"]):
             failures.append(f"ENV: forbidden local axiom: {name}")
         for ax in rec["axioms"]:
-            if ax in cfg["whitelist"] and ax in STANDARD_AXIOMS:
+            if ax in cfg["whitelist"] and (mode != "core" or ax in STANDARD_AXIOMS):
                 continue
             if mode == "work" and ax in cfg["debt_axioms"]:
                 debts.append(f"{name} ← {ax}")
@@ -501,7 +501,7 @@ def run_command(argv, cwd):
     return p.returncode, p.stdout
 
 
-def run_live(args, root, command=run_command, inventory_required=True):
+def run_live(args, root, command=run_command):
     """Лог всегда новый; аксиомы берутся только из отдельного процесса Lean."""
     root = Path(root).resolve()
     expected = {"config": root / "gate_config.json", "scan": root / "Canon",
@@ -558,7 +558,7 @@ def run_live(args, root, command=run_command, inventory_required=True):
                 if ev["profile_exit"] != 0:
                     failures.append(f"BUILD: свежий запрос Lean exit={ev['profile_exit']}")
                 ev["profile_sha256"] = hashlib.sha256(fresh.encode("utf-8")).hexdigest()
-                if inventory_required and ev["profile_exit"] == 0:
+                if ev["profile_exit"] == 0:
                     modules = expected_modules(ev["sha256_before"])
                     with tempfile.TemporaryDirectory(prefix="canon-env-") as tmp:
                         probe = Path(tmp) / "GateInventory.lean"
@@ -593,7 +593,7 @@ def run_live(args, root, command=run_command, inventory_required=True):
             raise ValueError("лог изменился во время прогона")
         if ev["build_exit"] != 0 or ev["profile_exit"] != 0:
             raise ValueError("нет успешного завершения сборки и свежего запроса")
-        if inventory_required and (environment is None or ev.get("inventory_exit") != 0):
+        if environment is None or ev.get("inventory_exit") != 0:
             raise ValueError("ENV: no successful inventory")
 
     return evaluate(args, log_text, failures, ev, root / "Canon.lean",
@@ -687,6 +687,9 @@ def live_self_test():
         ("extra-profile", 1, "лишние профили"),
         ("unscanned-root-theorem", 1, "PROFILE:"),
         ("unsafe-whitelist", 1, "CONFIG: core whitelist"),
+        ("inventory-process-failed", 1, "ENV: Lean inventory exit="),
+        ("inventory-missing", 1, "ENV: incomplete inventory"),
+        ("inventory-tainted", 1, "depends on forbidden axiom sorryAx"),
     ]
     passed = 0
     for name, expected, marker in cases:
@@ -728,6 +731,20 @@ def live_self_test():
                 if argv[:3] != ["lake", "env", "lean"]:
                     raise ValueError("unexpected command")
                 query = Path(argv[-1]).read_text(encoding="utf-8")
+                if "CANON_ENV_BEGIN" in query:
+                    if name == "inventory-process-failed":
+                        return 1, ""
+                    if name == "inventory-missing":
+                        return 0, ""
+                    rows = [{"name": "Canon.Probe", "module": "Canon.Probe",
+                             "kind": "theorem", "axioms": []}]
+                    if name == "inventory-tainted":
+                        rows.append({"name": "Other.hidden", "module": "Canon.Probe",
+                                     "kind": "def", "axioms": ["sorryAx"]})
+                    return 0, "\n".join(["CANON_ENV_BEGIN",
+                        'CANON_ENV_MODULE "Canon"', 'CANON_ENV_MODULE "Canon.Probe"'] +
+                        ["CANON_ENV_DECL " + json.dumps(row) for row in rows] +
+                        ["CANON_ENV_END " + str(len(rows))]) + "\n"
                 if "#print axioms Canon.Probe\n" not in query:
                     raise ValueError("missing fresh query")
                 if name == "source-changed":
@@ -746,7 +763,7 @@ def live_self_test():
                 return 0, out
 
             with redirect_stdout(io.StringIO()):
-                rc = run_live(args, root, fake_command, inventory_required=False)
+                rc = run_live(args, root, fake_command)
             report = args.report.read_text(encoding="utf-8")
             ok = rc == expected and marker in report and "OLD_LOG_SENTINEL" not in log.read_text(encoding="utf-8")
             print(f"{'PASS' if ok else 'FAIL'} {name}: expected={expected}, actual={rc}")
@@ -812,6 +829,10 @@ def hiddenDef : True := by sorry
 opaque hiddenOpaque : True := by sorry
 axiom hiddenAxiom : True
 theorem usesAxiom : True := hiddenAxiom
+inductive Generated where
+  | mk : Generated
+macro "gate_make_hidden" : command => `(theorem macroHidden : True := by sorry)
+gate_make_hidden
 end GateFixture
 namespace Other
 theorem hiddenOther : True := by sorry
@@ -819,23 +840,53 @@ end Other
 '''
     try:
         with tempfile.TemporaryDirectory(prefix="canon-env-test-") as tmp:
-            p = Path(tmp) / "InventoryFixture.lean"
+            tmp = Path(tmp)
+            p = tmp / "GateFixtureModule.lean"
             p.write_text(fixture + inventory_query([], local=True), encoding="utf-8")
             rc, out = run_command(["lake", "env", "lean", str(p)], root)
-        if rc != 0:
-            raise ValueError(f"Lean fixture exit={rc}\n{out}")
-        recs = parse_inventory(out, ["__local__"])
-        checks = {
-            "real-clean": "GateFixture.clean" in recs and not recs["GateFixture.clean"]["axioms"],
-            "real-private": any(n.startswith("_private.") and n.endswith(".hiddenPrivate") and
-                                "sorryAx" in r["axioms"] for n, r in recs.items()),
-            "real-def": "sorryAx" in recs.get("GateFixture.hiddenDef", {}).get("axioms", []),
-            "real-opaque": "sorryAx" in recs.get("GateFixture.hiddenOpaque", {}).get("axioms", []),
-            "real-other-namespace": "sorryAx" in recs.get("Other.hiddenOther", {}).get("axioms", []),
-            "real-axiom": recs.get("GateFixture.hiddenAxiom", {}).get("kind") == "axiom",
-            "real-axiom-dependency": "GateFixture.hiddenAxiom" in
-                recs.get("GateFixture.usesAxiom", {}).get("axioms", []),
-        }
+            if rc != 0:
+                raise ValueError(f"Lean local fixture exit={rc}\n{out}")
+            local_recs = parse_inventory(out, ["__local__"])
+            # Compile the same declarations to an olean and audit them as imports.
+            # Lake supplies the toolchain environment; temp directory is the Lean root.
+            p.write_text(fixture, encoding="utf-8")
+            wrapper = (
+                "import os, subprocess, sys\n"
+                "root=sys.argv[1]\n"
+                "os.environ['LEAN_PATH']=root+os.pathsep+os.environ.get('LEAN_PATH','')\n"
+                "sys.exit(subprocess.call(['lean', *sys.argv[2:]], cwd=root))\n"
+            )
+            def temp_lean(*args):
+                return run_command(["lake", "env", sys.executable, "-c", wrapper,
+                                    str(tmp), *args], root)
+            rc, out = temp_lean("-o", "GateFixtureModule.olean", p.name)
+            if rc != 0:
+                raise ValueError(f"Lean fixture compilation exit={rc}\n{out}")
+            query = tmp / "GateImportProbe.lean"
+            query.write_text("import Lean\nimport GateFixtureModule\n" +
+                             inventory_query(["GateFixtureModule"]), encoding="utf-8")
+            rc, out = temp_lean(query.name)
+            if rc != 0:
+                raise ValueError(f"Lean imported fixture exit={rc}\n{out}")
+            recs = parse_inventory(out, ["GateFixtureModule"])
+
+        def fixture_checks(records):
+            return {
+                "clean": "GateFixture.clean" in records and not records["GateFixture.clean"]["axioms"],
+                "private": any(n.startswith("_private.") and n.endswith(".hiddenPrivate") and
+                               "sorryAx" in r["axioms"] for n, r in records.items()),
+                "def": "sorryAx" in records.get("GateFixture.hiddenDef", {}).get("axioms", []),
+                "opaque": "sorryAx" in records.get("GateFixture.hiddenOpaque", {}).get("axioms", []),
+                "other-namespace": "sorryAx" in records.get("Other.hiddenOther", {}).get("axioms", []),
+                "axiom": records.get("GateFixture.hiddenAxiom", {}).get("kind") == "axiom",
+                "axiom-dependency": "GateFixture.hiddenAxiom" in
+                    records.get("GateFixture.usesAxiom", {}).get("axioms", []),
+                "generated-recursor": records.get("GateFixture.Generated.rec", {}).get("kind") == "recursor",
+                "macro-theorem": any("macroHidden" in n and "sorryAx" in r["axioms"]
+                                     for n, r in records.items()),
+            }
+        checks = {"local-" + n: ok for n, ok in fixture_checks(local_recs).items()}
+        checks.update({"imported-" + n: ok for n, ok in fixture_checks(recs).items()})
         fail, _ = check_inventory(recs, {"GateFixture.clean": []},
                                   {"whitelist": STANDARD_AXIOMS, "debt_axioms": set()}, "core")
         checks["real-rejected"] = bool(fail)
