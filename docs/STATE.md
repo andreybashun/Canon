@@ -171,3 +171,8 @@ G1-8/02b — ЗАКРЫТА, подпись В (аудит ChatGPT, 6 декаб
 - «Принцип шайбы — База B-1…B-9 канона»: https://claude.ai/artifact/72eDqadQcgxJ4V2c5FQfab
 - «План формализации канона в Lean 4»: https://claude.ai/artifact/94TzrEfv2uuH6sVApDWdnn
 - Бланк пятого прогона: https://claude.ai/artifact/C293YyYL4xyLoaGcsr68MU
+
+
+## Архитектурная ветка — 7 декабря 2026
+
+Утверждены D-META-01…08: [ARCH-META.md](ARCH-META.md). Ветка `architecture/canon` от b84a6e9; пилот `Canon/Meta/FixedPoint.lean` ожидает машинной проверки и независимого аудита. Действующие утверждения, G1-8/03, теги и gate не меняются.
