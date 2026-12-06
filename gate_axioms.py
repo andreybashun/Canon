@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""N-GATE-CI v2.2: аксиомный гейт канона (G1-8, контроль идентичности профиля).
+"""N-GATE-CI v2.3: аксиомный гейт канона (G1-8, контроль идентичности профиля).
 
+v2.3: инвентаризация окружения Lean по модулям, аксиомы всех деклараций.
+      --env-test: реальные контроли Lean на временном файле (G1-8/02b).
 v2.2: живой прогон, отдельный запрос Lean, SHA-256 входов до/после.
       --log теперь выход, не вход; старый лог не является свидетельством.
       Доверенная среда Lake/Lean и кеш зависимостей — граница проверки.
@@ -13,7 +15,7 @@ v2.1: полное регистрозависимое имя Canon.*, конфл
 Изменения против v1:
   * лог: любая строка `error` валит гейт (Lean печатает #print axioms и после ошибок);
   * профиль: каждая теорема ядра, найденная сканом, обязана иметь #print axioms
-    (скрытых теорем нет), плюс теоремы из конфига;
+    плюс теоремы из конфига; полнота проверяется отдельно по окружению Lean;
   * аксиомы профиля: whitelist -> ок; debt_axioms -> долг (валит в режиме core);
     прочие -> падение;
   * скан идёт по коду без комментариев и строк: слово sorry в комментарии не валит;
@@ -37,6 +39,7 @@ import hashlib
 import io
 from contextlib import redirect_stdout
 from datetime import datetime
+from collections import Counter
 from pathlib import Path
 
 AXIOM_LINE = re.compile(r"'([^']+)'\s+depends on axioms:\s*\[([^\]]*)\]", re.IGNORECASE)
@@ -261,7 +264,7 @@ NAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*")
 
 
 def evaluate(args, log_text, failures=None, evidence=None, root_file=None,
-             profile_text=None, final_check=None):
+             profile_text=None, final_check=None, environment=None):
     ts = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
     failures = list(failures or [])
     debts = []
@@ -322,18 +325,31 @@ def evaluate(args, log_text, failures=None, evidence=None, root_file=None,
             else:
                 failures.append(f"AXIOM: {name} зависит от '{ax}' вне whitelist и реестра долга")
 
+    if environment is not None:
+        env_fail, env_debts = check_inventory(environment, profile, cfg, args.mode)
+        failures.extend(env_fail)
+        debts.extend(env_debts)
+
     if final_check is not None:
         try:
             final_check()
         except Exception as e:
             failures.append(f"EVIDENCE: {e}")
     ok = not failures
-    rep = [f"# N-GATE-CI v2.2 отчёт — {ts}", "", f"Режим: **{args.mode}**", "",
+    rep = [f"# N-GATE-CI v2.3 отчёт — {ts}", "", f"Режим: **{args.mode}**", "",
            "## Аксиомный профиль", ""]
     if evidence is not None:
         rep[4:4] = ["## Свидетельство живого прогона", "", "```json",
                     json.dumps(evidence, ensure_ascii=False, indent=2, sort_keys=True), "```", ""]
     rep += profile_lines or ["_профиль пуст_"]
+    if environment is not None:
+        counts = Counter(r["kind"] for r in environment.values())
+        rep += ["", "## Инвентаризация окружения Lean", "",
+                f"- деклараций: {len(environment)}",
+                f"- теорем в окружении: {counts['theorem']}",
+                f"- теорем вне текстового профиля: {sum(r['kind'] == 'theorem' and n not in profile for n, r in environment.items())}",
+                "- виды: " + ", ".join(f"{k}={v}" for k, v in sorted(counts.items())),
+                "- модулей с декларациями: " + ", ".join(sorted({r["module"] for r in environment.values()}))]
     rep += ["", "## Скан", "",
             f"- файлов просмотрено: **{viewed}**",
             f"- теорем найдено: {len(discovered)}",
@@ -351,6 +367,117 @@ def evaluate(args, log_text, failures=None, evidence=None, root_file=None,
     for f in failures:
         print(f"- {f}")
     return 0 if ok else 1
+
+
+# Lean 4.36.0: Environment.constants, getModuleIdxFor?, collectAxioms.
+# The inventory is keyed by defining module, not by namespace or text regex.
+ENV_PROBE = r'''
+open Lean
+set_option maxHeartbeats 0
+set_option maxRecDepth 10000
+run_cmd do
+  let env ← getEnv
+  let modules := env.allImportedModuleNames
+  let wanted : Array String := __WANTED__
+  let includeLocal : Bool := __LOCAL__
+  let mut count := 0
+  IO.println "CANON_ENV_BEGIN"
+  for m in modules do
+    if wanted.contains m.toString then
+      IO.println ("CANON_ENV_MODULE " ++ (toJson m.toString).compress)
+  if includeLocal then
+    IO.println ("CANON_ENV_MODULE " ++ (toJson ("__local__" : String)).compress)
+  for (n, ci) in env.constants do
+    let owner := match env.getModuleIdxFor? n with
+      | some idx => modules[idx.toNat]!.toString
+      | none => "__local__"
+    if wanted.contains owner || (includeLocal && owner == "__local__") then
+      let kind := match ci with
+        | .axiomInfo _ => "axiom"
+        | .defnInfo _ => "def"
+        | .thmInfo _ => "theorem"
+        | .opaqueInfo _ => "opaque"
+        | .quotInfo _ => "quot"
+        | .inductInfo _ => "inductive"
+        | .ctorInfo _ => "constructor"
+        | .recInfo _ => "recursor"
+      let axs ← collectAxioms n
+      let obj := Json.mkObj [
+        ("name", toJson n.toString), ("module", toJson owner),
+        ("kind", toJson kind), ("axioms", toJson (axs.map Name.toString))]
+      IO.println ("CANON_ENV_DECL " ++ obj.compress)
+      count := count + 1
+  IO.println s!"CANON_ENV_END {count}"
+'''
+
+
+def inventory_query(modules, local=False):
+    # Module names are ASCII identifiers in the current repository.
+    if any(not NAME_RE.fullmatch(n) for n in modules):
+        raise ValueError("ENV: unsupported module name")
+    wanted = "#[" + ", ".join(json.dumps(n) for n in modules) + "]"
+    return ENV_PROBE.replace("__WANTED__", wanted).replace("__LOCAL__", "true" if local else "false")
+
+
+def parse_inventory(output, expected_modules):
+    modules, records = set(), {}
+    phase = 0
+    kinds = {"axiom", "def", "theorem", "opaque", "quot", "inductive", "constructor", "recursor"}
+    for line in output.splitlines():
+        if not line.startswith("CANON_ENV_"):
+            continue
+        if line == "CANON_ENV_BEGIN" and phase == 0:
+            phase = 1
+        elif line.startswith("CANON_ENV_MODULE ") and phase == 1:
+            mod = json.loads(line[len("CANON_ENV_MODULE "):])
+            if not isinstance(mod, str) or mod in modules:
+                raise ValueError("ENV: invalid or duplicate module")
+            modules.add(mod)
+        elif line.startswith("CANON_ENV_DECL ") and phase == 1:
+            rec = json.loads(line[len("CANON_ENV_DECL "):])
+            if not isinstance(rec, dict) or set(rec) != {"name", "module", "kind", "axioms"}:
+                raise ValueError("ENV: invalid declaration record")
+            n = rec["name"]
+            if (not isinstance(n, str) or not n or n in records or
+                    rec["module"] not in modules or rec["kind"] not in kinds or
+                    not isinstance(rec["axioms"], list) or
+                    any(not isinstance(a, str) or not a for a in rec["axioms"]) or
+                    len(rec["axioms"]) != len(set(rec["axioms"]))):
+                raise ValueError("ENV: invalid or duplicate declaration")
+            records[n] = rec
+        elif line.startswith("CANON_ENV_END ") and phase == 1:
+            if int(line[len("CANON_ENV_END "):]) != len(records):
+                raise ValueError("ENV: declaration count mismatch")
+            phase = 2
+        else:
+            raise ValueError("ENV: malformed inventory framing")
+    if phase != 2 or not records or modules != set(expected_modules):
+        raise ValueError("ENV: incomplete inventory or missing modules: " +
+                         ", ".join(sorted(set(expected_modules) - modules)))
+    return records
+
+
+def check_inventory(records, profile, cfg, mode):
+    failures, debts = [], []
+    for name, axs in profile.items():
+        rec = records.get(name)
+        if rec is None or rec["kind"] != "theorem" or set(rec["axioms"]) != set(axs):
+            failures.append(f"ENV: theorem/profile mismatch: {name}")
+    for name, rec in records.items():
+        if rec["kind"] == "axiom" and (mode == "core" or name not in cfg["debt_axioms"]):
+            failures.append(f"ENV: forbidden local axiom: {name}")
+        for ax in rec["axioms"]:
+            if ax in cfg["whitelist"] and ax in STANDARD_AXIOMS:
+                continue
+            if mode == "work" and ax in cfg["debt_axioms"]:
+                debts.append(f"{name} ← {ax}")
+            else:
+                failures.append(f"ENV: {name} depends on forbidden axiom {ax}")
+    return failures, debts
+
+
+def expected_modules(snapshot_dict):
+    return sorted(p[:-5].replace("/", ".") for p in snapshot_dict if p.endswith(".lean"))
 
 
 def digest(path):
@@ -374,7 +501,7 @@ def run_command(argv, cwd):
     return p.returncode, p.stdout
 
 
-def run_live(args, root, command=run_command):
+def run_live(args, root, command=run_command, inventory_required=True):
     """Лог всегда новый; аксиомы берутся только из отдельного процесса Lean."""
     root = Path(root).resolve()
     expected = {"config": root / "gate_config.json", "scan": root / "Canon",
@@ -385,12 +512,13 @@ def run_live(args, root, command=run_command):
             return 1
         setattr(args, key, path)
     failures, chunks, fresh = [], [], ""
-    ev = {"protocol": "G1-8/02-live-v1", "mode": args.mode, "head": None,
+    environment = None
+    ev = {"protocol": "G1-8/02-live-v2", "mode": args.mode, "head": None,
           "lean_version": None, "lake_version": None, "build_exit": None,
           "profile_exit": None, "sha256_before": None, "sha256_after": None,
           "profile_sha256": None, "build_log_sha256": None}
     # Старый PASS недействителен с момента начала нового прогона.
-    Path(args.report).write_text("# N-GATE-CI v2.2\n\n## ГЕЙТ НЕ ЗАВЕРШЁН\n", encoding="utf-8")
+    Path(args.report).write_text("# N-GATE-CI v2.3\n\n## ГЕЙТ НЕ ЗАВЕРШЁН\n", encoding="utf-8")
     Path(args.log).write_bytes(b"")
 
     def call(argv):
@@ -430,6 +558,20 @@ def run_live(args, root, command=run_command):
                 if ev["profile_exit"] != 0:
                     failures.append(f"BUILD: свежий запрос Lean exit={ev['profile_exit']}")
                 ev["profile_sha256"] = hashlib.sha256(fresh.encode("utf-8")).hexdigest()
+                if inventory_required and ev["profile_exit"] == 0:
+                    modules = expected_modules(ev["sha256_before"])
+                    with tempfile.TemporaryDirectory(prefix="canon-env-") as tmp:
+                        probe = Path(tmp) / "GateInventory.lean"
+                        probe.write_text("import Lean\nimport Canon\n" + inventory_query(modules),
+                                         encoding="utf-8")
+                        ev["inventory_exit"], env_out = call(["lake", "env", "lean", str(probe)])
+                    ev["inventory_sha256"] = hashlib.sha256(env_out.encode("utf-8")).hexdigest()
+                    if ev["inventory_exit"] != 0:
+                        raise ValueError(f"ENV: Lean inventory exit={ev['inventory_exit']}")
+                    environment = parse_inventory(env_out, modules)
+                    ev["inventory_modules"] = modules
+                    ev["inventory_count"] = len(environment)
+                    ev["inventory_kinds"] = dict(Counter(r["kind"] for r in environment.values()))
     except Exception as e:
         failures.append(f"EVIDENCE: {e}")
 
@@ -451,13 +593,15 @@ def run_live(args, root, command=run_command):
             raise ValueError("лог изменился во время прогона")
         if ev["build_exit"] != 0 or ev["profile_exit"] != 0:
             raise ValueError("нет успешного завершения сборки и свежего запроса")
+        if inventory_required and (environment is None or ev.get("inventory_exit") != 0):
+            raise ValueError("ENV: no successful inventory")
 
     return evaluate(args, log_text, failures, ev, root / "Canon.lean",
-                    profile_text=fresh, final_check=final_check)
+                    profile_text=fresh, final_check=final_check, environment=environment)
 
 
 def main():
-    ap = argparse.ArgumentParser(description="N-GATE-CI v2.2: живой прогон")
+    ap = argparse.ArgumentParser(description="N-GATE-CI v2.3: живой прогон")
     ap.add_argument("--config", default="gate_config.json")
     ap.add_argument("--log", default="build.log", help="выход: новый лог, не вход")
     ap.add_argument("--scan", default="Canon")
@@ -524,7 +668,9 @@ def self_test():
                 failed.append(name)
                 print(report)
     print(f"G1-8 gate controls: {len(cases) - len(failed)}/{len(cases)}")
-    return 1 if live_self_test() or failed else 0
+    live_rc = live_self_test()
+    env_rc = inventory_self_test()
+    return 1 if live_rc or env_rc or failed else 0
 
 
 def live_self_test():
@@ -600,7 +746,7 @@ def live_self_test():
                 return 0, out
 
             with redirect_stdout(io.StringIO()):
-                rc = run_live(args, root, fake_command)
+                rc = run_live(args, root, fake_command, inventory_required=False)
             report = args.report.read_text(encoding="utf-8")
             ok = rc == expected and marker in report and "OLD_LOG_SENTINEL" not in log.read_text(encoding="utf-8")
             print(f"{'PASS' if ok else 'FAIL'} {name}: expected={expected}, actual={rc}")
@@ -611,7 +757,101 @@ def live_self_test():
     return 0 if passed == len(cases) else 1
 
 
+def inventory_self_test():
+    def record(n, kind="theorem", axioms=()):
+        return {"name": n, "module": "Canon.Core", "kind": kind, "axioms": list(axioms)}
+
+    def stream(rs, modules=("Canon.Core",), count=None):
+        return "\n".join(["CANON_ENV_BEGIN"] +
+                         ["CANON_ENV_MODULE " + json.dumps(m) for m in modules] +
+                         ["CANON_ENV_DECL " + json.dumps(r) for r in rs] +
+                         ["CANON_ENV_END " + str(len(rs) if count is None else count)])
+
+    clean = record("Canon.Probe")
+    profile = {"Canon.Probe": []}
+    cfg = {"whitelist": STANDARD_AXIOMS, "debt_axioms": set()}
+    cases = [
+        ("inventory-clean", [clean], {}, True),
+        ("generated-clean", [clean, record("Other.Generated")], {}, True),
+        ("private-tainted", [clean, record("_private.Canon.Core.0.hidden", axioms=["sorryAx"])], {}, False),
+        ("foreign-namespace-tainted", [clean, record("Other.hidden", axioms=["sorryAx"])], {}, False),
+        ("definition-tainted", [clean, record("Canon.hidden", "def", ["sorryAx"])], {}, False),
+        ("opaque-tainted", [clean, record("Canon.hidden", "opaque", ["sorryAx"])], {}, False),
+        ("local-axiom", [clean, record("Other.extra", "axiom", ["Other.extra"])], {}, False),
+        ("missing-profile-theorem", [record("Other.Probe")], {}, False),
+        ("wrong-kind", [record("Canon.Probe", "def")], {}, False),
+        ("profile-mismatch", [record("Canon.Probe", axioms=["propext"])], {}, False),
+        ("duplicate", [clean, clean], {}, False),
+        ("missing-module", [clean], {"modules": ()}, False),
+        ("bad-count", [clean], {"count": 2}, False),
+        ("empty", [], {}, False),
+    ]
+    passed = 0
+    for name, rs, kw, expected in cases:
+        try:
+            records = parse_inventory(stream(rs, **kw), ["Canon.Core"])
+            failures, _ = check_inventory(records, profile, cfg, "core")
+            ok = not failures
+        except (ValueError, TypeError, KeyError) as e:
+            ok = False
+        passed += int(ok == expected)
+        print(f"{'PASS' if ok == expected else 'FAIL'} {name}: expected={expected}, actual={ok}")
+    print(f"G1-8/02b inventory controls: {passed}/{len(cases)}")
+    return 0 if passed == len(cases) else 1
+
+
+def environment_test():
+    """Real Lean negative controls; no edits to the project or to accepted logs."""
+    root = Path(__file__).resolve().parent
+    fixture = r'''
+import Lean
+namespace GateFixture
+theorem clean : True := True.intro
+private theorem hiddenPrivate : True := by sorry
+def hiddenDef : True := by sorry
+opaque hiddenOpaque : True := by sorry
+axiom hiddenAxiom : True
+theorem usesAxiom : True := hiddenAxiom
+end GateFixture
+namespace Other
+theorem hiddenOther : True := by sorry
+end Other
+'''
+    try:
+        with tempfile.TemporaryDirectory(prefix="canon-env-test-") as tmp:
+            p = Path(tmp) / "InventoryFixture.lean"
+            p.write_text(fixture + inventory_query([], local=True), encoding="utf-8")
+            rc, out = run_command(["lake", "env", "lean", str(p)], root)
+        if rc != 0:
+            raise ValueError(f"Lean fixture exit={rc}\n{out}")
+        recs = parse_inventory(out, ["__local__"])
+        checks = {
+            "real-clean": "GateFixture.clean" in recs and not recs["GateFixture.clean"]["axioms"],
+            "real-private": any(n.startswith("_private.") and n.endswith(".hiddenPrivate") and
+                                "sorryAx" in r["axioms"] for n, r in recs.items()),
+            "real-def": "sorryAx" in recs.get("GateFixture.hiddenDef", {}).get("axioms", []),
+            "real-opaque": "sorryAx" in recs.get("GateFixture.hiddenOpaque", {}).get("axioms", []),
+            "real-other-namespace": "sorryAx" in recs.get("Other.hiddenOther", {}).get("axioms", []),
+            "real-axiom": recs.get("GateFixture.hiddenAxiom", {}).get("kind") == "axiom",
+            "real-axiom-dependency": "GateFixture.hiddenAxiom" in
+                recs.get("GateFixture.usesAxiom", {}).get("axioms", []),
+        }
+        fail, _ = check_inventory(recs, {"GateFixture.clean": []},
+                                  {"whitelist": STANDARD_AXIOMS, "debt_axioms": set()}, "core")
+        checks["real-rejected"] = bool(fail)
+        for n, ok in checks.items():
+            print(f"{'PASS' if ok else 'FAIL'} {n}")
+        passed = sum(checks.values())
+        print(f"G1-8/02b real Lean controls: {passed}/{len(checks)}")
+        return 0 if passed == len(checks) else 1
+    except Exception as e:
+        print(f"FAIL ENV: {e}")
+        return 1
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--self-test"]:
         sys.exit(self_test())
+    if sys.argv[1:] == ["--env-test"]:
+        sys.exit(environment_test())
     sys.exit(main())
