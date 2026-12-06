@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""N-GATE-CI v2.1: аксиомный гейт канона (G1-8, контроль идентичности профиля).
+"""N-GATE-CI v2.1.1: аксиомный гейт канона (G1-8, контроль идентичности профиля).
 
+v2.1.1: UTF-16 BOM, относительные составные имена Canon (Reach.trans), дополнительные контроли.
 v2.1: полное регистрозависимое имя Canon.*, конфликт профилей — отказ;
       --self-test запускает синтетические положительные и отрицательные контроли.
       Связь лога с текущей сборкой проверяется отдельной атакой.
@@ -45,6 +46,8 @@ THEOREM_RE = re.compile(r"(?<![\w.'])(?:theorem|lemma)\s+([^\s:({\[]+)")
 
 def read_text_robust(path):
     data = Path(path).read_bytes()
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return data.decode("utf-16")
     for enc in ("utf-8-sig", "utf-8", "cp1251"):
         try:
             return data.decode(enc)
@@ -156,10 +159,11 @@ def log_errors(log_text):
 
 def qualified(name):
     """Для текущей библиотеки короткое имя — декларация в namespace Canon.
-    Полное имя сохраняется без подмены регистра или пространства имён.
+    Относительные имена, включая Reach.trans, дополняются Canon.;
+    абсолютные имена Canon.* сохраняются. Контракт текущей библиотеки.
     """
     n = name.strip()
-    return n if "." in n else "Canon." + n
+    return n if n.startswith("Canon.") else "Canon." + n
 
 
 def find_in_profile(name, profile):
@@ -245,7 +249,7 @@ def scan_sources(scan_dir, cfg, mode):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="N-GATE-CI v2.1 аксиомный гейт")
+    ap = argparse.ArgumentParser(description="N-GATE-CI v2.1.1 аксиомный гейт")
     ap.add_argument("--config", required=True)
     ap.add_argument("--log", required=True, help="лог `lake build` всей библиотеки")
     ap.add_argument("--scan", required=True)
@@ -311,7 +315,7 @@ def main():
                 failures.append(f"AXIOM: {name} зависит от '{ax}' вне whitelist и реестра долга")
 
     ok = not failures
-    rep = [f"# N-GATE-CI v2.1 отчёт — {ts}", "", f"Режим: **{args.mode}**", "",
+    rep = [f"# N-GATE-CI v2.1.1 отчёт — {ts}", "", f"Режим: **{args.mode}**", "",
            "## Аксиомный профиль", ""]
     rep += profile_lines or ["_профиль пуст_"]
     rep += ["", "## Скан", "",
@@ -346,6 +350,10 @@ def self_test():
         ("conflict-two-lists", "'Canon.Probe' depends on axioms: [sorryAx]\n'Canon.Probe' depends on axioms: [propext]", 1, "конфликт аксиомных профилей"),
         ("wrong-axiom-case", "'Canon.Probe' depends on axioms: [Propext]", 1, "AXIOM:"),
         ("forbidden-axiom", "'Canon.Probe' depends on axioms: [sorryAx]", 1, "AXIOM:"),
+        ("utf16-le", "'Canon.Probe' depends on axioms: [propext]", 0, "ГЕЙТ ПРОЙДЕН"),
+        ("utf16-be", "'Canon.Probe' depends on axioms: [propext]", 0, "ГЕЙТ ПРОЙДЕН"),
+        ("dotted-relative", "'Canon.Reach.Probe' does not depend on any axioms", 0, "ГЕЙТ ПРОЙДЕН"),
+        ("dotted-wrong-namespace", "'Other.Reach.Probe' does not depend on any axioms", 1, "PROFILE:"),
     ]
     failed = []
     with tempfile.TemporaryDirectory(prefix="canon-gate-") as tmp:
@@ -360,7 +368,20 @@ def self_test():
                        encoding="utf-8")
         for name, log, expected, marker in cases:
             lp, rp = root / "build.log", root / "gate_report.md"
-            lp.write_text(log + "\n", encoding="utf-8")
+            dotted = name.startswith("dotted-")
+            decl = "Reach.Probe" if dotted else "Probe"
+            (src / "Probe.lean").write_text(
+                f"namespace Canon\ntheorem {decl} : True := True.intro\nend Canon\n",
+                encoding="utf-8")
+            cfg.write_text(json.dumps({"axiom_whitelist": ["propext", "Classical.choice", "Quot.sound"],
+                                       "theorems": [decl], "assumptions": [], "debt_axioms": []}),
+                           encoding="utf-8")
+            if name == "utf16-le":
+                lp.write_bytes(b"\xff\xfe" + (log + "\n").encode("utf-16-le"))
+            elif name == "utf16-be":
+                lp.write_bytes(b"\xfe\xff" + (log + "\n").encode("utf-16-be"))
+            else:
+                lp.write_text(log + "\n", encoding="utf-8")
             if rp.exists():
                 rp.unlink()
             p = subprocess.run([sys.executable, str(Path(__file__).resolve()),
