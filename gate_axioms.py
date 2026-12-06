@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""N-GATE-CI v2.1.1: аксиомный гейт канона (G1-8, контроль идентичности профиля).
+"""N-GATE-CI v2.2: аксиомный гейт канона (G1-8, контроль идентичности профиля).
 
+v2.2: живой прогон, отдельный запрос Lean, SHA-256 входов до/после.
+      --log теперь выход, не вход; старый лог не является свидетельством.
+      Доверенная среда Lake/Lean и кеш зависимостей — граница проверки.
 v2.1.1: UTF-16 BOM, относительные составные имена Canon (Reach.trans), дополнительные контроли.
 v2.1: полное регистрозависимое имя Canon.*, конфликт профилей — отказ;
       --self-test запускает синтетические положительные и отрицательные контроли.
-      Связь лога с текущей сборкой проверяется отдельной атакой.
+      Связь лога с текущей сборкой — G1-8/02.
 
 Изменения против v1:
   * лог: любая строка `error` валит гейт (Lean печатает #print axioms и после ошибок);
@@ -30,6 +33,9 @@ import sys
 import os
 import subprocess
 import tempfile
+import hashlib
+import io
+from contextlib import redirect_stdout
 from datetime import datetime
 from pathlib import Path
 
@@ -192,14 +198,16 @@ def load_config(path):
     }
 
 
-def scan_sources(scan_dir, cfg, mode):
+def scan_sources(scan_dir, cfg, mode, root_file=None):
     """Скан кода. Возвращает (просмотрено, failures, tagged, declared_theorems, debt_decls)."""
     failures, tagged, theorems, debt_decls = [], [], [], []
     files = sorted(Path(scan_dir).rglob("*.lean"))
+    if root_file is not None:
+        files.append(Path(root_file))
     for f in files:
         try:
             lines = split_code_comments(read_text_robust(f))
-        except OSError as e:
+        except (OSError, UnicodeError) as e:
             failures.append(f"SCAN: не читается {f}: {e}")
             continue
         pending_tag = None  # (tag, line): тег из строки-комментария, ждёт строку кода
@@ -248,33 +256,27 @@ def scan_sources(scan_dir, cfg, mode):
     return len(files), failures, tagged, theorems, debt_decls
 
 
-def main():
-    ap = argparse.ArgumentParser(description="N-GATE-CI v2.1.1 аксиомный гейт")
-    ap.add_argument("--config", required=True)
-    ap.add_argument("--log", required=True, help="лог `lake build` всей библиотеки")
-    ap.add_argument("--scan", required=True)
-    ap.add_argument("--mode", choices=["core", "work"], default="core")
-    ap.add_argument("--report", default="gate_report.md")
-    args = ap.parse_args()
+STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+NAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*")
 
+
+def evaluate(args, log_text, failures=None, evidence=None, root_file=None,
+             profile_text=None, final_check=None):
     ts = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
-    failures, debts = [], []
-
+    failures = list(failures or [])
+    debts = []
     try:
         cfg = load_config(args.config)
     except Exception as e:
-        print(f"# ГЕЙТ УПАЛ\n- CONFIG: не читается конфиг: {e}")
-        sys.exit(1)
-
-    log_text = ""
-    try:
-        log_text = read_text_robust(args.log)
-    except OSError as e:
-        failures.append(f"LOG: не читается лог: {e}")
+        failures.append(f"CONFIG: не читается конфиг: {e}")
+        cfg = {"whitelist": set(), "theorems": [], "assumption_ids": set(),
+               "debt_axioms": set(), "debt_raw": []}
+    if args.mode == "core" and cfg["whitelist"] - STANDARD_AXIOMS:
+        failures.append("CONFIG: core whitelist содержит нестандартные аксиомы")
     for e in log_errors(log_text):
         failures.append(f"BUILD: ошибка в логе — строка {e}")
     try:
-        profile = parse_profile(log_text)
+        profile = parse_profile(log_text if profile_text is None else profile_text)
     except ValueError as e:
         failures.append(f"PROFILE: {e}")
         profile = {}
@@ -287,13 +289,19 @@ def main():
     if not scan_dir.is_dir():
         failures.append(f"SCAN: каталог не существует: {scan_dir}")
     else:
-        viewed, scan_fail, tagged, discovered, debt_decls = scan_sources(scan_dir, cfg, args.mode)
+        viewed, scan_fail, tagged, discovered, debt_decls = scan_sources(scan_dir, cfg, args.mode, root_file)
         failures.extend(scan_fail)
         if viewed == 0:
             failures.append("SCAN: в каталоге нет ни одного .lean файла")
 
     # --- профиль: все теоремы (конфиг + найденные сканом) ---
     required = list(dict.fromkeys(list(cfg["theorems"]) + [n for n, _, _ in discovered]))
+    full_discovered = [qualified(n) for n, _, _ in discovered]
+    if len(full_discovered) != len(set(full_discovered)):
+        failures.append("SCAN: повторное имя декларации (контракт namespace Canon)")
+    unexpected = set(profile) - {qualified(n) for n in required}
+    if unexpected:
+        failures.append("PROFILE: лишние профили: " + ", ".join(sorted(unexpected)))
     profile_lines = []
     for name in required:
         full = find_in_profile(name, profile)
@@ -314,9 +322,17 @@ def main():
             else:
                 failures.append(f"AXIOM: {name} зависит от '{ax}' вне whitelist и реестра долга")
 
+    if final_check is not None:
+        try:
+            final_check()
+        except Exception as e:
+            failures.append(f"EVIDENCE: {e}")
     ok = not failures
-    rep = [f"# N-GATE-CI v2.1.1 отчёт — {ts}", "", f"Режим: **{args.mode}**", "",
+    rep = [f"# N-GATE-CI v2.2 отчёт — {ts}", "", f"Режим: **{args.mode}**", "",
            "## Аксиомный профиль", ""]
+    if evidence is not None:
+        rep[5:5] = ["## Свидетельство живого прогона", "", "```json",
+                    json.dumps(evidence, ensure_ascii=False, indent=2, sort_keys=True), "```", ""]
     rep += profile_lines or ["_профиль пуст_"]
     rep += ["", "## Скан", "",
             f"- файлов просмотрено: **{viewed}**",
@@ -334,11 +350,125 @@ def main():
         print(line)
     for f in failures:
         print(f"- {f}")
-    sys.exit(0 if ok else 1)
+    return 0 if ok else 1
+
+
+def digest(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def snapshot(root):
+    paths = [root / n for n in ("Canon.lean", "lakefile.toml", "lake-manifest.json",
+                                "lean-toolchain", "gate_config.json", "gate_axioms.py")]
+    paths += sorted((root / "Canon").rglob("*.lean"))
+    if len(paths) == 6:
+        raise ValueError("нет исходников Canon")
+    if any(p.is_symlink() for p in paths):
+        raise ValueError("символьная ссылка во входных файлах")
+    return {p.relative_to(root).as_posix(): digest(p) for p in paths}
+
+
+def run_command(argv, cwd):
+    p = subprocess.run(argv, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                       encoding="utf-8", errors="strict")
+    return p.returncode, p.stdout
+
+
+def run_live(args, root, command=run_command):
+    """Лог всегда новый; аксиомы берутся только из отдельного процесса Lean."""
+    root = Path(root).resolve()
+    expected = {"config": root / "gate_config.json", "scan": root / "Canon",
+                "log": root / "build.log", "report": root / "gate_report.md"}
+    for key, path in expected.items():
+        if Path(getattr(args, key)).resolve() != path:
+            print(f"EVIDENCE: {key} должен указывать на {path}")
+            return 1
+        setattr(args, key, path)
+    failures, chunks, fresh = [], [], ""
+    ev = {"protocol": "G1-8/02-live-v1", "mode": args.mode, "head": None,
+          "lean_version": None, "lake_version": None, "build_exit": None,
+          "profile_exit": None, "sha256_before": None, "sha256_after": None,
+          "profile_sha256": None, "build_log_sha256": None}
+    # Старый PASS недействителен с момента начала нового прогона.
+    Path(args.report).write_text("# N-GATE-CI v2.2\n\n## ГЕЙТ НЕ ЗАВЕРШЁН\n", encoding="utf-8")
+    Path(args.log).write_bytes(b"")
+
+    def call(argv):
+        print(">>> " + " ".join(argv), flush=True)
+        rc, out = command(argv, root)
+        chunks.append(">>> " + " ".join(argv) + "\n" + out + "\n[exit=" + str(rc) + "]\n")
+        return rc, out
+
+    try:
+        ev["sha256_before"] = snapshot(root)
+        for key, argv in (("head", ["git", "rev-parse", "HEAD"]),
+                          ("lean_version", ["lake", "env", "lean", "--version"]),
+                          ("lake_version", ["lake", "--version"])):
+            rc, out = call(argv)
+            if rc != 0 or not out.strip():
+                raise ValueError(f"не получено {key}, exit={rc}")
+            ev[key] = out.strip()
+        if not re.fullmatch(r"[0-9a-f]{40,64}", ev["head"]):
+            raise ValueError("некорректный git HEAD")
+        cfg = load_config(args.config)
+        _, scan_fail, _, found, _ = scan_sources(args.scan, cfg, args.mode, root / "Canon.lean")
+        failures.extend(scan_fail)
+        names = sorted({qualified(n) for n in cfg["theorems"] + [n for n, _, _ in found]})
+        if not names or any(not NAME_RE.fullmatch(n) for n in names):
+            raise ValueError("пустой или неподдерживаемый набор имён Lean")
+        ev["requested_profiles"] = len(names)
+        if not failures:
+            ev["build_exit"], _ = call(["lake", "build", "Canon"])
+            if ev["build_exit"] != 0:
+                failures.append(f"BUILD: lake build exit={ev['build_exit']}")
+            else:
+                with tempfile.TemporaryDirectory(prefix="canon-gate-") as tmp:
+                    query = Path(tmp) / "GateProbe.lean"
+                    query.write_text("import Canon\n" + "\n".join("#print axioms " + n for n in names) + "\n",
+                                     encoding="utf-8")
+                    ev["profile_exit"], fresh = call(["lake", "env", "lean", str(query)])
+                if ev["profile_exit"] != 0:
+                    failures.append(f"BUILD: свежий запрос Lean exit={ev['profile_exit']}")
+                ev["profile_sha256"] = hashlib.sha256(fresh.encode("utf-8")).hexdigest()
+    except Exception as e:
+        failures.append(f"EVIDENCE: {e}")
+
+    log_text = "\n".join(chunks)
+    try:
+        Path(args.log).write_bytes(log_text.encode("utf-8"))
+        ev["build_log_sha256"] = digest(args.log)
+    except Exception as e:
+        failures.append(f"LOG: {e}")
+
+    def final_check():
+        ev["sha256_after"] = snapshot(root)
+        if ev["sha256_before"] != ev["sha256_after"]:
+            raise ValueError("исходники или конфигурация изменились во время прогона")
+        rc, out = command(["git", "rev-parse", "HEAD"], root)
+        if rc != 0 or out.strip() != ev["head"]:
+            raise ValueError("git HEAD изменился во время прогона")
+        if ev["build_log_sha256"] != digest(args.log):
+            raise ValueError("лог изменился во время прогона")
+        if ev["build_exit"] != 0 or ev["profile_exit"] != 0:
+            raise ValueError("нет успешного завершения сборки и свежего запроса")
+
+    return evaluate(args, log_text, failures, ev, root / "Canon.lean",
+                    profile_text=fresh, final_check=final_check)
+
+
+def main():
+    ap = argparse.ArgumentParser(description="N-GATE-CI v2.2: живой прогон")
+    ap.add_argument("--config", default="gate_config.json")
+    ap.add_argument("--log", default="build.log", help="выход: новый лог, не вход")
+    ap.add_argument("--scan", default="Canon")
+    ap.add_argument("--mode", choices=["core", "work"], default="core")
+    ap.add_argument("--report", default="gate_report.md")
+    args = ap.parse_args()
+    return run_live(args, Path(__file__).resolve().parent)
 
 
 def self_test():
-    """G1-8: проверяет реальный CLI gate на искусственных входах, не меняя репозиторий."""
+    """G1-8: проверяет валидатор на синтетических входах и живой оркестратор с mock."""
     cases = [
         ("positive", "'Canon.Probe' depends on axioms: [propext]", 0, "ГЕЙТ ПРОЙДЕН"),
         ("no-axioms", "'Canon.Probe' does not depend on any axioms", 0, "ГЕЙТ ПРОЙДЕН"),
@@ -384,22 +514,96 @@ def self_test():
                 lp.write_text(log + "\n", encoding="utf-8")
             if rp.exists():
                 rp.unlink()
-            p = subprocess.run([sys.executable, str(Path(__file__).resolve()),
-                                "--config", str(cfg), "--log", str(lp), "--scan", str(src),
-                                "--mode", "core", "--report", str(rp)],
-                               capture_output=True, encoding="utf-8", errors="replace",
-                               env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+            args = argparse.Namespace(config=cfg, log=lp, scan=src, mode="core", report=rp)
+            with redirect_stdout(io.StringIO()):
+                rc = evaluate(args, read_text_robust(lp))
             report = rp.read_text(encoding="utf-8") if rp.exists() else ""
-            ok = p.returncode == expected and marker in report
-            print(f"{'PASS' if ok else 'FAIL'} {name}: expected={expected}, actual={p.returncode}")
+            ok = rc == expected and marker in report
+            print(f"{'PASS' if ok else 'FAIL'} {name}: expected={expected}, actual={rc}")
             if not ok:
                 failed.append(name)
-                print(p.stdout, p.stderr, report)
+                print(report)
     print(f"G1-8 gate controls: {len(cases) - len(failed)}/{len(cases)}")
-    return 1 if failed else 0
+    return 1 if live_self_test() or failed else 0
+
+
+def live_self_test():
+    cases = [
+        ("live-ok", 0, "ГЕЙТ ПРОЙДЕН"),
+        ("stale-log-build-failed", 1, "BUILD: lake build exit="),
+        ("stale-log-query-failed", 1, "BUILD: свежий запрос Lean exit="),
+        ("stale-log-empty-query", 1, "PROFILE:"),
+        ("source-changed", 1, "изменились во время прогона"),
+        ("config-changed", 1, "изменились во время прогона"),
+        ("head-changed", 1, "git HEAD изменился"),
+        ("extra-profile", 1, "лишние профили"),
+        ("unscanned-root-theorem", 1, "PROFILE:"),
+        ("unsafe-whitelist", 1, "CONFIG: core whitelist"),
+    ]
+    passed = 0
+    for name, expected, marker in cases:
+        with tempfile.TemporaryDirectory(prefix="canon-live-test-") as tmp:
+            root = Path(tmp)
+            src = root / "Canon"
+            src.mkdir()
+            probe = src / "Probe.lean"
+            probe.write_text("namespace Canon\ntheorem Probe : True := True.intro\nend Canon\n",
+                             encoding="utf-8")
+            (root / "Canon.lean").write_text("import Canon.Probe\n" +
+                ("theorem RootHidden : True := True.intro\n" if name == "unscanned-root-theorem" else ""),
+                encoding="utf-8")
+            for n in ("lakefile.toml", "lake-manifest.json", "lean-toolchain", "gate_axioms.py"):
+                (root / n).write_text("fixture\n", encoding="utf-8")
+            cfg = root / "gate_config.json"
+            cfg.write_text(json.dumps({"axiom_whitelist": ["propext"] +
+                (["sorryAx"] if name == "unsafe-whitelist" else []),
+                "theorems": ["Probe"], "assumptions": [], "debt_axioms": []}), encoding="utf-8")
+            log = root / "build.log"
+            old = "'Canon.Probe' does not depend on any axioms\nOLD_LOG_SENTINEL\n"
+            log.write_text(old, encoding="utf-8")
+            args = argparse.Namespace(config=cfg, log=log, scan=src, mode="core",
+                                      report=root / "gate_report.md")
+            heads = []
+
+            def fake_command(argv, cwd):
+                if argv[:2] == ["git", "rev-parse"]:
+                    heads.append(1)
+                    return 0, ("b" if name == "head-changed" and len(heads) > 1 else "a") * 40
+                if argv[-1] == "--version":
+                    return 0, "fixture version"
+                if argv[:2] == ["lake", "build"]:
+                    return (1, "build failed") if name == "stale-log-build-failed" else (0, "build ok")
+                if argv[:3] != ["lake", "env", "lean"]:
+                    raise ValueError("unexpected command")
+                query = Path(argv[-1]).read_text(encoding="utf-8")
+                if "#print axioms Canon.Probe\n" not in query:
+                    raise ValueError("missing fresh query")
+                if name == "source-changed":
+                    probe.write_text(probe.read_text(encoding="utf-8") + "\n-- changed", encoding="utf-8")
+                if name == "config-changed":
+                    cfg.write_text(cfg.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+                if name == "stale-log-query-failed":
+                    return 1, ""
+                if name == "stale-log-empty-query":
+                    return 0, ""
+                out = "'Canon.Probe' does not depend on any axioms\n"
+                if name == "extra-profile":
+                    out += "'Canon.Extra' does not depend on any axioms\n"
+                return 0, out
+
+            with redirect_stdout(io.StringIO()):
+                rc = run_live(args, root, fake_command)
+            report = args.report.read_text(encoding="utf-8")
+            ok = rc == expected and marker in report and "OLD_LOG_SENTINEL" not in log.read_text(encoding="utf-8")
+            print(f"{'PASS' if ok else 'FAIL'} {name}: expected={expected}, actual={rc}")
+            if not ok:
+                print(report)
+            passed += int(ok)
+    print(f"G1-8/02 live controls: {passed}/{len(cases)}")
+    return 0 if passed == len(cases) else 1
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--self-test"]:
         sys.exit(self_test())
-    main()
+    sys.exit(main())
