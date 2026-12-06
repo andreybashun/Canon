@@ -102,6 +102,7 @@
   пересматривается после 0.4.
 
 ## Документы
+- Архитектура канонов: `docs/ARCH.md`; состав канонов и матрица интерфейсов: `docs/MATRIX.md`.
 - Записка «Канон 0.4 — правила композиции канонов»: https://claude.ai/artifact/F2nUPXhBssUhPXbTkqVLC8
 - «Принцип шайбы — База B-1…B-9 канона»: https://claude.ai/artifact/72eDqadQcgxJ4V2c5FQfab
 - «План формализации канона в Lean 4»: https://claude.ai/artifact/94TzrEfv2uuH6sVApDWdnn
