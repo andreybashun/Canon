@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""N-GATE-CI v2: аксиомный гейт канона.
+"""N-GATE-CI v2.1: аксиомный гейт канона (G1-8, контроль идентичности профиля).
+
+v2.1: полное регистрозависимое имя Canon.*, конфликт профилей — отказ;
+      --self-test запускает синтетические положительные и отрицательные контроли.
+      Связь лога с текущей сборкой проверяется отдельной атакой.
 
 Изменения против v1:
   * лог: любая строка `error` валит гейт (Lean печатает #print axioms и после ошибок);
@@ -22,6 +26,9 @@ import argparse
 import json
 import re
 import sys
+import os
+import subprocess
+import tempfile
 from datetime import datetime
 from pathlib import Path
 
@@ -123,12 +130,18 @@ def split_code_comments(text):
 
 def parse_profile(log_text):
     profile = {}
-    for m in AXIOM_LINE.finditer(log_text):
-        name = m.group(1).strip()
-        axioms = [a.strip() for a in m.group(2).replace("\n", " ").split(",") if a.strip()]
+
+    def add(name, axioms):
+        name = name.strip()
+        axioms = sorted(set(axioms))
+        if name in profile and profile[name] != axioms:
+            raise ValueError(f"конфликт аксиомных профилей '{name}': {profile[name]} / {axioms}")
         profile[name] = axioms
+
+    for m in AXIOM_LINE.finditer(log_text):
+        add(m.group(1), [a.strip() for a in m.group(2).replace("\n", " ").split(",") if a.strip()])
     for m in AXIOM_NONE.finditer(log_text):
-        profile[m.group(1).strip()] = []
+        add(m.group(1), [])
     return profile
 
 
@@ -141,18 +154,17 @@ def log_errors(log_text):
     return errs
 
 
-def short(name):
-    return name.strip().split(".")[-1].lower()
+def qualified(name):
+    """Для текущей библиотеки короткое имя — декларация в namespace Canon.
+    Полное имя сохраняется без подмены регистра или пространства имён.
+    """
+    n = name.strip()
+    return n if "." in n else "Canon." + n
 
 
 def find_in_profile(name, profile):
-    """Ищет теорему по полному или короткому имени."""
-    n = name.strip().lower()
-    for full in profile:
-        f = full.lower()
-        if f == n or f.endswith("." + n) or short(full) == short(name):
-            return full
-    return None
+    full = qualified(name)
+    return full if full in profile else None
 
 
 def load_config(path):
@@ -168,10 +180,10 @@ def load_config(path):
     if isinstance(debt, dict):
         debt = list(debt.keys())
     return {
-        "whitelist": {w.strip().lower() for w in raw.get("axiom_whitelist", [])},
+        "whitelist": {w.strip() for w in raw.get("axiom_whitelist", [])},
         "theorems": list(theorems),
         "assumption_ids": set(ids),
-        "debt_axioms": {d.strip().lower() for d in debt},
+        "debt_axioms": {qualified(d) for d in debt},
         "debt_raw": list(debt),
     }
 
@@ -217,7 +229,7 @@ def scan_sources(scan_dir, cfg, mode):
                 theorems.append((m.group(1), str(f), idx))
             for m in AXIOM_DECL_RE.finditer(code):
                 name = m.group(1)
-                if name.lower() in cfg["debt_axioms"] or short(name) in cfg["debt_axioms"]:
+                if qualified(name) in cfg["debt_axioms"]:
                     debt_decls.append((name, str(f), idx))
                     if mode == "core":
                         failures.append(f"DEBT: именованный долг '{name}' в режиме core — {f}:{idx}")
@@ -233,7 +245,7 @@ def scan_sources(scan_dir, cfg, mode):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="N-GATE-CI v2 аксиомный гейт")
+    ap = argparse.ArgumentParser(description="N-GATE-CI v2.1 аксиомный гейт")
     ap.add_argument("--config", required=True)
     ap.add_argument("--log", required=True, help="лог `lake build` всей библиотеки")
     ap.add_argument("--scan", required=True)
@@ -257,7 +269,11 @@ def main():
         failures.append(f"LOG: не читается лог: {e}")
     for e in log_errors(log_text):
         failures.append(f"BUILD: ошибка в логе — строка {e}")
-    profile = parse_profile(log_text)
+    try:
+        profile = parse_profile(log_text)
+    except ValueError as e:
+        failures.append(f"PROFILE: {e}")
+        profile = {}
     if not profile:
         failures.append("PROFILE: в логе нет ни одного вывода #print axioms")
 
@@ -284,10 +300,10 @@ def main():
         text = "аксиом не использует" if not axioms else ", ".join(axioms)
         profile_lines.append(f"- **{name}** ({full}): {text}")
         for ax in axioms:
-            a = ax.lower()
+            a = ax
             if a in cfg["whitelist"]:
                 continue
-            if a in cfg["debt_axioms"] or short(ax) in cfg["debt_axioms"]:
+            if a in cfg["debt_axioms"]:
                 debts.append(f"{name} ← {ax}")
                 if args.mode == "core":
                     failures.append(f"DEBT: {name} зависит от долга '{ax}' (режим core)")
@@ -295,7 +311,7 @@ def main():
                 failures.append(f"AXIOM: {name} зависит от '{ax}' вне whitelist и реестра долга")
 
     ok = not failures
-    rep = [f"# N-GATE-CI v2 отчёт — {ts}", "", f"Режим: **{args.mode}**", "",
+    rep = [f"# N-GATE-CI v2.1 отчёт — {ts}", "", f"Режим: **{args.mode}**", "",
            "## Аксиомный профиль", ""]
     rep += profile_lines or ["_профиль пуст_"]
     rep += ["", "## Скан", "",
@@ -317,5 +333,52 @@ def main():
     sys.exit(0 if ok else 1)
 
 
+def self_test():
+    """G1-8: проверяет реальный CLI gate на искусственных входах, не меняя репозиторий."""
+    cases = [
+        ("positive", "'Canon.Probe' depends on axioms: [propext]", 0, "ГЕЙТ ПРОЙДЕН"),
+        ("no-axioms", "'Canon.Probe' does not depend on any axioms", 0, "ГЕЙТ ПРОЙДЕН"),
+        ("same-repeat", "'Canon.Probe' depends on axioms: [propext]\n'Canon.Probe' depends on axioms: [propext]", 0, "ГЕЙТ ПРОЙДЕН"),
+        ("wrong-namespace", "'Other.Probe' does not depend on any axioms", 1, "PROFILE:"),
+        ("wrong-case", "'Canon.probe' does not depend on any axioms", 1, "PROFILE:"),
+        ("conflict-clean-last", "'Canon.Probe' depends on axioms: [sorryAx]\n'Canon.Probe' does not depend on any axioms", 1, "конфликт аксиомных профилей"),
+        ("conflict-taint-last", "'Canon.Probe' does not depend on any axioms\n'Canon.Probe' depends on axioms: [sorryAx]", 1, "конфликт аксиомных профилей"),
+        ("conflict-two-lists", "'Canon.Probe' depends on axioms: [sorryAx]\n'Canon.Probe' depends on axioms: [propext]", 1, "конфликт аксиомных профилей"),
+        ("wrong-axiom-case", "'Canon.Probe' depends on axioms: [Propext]", 1, "AXIOM:"),
+        ("forbidden-axiom", "'Canon.Probe' depends on axioms: [sorryAx]", 1, "AXIOM:"),
+    ]
+    failed = []
+    with tempfile.TemporaryDirectory(prefix="canon-gate-") as tmp:
+        root = Path(tmp)
+        src = root / "Canon"
+        src.mkdir()
+        (src / "Probe.lean").write_text(
+            "namespace Canon\ntheorem Probe : True := True.intro\nend Canon\n", encoding="utf-8")
+        cfg = root / "gate_config.json"
+        cfg.write_text(json.dumps({"axiom_whitelist": ["propext", "Classical.choice", "Quot.sound"],
+                                   "theorems": ["Probe"], "assumptions": [], "debt_axioms": []}),
+                       encoding="utf-8")
+        for name, log, expected, marker in cases:
+            lp, rp = root / "build.log", root / "gate_report.md"
+            lp.write_text(log + "\n", encoding="utf-8")
+            if rp.exists():
+                rp.unlink()
+            p = subprocess.run([sys.executable, str(Path(__file__).resolve()),
+                                "--config", str(cfg), "--log", str(lp), "--scan", str(src),
+                                "--mode", "core", "--report", str(rp)],
+                               capture_output=True, encoding="utf-8", errors="replace",
+                               env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+            report = rp.read_text(encoding="utf-8") if rp.exists() else ""
+            ok = p.returncode == expected and marker in report
+            print(f"{'PASS' if ok else 'FAIL'} {name}: expected={expected}, actual={p.returncode}")
+            if not ok:
+                failed.append(name)
+                print(p.stdout, p.stderr, report)
+    print(f"G1-8 gate controls: {len(cases) - len(failed)}/{len(cases)}")
+    return 1 if failed else 0
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--self-test"]:
+        sys.exit(self_test())
     main()
