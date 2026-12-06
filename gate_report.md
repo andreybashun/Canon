@@ -1,4 +1,4 @@
-# N-GATE-CI v2 отчёт — 2026-12-06T02:06:18
+# N-GATE-CI v2 отчёт — 2026-12-06T03:40:33
 
 Режим: **core**
 
@@ -60,18 +60,14 @@
 - **T_FULL_LEDGER** (Canon.T_FULL_LEDGER): propext, Classical.choice, Quot.sound
 - **T_FULL_REPORT** (Canon.T_FULL_REPORT): propext, Classical.choice, Quot.sound
 - **T_FULL_CLASS** (Canon.T_FULL_CLASS): propext, Classical.choice, Quot.sound
-- **T_FULL_NOCLASS** (Canon.T_FULL_NOCLASS): propext, Classical.choice, Quot.sound
 - **T_FULL_FEATURE_UNKNOWN** (Canon.T_FULL_FEATURE_UNKNOWN): propext, Classical.choice, Quot.sound
 - **T_FULL_FEATURE_OUT** (Canon.T_FULL_FEATURE_OUT): propext, Classical.choice, Quot.sound
-- **T_FULL_PART_UNKNOWN** (Canon.T_FULL_PART_UNKNOWN): propext, Classical.choice, Quot.sound
 - **T_FULL_RESID_MISMATCH** (Canon.T_FULL_RESID_MISMATCH): propext, Classical.choice, Quot.sound
 - **T_FULL_CRITICAL** (Canon.T_FULL_CRITICAL): propext, Classical.choice, Quot.sound
 - **T_FULL_SEP** (Canon.T_FULL_SEP): propext, Classical.choice, Quot.sound
 - **T_FULL_REFUTED** (Canon.T_FULL_REFUTED): propext, Classical.choice, Quot.sound
 - **T_FULL_REFUTED_FLEET** (Canon.T_FULL_REFUTED_FLEET): propext, Classical.choice, Quot.sound
 - **T_HIST_UNKNOWN** (Canon.T_HIST_UNKNOWN): propext, Classical.choice, Quot.sound
-- **T_FULL_THICK** (Canon.T_FULL_THICK): propext, Classical.choice, Quot.sound
-- **T_FULL_CLASS_STALE** (Canon.T_FULL_CLASS_STALE): propext, Classical.choice, Quot.sound
 - **T_NO_SELF_RENEW** (Canon.T_NO_SELF_RENEW): propext, Classical.choice, Quot.sound
 - **T_DERIVED_NO_RENEW** (Canon.T_DERIVED_NO_RENEW): propext, Classical.choice, Quot.sound
 - **T_RECHECK_ALLOW** (Canon.T_RECHECK_ALLOW): propext, Classical.choice, Quot.sound
@@ -124,10 +120,8 @@
 - **TEST_case_deep_repair** (Canon.TEST_case_deep_repair): propext, Classical.choice, Quot.sound
 - **TEST_bound_six** (Canon.TEST_bound_six): propext, Classical.choice, Quot.sound
 - **TEST_report_ok** (Canon.TEST_report_ok): propext, Classical.choice, Quot.sound
-- **TEST_class_ok** (Canon.TEST_class_ok): propext, Classical.choice, Quot.sound
 - **TEST_full_admit** (Canon.TEST_full_admit): propext, Classical.choice, Quot.sound
 - **TEST_full_wrong_class** (Canon.TEST_full_wrong_class): propext, Classical.choice, Quot.sound
-- **TEST_full_no_class** (Canon.TEST_full_no_class): propext, Classical.choice, Quot.sound
 - **TEST_full_report_mismatch** (Canon.TEST_full_report_mismatch): propext, Classical.choice, Quot.sound
 - **TEST_recheck_keep** (Canon.TEST_recheck_keep): propext, Classical.choice, Quot.sound
 - **TEST_control_refute** (Canon.TEST_control_refute): propext, Classical.choice, Quot.sound
@@ -141,7 +135,6 @@
 - **TEST_tail_cover** (Canon.TEST_tail_cover): propext, Classical.choice, Quot.sound
 - **TEST_no_history** (Canon.TEST_no_history): propext, Classical.choice, Quot.sound
 - **TEST_repeat_flag** (Canon.TEST_repeat_flag): propext, Classical.choice, Quot.sound
-- **TEST_repair_other_tail** (Canon.TEST_repair_other_tail): propext, Classical.choice, Quot.sound
 - **TEST_atk_history_cover** (Canon.TEST_atk_history_cover): propext, Classical.choice, Quot.sound
 - **TEST_no_self_renew** (Canon.TEST_no_self_renew): propext, Classical.choice, Quot.sound
 - **TEST_renew_ok** (Canon.TEST_renew_ok): propext, Classical.choice, Quot.sound
@@ -166,32 +159,16 @@
 - **TEST_feature_unknown** (Canon.TEST_feature_unknown): propext, Classical.choice, Quot.sound
 - **TEST_feature_hole** (Canon.TEST_feature_hole): propext, Classical.choice, Quot.sound
 - **TEST_feature_strength_gap** (Canon.TEST_feature_strength_gap): propext, Classical.choice, Quot.sound
-- **TEST_atk_baseline_nosource** (Canon.TEST_atk_baseline_nosource): propext, Classical.choice, Quot.sound
-- **TEST_atk_baseline_other_tail** (Canon.TEST_atk_baseline_other_tail): propext, Classical.choice, Quot.sound
-- **TEST_atk_repair_other_cell** (Canon.TEST_atk_repair_other_cell): propext, Classical.choice, Quot.sound
 - **TEST_atk_renew_by_other_tail** (Canon.TEST_atk_renew_by_other_tail): propext, Classical.choice, Quot.sound
 - **TEST_atk_refute_after_flight** (Canon.TEST_atk_refute_after_flight): propext, Classical.choice, Quot.sound
 - **TEST_atk_report_no_method** (Canon.TEST_atk_report_no_method): propext, Classical.choice, Quot.sound
 - **TEST_allow_ok** (Canon.TEST_allow_ok): propext, Classical.choice, Quot.sound
-- **TEST_atk_neighbor_allow** (Canon.TEST_atk_neighbor_allow): propext, Classical.choice, Quot.sound
 - **TEST_atk_wrong_allow** (Canon.TEST_atk_wrong_allow): propext, Classical.choice, Quot.sound
-- **TEST_part_unknown** (Canon.TEST_part_unknown): propext, Classical.choice, Quot.sound
 - **TEST_critical** (Canon.TEST_critical): propext, Classical.choice, Quot.sound
 - **TEST_critical_unknown** (Canon.TEST_critical_unknown): propext, Classical.choice, Quot.sound
 - **TEST_atk_pits_interact** (Canon.TEST_atk_pits_interact): propext, Classical.choice, Quot.sound
 - **TEST_pits_separate** (Canon.TEST_pits_separate): propext, Classical.choice, Quot.sound
-- **TEST_pit_closed_by_repair** (Canon.TEST_pit_closed_by_repair): propext, Classical.choice, Quot.sound
-- **TEST_pit_other_tail** (Canon.TEST_pit_other_tail): propext, Classical.choice, Quot.sound
-- **TEST_atk_old_repair_closes** (Canon.TEST_atk_old_repair_closes): propext, Classical.choice, Quot.sound
-- **TEST_atk_pit_no_depth** (Canon.TEST_atk_pit_no_depth): propext, Classical.choice, Quot.sound
-- **TEST_repeat_replaced_admit** (Canon.TEST_repeat_replaced_admit): propext, Classical.choice, Quot.sound
-- **TEST_case_blend** (Canon.TEST_case_blend): propext, Classical.choice, Quot.sound
-- **TEST_blend_thick** (Canon.TEST_blend_thick): propext, Classical.choice, Quot.sound
-- **TEST_blend_allow** (Canon.TEST_blend_allow): propext, Classical.choice, Quot.sound
 - **TEST_atk_removed_ignored** (Canon.TEST_atk_removed_ignored): propext, Classical.choice, Quot.sound
-- **TEST_atk_blend_exhausted** (Canon.TEST_atk_blend_exhausted): propext, Classical.choice, Quot.sound
-- **TEST_atk_class_stale** (Canon.TEST_atk_class_stale): propext, Classical.choice, Quot.sound
-- **TEST_replacement_resets** (Canon.TEST_replacement_resets): propext, Classical.choice, Quot.sound
 - **T_FULL_REFUTED_LOOP** (Canon.T_FULL_REFUTED_LOOP): propext, Classical.choice, Quot.sound
 - **T_FULL_REFUTED_LOOP_FLEET** (Canon.T_FULL_REFUTED_LOOP_FLEET): propext, Classical.choice, Quot.sound
 - **T_FLIGHT_REFUTE_METHOD** (Canon.T_FLIGHT_REFUTE_METHOD): propext, Classical.choice, Quot.sound
@@ -216,10 +193,8 @@
 - **TEST_full_material_unknown** (Canon.TEST_full_material_unknown): propext, Classical.choice, Quot.sound
 - **TEST_full_type_other** (Canon.TEST_full_type_other): propext, Classical.choice, Quot.sound
 - **TEST_full_type_missing** (Canon.TEST_full_type_missing): propext, Classical.choice, Quot.sound
-- **T_FULL_CLASS_SOURCE** (Canon.T_FULL_CLASS_SOURCE): propext, Classical.choice, Quot.sound
 - **T_FULL_ENVIRONMENT** (Canon.T_FULL_ENVIRONMENT): propext, Classical.choice, Quot.sound
 - **TEST_env_class_debt** (Canon.TEST_env_class_debt): propext, Classical.choice, Quot.sound
-- **TEST_atk_class_by_inspection** (Canon.TEST_atk_class_by_inspection): propext, Classical.choice, Quot.sound
 - **T_FULL_INTERVAL** (Canon.T_FULL_INTERVAL): propext, Classical.choice, Quot.sound
 - **T_FULL_ELEM_UNKNOWN** (Canon.T_FULL_ELEM_UNKNOWN): propext, Classical.choice, Quot.sound
 - **T_FULL_ELEM_OUT** (Canon.T_FULL_ELEM_OUT): propext, Classical.choice, Quot.sound
@@ -233,74 +208,52 @@
 - **T_FULL_MATERIAL_OUT** (Canon.T_FULL_MATERIAL_OUT): propext, Classical.choice, Quot.sound
 - **T_FULL_LOOP_NODE** (Canon.T_FULL_LOOP_NODE): propext, Classical.choice, Quot.sound
 - **T_FULL_LOOP_AUTHORED** (Canon.T_FULL_LOOP_AUTHORED): propext, Classical.choice, Quot.sound
-- **T_FULL_REPORT_STALE** (Canon.T_FULL_REPORT_STALE): propext, Classical.choice, Quot.sound
-- **T_FULL_MOD_STALE** (Canon.T_FULL_MOD_STALE): propext, Classical.choice, Quot.sound
 - **genRule_ok** (Canon.genRule_ok): propext, Classical.choice, Quot.sound
 - **testRule_ok** (Canon.testRule_ok): propext, Classical.choice, Quot.sound
 - **TEST_loop_node** (Canon.TEST_loop_node): propext, Classical.choice, Quot.sound
 - **TEST_atk_loop_authored** (Canon.TEST_atk_loop_authored): propext, Classical.choice, Quot.sound
-- **TEST_class_latest** (Canon.TEST_class_latest): propext, Classical.choice, Quot.sound
-- **TEST_atk_class_ambiguous** (Canon.TEST_atk_class_ambiguous): propext, Classical.choice, Quot.sound
-- **TEST_atk_stale_report** (Canon.TEST_atk_stale_report): propext, Classical.choice, Quot.sound
-- **TEST_atk_report_twice** (Canon.TEST_atk_report_twice): propext, Classical.choice, Quot.sound
 - **TEST_atk_material_outside** (Canon.TEST_atk_material_outside): propext, Classical.choice, Quot.sound
-- **TEST_atk_mod_stale** (Canon.TEST_atk_mod_stale): propext, Classical.choice, Quot.sound
-- **TEST_atk_mod_after_report** (Canon.TEST_atk_mod_after_report): propext, Classical.choice, Quot.sound
-- **TEST_mod_admit** (Canon.TEST_mod_admit): propext, Classical.choice, Quot.sound
-- **TEST_part_usage** (Canon.TEST_part_usage): propext, Classical.choice, Quot.sound
-- **TEST_part_after_replace** (Canon.TEST_part_after_replace): propext, Classical.choice, Quot.sound
 - **TEST_atk_tail_usage** (Canon.TEST_atk_tail_usage): propext, Classical.choice, Quot.sound
 - **TEST_atk_bound** (Canon.TEST_atk_bound): propext, Classical.choice, Quot.sound
 - **TEST_atk_allow** (Canon.TEST_atk_allow): propext, Classical.choice, Quot.sound
 - **TEST_atk_shrink** (Canon.TEST_atk_shrink): propext, Classical.choice, Quot.sound
 - **T_FULL_ENV_CLASS** (Canon.T_FULL_ENV_CLASS): propext, Classical.choice, Quot.sound
-- **T_FULL_CASE_CLASS** (Canon.T_FULL_CASE_CLASS): propext, Classical.choice, Quot.sound
 - **T_FULL_CLASS_AUTHORED** (Canon.T_FULL_CLASS_AUTHORED): propext, Classical.choice, Quot.sound
-- **T_FULL_NO_WEIGHTS** (Canon.T_FULL_NO_WEIGHTS): propext, Classical.choice, Quot.sound
 - **TEST_env_node** (Canon.TEST_env_node): propext, Classical.choice, Quot.sound
-- **TEST_record_class** (Canon.TEST_record_class): propext, Classical.choice, Quot.sound
 - **TEST_atk_case_class** (Canon.TEST_atk_case_class): propext, Classical.choice, Quot.sound
-- **TEST_atk_class_authored** (Canon.TEST_atk_class_authored): propext, Classical.choice, Quot.sound
 - **TEST_env_spill** (Canon.TEST_env_spill): propext, Classical.choice, Quot.sound
-- **TEST_atk_no_weights** (Canon.TEST_atk_no_weights): propext, Classical.choice, Quot.sound
-- **T_REPL_GHOST** (Canon.T_REPL_GHOST): propext, Quot.sound
-- **T_FULL_REPL** (Canon.T_FULL_REPL): propext, Classical.choice, Quot.sound
-- **T_CLASS_SOURCE_LATEST** (Canon.T_CLASS_SOURCE_LATEST): propext, Quot.sound
 - **T_FULL_SIZING_UNCLEANED** (Canon.T_FULL_SIZING_UNCLEANED): propext, Classical.choice, Quot.sound
 - **T_FULL_SRM_UNRECONCILED** (Canon.T_FULL_SRM_UNRECONCILED): propext, Classical.choice, Quot.sound
 - **T_FULL_LOOP_UNGROUNDED** (Canon.T_FULL_LOOP_UNGROUNDED): propext, Classical.choice, Quot.sound
-- **TEST_repl_ghost** (Canon.TEST_repl_ghost): propext, Classical.choice, Quot.sound
-- **TEST_repl_honest** (Canon.TEST_repl_honest): propext, Classical.choice, Quot.sound
-- **TEST_atk_repl_late** (Canon.TEST_atk_repl_late): propext, Classical.choice, Quot.sound
-- **TEST_atk_sep_ghost** (Canon.TEST_atk_sep_ghost): propext, Classical.choice, Quot.sound
-- **TEST_atk_class_ghost** (Canon.TEST_atk_class_ghost): propext, Classical.choice, Quot.sound
-- **TEST_class_ghost_blocks** (Canon.TEST_class_ghost_blocks): propext, Classical.choice, Quot.sound
 - **TEST_atk_self_cover** (Canon.TEST_atk_self_cover): propext, Classical.choice, Quot.sound
 - **TEST_atk_srm_unreconciled** (Canon.TEST_atk_srm_unreconciled): propext, Classical.choice, Quot.sound
 - **TEST_atk_recon_nosource** (Canon.TEST_atk_recon_nosource): propext, Classical.choice, Quot.sound
 - **T_FULL_SUPERSEDED** (Canon.T_FULL_SUPERSEDED): propext, Classical.choice, Quot.sound
 - **T_FULL_TAIL_WEIGHTS** (Canon.T_FULL_TAIL_WEIGHTS): propext, Classical.choice, Quot.sound
-- **TEST_atk_part_used** (Canon.TEST_atk_part_used): propext, Classical.choice, Quot.sound
-- **TEST_atk_repl_noinit** (Canon.TEST_atk_repl_noinit): propext, Classical.choice, Quot.sound
 - **TEST_atk_superseded** (Canon.TEST_atk_superseded): propext, Classical.choice, Quot.sound
 - **TEST_atk_superseded_outside** (Canon.TEST_atk_superseded_outside): propext, Classical.choice, Quot.sound
 - **TEST_atk_tail_weights** (Canon.TEST_atk_tail_weights): propext, Classical.choice, Quot.sound
 - **T_FULL_TAIL_WEIGHTS_DEBT** (Canon.T_FULL_TAIL_WEIGHTS_DEBT): propext, Classical.choice, Quot.sound
-- **T_FULL_REPL_USED** (Canon.T_FULL_REPL_USED): propext, Classical.choice, Quot.sound
-- **T_FULL_DISORDER** (Canon.T_FULL_DISORDER): propext, Classical.choice, Quot.sound
 - **T_FULL_SRM_FINDING** (Canon.T_FULL_SRM_FINDING): propext, Classical.choice, Quot.sound
 - **T_FULL_NEG_TOL** (Canon.T_FULL_NEG_TOL): propext, Classical.choice, Quot.sound
 - **TEST_atk_tail_weights_debt** (Canon.TEST_atk_tail_weights_debt): propext, Classical.choice, Quot.sound
-- **TEST_atk_class_other_model** (Canon.TEST_atk_class_other_model): propext, Classical.choice, Quot.sound
-- **TEST_atk_disorder** (Canon.TEST_atk_disorder): propext, Classical.choice, Quot.sound
-- **TEST_order_ok** (Canon.TEST_order_ok): propext, Classical.choice, Quot.sound
-- **TEST_atk_baseline_late** (Canon.TEST_atk_baseline_late): propext, Classical.choice, Quot.sound
 - **TEST_atk_srm_finding** (Canon.TEST_atk_srm_finding): propext, Classical.choice, Quot.sound
 - **TEST_atk_neg_tol** (Canon.TEST_atk_neg_tol): propext, Classical.choice, Quot.sound
 - **T_FULL_SRM_NODE** (Canon.T_FULL_SRM_NODE): propext, Classical.choice, Quot.sound
 - **TEST_atk_srm_old_node** (Canon.TEST_atk_srm_old_node): propext, Classical.choice, Quot.sound
 - **TEST_atk_rule_other_node** (Canon.TEST_atk_rule_other_node): propext, Classical.choice, Quot.sound
 - **TEST_srm_node** (Canon.TEST_srm_node): propext, Classical.choice, Quot.sound
+- **T_FULL_REPORT_SUPERSEDED** (Canon.T_FULL_REPORT_SUPERSEDED): propext, Classical.choice, Quot.sound
+- **T_FULL_TREE_NODE** (Canon.T_FULL_TREE_NODE): propext, Classical.choice, Quot.sound
+- **T_FULL_SEP_OPEN** (Canon.T_FULL_SEP_OPEN): propext, Classical.choice, Quot.sound
+- **TEST_hist_ok** (Canon.TEST_hist_ok): propext, Classical.choice, Quot.sound
+- **TEST_repeat_admit** (Canon.TEST_repeat_admit): propext, Classical.choice, Quot.sound
+- **TEST_atk_report_superseded** (Canon.TEST_atk_report_superseded): propext, Classical.choice, Quot.sound
+- **TEST_feature_sizing_gap** (Canon.TEST_feature_sizing_gap): propext, Classical.choice, Quot.sound
+- **TEST_atk_sep_other_node** (Canon.TEST_atk_sep_other_node): propext, Classical.choice, Quot.sound
+- **TEST_atk_spill_ignored** (Canon.TEST_atk_spill_ignored): propext, Classical.choice, Quot.sound
+- **TEST_atk_tree_other_node** (Canon.TEST_atk_tree_other_node): propext, Classical.choice, Quot.sound
+- **TEST_atk_tree_undeclared** (Canon.TEST_atk_tree_undeclared): propext, Classical.choice, Quot.sound
 - **Reach.trans** (Canon.Reach.trans): propext, Classical.choice, Quot.sound
 - **mem_taint** (Canon.mem_taint): propext, Classical.choice, Quot.sound
 - **reach_undconn** (Canon.reach_undconn): propext, Classical.choice, Quot.sound
@@ -345,11 +298,12 @@
 - **cycAdj_src** (Canon.cycAdj_src): propext, Classical.choice, Quot.sound
 - **loopT_ok** (Canon.loopT_ok): propext, Classical.choice, Quot.sound
 - **trajA_step** (Canon.trajA_step): propext, Classical.choice, Quot.sound
-- **residT_p1** (Canon.residT_p1): propext, Quot.sound
-- **residT_p2** (Canon.residT_p2): propext, Quot.sound
-- **residT_panel1** (Canon.residT_panel1): propext, Quot.sound
-- **residT_panel2** (Canon.residT_panel2): propext, Quot.sound
-- **resid_panel** (Canon.resid_panel): propext, Classical.choice, Quot.sound
+- **residT_c4u** (Canon.residT_c4u): propext, Quot.sound
+- **residT_c4** (Canon.residT_c4): propext, Quot.sound
+- **residT_deep** (Canon.residT_deep): propext, Classical.choice, Quot.sound
+- **hist_tail** (Canon.hist_tail): propext, Quot.sound
+- **hist_tailB** (Canon.hist_tailB): propext, Quot.sound
+- **resid_cell** (Canon.resid_cell): propext, Classical.choice, Quot.sound
 - **shrink_half** (Canon.shrink_half): propext, Quot.sound
 - **loop_full** (Canon.loop_full): propext, Classical.choice, Quot.sound
 - **mem_issue_full** (Canon.mem_issue_full): propext, Classical.choice, Quot.sound
@@ -357,7 +311,7 @@
 ## Скан
 
 - файлов просмотрено: **2**
-- теорем найдено: 349
+- теорем найдено: 303
 - типизированных sorry: 0; именованных долгов-аксиом: 0
 
 ## Taint (долг)
