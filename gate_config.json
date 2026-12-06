@@ -254,7 +254,17 @@
     "TEST_atk_sep_other_node",
     "TEST_atk_spill_ignored",
     "TEST_atk_tree_other_node",
-    "TEST_atk_tree_undeclared"
+    "TEST_atk_tree_undeclared",
+    "T_ARCH_WASHER",
+    "T_ARCH_SEAM",
+    "T_ARCH_INHERIT",
+    "T_ARCH_REASON",
+    "T_PIT_OWNERS",
+    "T_PIT_SPLIT",
+    "T_PIT_ARCH",
+    "T_PIT_REASON",
+    "T_PIT_CORE_SAFE",
+    "TEST_pit_arch_seams"
   ],
   "assumptions": [],
   "debt_axioms": []
