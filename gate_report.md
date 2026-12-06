@@ -1,4 +1,4 @@
-# N-GATE-CI v2.2 отчёт — 2026-12-06T22:34:13
+# N-GATE-CI v2.3 отчёт — 2026-12-06T23:02:50
 
 Режим: **core**
 
@@ -7,21 +7,37 @@
 ```json
 {
   "build_exit": 0,
-  "build_log_sha256": "8aebda6e4a861ab4c12a23c54c3861ced52fb13fe0bafe6ebc51894d4f73982c",
-  "head": "309c049941f11bebde38fd729c1ce8f6c9173f5a",
+  "build_log_sha256": "40a55868fb35a63e4a6d780c7ec6a07b3e24dd2b1cc72452e4a3c5525455a62a",
+  "head": "e04fefff4e2e8385be946c1651b375eda3c98fd0",
+  "inventory_count": 1601,
+  "inventory_exit": 0,
+  "inventory_kinds": {
+    "constructor": 90,
+    "def": 801,
+    "inductive": 39,
+    "recursor": 39,
+    "theorem": 632
+  },
+  "inventory_modules": [
+    "Canon",
+    "Canon.Arch",
+    "Canon.Core",
+    "Canon.Tests"
+  ],
+  "inventory_sha256": "1258f37d71e0c1091fb65278d0de4573151590fece05f8bb0ee74f057be8ec69",
   "lake_version": "Lake version 5.0.0-src+611c117 (Lean version 4.36.0)",
   "lean_version": "Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
   "mode": "core",
   "profile_exit": 0,
   "profile_sha256": "2325e7e5e272c91fddcc82f29421be92592208b17412f5bc6913c2a3197e2c1b",
-  "protocol": "G1-8/02-live-v1",
+  "protocol": "G1-8/02-live-v2",
   "requested_profiles": 310,
   "sha256_after": {
     "Canon.lean": "6ef84726bf364540d0495f225f89ebff9f24e462b4c95e8a5bc29b484dd7a4e8",
     "Canon/Arch.lean": "323083b78ae7c1f39054485a28aad3f7590bbaafebd3deb7287ec044a8279a8a",
     "Canon/Core.lean": "a0d7eda79f4ba106dc3371c032469d799205ef2a8c3b8f80be29718313e45e9d",
     "Canon/Tests.lean": "cbfd3157e6da18c8c2281e9f1df323b5542c66f19325c290b2ad310e0cf72b77",
-    "gate_axioms.py": "c9de85aa9fefe95fc8326972ebaa2d557ce631dac4466e59bdaca96b90f04b16",
+    "gate_axioms.py": "57980cd91bb97bc2d3b1c82b8268c10798ebf84dcd6a00157626b8133f89afbe",
     "gate_config.json": "2ce583bc940b4251b000b1faa279e122a90cc1a697db15470bd42356da88a48c",
     "lake-manifest.json": "e9d9247efa923d5ad208d041476900d605b4a21d023ae0bdc3d85d609a47c94d",
     "lakefile.toml": "a88252b0ac4548da2bc6838c1f6149f76e87cec211217ff9ccc36eb509aa5694",
@@ -32,7 +48,7 @@
     "Canon/Arch.lean": "323083b78ae7c1f39054485a28aad3f7590bbaafebd3deb7287ec044a8279a8a",
     "Canon/Core.lean": "a0d7eda79f4ba106dc3371c032469d799205ef2a8c3b8f80be29718313e45e9d",
     "Canon/Tests.lean": "cbfd3157e6da18c8c2281e9f1df323b5542c66f19325c290b2ad310e0cf72b77",
-    "gate_axioms.py": "c9de85aa9fefe95fc8326972ebaa2d557ce631dac4466e59bdaca96b90f04b16",
+    "gate_axioms.py": "57980cd91bb97bc2d3b1c82b8268c10798ebf84dcd6a00157626b8133f89afbe",
     "gate_config.json": "2ce583bc940b4251b000b1faa279e122a90cc1a697db15470bd42356da88a48c",
     "lake-manifest.json": "e9d9247efa923d5ad208d041476900d605b4a21d023ae0bdc3d85d609a47c94d",
     "lakefile.toml": "a88252b0ac4548da2bc6838c1f6149f76e87cec211217ff9ccc36eb509aa5694",
@@ -353,6 +369,14 @@
 - **shrink_half** (Canon.shrink_half): Quot.sound, propext
 - **loop_full** (Canon.loop_full): Classical.choice, Quot.sound, propext
 - **mem_issue_full** (Canon.mem_issue_full): Classical.choice, Quot.sound, propext
+
+## Инвентаризация окружения Lean
+
+- деклараций: 1601
+- теорем в окружении: 632
+- теорем вне текстового профиля: 322
+- виды: constructor=90, def=801, inductive=39, recursor=39, theorem=632
+- модулей с декларациями: Canon.Arch, Canon.Core, Canon.Tests
 
 ## Скан
 
