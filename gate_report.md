@@ -1,4 +1,4 @@
-# N-GATE-CI v2 отчёт — 2026-12-06T03:40:33
+# N-GATE-CI v2 отчёт — 2026-12-06T11:13:32
 
 Режим: **core**
 
@@ -158,7 +158,7 @@
 - **TEST_feature_ok** (Canon.TEST_feature_ok): propext, Classical.choice, Quot.sound
 - **TEST_feature_unknown** (Canon.TEST_feature_unknown): propext, Classical.choice, Quot.sound
 - **TEST_feature_hole** (Canon.TEST_feature_hole): propext, Classical.choice, Quot.sound
-- **TEST_feature_strength_gap** (Canon.TEST_feature_strength_gap): propext, Classical.choice, Quot.sound
+- **TEST_feature_srm_outside** (Canon.TEST_feature_srm_outside): propext, Classical.choice, Quot.sound
 - **TEST_atk_renew_by_other_tail** (Canon.TEST_atk_renew_by_other_tail): propext, Classical.choice, Quot.sound
 - **TEST_atk_refute_after_flight** (Canon.TEST_atk_refute_after_flight): propext, Classical.choice, Quot.sound
 - **TEST_atk_report_no_method** (Canon.TEST_atk_report_no_method): propext, Classical.choice, Quot.sound
@@ -229,14 +229,10 @@
 - **TEST_atk_srm_unreconciled** (Canon.TEST_atk_srm_unreconciled): propext, Classical.choice, Quot.sound
 - **TEST_atk_recon_nosource** (Canon.TEST_atk_recon_nosource): propext, Classical.choice, Quot.sound
 - **T_FULL_SUPERSEDED** (Canon.T_FULL_SUPERSEDED): propext, Classical.choice, Quot.sound
-- **T_FULL_TAIL_WEIGHTS** (Canon.T_FULL_TAIL_WEIGHTS): propext, Classical.choice, Quot.sound
 - **TEST_atk_superseded** (Canon.TEST_atk_superseded): propext, Classical.choice, Quot.sound
 - **TEST_atk_superseded_outside** (Canon.TEST_atk_superseded_outside): propext, Classical.choice, Quot.sound
-- **TEST_atk_tail_weights** (Canon.TEST_atk_tail_weights): propext, Classical.choice, Quot.sound
-- **T_FULL_TAIL_WEIGHTS_DEBT** (Canon.T_FULL_TAIL_WEIGHTS_DEBT): propext, Classical.choice, Quot.sound
 - **T_FULL_SRM_FINDING** (Canon.T_FULL_SRM_FINDING): propext, Classical.choice, Quot.sound
 - **T_FULL_NEG_TOL** (Canon.T_FULL_NEG_TOL): propext, Classical.choice, Quot.sound
-- **TEST_atk_tail_weights_debt** (Canon.TEST_atk_tail_weights_debt): propext, Classical.choice, Quot.sound
 - **TEST_atk_srm_finding** (Canon.TEST_atk_srm_finding): propext, Classical.choice, Quot.sound
 - **TEST_atk_neg_tol** (Canon.TEST_atk_neg_tol): propext, Classical.choice, Quot.sound
 - **T_FULL_SRM_NODE** (Canon.T_FULL_SRM_NODE): propext, Classical.choice, Quot.sound
@@ -252,8 +248,19 @@
 - **TEST_feature_sizing_gap** (Canon.TEST_feature_sizing_gap): propext, Classical.choice, Quot.sound
 - **TEST_atk_sep_other_node** (Canon.TEST_atk_sep_other_node): propext, Classical.choice, Quot.sound
 - **TEST_atk_spill_ignored** (Canon.TEST_atk_spill_ignored): propext, Classical.choice, Quot.sound
+- **TEST_env_tail** (Canon.TEST_env_tail): propext, Classical.choice, Quot.sound
 - **TEST_atk_tree_other_node** (Canon.TEST_atk_tree_other_node): propext, Classical.choice, Quot.sound
 - **TEST_atk_tree_undeclared** (Canon.TEST_atk_tree_undeclared): propext, Classical.choice, Quot.sound
+- **T_ARCH_WASHER** (Canon.T_ARCH_WASHER): propext
+- **T_ARCH_SEAM** (Canon.T_ARCH_SEAM): propext
+- **T_ARCH_INHERIT** (Canon.T_ARCH_INHERIT): propext
+- **T_ARCH_REASON** (Canon.T_ARCH_REASON): propext, Classical.choice, Quot.sound
+- **T_PIT_OWNERS** (Canon.T_PIT_OWNERS): аксиом не использует
+- **T_PIT_SPLIT** (Canon.T_PIT_SPLIT): propext, Classical.choice, Quot.sound
+- **T_PIT_ARCH** (Canon.T_PIT_ARCH): propext, Classical.choice, Quot.sound
+- **T_PIT_REASON** (Canon.T_PIT_REASON): propext, Classical.choice, Quot.sound
+- **T_PIT_CORE_SAFE** (Canon.T_PIT_CORE_SAFE): propext, Classical.choice, Quot.sound
+- **TEST_pit_arch_seams** (Canon.TEST_pit_arch_seams): аксиом не использует
 - **Reach.trans** (Canon.Reach.trans): propext, Classical.choice, Quot.sound
 - **mem_taint** (Canon.mem_taint): propext, Classical.choice, Quot.sound
 - **reach_undconn** (Canon.reach_undconn): propext, Classical.choice, Quot.sound
@@ -310,8 +317,8 @@
 
 ## Скан
 
-- файлов просмотрено: **2**
-- теорем найдено: 303
+- файлов просмотрено: **3**
+- теорем найдено: 310
 - типизированных sorry: 0; именованных долгов-аксиом: 0
 
 ## Taint (долг)
