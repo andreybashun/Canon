@@ -331,7 +331,7 @@ def evaluate(args, log_text, failures=None, evidence=None, root_file=None,
     rep = [f"# N-GATE-CI v2.2 отчёт — {ts}", "", f"Режим: **{args.mode}**", "",
            "## Аксиомный профиль", ""]
     if evidence is not None:
-        rep[5:5] = ["## Свидетельство живого прогона", "", "```json",
+        rep[4:4] = ["## Свидетельство живого прогона", "", "```json",
                     json.dumps(evidence, ensure_ascii=False, indent=2, sort_keys=True), "```", ""]
     rep += profile_lines or ["_профиль пуст_"]
     rep += ["", "## Скан", "",
@@ -533,6 +533,8 @@ def live_self_test():
         ("stale-log-build-failed", 1, "BUILD: lake build exit="),
         ("stale-log-query-failed", 1, "BUILD: свежий запрос Lean exit="),
         ("stale-log-empty-query", 1, "PROFILE:"),
+        ("stale-build-profile", 1, "PROFILE:"),
+        ("tainted-fresh-profile", 1, "AXIOM:"),
         ("source-changed", 1, "изменились во время прогона"),
         ("config-changed", 1, "изменились во время прогона"),
         ("head-changed", 1, "git HEAD изменился"),
@@ -572,7 +574,11 @@ def live_self_test():
                 if argv[-1] == "--version":
                     return 0, "fixture version"
                 if argv[:2] == ["lake", "build"]:
-                    return (1, "build failed") if name == "stale-log-build-failed" else (0, "build ok")
+                    if name == "stale-log-build-failed":
+                        return 1, "build failed"
+                    if name == "stale-build-profile":
+                        return 0, "'Canon.Probe' does not depend on any axioms\n"
+                    return 0, "build ok"
                 if argv[:3] != ["lake", "env", "lean"]:
                     raise ValueError("unexpected command")
                 query = Path(argv[-1]).read_text(encoding="utf-8")
@@ -584,8 +590,10 @@ def live_self_test():
                     cfg.write_text(cfg.read_text(encoding="utf-8") + "\n", encoding="utf-8")
                 if name == "stale-log-query-failed":
                     return 1, ""
-                if name == "stale-log-empty-query":
+                if name in ("stale-log-empty-query", "stale-build-profile"):
                     return 0, ""
+                if name == "tainted-fresh-profile":
+                    return 0, "'Canon.Probe' depends on axioms: [sorryAx]\n"
                 out = "'Canon.Probe' does not depend on any axioms\n"
                 if name == "extra-profile":
                     out += "'Canon.Extra' does not depend on any axioms\n"
