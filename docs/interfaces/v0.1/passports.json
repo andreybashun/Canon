@@ -1,0 +1,210 @@
+{
+  "version": "0.1",
+  "status": "draft instances; common passport type from 01 not supplied/accepted",
+  "base_sha": "0e2e9704fbd0d3721ac4ae45f6e2a9dd7d4047ab",
+  "items": [
+    {
+      "owner": "DER",
+      "boundary": "canonical geometry/addresses",
+      "output_ports": [
+        "V02"
+      ],
+      "scope": "declared type/instance/physical domain; currently C2 synthetic",
+      "claim": "obligation defined, no certified physical output",
+      "evidence_status": "open",
+      "certificate": null,
+      "open_obligations": [
+        "01 common passport type and composition",
+        "owner evidence, physical domain and applicability",
+        "delta/review rules"
+      ],
+      "invalidated_by": [
+        "changed identity",
+        "changed relevant version or evidence",
+        "refutation",
+        "out-of-domain use"
+      ]
+    },
+    {
+      "owner": "IST",
+      "boundary": "history and repeat identity",
+      "output_ports": [
+        "V03",
+        "V13"
+      ],
+      "scope": "declared type/instance/physical domain; currently C2 synthetic",
+      "claim": "obligation defined, no certified physical output",
+      "evidence_status": "open",
+      "certificate": null,
+      "open_obligations": [
+        "01 common passport type and composition",
+        "owner evidence, physical domain and applicability",
+        "delta/review rules"
+      ],
+      "invalidated_by": [
+        "changed identity",
+        "changed relevant version or evidence",
+        "refutation",
+        "out-of-domain use"
+      ]
+    },
+    {
+      "owner": "TIP",
+      "boundary": "type/fleet refutation status",
+      "output_ports": [
+        "V14"
+      ],
+      "scope": "declared type/instance/physical domain; currently C2 synthetic",
+      "claim": "obligation defined, no certified physical output",
+      "evidence_status": "open",
+      "certificate": null,
+      "open_obligations": [
+        "01 common passport type and composition",
+        "owner evidence, physical domain and applicability",
+        "delta/review rules"
+      ],
+      "invalidated_by": [
+        "changed identity",
+        "changed relevant version or evidence",
+        "refutation",
+        "out-of-domain use"
+      ]
+    },
+    {
+      "owner": "SRD",
+      "boundary": "microenvironment model",
+      "output_ports": [
+        "V06"
+      ],
+      "scope": "declared type/instance/physical domain; currently C2 synthetic",
+      "claim": "obligation defined, no certified physical output",
+      "evidence_status": "open",
+      "certificate": null,
+      "open_obligations": [
+        "01 common passport type and composition",
+        "owner evidence, physical domain and applicability",
+        "delta/review rules"
+      ],
+      "invalidated_by": [
+        "changed identity",
+        "changed relevant version or evidence",
+        "refutation",
+        "out-of-domain use"
+      ]
+    },
+    {
+      "owner": "SRM",
+      "boundary": "mechanical strength/separability",
+      "output_ports": [
+        "V08"
+      ],
+      "scope": "declared type/instance/physical domain; currently C2 synthetic",
+      "claim": "obligation defined, no certified physical output",
+      "evidence_status": "open",
+      "certificate": null,
+      "open_obligations": [
+        "01 common passport type and composition",
+        "owner evidence, physical domain and applicability",
+        "delta/review rules"
+      ],
+      "invalidated_by": [
+        "changed identity",
+        "changed relevant version or evidence",
+        "refutation",
+        "out-of-domain use"
+      ]
+    },
+    {
+      "owner": "NRM",
+      "boundary": "normative rules and applicable procedure",
+      "output_ports": [
+        "V09"
+      ],
+      "scope": "declared type/instance/physical domain; currently C2 synthetic",
+      "claim": "obligation defined, no certified physical output",
+      "evidence_status": "open",
+      "certificate": null,
+      "open_obligations": [
+        "01 common passport type and composition",
+        "owner evidence, physical domain and applicability",
+        "delta/review rules"
+      ],
+      "invalidated_by": [
+        "changed identity",
+        "changed relevant version or evidence",
+        "refutation",
+        "out-of-domain use"
+      ]
+    },
+    {
+      "owner": "PIT",
+      "boundary": "hidden state, coupled model and case output",
+      "output_ports": [
+        "V07",
+        "V10",
+        "V12"
+      ],
+      "scope": "declared type/instance/physical domain; currently C2 synthetic",
+      "claim": "obligation defined, no certified physical output",
+      "evidence_status": "open",
+      "certificate": null,
+      "open_obligations": [
+        "01 common passport type and composition",
+        "owner evidence, physical domain and applicability",
+        "delta/review rules"
+      ],
+      "invalidated_by": [
+        "changed identity",
+        "changed relevant version or evidence",
+        "refutation",
+        "out-of-domain use"
+      ]
+    },
+    {
+      "owner": "CPCP_MASTER",
+      "boundary": "global model and weights",
+      "output_ports": [
+        "V04",
+        "V16"
+      ],
+      "scope": "declared type/instance/physical domain; currently C2 synthetic",
+      "claim": "obligation defined, no certified physical output",
+      "evidence_status": "open",
+      "certificate": null,
+      "open_obligations": [
+        "01 common passport type and composition",
+        "owner evidence, physical domain and applicability",
+        "delta/review rules"
+      ],
+      "invalidated_by": [
+        "changed identity",
+        "changed relevant version or evidence",
+        "refutation",
+        "out-of-domain use"
+      ]
+    },
+    {
+      "owner": "LOCAL",
+      "boundary": "per-instance weights and feedback",
+      "output_ports": [
+        "V05",
+        "V15"
+      ],
+      "scope": "separate instance per aircraft/component",
+      "claim": "obligation defined, no certified physical output",
+      "evidence_status": "open",
+      "certificate": null,
+      "open_obligations": [
+        "01 common passport type and composition",
+        "owner evidence, physical domain and applicability",
+        "delta/review rules"
+      ],
+      "invalidated_by": [
+        "changed identity",
+        "changed relevant version or evidence",
+        "refutation",
+        "out-of-domain use"
+      ]
+    }
+  ]
+}

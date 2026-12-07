@@ -1,0 +1,102 @@
+{
+  "report": {
+    "positive": {
+      "pass": true,
+      "errors": []
+    },
+    "negative": [
+      {
+        "name": "wrong coordinates",
+        "pass": true,
+        "reason": "SF-A-T2: tree/frame/version mismatch"
+      },
+      {
+        "name": "missing global version",
+        "pass": true,
+        "reason": "$.locals[0].query.versions: missing global_weights"
+      },
+      {
+        "name": "unknown coerced to zero",
+        "pass": true,
+        "reason": "STATE-A: depth must remain unknown in C2"
+      },
+      {
+        "name": "aircraft mixing",
+        "pass": true,
+        "reason": "RES-A: identity or reference mismatch"
+      },
+      {
+        "name": "fake renewal",
+        "pass": true,
+        "reason": "$.locals[0].update_review.automatically_extended: const"
+      },
+      {
+        "name": "parent removed",
+        "pass": true,
+        "reason": "tree T2: not exactly one regular refinement"
+      },
+      {
+        "name": "child area invented",
+        "pass": true,
+        "reason": "$.locals[0].finding.area.child_allocation: const"
+      },
+      {
+        "name": "missing coverage",
+        "pass": true,
+        "reason": "SF-A-T2: incomplete or excessive leaf coverage"
+      },
+      {
+        "name": "forecast as confirmed",
+        "pass": true,
+        "reason": "RES-A: repeat classification"
+      },
+      {
+        "name": "global issuer wrong",
+        "pass": true,
+        "reason": "$.global_updates[0].issuer: const"
+      },
+      {
+        "name": "unsupported admit",
+        "pass": true,
+        "reason": "RES-A: C2 physical decision not justified"
+      },
+      {
+        "name": "unsupported repair",
+        "pass": true,
+        "reason": "RES-B: C2 physical decision not justified"
+      },
+      {
+        "name": "repeat same finding flagged",
+        "pass": true,
+        "reason": "RES-B: repeat classification"
+      },
+      {
+        "name": "feedback from future",
+        "pass": true,
+        "reason": "RES-A: time cut"
+      },
+      {
+        "name": "mixed scenario horizon",
+        "pass": true,
+        "reason": "Q-A: joint horizon request"
+      },
+      {
+        "name": "missing evidence",
+        "pass": true,
+        "reason": "$.locals.0.finding.evidence_ids: missing evidence DOES-NOT-EXIST"
+      },
+      {
+        "name": "wrong effective weights",
+        "pass": true,
+        "reason": "RES-A: local ownership/weight rule"
+      }
+    ]
+  },
+  "matrixCheck": {
+    "unique_ids": true,
+    "complete_fields": true,
+    "rows": 17,
+    "passport_refs": true
+  },
+  "environment": "functions JavaScript runtime; checkAll/controls and matrix checks executed; Node/Lean not executed"
+}
