@@ -1,0 +1,322 @@
+{
+  "recorded_at_utc": "2026-12-07T23:44:07.568428+00:00",
+  "user_timezone": "Europe/Moscow",
+  "reviewed_interfaces_sha": "fee5832ef2ad66aee3361d408f5b05b0590fc05d",
+  "current_interfaces_sha": "b0118cdef04e2a28230d27fdf7fa848321cc671c",
+  "architecture_basis_sha": "433093bddd44a62d7a5a76b176c924c4f729d80e",
+  "termination": {
+    "confirmed_by": "user_provided_UI_message_and_attached_excerpt",
+    "message": "Вы достигли максимальной длины этого обсуждения, но можете продолжить обсуждение, начав новый чат.",
+    "exact_context_budget_known": false,
+    "token_usage_measured": false
+  },
+  "attached_excerpt": {
+    "name": "02.txt",
+    "bytes": 26436,
+    "characters_including_cr": 15173,
+    "characters_normalized_newlines": 14502,
+    "sha256": "c3c188c81ff174c8aa3e79efc5d2d0cc5a8f7760d3d41b5648185b746598ee4e",
+    "words_split_on_whitespace": 1888,
+    "splitlines_count": 672,
+    "explicit_role_markers": 0,
+    "visible_web_search_labels": 5,
+    "duplicate_lines_at_least_35_chars": {},
+    "complete_transcript": false,
+    "chronology_reliable": false,
+    "raw_transcript_published": false
+  },
+  "growth_estimate": {
+    "value_mm_per_year": "0.1–1",
+    "status": "offhand_hypothesis_requires_field_validation",
+    "cell_size_basis": false,
+    "correction_scope": "README documentation only"
+  },
+  "source_manifest": {
+    "repository": "andreybashun/Canon",
+    "ref": "fee5832ef2ad66aee3361d408f5b05b0590fc05d",
+    "files": [
+      {
+        "path": "docs/interfaces/v0.1/README.md",
+        "git_blob_sha": "b91d68d7b910ace988ed1088ff61cd88e1275514",
+        "sha256": "fc8fecb4877d2aeeeb5bf438dc05908fc3c7bdd664dfb6e726e4a5860060a9e0"
+      },
+      {
+        "path": "docs/interfaces/v0.1/schema.json",
+        "git_blob_sha": "668c5674b824e9142606ddaba89fd5062e28222a",
+        "sha256": "ca98a45183e1e6da4084962de0a1f950de260a607cb04cf5c71ba3ad411e50ce"
+      },
+      {
+        "path": "docs/interfaces/v0.1/C2.json",
+        "git_blob_sha": "48a682d993b18d780489fabcff742b584e1a3653",
+        "sha256": "b3ddda4f92a604ce2d42fda5e6e061648168fe51b86494a289fd7a8cca50bcc4"
+      },
+      {
+        "path": "docs/interfaces/v0.1/matrix.json",
+        "git_blob_sha": "15d462edefd8ee1ddb05bf0b54723698819db6e2",
+        "sha256": "61e1124fbbc0a635457005e077027e6fa59bbb94068cce24dc9646faa11299da"
+      },
+      {
+        "path": "docs/interfaces/v0.1/passports.json",
+        "git_blob_sha": "fdca1d0350cbb57c43840a2709df356f8024a519",
+        "sha256": "a788091dd53cf2c253c37b7abe9ca9a6dd9e10908a0b35743eece849bb2b049f"
+      },
+      {
+        "path": "docs/interfaces/v0.1/validate.mjs",
+        "git_blob_sha": "1867dcd0e22dcb9368a41454064835732ad30633",
+        "sha256": "38afd07e9aa385ca7bf2aa3571d1691ceac9744891d798a88aee5bc35a40d7eb"
+      },
+      {
+        "path": "docs/interfaces/v0.1/checks.json",
+        "git_blob_sha": "2223d79883e905b0d814a86f37691da73bad165f",
+        "sha256": "4f102d3915f30c73297949df33d46556390bf33fc33dbfee07b0f32140faad9d"
+      },
+      {
+        "path": "docs/interfaces/octree-study/README.md",
+        "git_blob_sha": "ef9be0ee6b7a351b705119a9940d4adf6c087099",
+        "sha256": "1261081b00f2e7797961b3f5147bf1633bce30f7707fd61a6a13c886de53089e"
+      },
+      {
+        "path": "docs/interfaces/octree-study/run.mjs",
+        "git_blob_sha": "ec61d7fc7adca3077955d5a18d469086af0c07d8",
+        "sha256": "e57a5cb3a13f94fcdda12d22fc6963a5f5ce90897b8ecd5c87f59ea37a45c241"
+      },
+      {
+        "path": "docs/interfaces/octree-study/results.json",
+        "git_blob_sha": "f56a6b7dc3cff00ed4962075d3a4bb19b26b503b",
+        "sha256": "0e81535d15d7fd6d9110cbab680824e4f16e0ce9da15531146ed2d4479da3a05"
+      }
+    ]
+  },
+  "node_check": {
+    "checked_at_utc": "2026-12-07T23:33:09.855876+00:00",
+    "source_commit": "fee5832ef2ad66aee3361d408f5b05b0590fc05d",
+    "command": [
+      "node",
+      "docs/interfaces/v0.1/validate.mjs"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "d53faaa78ca95f3f922a0a76372c6c03d1879e792a85ccc20e20dfcba6740260",
+    "expected_comparison": {
+      "report": true,
+      "matrixCheck": true
+    },
+    "node_version": "v24.22.3",
+    "jsonschema_available": true
+  },
+  "node_stdout": {
+    "report": {
+      "positive": {
+        "pass": true,
+        "errors": []
+      },
+      "negative": [
+        {
+          "name": "wrong coordinates",
+          "pass": true,
+          "reason": "SF-A-T2: tree/frame/version mismatch"
+        },
+        {
+          "name": "missing global version",
+          "pass": true,
+          "reason": "$.locals[0].query.versions: missing global_weights"
+        },
+        {
+          "name": "unknown coerced to zero",
+          "pass": true,
+          "reason": "STATE-A: depth must remain unknown in C2"
+        },
+        {
+          "name": "aircraft mixing",
+          "pass": true,
+          "reason": "RES-A: identity or reference mismatch"
+        },
+        {
+          "name": "fake renewal",
+          "pass": true,
+          "reason": "$.locals[0].update_review.automatically_extended: const"
+        },
+        {
+          "name": "parent removed",
+          "pass": true,
+          "reason": "tree T2: not exactly one regular refinement"
+        },
+        {
+          "name": "child area invented",
+          "pass": true,
+          "reason": "$.locals[0].finding.area.child_allocation: const"
+        },
+        {
+          "name": "missing coverage",
+          "pass": true,
+          "reason": "SF-A-T2: incomplete or excessive leaf coverage"
+        },
+        {
+          "name": "forecast as confirmed",
+          "pass": true,
+          "reason": "RES-A: repeat classification"
+        },
+        {
+          "name": "global issuer wrong",
+          "pass": true,
+          "reason": "$.global_updates[0].issuer: const"
+        },
+        {
+          "name": "unsupported admit",
+          "pass": true,
+          "reason": "RES-A: C2 physical decision not justified"
+        },
+        {
+          "name": "unsupported repair",
+          "pass": true,
+          "reason": "RES-B: C2 physical decision not justified"
+        },
+        {
+          "name": "repeat same finding flagged",
+          "pass": true,
+          "reason": "RES-B: repeat classification"
+        },
+        {
+          "name": "feedback from future",
+          "pass": true,
+          "reason": "RES-A: time cut"
+        },
+        {
+          "name": "mixed scenario horizon",
+          "pass": true,
+          "reason": "Q-A: joint horizon request"
+        },
+        {
+          "name": "missing evidence",
+          "pass": true,
+          "reason": "$.locals.0.finding.evidence_ids: missing evidence DOES-NOT-EXIST"
+        },
+        {
+          "name": "wrong effective weights",
+          "pass": true,
+          "reason": "RES-A: local ownership/weight rule"
+        }
+      ]
+    },
+    "matrixCheck": {
+      "unique_ids": true,
+      "complete_fields": true,
+      "rows": 18,
+      "passport_refs": true
+    }
+  },
+  "json_schema_check": {
+    "checked_at_utc": "2026-12-07T23:33:23.513500+00:00",
+    "source_commit": "fee5832ef2ad66aee3361d408f5b05b0590fc05d",
+    "engine": "python jsonschema",
+    "version": "4.26.0",
+    "dialect": "draft2020-12",
+    "schema_meta_validation": "PASS",
+    "fixture_validation": "PASS",
+    "errors": []
+  },
+  "octree_replay": {
+    "source_commit": "fee5832ef2ad66aee3361d408f5b05b0590fc05d",
+    "status": "NOT_RUN_MISSING_INPUT",
+    "node_available": true,
+    "source_script_read": true,
+    "remote_results_read": true,
+    "mesh_bytes_validated": false,
+    "input": {
+      "repository": "su2code/TestCases",
+      "commit": "4d2b3728e93f657199c9eec1919c4a752e1159cb",
+      "path": "euler/CRM/grid_crm_dpw4_MB-structured.su2",
+      "git_blob_sha": "26fe7047477f0a7d2dff7d631d8574dda64e10f6"
+    },
+    "local_search": {
+      "root": "/workspace/scratch",
+      "command": "rg --files /workspace/scratch -g '*.su2' -g '*crm*' -g '*CRM*' -g '*octree*'",
+      "exit_code": 1,
+      "matches": []
+    },
+    "network_download_performed": false,
+    "next_command": "node docs/interfaces/octree-study/run.mjs PATH_TO_EXACT_SU2",
+    "limitation": "The recorded results are inspected but not independently reproduced here. No mesh was found in the local workspace."
+  },
+  "reading_volume": {
+    "metric": "UTF-8 bytes and Unicode characters of files; NOT tokens or actual conversation consumption",
+    "original_prompt_and_nine_direct_references": [
+      {
+        "path": "docs/prompts/02-interfaces.md",
+        "git_blob_sha": "3c5c9c630051f108dcc90bd7a7a8efebcb3edeba",
+        "utf8_bytes": 9400,
+        "characters": 5674
+      },
+      {
+        "path": "docs/LAUNCH-STATUS.md",
+        "git_blob_sha": "55f168a3ee00f9648c96550920494b6fbbabb88c",
+        "utf8_bytes": 6379,
+        "characters": 4293
+      },
+      {
+        "path": "docs/WORKPLAN.md",
+        "git_blob_sha": "26a01dbda57f9e45d3a5bf607e3f4f0e0fcf32e9",
+        "utf8_bytes": 54406,
+        "characters": 31523
+      },
+      {
+        "path": "docs/TASK-COR-01.md",
+        "git_blob_sha": "3840da6029274429fa75f69b885f6a3bf0ab6b84",
+        "utf8_bytes": 50538,
+        "characters": 27915
+      },
+      {
+        "path": "docs/PRINCIPLES.md",
+        "git_blob_sha": "0a7348fd6810a2279b80c9bc80aea4a629db6487",
+        "utf8_bytes": 12851,
+        "characters": 7110
+      },
+      {
+        "path": "docs/SPATIAL-LANGUAGE.md",
+        "git_blob_sha": "751be7f1dfefb87b292ac5654725c724328ba1c6",
+        "utf8_bytes": 51044,
+        "characters": 28539
+      },
+      {
+        "path": "docs/MBSE-LANGUAGES.md",
+        "git_blob_sha": "d92a91822fe862d79d0de6b3c537e79d1ace7bd6",
+        "utf8_bytes": 22978,
+        "characters": 12978
+      },
+      {
+        "path": "docs/MATRIX.md",
+        "git_blob_sha": "9b5186f657829368c30c90667d26aada5ff554e8",
+        "utf8_bytes": 23068,
+        "characters": 14297
+      },
+      {
+        "path": "docs/ARCH.md",
+        "git_blob_sha": "7d8cc6c70b4821999cebc682b8a5a4cd9ab14f1f",
+        "utf8_bytes": 28364,
+        "characters": 16663
+      },
+      {
+        "path": "docs/CONTROL-EXAMPLES.md",
+        "git_blob_sha": "ef732e6b3a19bc4ee59f2ffe0037150180509c9c",
+        "utf8_bytes": 7868,
+        "characters": 4617
+      }
+    ],
+    "total_bytes": 266896,
+    "total_characters": 153609,
+    "two_current_readmes_before_correction": [
+      {
+        "path": "docs/interfaces/v0.1/README.md",
+        "utf8_bytes": 12279,
+        "characters": 7406
+      },
+      {
+        "path": "docs/interfaces/octree-study/README.md",
+        "utf8_bytes": 10271,
+        "characters": 5990
+      }
+    ],
+    "readme_total_bytes": 22550,
+    "readme_total_characters": 13396
+  },
+  "next_obligation": "Recover previously selected material and actually available data; formulate conditional TYPE/LOCAL criterion and missing evidence requirements, with field validation of growth still open."
+}
