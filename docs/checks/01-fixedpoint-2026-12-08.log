@@ -1,0 +1,42 @@
+Repository: andreybashun/Canon
+Source commit: 9eb4fa705a010e1ab235e6bc1dd8454083335cb5
+Working directory: /workspace/scratch/3fbe7d093f0b/fixedpoint_review
+Expected Lean: leanprover/lean4:v4.36.0
+Expected Mathlib: fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+Tool lookup: {'lean': None, 'lake': None, 'elan': None}
+
+$ lean --version
+exit_code=127
+stdout:
+
+stderr:
+bash: line 1: lean: command not found
+
+
+$ lake --version
+exit_code=127
+stdout:
+
+stderr:
+bash: line 1: lake: command not found
+
+
+$ elan --version
+exit_code=127
+stdout:
+
+stderr:
+bash: line 1: elan: command not found
+
+
+$ lake env lean Canon/Meta/FixedPoint.lean
+exit_code=127
+stdout:
+
+stderr:
+bash: line 1: lake: command not found
+
+
+Status: BLOCKED_ENVIRONMENT
+No machine-generated axiom profile exists.
+Source declaration count: 9 (static observation only).

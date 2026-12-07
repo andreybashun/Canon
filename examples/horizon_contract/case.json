@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "case_id": "H_HORIZON-MATH-01",
+  "status": "synthetic_mathematical_control_only",
+  "canon_sha": "9eb4fa705a010e1ab235e6bc1dd8454083335cb5",
+  "ss_sha": "fa15398e6e89bf8b908924d2e1e5023a0f923776",
+  "time_unit": "dimensionless",
+  "damage_unit": "dimensionless",
+  "verified_horizon": "6",
+  "failure_at": "1",
+  "saturating_rate": "1/8",
+  "continuing_rate": "1/8",
+  "saturation_time": "2",
+  "K_obs": ["1/8", "1/4"],
+  "gamma": ["1/8", "3/8"],
+  "upper_enclosure_offset": "1/16",
+  "no_crossing_continuing_rate": "1/32"
+}

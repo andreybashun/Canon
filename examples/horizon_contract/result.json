@@ -1,0 +1,117 @@
+{
+  "actual_aircraft_case_assessed": false,
+  "arithmetic": "exact_rational",
+  "case_id": "H_HORIZON-MATH-01",
+  "engineering_outcome": "ENGINEER_CONTEXT",
+  "lean_checked": false,
+  "negative_controls": {
+    "endpoint_only_enclosure": {
+      "actual_hit": "1/2",
+      "claimed_hit": null,
+      "rejected": true
+    },
+    "false_infinity": "rejected; no crossing is recorded only through T=6",
+    "invalid_initial_sets_rejected": {
+      "empty_encoding": true,
+      "inconsistent_interval": true,
+      "unknown_interval": true
+    },
+    "small_slope": {
+      "reference_hit": "2000",
+      "state_error": "1/1000",
+      "time_gap": "1000",
+      "upper_hit": "1000"
+    },
+    "unsound_encoding": "rejected",
+    "wrong_enclosure_direction": "rejected; would overstate tau_lang as 7/2 instead of 3"
+  },
+  "physical_validation": false,
+  "principal_price_percent": "75/2",
+  "principal_relative_price": "3/8",
+  "remaining_basis": [
+    "observational_coverage",
+    "physical_model_and_applicability",
+    "SS_error_to_criterion_transfer",
+    "joint_resource_and_calendar",
+    "CPCP_and_spatial_integration",
+    "operational_acceptance_and_recipient",
+    "applicable_repair_procedure"
+  ],
+  "repair_basis_supplied": false,
+  "repeat_status": "unknown",
+  "safe_interval_principal_case": {
+    "end": "5/2",
+    "end_inclusive": false,
+    "start": "0",
+    "upper_value_at_end": "1"
+  },
+  "scenarios": {
+    "continued": {
+      "certified_checked_interval": {
+        "from": "0",
+        "to": "9/4",
+        "to_inclusive": false
+      },
+      "full_horizon_price": {
+        "computation": "1/4",
+        "language": "1/2",
+        "total": "3/4"
+      },
+      "infinite_lifetime_claimed": false,
+      "late_bound_for_tau_lang_only": "11/4",
+      "status": "finite_exits",
+      "tau_cert": "9/4",
+      "tau_lang": "5/2",
+      "tau_raw": "3",
+      "truncated_price_at_T": "3/4",
+      "verified_T": "6"
+    },
+    "no_crossing_to_T": {
+      "certified_checked_interval": {
+        "from": "0",
+        "to": "6",
+        "to_inclusive": true
+      },
+      "full_horizon_price": null,
+      "infinite_lifetime_claimed": false,
+      "late_bound_for_tau_lang_only": null,
+      "status": "verified_through_T",
+      "tau_cert": null,
+      "tau_lang": null,
+      "tau_raw": null,
+      "truncated_price_at_T": "0",
+      "verified_T": "6"
+    },
+    "one_contribution_saturates": {
+      "certified_checked_interval": {
+        "from": "0",
+        "to": "5/2",
+        "to_inclusive": false
+      },
+      "full_horizon_price": {
+        "computation": "1/2",
+        "language": "1",
+        "total": "3/2"
+      },
+      "infinite_lifetime_claimed": false,
+      "late_bound_for_tau_lang_only": "7/2",
+      "status": "finite_exits",
+      "tau_cert": "5/2",
+      "tau_lang": "3",
+      "tau_raw": "4",
+      "truncated_price_at_T": "3/2",
+      "verified_T": "6"
+    }
+  },
+  "scope": "synthetic contract control; not a physical C3 result or operating approval",
+  "source_versions": {
+    "canon": "9eb4fa705a010e1ab235e6bc1dd8454083335cb5",
+    "sound_slices": "fa15398e6e89bf8b908924d2e1e5023a0f923776"
+  },
+  "ss_theorem_transfer_claimed": false,
+  "status": "PASS",
+  "units": {
+    "indicator": "dimensionless",
+    "time": "dimensionless"
+  }
+}

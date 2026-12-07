@@ -1,0 +1,169 @@
+{
+  "check_id": "01-FIRST-EXAMPLE-2026-12-08",
+  "checked_at_utc": "2026-12-07T22:06:52.715145+00:00",
+  "user_timezone": "Europe/Moscow",
+  "source_repository": "andreybashun/Canon",
+  "source_commit": "9eb4fa705a010e1ab235e6bc1dd8454083335cb5",
+  "ss_baseline_sha": "fa15398e6e89bf8b908924d2e1e5023a0f923776",
+  "environment": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "sources": [
+    {
+      "path": "docs/TASK-COR-01.md",
+      "git_blob_sha": "3840da6029274429fa75f69b885f6a3bf0ab6b84",
+      "matches_pinned_source": true
+    },
+    {
+      "path": "docs/LAUNCH-STATUS.md",
+      "git_blob_sha": "55f168a3ee00f9648c96550920494b6fbbabb88c",
+      "matches_pinned_source": true
+    },
+    {
+      "path": "docs/LAUNCH-STATUS.json",
+      "git_blob_sha": "bc60a83017e6355cd8fd57a8e67558a7a12eb80c",
+      "matches_pinned_source": true
+    },
+    {
+      "path": "docs/prompts/01-architecture.md",
+      "git_blob_sha": "b0fc3a2e19f738f79b68c971b67314534e014025",
+      "matches_pinned_source": true
+    },
+    {
+      "path": "docs/CONTROL-EXAMPLES.md",
+      "git_blob_sha": "ef732e6b3a19bc4ee59f2ffe0037150180509c9c",
+      "matches_pinned_source": true
+    },
+    {
+      "path": "docs/LAUNCH-PLAN.md",
+      "git_blob_sha": "32ddea4145205348b7e9f2b1ab9fbb0e7a13ca79",
+      "matches_pinned_source": true
+    },
+    {
+      "path": "docs/PRINCIPLES.md",
+      "git_blob_sha": "0a7348fd6810a2279b80c9bc80aea4a629db6487",
+      "matches_pinned_source": true
+    },
+    {
+      "path": "docs/ARCH.md",
+      "git_blob_sha": "7d8cc6c70b4821999cebc682b8a5a4cd9ab14f1f",
+      "matches_pinned_source": true
+    },
+    {
+      "path": "docs/ARCH-META.md",
+      "git_blob_sha": "42aac5b74bef04c75aacd8dfdc92cb8a72c9b8c4",
+      "matches_pinned_source": true
+    },
+    {
+      "path": "docs/SPATIAL-LANGUAGE.md",
+      "git_blob_sha": "751be7f1dfefb87b292ac5654725c724328ba1c6",
+      "matches_pinned_source": true
+    },
+    {
+      "path": "Canon/Meta/FixedPoint.lean",
+      "git_blob_sha": "dc22c349fc4f98d14625142c9b8bfca1c061119b",
+      "matches_pinned_source": true
+    },
+    {
+      "path": "lean-toolchain",
+      "git_blob_sha": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+      "matches_pinned_source": true
+    },
+    {
+      "path": "lakefile.toml",
+      "git_blob_sha": "7f38987108626484833c9ec7a8694e1c25eb8679",
+      "matches_pinned_source": true
+    },
+    {
+      "path": "lake-manifest.json",
+      "git_blob_sha": "ecf645e82c137e9dd8b14b647f5ea688b260286a",
+      "matches_pinned_source": true
+    }
+  ],
+  "payloads": [
+    {
+      "path": "docs/FIRST-EXAMPLE.md",
+      "sha256": "3365ec64bacdc7eb98589a09c6953df59048dff09c57ffd9b14fbf536a087ad5",
+      "bytes": 27972
+    },
+    {
+      "path": "examples/horizon_contract/check_horizon.py",
+      "sha256": "b0c2936d9063b47580c8b5335e3bd83ce0f7351ff2bcb986ba6f9443b50f3c94",
+      "bytes": 9671
+    },
+    {
+      "path": "examples/horizon_contract/case.json",
+      "sha256": "e1ad09cc65d6181bf211f4fd1ee73a00b597586b9156d1d726deaabfd4efde15",
+      "bytes": 557
+    },
+    {
+      "path": "examples/horizon_contract/result.json",
+      "sha256": "3fcff05eec95b2138b67019cbd87d0b304c73b42572f3771a0c212e23f6be484",
+      "bytes": 3289
+    },
+    {
+      "path": "docs/checks/01-fixedpoint-2026-12-08.log",
+      "sha256": "2466ddac13f331a00938d2ce0f68e856914ec1431a3cbffaafc306f777481d91",
+      "bytes": 816
+    },
+    {
+      "path": "docs/checks/01-fixedpoint-2026-12-08.json",
+      "sha256": "af94c0b35bf599e3609303cc9b9843994985217b7387d5717af28808fcdbc3f1",
+      "bytes": 3837
+    }
+  ],
+  "math_control_status": "PASS",
+  "runs": [
+    {
+      "run": 1,
+      "command": [
+        "python3",
+        "examples/horizon_contract/check_horizon.py"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "3fcff05eec95b2138b67019cbd87d0b304c73b42572f3771a0c212e23f6be484",
+      "stderr": ""
+    },
+    {
+      "run": 2,
+      "command": [
+        "python3",
+        "examples/horizon_contract/check_horizon.py"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "3fcff05eec95b2138b67019cbd87d0b304c73b42572f3771a0c212e23f6be484",
+      "stderr": ""
+    }
+  ],
+  "repeat_stdout_identical": true,
+  "result_sha256": "3fcff05eec95b2138b67019cbd87d0b304c73b42572f3771a0c212e23f6be484",
+  "optimized_run": {
+    "command": [
+      "python3",
+      "-O",
+      "examples/horizon_contract/check_horizon.py"
+    ],
+    "exit_code": 1,
+    "rejected_as_required": true,
+    "stderr": "Traceback (most recent call last):\n  File \"/workspace/scratch/3fbe7d093f0b/Canon/examples/horizon_contract/check_horizon.py\", line 218, in <module>\n    raise RuntimeError(\"run without -O: the exact verification assertions must be enabled\")\nRuntimeError: run without -O: the exact verification assertions must be enabled\n"
+  },
+  "fixedpoint_status": "BLOCKED_ENVIRONMENT",
+  "fixedpoint_machine_checked": false,
+  "physical_validation": false,
+  "operating_approval": false,
+  "C2_executed": false,
+  "subject_C3_accepted": false,
+  "engineering_outcome": "ENGINEER_CONTEXT",
+  "actual_aircraft_case_assessed": false,
+  "remaining_basis": [
+    "observational_coverage",
+    "physical_model_and_applicability",
+    "SS_error_to_criterion_transfer",
+    "joint_resource_and_calendar",
+    "CPCP_and_spatial_integration",
+    "operational_acceptance_and_recipient",
+    "applicable_repair_procedure"
+  ],
+  "note": "Exact arithmetic control of one synthetic instance; no general SS or prior-core proof transfer."
+}
