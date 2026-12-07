@@ -1,0 +1,252 @@
+{
+  "study": "DER-REFINE-HASH-01",
+  "status": "research control; not accepted architecture, not physical accuracy proof",
+  "source": {
+    "repo": "su2code/TestCases",
+    "commit": "4d2b3728e93f657199c9eec1919c4a752e1159cb",
+    "path": "euler/CRM/grid_crm_dpw4_MB-structured.su2",
+    "git_blob": "26fe7047477f0a7d2dff7d631d8574dda64e10f6"
+  },
+  "root": {
+    "lower_m": [
+      -64,
+      -64,
+      -64
+    ],
+    "side_m": 256,
+    "octant_order": "x+2y+4z",
+    "coverage": "closed triangle/cube intersection, floating SAT eps=1e-10 m"
+  },
+  "run": "Actual JS execution on fetched source, repeated; Node wrapper not executed independently",
+  "sha256_self_test": "abc passed",
+  "baseline_repeat_counts_match": true,
+  "exact_surface_controls_pass": true,
+  "quads": 2140,
+  "triangles": 4280,
+  "fuselage_quads": 712,
+  "unit_assumption": "source numbers treated as metres for algorithm test only",
+  "transform": "(x-2.374992022324311,z-5,-y); not actual aircraft datum",
+  "levels": [
+    {
+      "depth": 11,
+      "cell_mm": 125,
+      "base": {
+        "surface_cells": 76364,
+        "internal_nodes": 25594,
+        "total_nodes": 204753,
+        "hash": "05eac5c6b2a57a221523ad89cac11435233cfa88aa70d17f717c65335b5c7d89",
+        "topologyHash": "5b3b9f24493962e1d0c92962686037cfeb85480ced27d03cb0d03078a3cad2d5"
+      },
+      "reorder": {
+        "intersection": 76364,
+        "union": 76364,
+        "symmetric_difference": 0,
+        "jaccard": 1,
+        "identical": true,
+        "surface_cells": 76364,
+        "internal_nodes": 25594,
+        "total_nodes": 204753,
+        "hash": "05eac5c6b2a57a221523ad89cac11435233cfa88aa70d17f717c65335b5c7d89",
+        "topologyHash": "5b3b9f24493962e1d0c92962686037cfeb85480ced27d03cb0d03078a3cad2d5"
+      },
+      "subdivision": {
+        "intersection": 76364,
+        "union": 76364,
+        "symmetric_difference": 0,
+        "jaccard": 1,
+        "identical": true,
+        "surface_cells": 76364,
+        "internal_nodes": 25594,
+        "total_nodes": 204753,
+        "hash": "05eac5c6b2a57a221523ad89cac11435233cfa88aa70d17f717c65335b5c7d89",
+        "topologyHash": "5b3b9f24493962e1d0c92962686037cfeb85480ced27d03cb0d03078a3cad2d5"
+      },
+      "alternate_diagonal": {
+        "intersection": 74344,
+        "union": 78344,
+        "symmetric_difference": 4000,
+        "jaccard": 0.9489431226386195,
+        "identical": false,
+        "surface_cells": 76324,
+        "internal_nodes": 25565,
+        "total_nodes": 204521,
+        "hash": "3058d99cd7bf2d2508134e451cf6296a6b2fc1e3a077aa9b69d01fcf1ee50436",
+        "topologyHash": "5dc748866fe7d40d6e95af9b0f8e4cf8d1e7cb127336c8c9cef7a7552951382c"
+      },
+      "shift_0_1mm": {
+        "intersection": 76355,
+        "union": 76372,
+        "symmetric_difference": 17,
+        "jaccard": 0.999777405331797,
+        "identical": false,
+        "surface_cells": 76363,
+        "internal_nodes": 25577,
+        "total_nodes": 204617,
+        "hash": "4119365a68652c830b6e9b594d05b37ba66a209118f68cccabd55360116ab083",
+        "topologyHash": "acdac01b42263d9a51d3d25a54b4cecb60da7e4e6f149de211d8d89e9bcec5f9"
+      }
+    },
+    {
+      "depth": 12,
+      "cell_mm": 62.5,
+      "base": {
+        "surface_cells": 306327,
+        "internal_nodes": 101958,
+        "total_nodes": 815665,
+        "hash": "967d78c781b1f2726df784d81165d25bc476c631e84c689f538af197d9a501be",
+        "topologyHash": "88d96f08293359704e6d5104e0a5a6127e8c934c53d871acc27633cb83abdd8b"
+      },
+      "reorder": {
+        "intersection": 306327,
+        "union": 306327,
+        "symmetric_difference": 0,
+        "jaccard": 1,
+        "identical": true,
+        "surface_cells": 306327,
+        "internal_nodes": 101958,
+        "total_nodes": 815665,
+        "hash": "967d78c781b1f2726df784d81165d25bc476c631e84c689f538af197d9a501be",
+        "topologyHash": "88d96f08293359704e6d5104e0a5a6127e8c934c53d871acc27633cb83abdd8b"
+      },
+      "subdivision": {
+        "intersection": 306327,
+        "union": 306327,
+        "symmetric_difference": 0,
+        "jaccard": 1,
+        "identical": true,
+        "surface_cells": 306327,
+        "internal_nodes": 101958,
+        "total_nodes": 815665,
+        "hash": "967d78c781b1f2726df784d81165d25bc476c631e84c689f538af197d9a501be",
+        "topologyHash": "88d96f08293359704e6d5104e0a5a6127e8c934c53d871acc27633cb83abdd8b"
+      },
+      "alternate_diagonal": {
+        "intersection": 288468,
+        "union": 324197,
+        "symmetric_difference": 35729,
+        "jaccard": 0.8897923176340311,
+        "identical": false,
+        "surface_cells": 306338,
+        "internal_nodes": 101889,
+        "total_nodes": 815113,
+        "hash": "50025b3d39eb75db181452adc90aaf768781b9f088bc8b24ccf7b4b82a07467f",
+        "topologyHash": "e6cc54f942c7e06a70c6e8451d2cb9a8f81f74b83cc6a78d0a0fb3c3565d5580"
+      },
+      "shift_0_1mm": {
+        "intersection": 306291,
+        "union": 306358,
+        "symmetric_difference": 67,
+        "jaccard": 0.9997813016144511,
+        "identical": false,
+        "surface_cells": 306322,
+        "internal_nodes": 101940,
+        "total_nodes": 815521,
+        "hash": "3a23ac0d51dbe661dfb6511f16d8a628879b303d668b3fb79e9e0b40411e6dd8",
+        "topologyHash": "f6ce1890dc1c1de7b8a42e154317513f87e78c142e784b7b53d57838b7d09742"
+      }
+    }
+  ],
+  "local_region": {
+    "path": "0167760746254",
+    "center": [
+      25.078125,
+      -2.609375,
+      -2.140625
+    ],
+    "side_mm": 31.25,
+    "nearby_triangles": 1,
+    "description": "synthetic ROI on actual fuselage mesh, not a measured pit"
+  },
+  "local_levels": [
+    {
+      "depth": 19,
+      "cell_mm": 0.48828125,
+      "base": {
+        "surface_cells": 4716,
+        "internal_nodes": 1596,
+        "total_nodes": 12769,
+        "hash": "125ec28b5e16a03c2d75bad0b6bccf963cbe9c7d7105af2c88570ec8f6586455",
+        "topologyHash": "2e2ebd29cbb7a5ea4ffc08ac816240040c75f1eca80aea3f94d57a5c21b89720"
+      },
+      "reorder": {
+        "intersection": 4716,
+        "union": 4716,
+        "symmetric_difference": 0,
+        "jaccard": 1,
+        "identical": true,
+        "hash": "125ec28b5e16a03c2d75bad0b6bccf963cbe9c7d7105af2c88570ec8f6586455",
+        "topologyHash": "2e2ebd29cbb7a5ea4ffc08ac816240040c75f1eca80aea3f94d57a5c21b89720"
+      },
+      "subdivision": {
+        "intersection": 4716,
+        "union": 4716,
+        "symmetric_difference": 0,
+        "jaccard": 1,
+        "identical": true,
+        "hash": "125ec28b5e16a03c2d75bad0b6bccf963cbe9c7d7105af2c88570ec8f6586455",
+        "topologyHash": "2e2ebd29cbb7a5ea4ffc08ac816240040c75f1eca80aea3f94d57a5c21b89720"
+      },
+      "shift_0_1mm": {
+        "intersection": 3881,
+        "union": 5554,
+        "symmetric_difference": 1673,
+        "jaccard": 0.6987756571840116,
+        "identical": false,
+        "hash": "1dd5643f7725ac40c5e830a4c2c42c446c7f13ed0b0cbaedc5db21159e61215d"
+      },
+      "shift_1mm": {
+        "intersection": 0,
+        "union": 9432,
+        "symmetric_difference": 9432,
+        "jaccard": 0,
+        "identical": false,
+        "hash": "9854696d9b31894ca658f27cabeca031bddf4d5e3cde7a08219cbbd7572b6d84"
+      }
+    },
+    {
+      "depth": 20,
+      "cell_mm": 0.244140625,
+      "base": {
+        "surface_cells": 18872,
+        "internal_nodes": 6312,
+        "total_nodes": 50497,
+        "hash": "bbfcae94e0048a2bc7dfe5338d71ff3f9089f56678b3503c627cb987574058a7",
+        "topologyHash": "17a697b6f6240e9df4e70f04c453191ef2027d657e78e168fe8c7b86f6359a69"
+      },
+      "reorder": {
+        "intersection": 18872,
+        "union": 18872,
+        "symmetric_difference": 0,
+        "jaccard": 1,
+        "identical": true,
+        "hash": "bbfcae94e0048a2bc7dfe5338d71ff3f9089f56678b3503c627cb987574058a7",
+        "topologyHash": "17a697b6f6240e9df4e70f04c453191ef2027d657e78e168fe8c7b86f6359a69"
+      },
+      "subdivision": {
+        "intersection": 18872,
+        "union": 18872,
+        "symmetric_difference": 0,
+        "jaccard": 1,
+        "identical": true,
+        "hash": "bbfcae94e0048a2bc7dfe5338d71ff3f9089f56678b3503c627cb987574058a7",
+        "topologyHash": "17a697b6f6240e9df4e70f04c453191ef2027d657e78e168fe8c7b86f6359a69"
+      },
+      "shift_0_1mm": {
+        "intersection": 12137,
+        "union": 25611,
+        "symmetric_difference": 13474,
+        "jaccard": 0.4738979344812776,
+        "identical": false,
+        "hash": "1162a4f01b0d717794861a3fe33d869d242899b1894b9cdc4cdb19ffd63c85e5"
+      },
+      "shift_1mm": {
+        "intersection": 0,
+        "union": 37745,
+        "symmetric_difference": 37745,
+        "jaccard": 0,
+        "identical": false,
+        "hash": "fcafd268992ea0c03cf785f6519032b9bf7855c514aca84f19e6ea4918ff9f39"
+      }
+    }
+  ]
+}
