@@ -1,6 +1,6 @@
 # Передача задач параллельным веткам SoundSlices
 
-8 декабря 2026 · согласовано с T-COR-01 v0.5.
+8 декабря 2026 · согласовано с T-COR-01 v0.6.
 
 Рабочие направления: **04 — количественный сертификат и многомерная вилка**, **05 — абстрактная семантика и композиция**. [Промпты](CHAT-STARTERS.md), [план](LAUNCH-PLAN.md), [общие примеры](CONTROL-EXAMPLES.md). Фактическое создание веток и исходные SHA — [LAUNCH-STATUS](https://github.com/andreybashun/Canon/blob/architecture/canon/docs/LAUNCH-STATUS.md).
 
