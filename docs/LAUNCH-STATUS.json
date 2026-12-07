@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "recorded_date": "2026-12-08",
+  "timezone": "Europe/Moscow",
+  "canon_baseline_sha": "0e2e9704fbd0d3721ac4ae45f6e2a9dd7d4047ab",
+  "ss_baseline_sha": "fa15398e6e89bf8b908924d2e1e5023a0f923776",
+  "task_version": "T-COR-01 v0.6",
+  "workplan_version": "1.7",
+  "cycle": {
+    "start": "2026-12-08",
+    "end": "2027-01-04",
+    "milestones": [
+      "2026-12-14",
+      "2026-12-21",
+      "2026-12-28",
+      "2027-01-04"
+    ]
+  },
+  "branches": [
+    {
+      "chat": "02",
+      "repository": "andreybashun/Canon",
+      "branch": "architecture/interfaces",
+      "start_sha": "0e2e9704fbd0d3721ac4ae45f6e2a9dd7d4047ab",
+      "status": "created_and_verified"
+    },
+    {
+      "chat": "03",
+      "repository": "andreybashun/Canon",
+      "branch": "research/residual-life",
+      "start_sha": "0e2e9704fbd0d3721ac4ae45f6e2a9dd7d4047ab",
+      "status": "created_and_verified"
+    },
+    {
+      "chat": "06",
+      "repository": "andreybashun/Canon",
+      "branch": "integration/cpcp-pilot",
+      "start_sha": "0e2e9704fbd0d3721ac4ae45f6e2a9dd7d4047ab",
+      "status": "created_and_verified"
+    },
+    {
+      "chat": "04",
+      "repository": "andreybashun/SoundSlices",
+      "branch": "research/multidimensional",
+      "start_sha": "fa15398e6e89bf8b908924d2e1e5023a0f923776",
+      "status": "created_and_verified"
+    },
+    {
+      "chat": "05",
+      "repository": "andreybashun/SoundSlices",
+      "branch": "research/abstract-semantics",
+      "start_sha": "fa15398e6e89bf8b908924d2e1e5023a0f923776",
+      "status": "created_and_verified"
+    }
+  ],
+  "preserved_refs": [
+    {
+      "repository": "andreybashun/Canon",
+      "branch": "main",
+      "sha": "5f7ca9328cc2b97826c07187097bf00bff1022cf"
+    },
+    {
+      "repository": "andreybashun/Canon",
+      "branch": "audit/pitting-kernel",
+      "sha": "b84a6e93adda72b4be47f549a7c51c3b47dcd8be"
+    },
+    {
+      "repository": "andreybashun/SoundSlices",
+      "branch": "main",
+      "sha": "fa15398e6e89bf8b908924d2e1e5023a0f923776"
+    }
+  ],
+  "checks": {
+    "document_review": "completed",
+    "relative_links": "checked",
+    "control_arithmetic": "exact_rational_passed",
+    "calendar_dates": "checked",
+    "lean_build": "not_run",
+    "physical_validation": "not_run"
+  },
+  "deferred_scope": [
+    "separate_stress_corrosion_canon",
+    "separate_intergranular_corrosion_canon"
+  ],
+  "chat_ui": {
+    "conversations_created": false,
+    "models_switched": false,
+    "copyable_prompts": [
+      "docs/prompts/01-architecture.md",
+      "docs/prompts/02-interfaces.md",
+      "docs/prompts/03-residual-life.md",
+      "docs/prompts/04-ss-quantitative.md",
+      "docs/prompts/05-ss-abstract.md",
+      "docs/prompts/06-cpcp-pilot.md"
+    ]
+  },
+  "note": "This launch receipt is committed after the shared Canon baseline. Read task and prompt content at canon_baseline_sha; use current branch heads for subsequent work."
+}
