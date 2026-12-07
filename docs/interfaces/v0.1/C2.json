@@ -1,0 +1,1380 @@
+{
+  "schema_version": "0.1",
+  "dataset_kind": "synthetic",
+  "canon_baseline_sha": "0e2e9704fbd0d3721ac4ae45f6e2a9dd7d4047ab",
+  "ss_baseline_sha": "fa15398e6e89bf8b908924d2e1e5023a0f923776",
+  "launch_sha": "9eb4fa705a010e1ab235e6bc1dd8454083335cb5",
+  "tree": {
+    "tree_id": "TREE-C2",
+    "frame_id": "FRAME-C2",
+    "unit": "mm",
+    "axes": "right-handed XYZ synthetic; no aircraft datum claimed",
+    "root": {
+      "lo": [
+        0,
+        0,
+        0
+      ],
+      "hi": [
+        800,
+        800,
+        800
+      ]
+    },
+    "octant_order": "x_bit+2*y_bit+4*z_bit",
+    "boundary": "lower-inclusive upper-exclusive except root maximum"
+  },
+  "tree_versions": [
+    {
+      "version": "T1",
+      "parent_version": null,
+      "nodes": [
+        "",
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "leaves": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "refined_parent": null
+    },
+    {
+      "version": "T2",
+      "parent_version": "T1",
+      "nodes": [
+        "",
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "00",
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07"
+      ],
+      "leaves": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "00",
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07"
+      ],
+      "refined_parent": "0"
+    }
+  ],
+  "transforms": [
+    {
+      "transform_id": "TR-A",
+      "version": "v1",
+      "source_frame": "VENDOR-A",
+      "target_frame": "FRAME-C2",
+      "source_unit": "mm",
+      "target_unit": "mm",
+      "kind": "translation_only_demo",
+      "translation_mm": [
+        10,
+        0,
+        0
+      ],
+      "evidence_ids": [
+        "E-TREE"
+      ]
+    },
+    {
+      "transform_id": "TR-B",
+      "version": "v1",
+      "source_frame": "VENDOR-B",
+      "target_frame": "FRAME-C2",
+      "source_unit": "mm",
+      "target_unit": "mm",
+      "kind": "translation_only_demo",
+      "translation_mm": [
+        0,
+        0,
+        0
+      ],
+      "evidence_ids": [
+        "E-TREE"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E-TREE",
+      "owner": "DER",
+      "kind": "geometry",
+      "status": "synthetic",
+      "scope": "TREE-C2",
+      "assertion": "Synthetic frame and octant convention",
+      "version": "v1",
+      "source": "C2 synthetic fixture:E-TREE",
+      "observed_at": "2026-12-08T09:00:00Z",
+      "open_obligations": [
+        "physical applicability not established"
+      ]
+    },
+    {
+      "id": "E-G0",
+      "owner": "CPCP_MASTER",
+      "kind": "model_basis",
+      "status": "synthetic",
+      "scope": "DEMO-TYPE",
+      "assertion": "G0 fixture weights; no fleet training",
+      "version": "G0",
+      "source": "C2 synthetic fixture:E-G0",
+      "observed_at": "2026-12-08T09:00:00Z",
+      "open_obligations": [
+        "physical applicability not established"
+      ]
+    },
+    {
+      "id": "E-G1",
+      "owner": "CPCP_MASTER",
+      "kind": "model_basis",
+      "status": "synthetic",
+      "scope": "DEMO-TYPE",
+      "assertion": "G1 fixture revision after feedback; not learned",
+      "version": "G1",
+      "source": "C2 synthetic fixture:E-G1",
+      "observed_at": "2026-12-08T13:00:00Z",
+      "open_obligations": [
+        "physical applicability not established"
+      ]
+    },
+    {
+      "id": "E-OBS-A",
+      "owner": "EXTERNAL_INSPECTOR",
+      "kind": "observation",
+      "status": "synthetic",
+      "scope": "F-A1",
+      "assertion": "Synthetic external finding and area; no depth measured",
+      "version": "v1",
+      "source": "C2 synthetic fixture:E-OBS-A",
+      "observed_at": "2026-12-08T09:00:00Z",
+      "open_obligations": [
+        "physical applicability not established"
+      ]
+    },
+    {
+      "id": "E-HIST-A",
+      "owner": "IST",
+      "kind": "history",
+      "status": "synthetic",
+      "scope": "DEMO-A",
+      "assertion": "Synthetic history and hours; no material age inferred",
+      "version": "v1",
+      "source": "C2 synthetic fixture:E-HIST-A",
+      "observed_at": "2026-12-08T09:00:00Z",
+      "open_obligations": [
+        "physical applicability not established"
+      ]
+    },
+    {
+      "id": "E-L-A",
+      "owner": "LOCAL_A",
+      "kind": "model_basis",
+      "status": "synthetic",
+      "scope": "DEMO-A",
+      "assertion": "Synthetic local weights",
+      "version": "L-A0",
+      "source": "C2 synthetic fixture:E-L-A",
+      "observed_at": "2026-12-08T10:00:00Z",
+      "open_obligations": [
+        "physical applicability not established"
+      ]
+    },
+    {
+      "id": "E-REPEAT-A",
+      "owner": "IST",
+      "kind": "confirmed_outcome",
+      "status": "synthetic",
+      "scope": "F-A1",
+      "assertion": "Fixture: former F-A0 repaired and distinct new F-A1 confirmed on same component/surface",
+      "version": "v1",
+      "source": "C2 synthetic fixture:E-REPEAT-A",
+      "observed_at": "2026-12-08T11:00:00Z",
+      "open_obligations": [
+        "physical applicability not established"
+      ]
+    },
+    {
+      "id": "E-OBS-B",
+      "owner": "EXTERNAL_INSPECTOR",
+      "kind": "observation",
+      "status": "synthetic",
+      "scope": "F-B1",
+      "assertion": "Synthetic external finding and area; no depth measured",
+      "version": "v1",
+      "source": "C2 synthetic fixture:E-OBS-B",
+      "observed_at": "2026-12-08T09:00:00Z",
+      "open_obligations": [
+        "physical applicability not established"
+      ]
+    },
+    {
+      "id": "E-HIST-B",
+      "owner": "IST",
+      "kind": "history",
+      "status": "synthetic",
+      "scope": "DEMO-B",
+      "assertion": "Synthetic history and hours; no material age inferred",
+      "version": "v1",
+      "source": "C2 synthetic fixture:E-HIST-B",
+      "observed_at": "2026-12-08T09:00:00Z",
+      "open_obligations": [
+        "physical applicability not established"
+      ]
+    },
+    {
+      "id": "E-L-B",
+      "owner": "LOCAL_B",
+      "kind": "model_basis",
+      "status": "synthetic",
+      "scope": "DEMO-B",
+      "assertion": "Synthetic local weights",
+      "version": "L-B0",
+      "source": "C2 synthetic fixture:E-L-B",
+      "observed_at": "2026-12-08T10:00:00Z",
+      "open_obligations": [
+        "physical applicability not established"
+      ]
+    },
+    {
+      "id": "E-REPEAT-B",
+      "owner": "IST",
+      "kind": "confirmed_outcome",
+      "status": "synthetic",
+      "scope": "F-B1",
+      "assertion": "Fixture: repeat observation of F-B1, not new damage",
+      "version": "v1",
+      "source": "C2 synthetic fixture:E-REPEAT-B",
+      "observed_at": "2026-12-08T11:00:00Z",
+      "open_obligations": [
+        "physical applicability not established"
+      ]
+    }
+  ],
+  "global_updates": [
+    {
+      "issuer": "CPCP_MASTER",
+      "version": "G0",
+      "model_id": "DEMO-GLOBAL",
+      "model_version": "GM-v1",
+      "parent_version": null,
+      "published_at": "2026-12-08T10:00:00Z",
+      "feedback_cutoff": "2026-12-08T09:00:00Z",
+      "scope": {
+        "type_id": "DEMO-TYPE",
+        "configuration_id": "DEMO-CFG",
+        "tree_id": "TREE-C2",
+        "surface_kind": "external_lower_fuselage_skin",
+        "material": "unknown in C2",
+        "protection": "unknown in C2",
+        "operating_domain": "synthetic interface only; no physical transfer"
+      },
+      "weights_bp": [
+        6000,
+        4000
+      ],
+      "combination_rule": "DEMO-AVERAGE-BP-v1",
+      "basis_evidence_ids": [
+        "E-G0"
+      ],
+      "feedback_ids": [],
+      "physical_applicability": "not_established",
+      "review_required": true
+    },
+    {
+      "issuer": "CPCP_MASTER",
+      "version": "G1",
+      "model_id": "DEMO-GLOBAL",
+      "model_version": "GM-v1",
+      "parent_version": "G0",
+      "published_at": "2026-12-08T13:00:00Z",
+      "feedback_cutoff": "2026-12-08T12:00:00Z",
+      "scope": {
+        "type_id": "DEMO-TYPE",
+        "configuration_id": "DEMO-CFG",
+        "tree_id": "TREE-C2",
+        "surface_kind": "external_lower_fuselage_skin",
+        "material": "unknown in C2",
+        "protection": "unknown in C2",
+        "operating_domain": "synthetic interface only; no physical transfer"
+      },
+      "weights_bp": [
+        5000,
+        5000
+      ],
+      "combination_rule": "DEMO-AVERAGE-BP-v1",
+      "basis_evidence_ids": [
+        "E-G1"
+      ],
+      "feedback_ids": [
+        "FB-A",
+        "FB-B"
+      ],
+      "physical_applicability": "not_established",
+      "review_required": true
+    }
+  ],
+  "original_findings": [
+    {
+      "record_id": "SF-A-T1",
+      "identity": {
+        "aircraft_id": "DEMO-A",
+        "configuration_id": "DEMO-CFG",
+        "component_instance_id": "PANEL-A",
+        "surface_id": "OUTER-A",
+        "finding_id": "F-A1"
+      },
+      "tree_id": "TREE-C2",
+      "tree_version": "T1",
+      "geometry_version": "GEO-A-1",
+      "observation_version": "OBS-A-1",
+      "observed_at": "2026-12-08T09:00:00Z",
+      "source": "synthetic vendor A",
+      "transform_id": "TR-A",
+      "transform_version": "v1",
+      "source_frame": "VENDOR-A",
+      "source_box": {
+        "lo": [
+          189,
+          199,
+          199
+        ],
+        "hi": [
+          191,
+          201,
+          201
+        ]
+      },
+      "canonical_envelope": {
+        "lo": [
+          198,
+          198,
+          198
+        ],
+        "hi": [
+          202,
+          202,
+          202
+        ]
+      },
+      "position_error_mm": 1,
+      "paths": [
+        "0"
+      ],
+      "area": {
+        "value": 2,
+        "unit": "mm2",
+        "error": 0.2,
+        "support_path": "0",
+        "meaning": "aggregate affected footprint area; not sum of individual pit areas",
+        "child_allocation": "unknown"
+      },
+      "evidence_ids": [
+        "E-OBS-A",
+        "E-TREE"
+      ]
+    },
+    {
+      "record_id": "SF-B-T1",
+      "identity": {
+        "aircraft_id": "DEMO-B",
+        "configuration_id": "DEMO-CFG",
+        "component_instance_id": "PANEL-B",
+        "surface_id": "OUTER-B",
+        "finding_id": "F-B1"
+      },
+      "tree_id": "TREE-C2",
+      "tree_version": "T1",
+      "geometry_version": "GEO-B-1",
+      "observation_version": "OBS-B-1",
+      "observed_at": "2026-12-08T09:00:00Z",
+      "source": "synthetic vendor B",
+      "transform_id": "TR-B",
+      "transform_version": "v1",
+      "source_frame": "VENDOR-B",
+      "source_box": {
+        "lo": [
+          199,
+          199,
+          199
+        ],
+        "hi": [
+          201,
+          201,
+          201
+        ]
+      },
+      "canonical_envelope": {
+        "lo": [
+          198,
+          198,
+          198
+        ],
+        "hi": [
+          202,
+          202,
+          202
+        ]
+      },
+      "position_error_mm": 1,
+      "paths": [
+        "0"
+      ],
+      "area": {
+        "value": 3,
+        "unit": "mm2",
+        "error": 0.2,
+        "support_path": "0",
+        "meaning": "aggregate affected footprint area; not sum of individual pit areas",
+        "child_allocation": "unknown"
+      },
+      "evidence_ids": [
+        "E-OBS-B",
+        "E-TREE"
+      ]
+    }
+  ],
+  "locals": [
+    {
+      "finding": {
+        "record_id": "SF-A-T2",
+        "identity": {
+          "aircraft_id": "DEMO-A",
+          "configuration_id": "DEMO-CFG",
+          "component_instance_id": "PANEL-A",
+          "surface_id": "OUTER-A",
+          "finding_id": "F-A1"
+        },
+        "tree_id": "TREE-C2",
+        "tree_version": "T2",
+        "geometry_version": "GEO-A-1",
+        "observation_version": "OBS-A-1",
+        "observed_at": "2026-12-08T09:00:00Z",
+        "source": "synthetic vendor A",
+        "transform_id": "TR-A",
+        "transform_version": "v1",
+        "source_frame": "VENDOR-A",
+        "source_box": {
+          "lo": [
+            189,
+            199,
+            199
+          ],
+          "hi": [
+            191,
+            201,
+            201
+          ]
+        },
+        "canonical_envelope": {
+          "lo": [
+            198,
+            198,
+            198
+          ],
+          "hi": [
+            202,
+            202,
+            202
+          ]
+        },
+        "position_error_mm": 1,
+        "paths": [
+          "00",
+          "01",
+          "02",
+          "03",
+          "04",
+          "05",
+          "06",
+          "07"
+        ],
+        "area": {
+          "value": 2,
+          "unit": "mm2",
+          "error": 0.2,
+          "support_path": "0",
+          "meaning": "aggregate affected footprint area; not sum of individual pit areas",
+          "child_allocation": "unknown"
+        },
+        "evidence_ids": [
+          "E-OBS-A",
+          "E-TREE"
+        ]
+      },
+      "state": {
+        "id": "STATE-A",
+        "identity": {
+          "aircraft_id": "DEMO-A",
+          "configuration_id": "DEMO-CFG",
+          "component_instance_id": "PANEL-A",
+          "surface_id": "OUTER-A",
+          "finding_id": "F-A1"
+        },
+        "finding_record_id": "SF-A-T2",
+        "as_of": "2026-12-08T10:00:00Z",
+        "version": "STATE-A-1",
+        "history_version": "HIST-A-1",
+        "geometry_version": "GEO-A-1",
+        "compatibility": "not_established",
+        "quantities": [
+          {
+            "name": "affected_area",
+            "unit": "mm2",
+            "status": "measured",
+            "representation": {
+              "kind": "interval",
+              "lo": 1.8,
+              "hi": 2.2
+            },
+            "guarantee": "reported_measurement",
+            "meaning": "supplier-reported area range; not depth",
+            "evidence_ids": [
+              "E-OBS-A"
+            ],
+            "open_obligations": [
+              "physical measurement validation open"
+            ]
+          },
+          {
+            "name": "aircraft_flight_hours",
+            "unit": "h",
+            "status": "measured",
+            "representation": {
+              "kind": "scalar",
+              "value": 12000
+            },
+            "guarantee": "reported_measurement",
+            "meaning": "total aircraft hours, not material age",
+            "evidence_ids": [
+              "E-HIST-A"
+            ],
+            "open_obligations": [
+              "synthetic only"
+            ]
+          },
+          {
+            "name": "days_since_previous_inspection",
+            "unit": "day",
+            "status": "measured",
+            "representation": {
+              "kind": "scalar",
+              "value": 90
+            },
+            "guarantee": "reported_measurement",
+            "meaning": "not damage age",
+            "evidence_ids": [
+              "E-HIST-A"
+            ],
+            "open_obligations": [
+              "synthetic only"
+            ]
+          },
+          {
+            "name": "depth",
+            "unit": "mm",
+            "status": "unknown",
+            "representation": {
+              "kind": "unknown",
+              "reason": "not supplied"
+            },
+            "guarantee": "none",
+            "meaning": "not supplied",
+            "evidence_ids": [],
+            "open_obligations": [
+              "INITIAL_STATE_COVERAGE"
+            ]
+          },
+          {
+            "name": "residual_thickness",
+            "unit": "mm",
+            "status": "unknown",
+            "representation": {
+              "kind": "unknown",
+              "reason": "not supplied"
+            },
+            "guarantee": "none",
+            "meaning": "not supplied",
+            "evidence_ids": [],
+            "open_obligations": [
+              "INITIAL_STATE_COVERAGE"
+            ]
+          },
+          {
+            "name": "crack_size",
+            "unit": "mm",
+            "status": "unknown",
+            "representation": {
+              "kind": "unknown",
+              "reason": "not supplied; no inference of absence"
+            },
+            "guarantee": "none",
+            "meaning": "not supplied; no inference of absence",
+            "evidence_ids": [],
+            "open_obligations": [
+              "INITIAL_STATE_COVERAGE"
+            ]
+          },
+          {
+            "name": "flight_cycles",
+            "unit": "cycle",
+            "status": "unknown",
+            "representation": {
+              "kind": "unknown",
+              "reason": "not supplied; do not infer from flight hours"
+            },
+            "guarantee": "none",
+            "meaning": "not supplied; do not infer from flight hours",
+            "evidence_ids": [],
+            "open_obligations": [
+              "INITIAL_STATE_COVERAGE"
+            ]
+          },
+          {
+            "name": "material_age",
+            "unit": "h",
+            "status": "unknown",
+            "representation": {
+              "kind": "unknown",
+              "reason": "component replacement history insufficient"
+            },
+            "guarantee": "none",
+            "meaning": "component replacement history insufficient",
+            "evidence_ids": [],
+            "open_obligations": [
+              "INITIAL_STATE_COVERAGE"
+            ]
+          }
+        ],
+        "open_obligations": [
+          "INITIAL_STATE_COVERAGE",
+          "PHYSICAL_MODEL",
+          "H_HORIZON",
+          "SRM_APPLICABILITY",
+          "NRM_REPAIR_AND_ADMISSION",
+          "ARCH_PASSPORT",
+          "TRANSFER_APPLICABILITY"
+        ]
+      },
+      "weights": {
+        "aircraft_id": "DEMO-A",
+        "component_instance_id": "PANEL-A",
+        "version": "L-A0",
+        "model_version": "LM-v1",
+        "issued_at": "2026-12-08T10:00:00Z",
+        "weights_bp": [
+          4000,
+          6000
+        ],
+        "evidence_ids": [
+          "E-L-A"
+        ]
+      },
+      "query": {
+        "id": "Q-A",
+        "identity": {
+          "aircraft_id": "DEMO-A",
+          "configuration_id": "DEMO-CFG",
+          "component_instance_id": "PANEL-A",
+          "surface_id": "OUTER-A",
+          "finding_id": "F-A1"
+        },
+        "state_id": "STATE-A",
+        "task": "T-COR-01 v0.6",
+        "criterion": {
+          "id": "CRIT-OPEN",
+          "status": "open",
+          "description": "03 to specify residual-life admissibility criterion",
+          "evidence_ids": []
+        },
+        "scenario_set": {
+          "id": "SCEN-DEMO",
+          "status": "open",
+          "description": "no validated physical load/environment scenarios",
+          "evidence_ids": []
+        },
+        "requested_horizon": {
+          "scenario_set_id": "SCEN-DEMO",
+          "origin": "2026-12-08T11:00:00Z",
+          "N_cycles": 100,
+          "H_flight_hours": 200,
+          "D_utc": "2026-12-15T12:00:00Z",
+          "relation": "all_limits_simultaneous_until_first_reached",
+          "meaning": "synthetic request only, not a verified or permissible horizon"
+        },
+        "versions": {
+          "geometry": "GEO-A-1",
+          "tree": "T2",
+          "observation": "OBS-A-1",
+          "history": "HIST-A-1",
+          "state": "STATE-A-1",
+          "global_model": "GM-v1",
+          "global_weights": "G0",
+          "local_model": "LM-v1",
+          "local_weights": "L-A0",
+          "model_contract": "DEMO-AVERAGE-BP-v1",
+          "architecture_sha": "0e2e9704fbd0d3721ac4ae45f6e2a9dd7d4047ab",
+          "ss_sha": "fa15398e6e89bf8b908924d2e1e5023a0f923776"
+        },
+        "scope": {
+          "type_id": "DEMO-TYPE",
+          "configuration_id": "DEMO-CFG",
+          "tree_id": "TREE-C2",
+          "surface_kind": "external_lower_fuselage_skin",
+          "material": "unknown in C2",
+          "protection": "unknown in C2",
+          "operating_domain": "synthetic interface only; no physical transfer"
+        },
+        "evidence_ids": [
+          "E-OBS-A",
+          "E-HIST-A",
+          "E-G0",
+          "E-L-A"
+        ],
+        "open_obligations": [
+          "INITIAL_STATE_COVERAGE",
+          "PHYSICAL_MODEL",
+          "H_HORIZON",
+          "SRM_APPLICABILITY",
+          "NRM_REPAIR_AND_ADMISSION",
+          "ARCH_PASSPORT",
+          "TRANSFER_APPLICABILITY"
+        ]
+      },
+      "result": {
+        "id": "RES-A",
+        "query_id": "Q-A",
+        "identity": {
+          "aircraft_id": "DEMO-A",
+          "configuration_id": "DEMO-CFG",
+          "component_instance_id": "PANEL-A",
+          "surface_id": "OUTER-A",
+          "finding_id": "F-A1"
+        },
+        "assessed_at": "2026-12-08T11:00:00Z",
+        "versions": {
+          "geometry": "GEO-A-1",
+          "tree": "T2",
+          "observation": "OBS-A-1",
+          "history": "HIST-A-1",
+          "state": "STATE-A-1",
+          "global_model": "GM-v1",
+          "global_weights": "G0",
+          "local_model": "LM-v1",
+          "local_weights": "L-A0",
+          "model_contract": "DEMO-AVERAGE-BP-v1",
+          "architecture_sha": "0e2e9704fbd0d3721ac4ae45f6e2a9dd7d4047ab",
+          "ss_sha": "fa15398e6e89bf8b908924d2e1e5023a0f923776"
+        },
+        "outcome": "ENGINEER_CONTEXT",
+        "guarantee": "none",
+        "guarantee_meaning": "schema exchange only; no physical or operational guarantee",
+        "scope": {
+          "type_id": "DEMO-TYPE",
+          "configuration_id": "DEMO-CFG",
+          "tree_id": "TREE-C2",
+          "surface_kind": "external_lower_fuselage_skin",
+          "material": "unknown in C2",
+          "protection": "unknown in C2",
+          "operating_domain": "synthetic interface only; no physical transfer"
+        },
+        "certified_horizon": null,
+        "repair": null,
+        "verified_horizon": null,
+        "recipient": "authorized engineer (demo route)",
+        "reason": "No depth bound, validated evolution/strength, horizon transfer or applicable repair/admission basis; request engineering review",
+        "evidence_ids": [
+          "E-OBS-A",
+          "E-HIST-A",
+          "E-G0",
+          "E-L-A",
+          "E-REPEAT-A"
+        ],
+        "open_obligations": [
+          "INITIAL_STATE_COVERAGE",
+          "PHYSICAL_MODEL",
+          "H_HORIZON",
+          "SRM_APPLICABILITY",
+          "NRM_REPAIR_AND_ADMISSION",
+          "ARCH_PASSPORT",
+          "TRANSFER_APPLICABILITY"
+        ],
+        "review_events": [
+          "new observation",
+          "repair",
+          "configuration change",
+          "load/environment change",
+          "model or weight update",
+          "refutation",
+          "expired evidence"
+        ],
+        "repeat": {
+          "status": "confirmed",
+          "flag": true,
+          "previous_finding_id": "F-A0",
+          "evidence_ids": [
+            "E-REPEAT-A"
+          ],
+          "reason": "synthetic confirmed new damage after prior repair; no physical claim"
+        },
+        "authorization": false
+      },
+      "effective_weights_bp": [
+        5000,
+        5000
+      ],
+      "feedback": {
+        "id": "FB-A",
+        "identity": {
+          "aircraft_id": "DEMO-A",
+          "configuration_id": "DEMO-CFG",
+          "component_instance_id": "PANEL-A",
+          "surface_id": "OUTER-A",
+          "finding_id": "F-A1"
+        },
+        "finding_record_id": "SF-A-T2",
+        "result_id": "RES-A",
+        "tree_id": "TREE-C2",
+        "tree_version": "T2",
+        "source": "LOCAL_A",
+        "sent_at": "2026-12-08T12:00:00Z",
+        "versions": {
+          "geometry": "GEO-A-1",
+          "tree": "T2",
+          "observation": "OBS-A-1",
+          "history": "HIST-A-1",
+          "state": "STATE-A-1",
+          "global_model": "GM-v1",
+          "global_weights": "G0",
+          "local_model": "LM-v1",
+          "local_weights": "L-A0",
+          "model_contract": "DEMO-AVERAGE-BP-v1",
+          "architecture_sha": "0e2e9704fbd0d3721ac4ae45f6e2a9dd7d4047ab",
+          "ss_sha": "fa15398e6e89bf8b908924d2e1e5023a0f923776"
+        },
+        "entries": [
+          {
+            "kind": "observation",
+            "evidence_id": "E-OBS-A",
+            "assertion": "external observation"
+          },
+          {
+            "kind": "history",
+            "evidence_id": "E-HIST-A",
+            "assertion": "history package"
+          },
+          {
+            "kind": "confirmed_outcome",
+            "evidence_id": "E-REPEAT-A",
+            "assertion": "synthetic repeat classification; not validation of residual life"
+          }
+        ],
+        "repeat": {
+          "status": "confirmed",
+          "flag": true,
+          "previous_finding_id": "F-A0",
+          "evidence_ids": [
+            "E-REPEAT-A"
+          ],
+          "reason": "synthetic confirmed new damage after prior repair; no physical claim"
+        }
+      },
+      "update_review": {
+        "received_global_version": "G1",
+        "previous_result_id": "RES-A",
+        "status": "reassessment_required",
+        "applicability": "not_established",
+        "automatically_extended": false,
+        "new_certified_horizon": null,
+        "candidate_effective_weights_bp": [
+          4500,
+          5500
+        ]
+      }
+    },
+    {
+      "finding": {
+        "record_id": "SF-B-T1",
+        "identity": {
+          "aircraft_id": "DEMO-B",
+          "configuration_id": "DEMO-CFG",
+          "component_instance_id": "PANEL-B",
+          "surface_id": "OUTER-B",
+          "finding_id": "F-B1"
+        },
+        "tree_id": "TREE-C2",
+        "tree_version": "T1",
+        "geometry_version": "GEO-B-1",
+        "observation_version": "OBS-B-1",
+        "observed_at": "2026-12-08T09:00:00Z",
+        "source": "synthetic vendor B",
+        "transform_id": "TR-B",
+        "transform_version": "v1",
+        "source_frame": "VENDOR-B",
+        "source_box": {
+          "lo": [
+            199,
+            199,
+            199
+          ],
+          "hi": [
+            201,
+            201,
+            201
+          ]
+        },
+        "canonical_envelope": {
+          "lo": [
+            198,
+            198,
+            198
+          ],
+          "hi": [
+            202,
+            202,
+            202
+          ]
+        },
+        "position_error_mm": 1,
+        "paths": [
+          "0"
+        ],
+        "area": {
+          "value": 3,
+          "unit": "mm2",
+          "error": 0.2,
+          "support_path": "0",
+          "meaning": "aggregate affected footprint area; not sum of individual pit areas",
+          "child_allocation": "unknown"
+        },
+        "evidence_ids": [
+          "E-OBS-B",
+          "E-TREE"
+        ]
+      },
+      "state": {
+        "id": "STATE-B",
+        "identity": {
+          "aircraft_id": "DEMO-B",
+          "configuration_id": "DEMO-CFG",
+          "component_instance_id": "PANEL-B",
+          "surface_id": "OUTER-B",
+          "finding_id": "F-B1"
+        },
+        "finding_record_id": "SF-B-T1",
+        "as_of": "2026-12-08T10:00:00Z",
+        "version": "STATE-B-1",
+        "history_version": "HIST-B-1",
+        "geometry_version": "GEO-B-1",
+        "compatibility": "not_established",
+        "quantities": [
+          {
+            "name": "affected_area",
+            "unit": "mm2",
+            "status": "measured",
+            "representation": {
+              "kind": "interval",
+              "lo": 2.8,
+              "hi": 3.2
+            },
+            "guarantee": "reported_measurement",
+            "meaning": "supplier-reported area range; not depth",
+            "evidence_ids": [
+              "E-OBS-B"
+            ],
+            "open_obligations": [
+              "physical measurement validation open"
+            ]
+          },
+          {
+            "name": "aircraft_flight_hours",
+            "unit": "h",
+            "status": "measured",
+            "representation": {
+              "kind": "scalar",
+              "value": 18000
+            },
+            "guarantee": "reported_measurement",
+            "meaning": "total aircraft hours, not material age",
+            "evidence_ids": [
+              "E-HIST-B"
+            ],
+            "open_obligations": [
+              "synthetic only"
+            ]
+          },
+          {
+            "name": "days_since_previous_inspection",
+            "unit": "day",
+            "status": "measured",
+            "representation": {
+              "kind": "scalar",
+              "value": 90
+            },
+            "guarantee": "reported_measurement",
+            "meaning": "not damage age",
+            "evidence_ids": [
+              "E-HIST-B"
+            ],
+            "open_obligations": [
+              "synthetic only"
+            ]
+          },
+          {
+            "name": "depth",
+            "unit": "mm",
+            "status": "unknown",
+            "representation": {
+              "kind": "unknown",
+              "reason": "not supplied"
+            },
+            "guarantee": "none",
+            "meaning": "not supplied",
+            "evidence_ids": [],
+            "open_obligations": [
+              "INITIAL_STATE_COVERAGE"
+            ]
+          },
+          {
+            "name": "residual_thickness",
+            "unit": "mm",
+            "status": "unknown",
+            "representation": {
+              "kind": "unknown",
+              "reason": "not supplied"
+            },
+            "guarantee": "none",
+            "meaning": "not supplied",
+            "evidence_ids": [],
+            "open_obligations": [
+              "INITIAL_STATE_COVERAGE"
+            ]
+          },
+          {
+            "name": "crack_size",
+            "unit": "mm",
+            "status": "unknown",
+            "representation": {
+              "kind": "unknown",
+              "reason": "not supplied; no inference of absence"
+            },
+            "guarantee": "none",
+            "meaning": "not supplied; no inference of absence",
+            "evidence_ids": [],
+            "open_obligations": [
+              "INITIAL_STATE_COVERAGE"
+            ]
+          },
+          {
+            "name": "flight_cycles",
+            "unit": "cycle",
+            "status": "unknown",
+            "representation": {
+              "kind": "unknown",
+              "reason": "not supplied; do not infer from flight hours"
+            },
+            "guarantee": "none",
+            "meaning": "not supplied; do not infer from flight hours",
+            "evidence_ids": [],
+            "open_obligations": [
+              "INITIAL_STATE_COVERAGE"
+            ]
+          },
+          {
+            "name": "material_age",
+            "unit": "h",
+            "status": "unknown",
+            "representation": {
+              "kind": "unknown",
+              "reason": "component replacement history insufficient"
+            },
+            "guarantee": "none",
+            "meaning": "component replacement history insufficient",
+            "evidence_ids": [],
+            "open_obligations": [
+              "INITIAL_STATE_COVERAGE"
+            ]
+          }
+        ],
+        "open_obligations": [
+          "INITIAL_STATE_COVERAGE",
+          "PHYSICAL_MODEL",
+          "H_HORIZON",
+          "SRM_APPLICABILITY",
+          "NRM_REPAIR_AND_ADMISSION",
+          "ARCH_PASSPORT",
+          "TRANSFER_APPLICABILITY"
+        ]
+      },
+      "weights": {
+        "aircraft_id": "DEMO-B",
+        "component_instance_id": "PANEL-B",
+        "version": "L-B0",
+        "model_version": "LM-v1",
+        "issued_at": "2026-12-08T10:00:00Z",
+        "weights_bp": [
+          8000,
+          2000
+        ],
+        "evidence_ids": [
+          "E-L-B"
+        ]
+      },
+      "query": {
+        "id": "Q-B",
+        "identity": {
+          "aircraft_id": "DEMO-B",
+          "configuration_id": "DEMO-CFG",
+          "component_instance_id": "PANEL-B",
+          "surface_id": "OUTER-B",
+          "finding_id": "F-B1"
+        },
+        "state_id": "STATE-B",
+        "task": "T-COR-01 v0.6",
+        "criterion": {
+          "id": "CRIT-OPEN",
+          "status": "open",
+          "description": "03 to specify residual-life admissibility criterion",
+          "evidence_ids": []
+        },
+        "scenario_set": {
+          "id": "SCEN-DEMO",
+          "status": "open",
+          "description": "no validated physical load/environment scenarios",
+          "evidence_ids": []
+        },
+        "requested_horizon": {
+          "scenario_set_id": "SCEN-DEMO",
+          "origin": "2026-12-08T11:00:00Z",
+          "N_cycles": 100,
+          "H_flight_hours": 200,
+          "D_utc": "2026-12-15T12:00:00Z",
+          "relation": "all_limits_simultaneous_until_first_reached",
+          "meaning": "synthetic request only, not a verified or permissible horizon"
+        },
+        "versions": {
+          "geometry": "GEO-B-1",
+          "tree": "T1",
+          "observation": "OBS-B-1",
+          "history": "HIST-B-1",
+          "state": "STATE-B-1",
+          "global_model": "GM-v1",
+          "global_weights": "G0",
+          "local_model": "LM-v1",
+          "local_weights": "L-B0",
+          "model_contract": "DEMO-AVERAGE-BP-v1",
+          "architecture_sha": "0e2e9704fbd0d3721ac4ae45f6e2a9dd7d4047ab",
+          "ss_sha": "fa15398e6e89bf8b908924d2e1e5023a0f923776"
+        },
+        "scope": {
+          "type_id": "DEMO-TYPE",
+          "configuration_id": "DEMO-CFG",
+          "tree_id": "TREE-C2",
+          "surface_kind": "external_lower_fuselage_skin",
+          "material": "unknown in C2",
+          "protection": "unknown in C2",
+          "operating_domain": "synthetic interface only; no physical transfer"
+        },
+        "evidence_ids": [
+          "E-OBS-B",
+          "E-HIST-B",
+          "E-G0",
+          "E-L-B"
+        ],
+        "open_obligations": [
+          "INITIAL_STATE_COVERAGE",
+          "PHYSICAL_MODEL",
+          "H_HORIZON",
+          "SRM_APPLICABILITY",
+          "NRM_REPAIR_AND_ADMISSION",
+          "ARCH_PASSPORT",
+          "TRANSFER_APPLICABILITY"
+        ]
+      },
+      "result": {
+        "id": "RES-B",
+        "query_id": "Q-B",
+        "identity": {
+          "aircraft_id": "DEMO-B",
+          "configuration_id": "DEMO-CFG",
+          "component_instance_id": "PANEL-B",
+          "surface_id": "OUTER-B",
+          "finding_id": "F-B1"
+        },
+        "assessed_at": "2026-12-08T11:00:00Z",
+        "versions": {
+          "geometry": "GEO-B-1",
+          "tree": "T1",
+          "observation": "OBS-B-1",
+          "history": "HIST-B-1",
+          "state": "STATE-B-1",
+          "global_model": "GM-v1",
+          "global_weights": "G0",
+          "local_model": "LM-v1",
+          "local_weights": "L-B0",
+          "model_contract": "DEMO-AVERAGE-BP-v1",
+          "architecture_sha": "0e2e9704fbd0d3721ac4ae45f6e2a9dd7d4047ab",
+          "ss_sha": "fa15398e6e89bf8b908924d2e1e5023a0f923776"
+        },
+        "outcome": "ENGINEER_CONTEXT",
+        "guarantee": "none",
+        "guarantee_meaning": "schema exchange only; no physical or operational guarantee",
+        "scope": {
+          "type_id": "DEMO-TYPE",
+          "configuration_id": "DEMO-CFG",
+          "tree_id": "TREE-C2",
+          "surface_kind": "external_lower_fuselage_skin",
+          "material": "unknown in C2",
+          "protection": "unknown in C2",
+          "operating_domain": "synthetic interface only; no physical transfer"
+        },
+        "certified_horizon": null,
+        "repair": null,
+        "verified_horizon": null,
+        "recipient": "authorized engineer (demo route)",
+        "reason": "No depth bound, validated evolution/strength, horizon transfer or applicable repair/admission basis; request engineering review",
+        "evidence_ids": [
+          "E-OBS-B",
+          "E-HIST-B",
+          "E-G0",
+          "E-L-B",
+          "E-REPEAT-B"
+        ],
+        "open_obligations": [
+          "INITIAL_STATE_COVERAGE",
+          "PHYSICAL_MODEL",
+          "H_HORIZON",
+          "SRM_APPLICABILITY",
+          "NRM_REPAIR_AND_ADMISSION",
+          "ARCH_PASSPORT",
+          "TRANSFER_APPLICABILITY"
+        ],
+        "review_events": [
+          "new observation",
+          "repair",
+          "configuration change",
+          "load/environment change",
+          "model or weight update",
+          "refutation",
+          "expired evidence"
+        ],
+        "repeat": {
+          "status": "not_repeat_same_finding",
+          "flag": false,
+          "previous_finding_id": "F-B1",
+          "evidence_ids": [
+            "E-REPEAT-B"
+          ],
+          "reason": "same finding observed again"
+        },
+        "authorization": false
+      },
+      "effective_weights_bp": [
+        7000,
+        3000
+      ],
+      "feedback": {
+        "id": "FB-B",
+        "identity": {
+          "aircraft_id": "DEMO-B",
+          "configuration_id": "DEMO-CFG",
+          "component_instance_id": "PANEL-B",
+          "surface_id": "OUTER-B",
+          "finding_id": "F-B1"
+        },
+        "finding_record_id": "SF-B-T1",
+        "result_id": "RES-B",
+        "tree_id": "TREE-C2",
+        "tree_version": "T1",
+        "source": "LOCAL_B",
+        "sent_at": "2026-12-08T12:00:00Z",
+        "versions": {
+          "geometry": "GEO-B-1",
+          "tree": "T1",
+          "observation": "OBS-B-1",
+          "history": "HIST-B-1",
+          "state": "STATE-B-1",
+          "global_model": "GM-v1",
+          "global_weights": "G0",
+          "local_model": "LM-v1",
+          "local_weights": "L-B0",
+          "model_contract": "DEMO-AVERAGE-BP-v1",
+          "architecture_sha": "0e2e9704fbd0d3721ac4ae45f6e2a9dd7d4047ab",
+          "ss_sha": "fa15398e6e89bf8b908924d2e1e5023a0f923776"
+        },
+        "entries": [
+          {
+            "kind": "observation",
+            "evidence_id": "E-OBS-B",
+            "assertion": "external observation"
+          },
+          {
+            "kind": "history",
+            "evidence_id": "E-HIST-B",
+            "assertion": "history package"
+          },
+          {
+            "kind": "confirmed_outcome",
+            "evidence_id": "E-REPEAT-B",
+            "assertion": "synthetic repeat classification; not validation of residual life"
+          }
+        ],
+        "repeat": {
+          "status": "not_repeat_same_finding",
+          "flag": false,
+          "previous_finding_id": "F-B1",
+          "evidence_ids": [
+            "E-REPEAT-B"
+          ],
+          "reason": "same finding observed again"
+        }
+      },
+      "update_review": {
+        "received_global_version": "G1",
+        "previous_result_id": "RES-B",
+        "status": "reassessment_required",
+        "applicability": "not_established",
+        "automatically_extended": false,
+        "new_certified_horizon": null,
+        "candidate_effective_weights_bp": [
+          6500,
+          3500
+        ]
+      }
+    }
+  ]
+}

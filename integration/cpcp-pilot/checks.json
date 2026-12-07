@@ -1,0 +1,249 @@
+{
+  "task": "T-COR-01 v0.6",
+  "canon_base": "0e2e9704fbd0d3721ac4ae45f6e2a9dd7d4047ab",
+  "ss_base": "fa15398e6e89bf8b908924d2e1e5023a0f923776",
+  "interface_sha": "38c616db9fd33053eed48b660444a7efd1154267",
+  "source_blob": "ba35d92ae0157cd157128be6d131da2290cdba9d",
+  "environment": "isolated JavaScript runtime; exact source run/test functions and pinned 02 checkAll/controls executed; Node CLI, full Draft 2020-12 and Lean not executed",
+  "pilot": {
+    "pass": true,
+    "fixture_match": true,
+    "event_count": 13,
+    "negative": [
+      {
+        "name": "coordinates",
+        "expected": "COORDINATES",
+        "actual": "COORDINATES",
+        "pass": true
+      },
+      {
+        "name": "units",
+        "expected": "COORDINATES",
+        "actual": "COORDINATES",
+        "pass": true
+      },
+      {
+        "name": "address",
+        "expected": "ADDRESS",
+        "actual": "ADDRESS",
+        "pass": true
+      },
+      {
+        "name": "aircraft",
+        "expected": "IDENTITY",
+        "actual": "IDENTITY",
+        "pass": true
+      },
+      {
+        "name": "local ownership",
+        "expected": "LOCAL_IDENTITY",
+        "actual": "LOCAL_IDENTITY",
+        "pass": true
+      },
+      {
+        "name": "unknown mandatory area",
+        "expected": "MANDATORY_INPUT",
+        "actual": "MANDATORY_INPUT",
+        "pass": true
+      },
+      {
+        "name": "unknown depth fabricated",
+        "expected": "UNKNOWN_NOT_ZERO",
+        "actual": "UNKNOWN_NOT_ZERO",
+        "pass": true
+      },
+      {
+        "name": "observation version",
+        "expected": "OBS_VERSION",
+        "actual": "OBS_VERSION",
+        "pass": true
+      },
+      {
+        "name": "global version",
+        "expected": "GLOBAL_VERSION",
+        "actual": "GLOBAL_VERSION",
+        "pass": true
+      },
+      {
+        "name": "local version",
+        "expected": "LOCAL_VERSION",
+        "actual": "LOCAL_VERSION",
+        "pass": true
+      },
+      {
+        "name": "evidence version",
+        "expected": "EVIDENCE_VERSION",
+        "actual": "EVIDENCE_VERSION",
+        "pass": true
+      },
+      {
+        "name": "evidence conflict",
+        "expected": "EVIDENCE_CONFLICT",
+        "actual": "EVIDENCE_CONFLICT",
+        "pass": true
+      },
+      {
+        "name": "forecast as fact",
+        "expected": "EVIDENCE_PROVENANCE",
+        "actual": "EVIDENCE_PROVENANCE",
+        "pass": true
+      },
+      {
+        "name": "unsupported admit",
+        "expected": "UNSUPPORTED_OUTCOME",
+        "actual": "UNSUPPORTED_OUTCOME",
+        "pass": true
+      },
+      {
+        "name": "unsupported repair",
+        "expected": "UNSUPPORTED_OUTCOME",
+        "actual": "UNSUPPORTED_OUTCOME",
+        "pass": true
+      },
+      {
+        "name": "renewal",
+        "expected": "NO_EXTENSION",
+        "actual": "NO_EXTENSION",
+        "pass": true
+      },
+      {
+        "name": "child area fabricated",
+        "expected": "AREA",
+        "actual": "AREA",
+        "pass": true
+      },
+      {
+        "name": "mixed scenarios",
+        "expected": "JOINT_HORIZON",
+        "actual": "JOINT_HORIZON",
+        "pass": true
+      },
+      {
+        "name": "wrong recurrence",
+        "expected": "REPEAT_SEMANTICS",
+        "actual": "REPEAT_SEMANTICS",
+        "pass": true
+      },
+      {
+        "name": "incomplete feedback",
+        "expected": "FEEDBACK_CUTOFF",
+        "actual": "FEEDBACK_CUTOFF",
+        "pass": true
+      },
+      {
+        "name": "wrong issuer",
+        "expected": "GLOBAL_VERSION",
+        "actual": "GLOBAL_VERSION",
+        "pass": true
+      },
+      {
+        "name": "future feedback",
+        "expected": "FEEDBACK_CUTOFF",
+        "actual": "FEEDBACK_CUTOFF",
+        "pass": true
+      }
+    ]
+  },
+  "upstream": {
+    "source": {
+      "positive": {
+        "pass": true,
+        "errors": []
+      },
+      "negative": [
+        {
+          "name": "wrong coordinates",
+          "pass": true,
+          "reason": "SF-A-T2: tree/frame/version mismatch"
+        },
+        {
+          "name": "missing global version",
+          "pass": true,
+          "reason": "$.locals[0].query.versions: missing global_weights"
+        },
+        {
+          "name": "unknown coerced to zero",
+          "pass": true,
+          "reason": "STATE-A: depth must remain unknown in C2"
+        },
+        {
+          "name": "aircraft mixing",
+          "pass": true,
+          "reason": "RES-A: identity or reference mismatch"
+        },
+        {
+          "name": "fake renewal",
+          "pass": true,
+          "reason": "$.locals[0].update_review.automatically_extended: const"
+        },
+        {
+          "name": "parent removed",
+          "pass": true,
+          "reason": "tree T2: not exactly one regular refinement"
+        },
+        {
+          "name": "child area invented",
+          "pass": true,
+          "reason": "$.locals[0].finding.area.child_allocation: const"
+        },
+        {
+          "name": "missing coverage",
+          "pass": true,
+          "reason": "SF-A-T2: incomplete or excessive leaf coverage"
+        },
+        {
+          "name": "forecast as confirmed",
+          "pass": true,
+          "reason": "RES-A: repeat classification"
+        },
+        {
+          "name": "global issuer wrong",
+          "pass": true,
+          "reason": "$.global_updates[0].issuer: const"
+        },
+        {
+          "name": "unsupported admit",
+          "pass": true,
+          "reason": "RES-A: C2 physical decision not justified"
+        },
+        {
+          "name": "unsupported repair",
+          "pass": true,
+          "reason": "RES-B: C2 physical decision not justified"
+        },
+        {
+          "name": "repeat same finding flagged",
+          "pass": true,
+          "reason": "RES-B: repeat classification"
+        },
+        {
+          "name": "feedback from future",
+          "pass": true,
+          "reason": "RES-A: time cut"
+        },
+        {
+          "name": "mixed scenario horizon",
+          "pass": true,
+          "reason": "Q-A: joint horizon request"
+        },
+        {
+          "name": "missing evidence",
+          "pass": true,
+          "reason": "$.locals.0.finding.evidence_ids: missing evidence DOES-NOT-EXIST"
+        },
+        {
+          "name": "wrong effective weights",
+          "pass": true,
+          "reason": "RES-A: local ownership/weight rule"
+        }
+      ]
+    },
+    "generated_errors": []
+  },
+  "open": [
+    "independent Node CLI",
+    "full JSON Schema validation",
+    "independent review",
+    "physical and normative obligations"
+  ]
+}
