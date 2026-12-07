@@ -84,7 +84,7 @@
     },
     {
       "id": "V07",
-      "owner": "PIT / 03",
+      "owner": "PIT",
       "recipient": "SRM, RUL evaluator",
       "contract": "UncertainState",
       "query": "Q-02/04",
@@ -93,7 +93,8 @@
       "scope": "scenario/model/geometry/observation versions",
       "version": "0.1; actual instance versions required",
       "evidence": "initial-state coverage and evolution proof/validation; open",
-      "status": "open; synthetic exchange only"
+      "status": "open; synthetic exchange only",
+      "owner_direction": "03"
     },
     {
       "id": "V08",
@@ -123,7 +124,7 @@
     },
     {
       "id": "V10",
-      "owner": "PIT / 03",
+      "owner": "PIT",
       "recipient": "04,05,06",
       "contract": "RULQuery",
       "query": "Q-05",
@@ -132,20 +133,36 @@
       "scope": "query, assessment origin, all model versions",
       "version": "0.1; actual instance versions required",
       "evidence": "03 functional; open",
-      "status": "open; synthetic exchange only"
+      "status": "open; synthetic exchange only",
+      "owner_direction": "03"
     },
     {
-      "id": "V11",
-      "owner": "04 (quantity), 05 (semantic preservation)",
+      "id": "V11a",
+      "owner": "SS_QUANTITATIVE",
       "recipient": "PIT, 01",
-      "contract": "Evidence for H_HORIZON",
+      "contract": "Evidence for quantitative H_HORIZON",
       "query": "Q-05/08",
       "legacy": "new contract",
-      "claim": "separate quantitative and semantic evidence; not state-to-life by default",
+      "claim": "quantitative transfer of reference/state approximation error to horizon, conditional on criterion/scenarios from 03",
       "scope": "reference, criterion, scenarios, horizon, SS SHA",
       "version": "0.1; actual instance versions required",
-      "evidence": "H_HORIZON open; split evidence owners",
-      "status": "open; synthetic exchange only"
+      "evidence": "04 quantitative theorem and actual check; H_HORIZON open",
+      "status": "open; synthetic exchange only",
+      "owner_direction": "04"
+    },
+    {
+      "id": "V11b",
+      "owner": "SS_SEMANTIC",
+      "recipient": "PIT, 01",
+      "contract": "Evidence for semantic H_HORIZON",
+      "query": "Q-05/08",
+      "legacy": "new contract",
+      "claim": "preservation of meaning and guarantee under representation/composition for the selected horizon query",
+      "scope": "reference, criterion, scenarios, horizon, SS SHA",
+      "version": "0.1; actual instance versions required",
+      "evidence": "05 semantic theorem and actual check; H_HORIZON open",
+      "status": "open; synthetic exchange only",
+      "owner_direction": "05"
     },
     {
       "id": "V12",

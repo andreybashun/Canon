@@ -95,8 +95,8 @@
   "matrixCheck": {
     "unique_ids": true,
     "complete_fields": true,
-    "rows": 17,
+    "rows": 18,
     "passport_refs": true
   },
-  "environment": "functions JavaScript runtime; checkAll/controls and matrix checks executed; Node/Lean not executed"
+  "environment": "functions JavaScript runtime; checkAll/controls and matrix checks executed; Node/Lean not executed; revised matrix checks rerun in same JS runtime after splitting V11; C2 schema/fixture/validator unchanged; C2 tests from parent 26873fed3b62bdcb0dfc23f0f122f4ef4d250c38"
 }

@@ -205,6 +205,103 @@
         "refutation",
         "out-of-domain use"
       ]
+    },
+    {
+      "owner": "SS_QUANTITATIVE",
+      "boundary": "quantitative transfer within announced reference model and assumptions; not physical validation",
+      "output_ports": [
+        "V11a"
+      ],
+      "scope": "specific model, criterion, scenarios, SS SHA",
+      "claim": "H_HORIZON quantitative obligation open",
+      "evidence_status": "open",
+      "certificate": null,
+      "open_obligations": [
+        "04 quantitative transfer",
+        "03 criterion/scenarios",
+        "01 accepted interface"
+      ],
+      "invalidated_by": [
+        "changed reference",
+        "changed criterion/scenarios",
+        "changed SS version"
+      ]
+    },
+    {
+      "owner": "SS_SEMANTIC",
+      "boundary": "preservation of query meaning and guarantee; not quantitative or physical validation",
+      "output_ports": [
+        "V11b"
+      ],
+      "scope": "specific language transition and horizon query",
+      "claim": "H_HORIZON semantic obligation open",
+      "evidence_status": "open",
+      "certificate": null,
+      "open_obligations": [
+        "05 semantic preservation",
+        "03 criterion/scenarios",
+        "01 accepted interface"
+      ],
+      "invalidated_by": [
+        "changed interpretation",
+        "changed query",
+        "changed SS version"
+      ]
+    }
+  ],
+  "instance_bindings": [
+    {
+      "role": "CPCP_MASTER",
+      "instance": "CPCP_MASTER",
+      "scope": "DEMO-TYPE/DEMO-CFG",
+      "model_versions": [
+        "GM-v1"
+      ],
+      "weights_versions": [
+        "G0",
+        "G1"
+      ],
+      "certificate": null
+    },
+    {
+      "role": "LOCAL",
+      "instance": "LOCAL_A",
+      "aircraft_id": "DEMO-A",
+      "component_instance_id": "PANEL-A",
+      "finding_id": "F-A1",
+      "weights_version": "L-A0",
+      "result_id": "RES-A",
+      "certificate": null
+    },
+    {
+      "role": "LOCAL",
+      "instance": "LOCAL_B",
+      "aircraft_id": "DEMO-B",
+      "component_instance_id": "PANEL-B",
+      "finding_id": "F-B1",
+      "weights_version": "L-B0",
+      "result_id": "RES-B",
+      "certificate": null
+    },
+    {
+      "role": "PIT",
+      "instance": "PIT-A",
+      "aircraft_id": "DEMO-A",
+      "component_instance_id": "PANEL-A",
+      "finding_id": "F-A1",
+      "query_id": "Q-A",
+      "result_id": "RES-A",
+      "certificate": null
+    },
+    {
+      "role": "PIT",
+      "instance": "PIT-B",
+      "aircraft_id": "DEMO-B",
+      "component_instance_id": "PANEL-B",
+      "finding_id": "F-B1",
+      "query_id": "Q-B",
+      "result_id": "RES-B",
+      "certificate": null
     }
   ]
 }
