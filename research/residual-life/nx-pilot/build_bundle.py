@@ -13,7 +13,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent
 SOURCE_FILES = [
-    'README.md', 'SESSION.md', 'SESSION-PROMPT.md', 'COMSOL-OPTION.md',
+    'README.md', 'SESSION.md', 'SESSION-PROMPT.md', 'COMSOL-OPTION.md', 'FIVE-SESSION-PLAN.md',
     'case.json', 'prepare.py', 'session.py', 'test_session.py', 'build_bundle.py',
     'machine-profile.json', 'machine-profile.template.json', 'flat-acceptance.json',
     'observed_metrics.template.json', 'verification.json', 'session_tools_verification.json',
@@ -28,6 +28,7 @@ def digest(data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--commit', required=True)
+    parser.add_argument('--parent-commit', required=True)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--contract', type=Path,
                         default=(ROOT / 'RESIDUAL-LIFE-CONTRACT.md' if (ROOT / 'RESIDUAL-LIFE-CONTRACT.md').is_file()
@@ -35,6 +36,8 @@ def main():
     args = parser.parse_args()
     if not re.fullmatch('[0-9a-f]{40}', args.commit):
         parser.error('--commit must be the verified 40-character source SHA')
+    if not re.fullmatch('[0-9a-f]{40}', args.parent_commit):
+        parser.error('--parent-commit must be the verified 40-character parent SHA')
     files = {name: (ROOT / name).read_bytes() for name in SOURCE_FILES}
     files['RESIDUAL-LIFE-CONTRACT.md'] = args.contract.read_bytes()
     helper_report = json.loads(files['session_tools_verification.json'])
@@ -61,7 +64,10 @@ def main():
         'source_repository': 'andreybashun/Canon', 'source_branch': 'research/residual-life',
         'source_commit': args.commit,
         'source_url': 'https://github.com/andreybashun/Canon/tree/' + args.commit + '/research/residual-life/nx-pilot',
-        'parent_commit': 'f3f155b12c45290ffc050405aad4edc57f9e5adf',
+        'parent_commit': args.parent_commit,
+        'session_policy': {'maximum_home_sessions': 5, 'primary_operator': 'owner',
+                           'Codex': 'backup_on_owner_request', 'session_duration_hours': None,
+                           'shared_with_Lean': 'PENDING_OWNER_CLARIFICATION'},
         'canon_baseline_sha': '0e2e9704fbd0d3721ac4ae45f6e2a9dd7d4047ab',
         'ss_baseline_sha': 'fa15398e6e89bf8b908924d2e1e5023a0f923776',
         'built_utc': datetime.now(timezone.utc).isoformat(),
@@ -72,8 +78,8 @@ def main():
         'files_excluding_this_release': [
             {'path': name, 'bytes': len(data), 'sha256': digest(data)}
             for name, data in sorted(files.items())],
-        'reproduction': 'Run prepare.py for both mesh levels, then build_bundle.py with the verified source commit. '
-                        'The commit argument records provenance; verify it against the repository before release.'
+        'reproduction': 'Run prepare.py for both mesh levels, then build_bundle.py with the verified source commit and parent commit. '
+                        'These arguments record provenance; verify them against the repository before release.'
     }
     files['RELEASE.json'] = (json.dumps(release, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
     args.out.parent.mkdir(parents=True, exist_ok=True)
