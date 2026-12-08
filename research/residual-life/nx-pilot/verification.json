@@ -15,7 +15,7 @@
         "case_id": "NX-MECH-01",
         "preflight_status": "PASS",
         "execution_status": "NO_NASTRAN_EXECUTION",
-        "case_file_sha256": "d45dccfa47676aecc83cd5c72c02dc9eabc9dc5e661649908ad82f1149e4045b",
+        "case_file_sha256": "5c522092c42cfdc5df98cd95d13a5a54ffcabf4583cf66510ca9eb03f6f45c2c",
         "generator_sha256": "47dc95c765317cc247410b13c00c592260d2ce60e382059651324f0bb22e7fa2",
         "meaning": "Geometry, load construction, and analytic reference only; no CAE solution or life prediction.",
         "cases": [
@@ -133,7 +133,7 @@
         "case_id": "NX-MECH-01",
         "preflight_status": "PASS",
         "execution_status": "NO_NASTRAN_EXECUTION",
-        "case_file_sha256": "d45dccfa47676aecc83cd5c72c02dc9eabc9dc5e661649908ad82f1149e4045b",
+        "case_file_sha256": "5c522092c42cfdc5df98cd95d13a5a54ffcabf4583cf66510ca9eb03f6f45c2c",
         "generator_sha256": "47dc95c765317cc247410b13c00c592260d2ce60e382059651324f0bb22e7fa2",
         "meaning": "Geometry, load construction, and analytic reference only; no CAE solution or life prediction.",
         "cases": [
@@ -245,5 +245,10 @@
         ]
       }
     }
-  ]
+  ],
+  "NX11_session_update": {
+    "case_metadata_updated": true,
+    "all_six_deck_hashes_unchanged": true,
+    "meaning": "Geometry generator rerun after recording the user-declared NX11 installation. Previous serialized subset readback applies to exactly identical deck bytes; vendor parsing is still NOT_RUN."
+  }
 }

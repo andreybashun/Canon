@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "job_id": null,
+  "case": null,
+  "mesh": null,
+  "status": "NO_OBSERVATIONS_ENTERED",
+  "solver_version_observed": null,
+  "metrics": {
+    "applied_force_x": {
+      "value": null,
+      "unit": "N",
+      "source": {
+        "file": null,
+        "location": null,
+        "method": "manual_transcription_from_actual_output"
+      }
+    },
+    "reaction_force_x": {
+      "value": null,
+      "unit": "N",
+      "source": {
+        "file": null,
+        "location": null,
+        "method": "manual_transcription_from_actual_output"
+      }
+    },
+    "end_extension": {
+      "value": null,
+      "unit": "mm",
+      "source": {
+        "file": null,
+        "location": null,
+        "method": "manual_transcription_from_actual_output"
+      }
+    },
+    "width_change": {
+      "value": null,
+      "unit": "mm",
+      "source": {
+        "file": null,
+        "location": null,
+        "method": "manual_transcription_from_actual_output"
+      }
+    },
+    "thickness_change": {
+      "value": null,
+      "unit": "mm",
+      "source": {
+        "file": null,
+        "location": null,
+        "method": "manual_transcription_from_actual_output"
+      }
+    },
+    "sigma_xx_min": {
+      "value": null,
+      "unit": "MPa",
+      "source": {
+        "file": null,
+        "location": null,
+        "method": "manual_transcription_from_actual_output"
+      }
+    },
+    "sigma_xx_max": {
+      "value": null,
+      "unit": "MPa",
+      "source": {
+        "file": null,
+        "location": null,
+        "method": "manual_transcription_from_actual_output"
+      }
+    },
+    "other_stress_max_abs": {
+      "value": null,
+      "unit": "MPa",
+      "source": {
+        "file": null,
+        "location": null,
+        "method": "manual_transcription_from_actual_output"
+      }
+    },
+    "strain_energy": {
+      "value": null,
+      "unit": "N*mm",
+      "source": {
+        "file": null,
+        "location": null,
+        "method": "manual_transcription_from_actual_output"
+      }
+    }
+  },
+  "note": "Fill only from the actual run. Do not copy analytic targets into observations. Files are relative to this job; identify actual table/GRID/element/component/averaging."
+}

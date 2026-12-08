@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "profile_status": "USER_DECLARED_NOT_INSTALLATION_VERIFIED",
+  "nx_frontend": {
+    "version_user_declared": "11",
+    "simcenter_frontend_present": false,
+    "build_observed": null
+  },
+  "nastran_solver": {
+    "vendor_build_observed": null,
+    "version_source_file": null,
+    "solutions_user_declared": [
+      "101",
+      "103",
+      "105",
+      "106",
+      "107",
+      "108",
+      "109",
+      "111",
+      "112",
+      "129",
+      "601-106",
+      "601-129",
+      "701"
+    ],
+    "first_solution": "101"
+  },
+  "machine": {
+    "operating_system_observed": null,
+    "RAM_GB_observed": null,
+    "physical_cores_observed": null
+  },
+  "launch_mode": "native_nx",
+  "parallel_jobs": 1,
+  "direct_launch": {
+    "verified_from_native_run": false,
+    "command_source": null,
+    "argv": [],
+    "allowed_placeholders": [
+      "{input}",
+      "{input_name}",
+      "{stem}",
+      "{job_dir}"
+    ],
+    "note": "Optional only after a successful native run and observing a permitted direct executable command. No guessed executable, flags or checksum alteration."
+  },
+  "other_solvers": {
+    "Abaqus_structural": {
+      "available_user_declared": true,
+      "version_observed": null
+    },
+    "Ansys": {
+      "available_user_declared": true,
+      "version_observed": null
+    }
+  },
+  "optional_stack": {
+    "COMSOL_version_observed": null,
+    "MATLAB_version_observed": null,
+    "Corrosion_Module_available": null,
+    "Solid_Mechanics_available": null,
+    "LiveLink_for_MATLAB_available": null,
+    "MATLAB_Engine_for_Python_verified": false
+  },
+  "data_collection_note": "Record names/versions and availability only; do not attach license files, keys or a full environment dump."
+}

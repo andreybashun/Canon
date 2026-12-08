@@ -1,2 +1,6 @@
 generated*/
 __pycache__/
+jobs/
+*_return_*.zip
+RELEASE.json
+RESIDUAL-LIFE-CONTRACT.md

@@ -1,0 +1,82 @@
+{
+  "case_id": "NX-MECH-01",
+  "applies_to_case": "flat",
+  "policy_status": "PREDECLARED_TECHNICAL_SMOKE_CHECK",
+  "scope": "Analytic uniform tensile solution for a synthetic linear-elastic solid. Tolerances are computational checks, not measurement accuracy or aircraft admission criteria.",
+  "ndt_uncertainty_is_not_this_tolerance": true,
+  "criteria_do_not_change_after_observing_a_run": true,
+  "metrics": {
+    "applied_force_x": {
+      "expected": 400.0,
+      "unit": "N",
+      "rel_tol": 0.001,
+      "abs_tol": 1e-06,
+      "required": true,
+      "definition": "Sum of externally applied X forces in the actual solver model; nominal +400 N."
+    },
+    "reaction_force_x": {
+      "expected": -400.0,
+      "unit": "N",
+      "rel_tol": 0.001,
+      "abs_tol": 1e-06,
+      "required": true,
+      "definition": "Sum of all X support reactions; retain the global-axis sign."
+    },
+    "end_extension": {
+      "expected": 0.005479452054794521,
+      "unit": "mm",
+      "rel_tol": 0.001,
+      "abs_tol": 1e-09,
+      "required": true,
+      "definition": "UX(+10,y,z)-UX(-10,y,z) for a declared same-y,z pair; record GRID IDs and coordinates."
+    },
+    "width_change": {
+      "expected": -0.0018082191780821918,
+      "unit": "mm",
+      "rel_tol": 0.001,
+      "abs_tol": 1e-09,
+      "required": true,
+      "definition": "UY(x,+10,z)-UY(x,-10,z) for a declared same-x,z pair."
+    },
+    "thickness_change": {
+      "expected": -9.04109589041096e-05,
+      "unit": "mm",
+      "rel_tol": 0.001,
+      "abs_tol": 1e-10,
+      "required": true,
+      "definition": "UZ(x,y,1)-UZ(x,y,0) for a declared same-x,y pair in flat."
+    },
+    "sigma_xx_min": {
+      "expected": 20.0,
+      "unit": "MPa",
+      "rel_tol": 0.001,
+      "abs_tol": 1e-06,
+      "required": true,
+      "definition": "Minimum global XX stress over all exported CHEXA stress locations; record whether centre, corner, integration point, extrapolated or averaged. The flat analytic stress is uniform at every location."
+    },
+    "sigma_xx_max": {
+      "expected": 20.0,
+      "unit": "MPa",
+      "rel_tol": 0.001,
+      "abs_tol": 1e-06,
+      "required": true,
+      "definition": "Maximum global XX stress over the same declared set and representation; do not mix averaging methods."
+    },
+    "other_stress_max_abs": {
+      "expected": 0.0,
+      "unit": "MPa",
+      "rel_tol": 0.001,
+      "abs_tol": 0.02,
+      "required": true,
+      "definition": "Maximum absolute global YY, ZZ, XY, YZ, XZ over that same declared set. Absolute tolerance because reference is zero."
+    },
+    "strain_energy": {
+      "expected": 1.095890410958904,
+      "unit": "N*mm",
+      "rel_tol": 0.001,
+      "abs_tol": 1e-09,
+      "required": false,
+      "definition": "Total elastic strain energy if requested and exported; optional in first SOL101 output."
+    }
+  }
+}
