@@ -1,0 +1,552 @@
+{
+  "artifact": "continuation_prompt_audit",
+  "version": "1.0",
+  "checked_at_utc": "2026-12-08T00:14:24.017545+00:00",
+  "display_date": "2026-12-08",
+  "display_timezone": "Europe/Moscow",
+  "architecture_parent_sha": "0d3ec8c00c4307ddc0c57033c3c8ec2f26387ddc",
+  "architecture_base_tree": "b171662a480bb4644a1fecef837d34ab80bea427",
+  "scope": "Saved prompts and repository results, visible user corrections and latest branch delta; not a claim to have read all private chat histories",
+  "branch_snapshot": [
+    {
+      "direction": "01",
+      "repository": "andreybashun/Canon",
+      "branch": "architecture/canon",
+      "sha": "0d3ec8c00c4307ddc0c57033c3c8ec2f26387ddc",
+      "tree": "b171662a480bb4644a1fecef837d34ab80bea427"
+    },
+    {
+      "direction": "02",
+      "repository": "andreybashun/Canon",
+      "branch": "architecture/interfaces",
+      "sha": "b0118cdef04e2a28230d27fdf7fa848321cc671c",
+      "tree": "75d58a4ca2a378d727689f60dc33f7396afc0964"
+    },
+    {
+      "direction": "03",
+      "repository": "andreybashun/Canon",
+      "branch": "research/residual-life",
+      "sha": "d5fdb6f3bb3034ab051cd6d9377efe55870af819",
+      "tree": "a22284fa8c001c535c4a886316800a449df437c1"
+    },
+    {
+      "direction": "04",
+      "repository": "andreybashun/SoundSlices",
+      "branch": "research/multidimensional",
+      "sha": "52b3be4cc2df8680b38b9fd582b82dd708700649",
+      "tree": "004922cd011b03107cc65b8c2353aad0e43affa7"
+    },
+    {
+      "direction": "05",
+      "repository": "andreybashun/SoundSlices",
+      "branch": "research/abstract-semantics",
+      "sha": "4d4c634e8c59ff56357f03b1c5607fe9d5be2e5b",
+      "tree": "5e707ee01e9b85841a3e598caf6a2946a22819d6"
+    },
+    {
+      "direction": "06",
+      "repository": "andreybashun/Canon",
+      "branch": "integration/cpcp-pilot",
+      "sha": "b2154484e1ad0618bc64b44a6524cb2de96b811b",
+      "tree": "b077d1670ca527618daff97dd8adada5f4102d30"
+    }
+  ],
+  "checks": {
+    "03_c3": {
+      "source_commit": "04f07912a243aa2f6815ee754d4e3fe91f0620ff",
+      "source_path": "research/residual-life/c3.py",
+      "source_git_blob_sha": "e364beb5447ab3db873d76da2ed8884fde1e2ce2",
+      "source_sha256": "fff45f334c520e7740ad41d7f9bd749ed08fcf4cf72daa588e7e46bbe0473393",
+      "checked_at_utc": "2026-12-08T00:00:18.146876+00:00",
+      "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "command": [
+        "python3",
+        "research/residual-life/c3.py"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "2c1f8982b78e86fd00a6b75f7989548d1c4793d283e58b9feeff26d863f28605",
+      "stdout": "active-high 155769837/25746212 = 6.050204084 mechanical\narrest-high 3109/472 = 6.586864407 mechanical\nactive-low 11292394126/1626847461 = 6.941274088 metal\narrest-low no crossing through T censored\nrestart-low 10542587587/1102831893 = 9.559559942 metal\nuncertain-deep 684907/190239 = 3.600244955 metal\nuncertain-shallow no crossing through T censored\nthreshold-at-T 10 = 10.000000000 mechanical\ninitial-failure 0 = 0.000000000 initial\nFAA sample: {85: 39600, 91: 25580, 101: 37300, 102: 97390} min/max/mean/median 25580 97390 49967.5 38450.0\nPASS 9 trajectory cases; FAA arithmetic PASS\n",
+      "stderr": "",
+      "scope": "Independent rerun of existing synthetic C3 and arithmetic of published transcriptions; no physical validation or source-page verification",
+      "physical_validation": false,
+      "lean_checked": false
+    },
+    "03_latest_atlas": {
+      "base_sha": "04f07912a243aa2f6815ee754d4e3fe91f0620ff",
+      "head_sha": "d5fdb6f3bb3034ab051cd6d9377efe55870af819",
+      "tree_sha": "a22284fa8c001c535c4a886316800a449df437c1",
+      "changed_files": [
+        {
+          "path": "docs/CRITICAL-SECTIONS-ATLAS.md",
+          "blob_sha": "1b58c5ae6fe4afcc2c17f51f84413ce4cb6ff274",
+          "status": "added",
+          "additions": 180,
+          "deletions": 0,
+          "url": "https://github.com/andreybashun/Canon/blob/d5fdb6f3bb3034ab051cd6d9377efe55870af819/docs/CRITICAL-SECTIONS-ATLAS.md"
+        },
+        {
+          "path": "docs/RESIDUAL-LIFE-CONTRACT.md",
+          "blob_sha": "ea00eaf917acfc7f98784a73626fb6a01c2db267",
+          "status": "modified",
+          "additions": 10,
+          "deletions": 1,
+          "url": "https://github.com/andreybashun/Canon/blob/d5fdb6f3bb3034ab051cd6d9377efe55870af819/docs/RESIDUAL-LIFE-CONTRACT.md"
+        },
+        {
+          "path": "research/residual-life/atlas-v0.1/registry.template.json",
+          "blob_sha": "3747d99bded7d98fc9868e2b2ae7e1683d006bba",
+          "status": "added",
+          "additions": 233,
+          "deletions": 0,
+          "url": "https://github.com/andreybashun/Canon/blob/d5fdb6f3bb3034ab051cd6d9377efe55870af819/research/residual-life/atlas-v0.1/registry.template.json"
+        }
+      ],
+      "factual_checks": {
+        "json_parses": true,
+        "actual_record_counts": {
+          "critical_regions": 0,
+          "component_states": 0,
+          "observation_episodes": 0,
+          "lab_specimens": 0,
+          "model_validations": 0,
+          "decision_records": 0
+        },
+        "record_lengths": {
+          "critical_regions": 0,
+          "component_states": 0,
+          "observation_episodes": 0,
+          "lab_specimens": 0,
+          "model_validations": 0,
+          "decision_records": 0
+        },
+        "all_counts_zero": true,
+        "all_registry_arrays_empty": true,
+        "artifact_status": "DRAFT_NO_PHYSICAL_RECORDS",
+        "schema_authority": "PROPOSAL_FROM_03_TO_02_NOT_APPROVED_INTERFACE",
+        "planned_boundary_attacks": [
+          {
+            "id": "ATLAS-A01",
+            "status": "NOT_RUN"
+          },
+          {
+            "id": "ATLAS-A02",
+            "status": "NOT_RUN"
+          },
+          {
+            "id": "ATLAS-A03",
+            "status": "NOT_RUN"
+          },
+          {
+            "id": "ATLAS-A04",
+            "status": "NOT_RUN"
+          },
+          {
+            "id": "ATLAS-A05",
+            "status": "NOT_RUN"
+          },
+          {
+            "id": "ATLAS-A06",
+            "status": "NOT_RUN"
+          },
+          {
+            "id": "ATLAS-A07",
+            "status": "NOT_RUN"
+          },
+          {
+            "id": "ATLAS-A08",
+            "status": "NOT_RUN"
+          }
+        ],
+        "all_planned_attacks_not_run": true,
+        "c3_changed": false,
+        "c3_repeat_this_audit": false,
+        "c3_reason": "Сравнение old HEAD→new HEAD меняет только три указанных документа/шаблона; код C3 неизменён. Прежний проверенный прогон относится к тому же blob, нового запуска для этой delta не потребовалось.",
+        "c3_blob_sha": "e364beb5447ab3db873d76da2ed8884fde1e2ce2",
+        "physical_validation_performed": false,
+        "norms_independently_reverified": false,
+        "remote_mutations": false,
+        "canonical_prompt_modified_by_this_agent": false
+      },
+      "next_case_done": false,
+      "remaining_basis": [
+        "Obtain an identified component and applicable structural and safety context",
+        "Define a covered critical region with loads, criteria, and geometry",
+        "Obtain paired as-received and independent cleaned/laboratory observations",
+        "Establish laboratory measurement coverage and uncertainty",
+        "Predeclare validation scope, grouping, error metrics, and acceptance rules",
+        "Provide mechanical/evolution validation and H_HORIZON for any life claim",
+        "Agree interface serialization with 02 and boundary/confirmation policy with 01",
+        "Establish applicable operational basis and authorized decision ownership"
+      ]
+    },
+    "04_existing_ci": {
+      "repo": "andreybashun/SoundSlices",
+      "head_sha": "52b3be4cc2df8680b38b9fd582b82dd708700649",
+      "run_id": 47931408011,
+      "run_url": "https://github.com/andreybashun/SoundSlices/actions/runs/47931408011",
+      "job_id": 147020510339,
+      "job_url": "https://github.com/andreybashun/SoundSlices/actions/runs/47931408011/job/147020510339",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "updated_at": "2026-12-07T22:14:23Z",
+      "job_steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-07T22:11:58Z",
+          "completed_at": "2026-12-07T22:11:59Z"
+        },
+        {
+          "name": "Run actions/checkout@v7",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-07T22:11:59Z",
+          "completed_at": "2026-12-07T22:12:00Z"
+        },
+        {
+          "name": "Check synchronized copies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-07T22:12:00Z",
+          "completed_at": "2026-12-07T22:12:00Z"
+        },
+        {
+          "name": "Run leanprover/lean-action@v1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-07T22:12:00Z",
+          "completed_at": "2026-12-07T22:14:13Z"
+        },
+        {
+          "name": "Check core and C0 with axiom profiles",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 5,
+          "started_at": "2026-12-07T22:14:13Z",
+          "completed_at": "2026-12-07T22:14:21Z"
+        },
+        {
+          "name": "Rational controls",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-07T22:14:21Z",
+          "completed_at": "2026-12-07T22:14:21Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v7",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-07T22:14:21Z",
+          "completed_at": "2026-12-07T22:14:21Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-07T22:14:21Z",
+          "completed_at": "2026-12-07T22:14:21Z"
+        }
+      ],
+      "scope": "Read existing remote CI only; no Lean run or workflow dispatched in this prompt audit",
+      "source_blobs": {
+        "04-SCALAR-BASELINE.md": "15f2f2d5e952667a3f2ce9557f2ffaf3374bc887",
+        "05-SS-ABSTRACT-v0.1.md": "c3d13a5866731d81c8a375ab4f3d73d84ff8625a",
+        "05-check.mjs": "2a48ab5e320fe747731910bbe1fc46d4b0c10cb9",
+        "05-result-author.json": "96112798d227880715b80263276f63000939c250"
+      },
+      "observed_summary": {
+        "copies_synchronized": true,
+        "lake_build": "success",
+        "main_module_axiom_profiles": 6,
+        "main_module_axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "c0_result": "failure",
+        "c0_errors": [
+          {
+            "lines": [
+              5,
+              6
+            ],
+            "kind": "dependsOnNoncomputable"
+          },
+          {
+            "lines": [
+              16
+            ],
+            "kind": "linarith failed"
+          }
+        ],
+        "sorryAx_in_failed_declaration": "SoundSlices.c0_slice_domain",
+        "full_gate_pass": false,
+        "new_lean_run_in_audit": false
+      },
+      "job_log_excerpt_ansi_removed": "2026-12-07T22:12:00.0572783Z ##[group]Run cmp SoundSlices.lean lean_formalization/SoundSlices.lean\n2026-12-07T22:12:00.0573838Z cmp SoundSlices.lean lean_formalization/SoundSlices.lean\n2026-12-07T22:12:14.7663843Z Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)\n2026-12-07T22:12:14.8073352Z Lake version 5.0.0-src+611c117 (Lean version 4.36.0)\n2026-12-07T22:12:15.3120969Z     -> will run lake build\n2026-12-07T22:13:55.8310725Z ⚠ [18254/18256] Built SoundSlices (3.7s)\n2026-12-07T22:13:55.8311293Z warning: SoundSlices.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\n2026-12-07T22:13:55.8312264Z warning: SoundSlices.lean:43:5: Variable name `hε` is not explicitly referenced.\n2026-12-07T22:13:55.8314277Z warning: SoundSlices.lean:102:33: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n2026-12-07T22:13:55.8314910Z warning: SoundSlices.lean:102:33: Unused tactic linter: `<;>` can be replaced with `;`.\n2026-12-07T22:13:55.8315618Z info: SoundSlices.lean:111:0: 'SoundSlices.error_recursion_aux' depends on axioms: [propext, Classical.choice, Quot.sound]\n2026-12-07T22:13:55.8316101Z info: SoundSlices.lean:112:0: 'SoundSlices.affine_loop_exact' depends on axioms: [propext, Classical.choice, Quot.sound]\n2026-12-07T22:13:55.8316570Z info: SoundSlices.lean:113:0: 'SoundSlices.certified_two_point' depends on axioms: [propext, Classical.choice, Quot.sound]\n2026-12-07T22:13:55.8317042Z info: SoundSlices.lean:114:0: 'SoundSlices.certified_two_point_seg' depends on axioms: [propext, Classical.choice, Quot.sound]\n2026-12-07T22:13:55.8317506Z info: SoundSlices.lean:115:0: 'SoundSlices.certified_iterate_bound' depends on axioms: [propext, Classical.choice, Quot.sound]\n2026-12-07T22:13:55.8317950Z info: SoundSlices.lean:116:0: 'SoundSlices.upper_cap_sound' depends on axioms: [propext, Classical.choice, Quot.sound]\n2026-12-07T22:13:56.0312945Z warning: SoundSlices.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\n2026-12-07T22:13:56.0400258Z Build completed successfully (18256 jobs).\n2026-12-07T22:14:13.8081341Z lake env lean SoundSlices.lean 2>&1 | tee core-axioms.log\n2026-12-07T22:14:13.8081645Z lake env lean C0.lean 2>&1 | tee c0-axioms.log\n2026-12-07T22:14:13.8499193Z Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)\n2026-12-07T22:14:13.8912854Z Lake version 5.0.0-src+611c117 (Lean version 4.36.0)\n2026-12-07T22:14:17.5066390Z SoundSlices.lean:43:5: warning: Variable name `hε` is not explicitly referenced.\n2026-12-07T22:14:17.5069495Z SoundSlices.lean:102:33: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n2026-12-07T22:14:17.5070351Z SoundSlices.lean:102:33: warning: Unused tactic linter: `<;>` can be replaced with `;`.\n2026-12-07T22:14:21.1256775Z C0.lean:5:4: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Real.instDivInvMonoid', which is 'noncomputable'\n2026-12-07T22:14:21.1275212Z C0.lean:6:4: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Real.instDivInvMonoid', which is 'noncomputable'\n2026-12-07T22:14:21.1276060Z C0.lean:16:18: error: linarith failed to find a contradiction\n2026-12-07T22:14:21.1278274Z C0.lean:16:18: error: linarith failed to find a contradiction\n2026-12-07T22:14:21.1280644Z 'SoundSlices.c0_slice_domain' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n2026-12-07T22:14:21.3900262Z ##[error]Process completed with exit code 1."
+    },
+    "05_node": {
+      "checked_at_utc": "2026-12-08T00:00:15.698961+00:00",
+      "source_sha": "4d4c634e8c59ff56357f03b1c5607fe9d5be2e5b",
+      "source_path": "research/abstract_semantics/check.mjs",
+      "source_blob": "2a48ab5e320fe747731910bbe1fc46d4b0c10cb9",
+      "node_version": "v24.22.3",
+      "command": [
+        "node",
+        "05-check.mjs"
+      ],
+      "working_directory": "/workspace/scratch/3fbe7d093f0b/prompt_audit/ss",
+      "exit_code": 0,
+      "stderr": "",
+      "stdout_sha256": "fa662061dbd10993f5ec216a1a9b2e09677c2c5d9cc9b33ad22cdc9a1a10d29b",
+      "matches_saved_result": true,
+      "checks": 57,
+      "lean_rerun": false,
+      "note": "Stored result lean=BLOCKED_ENVIRONMENT is historical; this audit did not attempt a Lean run."
+    },
+    "06_node_and_schema": {
+      "source_commit": "b2154484e1ad0618bc64b44a6524cb2de96b811b",
+      "checked_at_utc": "2026-12-07T23:58:52.329115+00:00",
+      "node_version": "v24.22.3",
+      "python_version": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "jsonschema_version": "4.26.0",
+      "source_blob_shas_verified": [
+        {
+          "path": "docs/interfaces/v0.1/C2.json",
+          "sha": "48a682d993b18d780489fabcff742b584e1a3653"
+        },
+        {
+          "path": "docs/interfaces/v0.1/README.md",
+          "sha": "b91d68d7b910ace988ed1088ff61cd88e1275514"
+        },
+        {
+          "path": "docs/interfaces/v0.1/checks.json",
+          "sha": "2223d79883e905b0d814a86f37691da73bad165f"
+        },
+        {
+          "path": "docs/interfaces/v0.1/matrix.json",
+          "sha": "15d462edefd8ee1ddb05bf0b54723698819db6e2"
+        },
+        {
+          "path": "docs/interfaces/v0.1/passports.json",
+          "sha": "fdca1d0350cbb57c43840a2709df356f8024a519"
+        },
+        {
+          "path": "docs/interfaces/v0.1/schema.json",
+          "sha": "668c5674b824e9142606ddaba89fd5062e28222a"
+        },
+        {
+          "path": "docs/interfaces/v0.1/validate.mjs",
+          "sha": "1867dcd0e22dcb9368a41454064835732ad30633"
+        },
+        {
+          "path": "integration/cpcp-pilot/README.md",
+          "sha": "3ea87a8580d1ee201ec166e874a94dc88e5ffa88"
+        },
+        {
+          "path": "integration/cpcp-pilot/check_schema.py",
+          "sha": "3e63346d9614320ade27d31b6a6bc317e48523bf"
+        },
+        {
+          "path": "integration/cpcp-pilot/checks.json",
+          "sha": "5bb6de295f17c2c50def669e0210ab6e850531a5"
+        },
+        {
+          "path": "integration/cpcp-pilot/run.json",
+          "sha": "9e18bbaf2af7f83d2e802be14d67cb6863e557b3"
+        },
+        {
+          "path": "integration/cpcp-pilot/run.mjs",
+          "sha": "ba35d92ae0157cd157128be6d131da2290cdba9d"
+        }
+      ],
+      "transport_terminal_newlines_removed": [
+        "integration/cpcp-pilot/README.md",
+        "integration/cpcp-pilot/check_schema.py",
+        "integration/cpcp-pilot/checks.json",
+        "integration/cpcp-pilot/run.json",
+        "integration/cpcp-pilot/run.mjs"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "node",
+            "integration/cpcp-pilot/run.mjs"
+          ],
+          "exit_code": 0,
+          "stderr": ""
+        },
+        {
+          "argv": [
+            "python",
+            "integration/cpcp-pilot/check_schema.py",
+            "actual-run.json"
+          ],
+          "exit_code": 0,
+          "stdout": "source: Draft 2020-12 PASS\ngenerated: Draft 2020-12 PASS\n",
+          "stderr": ""
+        }
+      ],
+      "semantic_match_with_committed_run": true,
+      "actual_run_sha256": "09b61ffe86406bc420612b905ade092ed6b008168af9e1ad4eed6c91ca376f78",
+      "generated_exchange_draft202012_with_formatchecker_errors": 0,
+      "pilot_report_pass": true,
+      "scope": "Independent replay of existing synthetic pilot; no physical validation, new integration or Lean execution.",
+      "events": 13,
+      "negative_controls": 22
+    }
+  },
+  "prompt_files": [
+    {
+      "path": "docs/prompts/01-architecture.md",
+      "original_blob_sha": "b0fc3a2e19f738f79b68c971b67314534e014025",
+      "new_blob_sha": "f1fd9067525be3e3debd314f084e34171a31ecd6",
+      "new_sha256": "e637592c3ea94f0e065e172bb5264ab2150aa1621d6f63b024823c9ba8f8fc85",
+      "unicode_characters": 5581,
+      "utf8_bytes": 9444,
+      "whitespace_words": 656
+    },
+    {
+      "path": "docs/prompts/03-residual-life.md",
+      "original_blob_sha": "1d2689e327cdade5f19acfc3ed97d6ccdca06d38",
+      "new_blob_sha": "1ec528451afcc99e6601e9dc7eb58280def95b31",
+      "new_sha256": "2291ac0a49591ec1e4c43b426fb2942b0cb9978630e50241df32ddb8d3c0cad1",
+      "unicode_characters": 4824,
+      "utf8_bytes": 8442,
+      "whitespace_words": 585
+    },
+    {
+      "path": "docs/prompts/04-ss-quantitative.md",
+      "original_blob_sha": "f3285b59ac21b6c9181b66ae82e5fabe387424da",
+      "new_blob_sha": "1a79e51f033ec6acb547cced92aec7bd4928ee0e",
+      "new_sha256": "a18d9f1438d53501eb3e73fb72694d2276a804e22415555de4bb9c75125dd5d4",
+      "unicode_characters": 4306,
+      "utf8_bytes": 7039,
+      "whitespace_words": 483
+    },
+    {
+      "path": "docs/prompts/05-ss-abstract.md",
+      "original_blob_sha": "d32aea5d193546525342f44a7b0dee9453ca5091",
+      "new_blob_sha": "744f6459d67f0a30a003b76192f486344c0eaeeb",
+      "new_sha256": "89e5f19278a93a031bc4dbd05c685defa4ee79a3f073ba27f07257bbd424f3e1",
+      "unicode_characters": 4137,
+      "utf8_bytes": 7018,
+      "whitespace_words": 494
+    },
+    {
+      "path": "docs/prompts/06-cpcp-pilot.md",
+      "original_blob_sha": "ca66c9701474bbacf1b79b117867c4e9d925f682",
+      "new_blob_sha": "2b3145fab8c652746a445a107dfa6171d9754f9b",
+      "new_sha256": "ead2139340985a00b7ef805052bf745c794f2335d642b6d9e40e9081deff9241",
+      "unicode_characters": 4361,
+      "utf8_bytes": 7257,
+      "whitespace_words": 522
+    },
+    {
+      "path": "docs/CHAT-STARTERS.md",
+      "original_blob_sha": "a43382d577b47455efc4ee9d322df2511651bb41",
+      "new_blob_sha": "5558048a60539ba2dbd116b362014e3ecf4cd42f",
+      "new_sha256": "06715dbfe8325647286078114f9eb94bce1cd4e41add3db0a24f4bd3882f1c92",
+      "unicode_characters": 4416,
+      "utf8_bytes": 7292,
+      "whitespace_words": 554
+    }
+  ],
+  "document_checks": {
+    "original_six_files_match_base_git_blobs": true,
+    "base_tree_complete": true,
+    "base_blob_count": 55,
+    "relative_markdown_links_checked": 12,
+    "missing_relative_links": [],
+    "02_prompts_unchanged": true,
+    "expected_changed_paths": [
+      "docs/prompts/01-architecture.md",
+      "docs/prompts/03-residual-life.md",
+      "docs/prompts/04-ss-quantitative.md",
+      "docs/prompts/05-ss-abstract.md",
+      "docs/prompts/06-cpcp-pilot.md",
+      "docs/CHAT-STARTERS.md",
+      "docs/checks/prompts-review-2026-12-08.md",
+      "docs/checks/prompts-review-2026-12-08.json"
+    ],
+    "measurement_note": "File size and word counts are not a measure of chat tokens or context consumed"
+  },
+  "cross_prompt_review": {
+    "scope": [
+      "owner boundaries",
+      "same C3 case_id/SHA for 01 and 06",
+      "later chat context preserved",
+      "synthetic versus physical evidence",
+      "pre/post-intervention distinction",
+      "rough growth estimate remains unvalidated",
+      "04 candidate and 05 independent pilot",
+      "Lean on owner PC"
+    ],
+    "concrete_corrections": [
+      "06 must use the case_id/SHA fixed in 01; provisional choice remains a proposal",
+      "unchanged files may be reread selectively for a new obligation or lost context",
+      "new 03 atlas proposal accounted for without repeating its creation"
+    ],
+    "result": "reviewed_and_corrected"
+  },
+  "remaining_basis": [
+    {
+      "owners": [
+        "01",
+        "06"
+      ],
+      "obligation": "Fix one C3 case_id and verify one agreed port mapping; synthetic initial state is not inferred from C2 area"
+    },
+    {
+      "owners": [
+        "03",
+        "material/structure/measurement owners"
+      ],
+      "obligation": "Obtain an identified physical case or document its precise data deficit; zero atlas records and NOT_RUN attacks do not validate it"
+    },
+    {
+      "owners": [
+        "04"
+      ],
+      "obligation": "Repair C0 and obtain complete PC build/logs/13 profiles/gate; accept common scalar SHA explicitly"
+    },
+    {
+      "owners": [
+        "05"
+      ],
+      "obligation": "Run isolated pilot on PC with 11 observed profiles; provide domain-specific LeastWitness separately"
+    },
+    {
+      "owners": [
+        "03",
+        "04",
+        "05"
+      ],
+      "obligation": "Establish conservative horizon and measured certificate cost for one declared reference with aligned states, scenarios, functional and window"
+    },
+    {
+      "owners": [
+        "authorized engineering and operational owners"
+      ],
+      "obligation": "Provide applicable repair/admission basis and joint N/H/D; prior Core/MATRIX/I3/L2/G1-8/03 do not extend automatically"
+    }
+  ],
+  "not_claimed": [
+    "physical validation",
+    "connected end-to-end example",
+    "new Lean execution",
+    "acceptance of scalar candidate",
+    "accepted atlas interface or policy",
+    "full hidden conversation access",
+    "exact cause or token accounting for chat 02 length limit",
+    "messages sent to other chats"
+  ]
+}
