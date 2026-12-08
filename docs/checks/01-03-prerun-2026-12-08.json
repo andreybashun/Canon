@@ -1,0 +1,535 @@
+{
+  "artifact": "01_response_to_03_coordination_brief",
+  "version": "1.0",
+  "review_date": "2026-12-08",
+  "display_timezone": "Europe/Moscow",
+  "checked_at_utc": "2026-12-08T09:17:23.811308+00:00",
+  "review_scope": "Architectural pre-run agreement by 01; not acceptance on behalf of 02/04/05/06, not physical or operational approval",
+  "architecture_input_sha": "59a3e6b2f48376b2e03bf99a988784d802960845",
+  "architecture_base_tree": "aedb19604efa23118218b8942cce194d3407fef9",
+  "brief": {
+    "commit": "92e28595038dcfaa6c92f0a7982cec03325cc2db",
+    "path": "docs/03-COORDINATION-BRIEF.md",
+    "blob": "fa116bbc1726b19623af5acec9777a2c977fc49b",
+    "version": "1.0",
+    "package_base": "f8467f95fe7666106d0ff9dc03bb5e15012c4b1c",
+    "url": "https://github.com/andreybashun/Canon/blob/92e28595038dcfaa6c92f0a7982cec03325cc2db/docs/03-COORDINATION-BRIEF.md"
+  },
+  "decision": {
+    "overall": "ACCEPTED_WITH_STAGE_CONDITIONS_BY_01",
+    "first_manual_flat": "ARCHITECTURAL_START_ACCEPTED",
+    "full_end_to_end_example": "NOT_ACCEPTED_YET",
+    "physical_validation": "NOT_ESTABLISHED",
+    "nx_solver_run": "NOT_RUN",
+    "new_lean_run": "NOT_RUN"
+  },
+  "resource_boundary": {
+    "home_sessions_started": 0,
+    "home_session_limit": 5,
+    "manual_hours_per_session_max": 6,
+    "total_hours_per_session_max_if_automation_verified": 12,
+    "priority_branch": "03",
+    "lean": "ONLY_ACTUAL_IDLE_PC_WITHOUT_DELAYING_03",
+    "calendar_dates_assigned": false,
+    "background_monitoring_started": false
+  },
+  "branch_snapshot": [
+    {
+      "direction": "02",
+      "repository": "andreybashun/Canon",
+      "branch": "architecture/interfaces",
+      "sha": "b0118cdef04e2a28230d27fdf7fa848321cc671c",
+      "tree": "75d58a4ca2a378d727689f60dc33f7396afc0964"
+    },
+    {
+      "direction": "04",
+      "repository": "andreybashun/SoundSlices",
+      "branch": "research/multidimensional",
+      "sha": "52b3be4cc2df8680b38b9fd582b82dd708700649",
+      "tree": "004922cd011b03107cc65b8c2353aad0e43affa7"
+    },
+    {
+      "direction": "05",
+      "repository": "andreybashun/SoundSlices",
+      "branch": "research/abstract-semantics",
+      "sha": "4d4c634e8c59ff56357f03b1c5607fe9d5be2e5b",
+      "tree": "5e707ee01e9b85841a3e598caf6a2946a22819d6"
+    },
+    {
+      "direction": "06",
+      "repository": "andreybashun/Canon",
+      "branch": "integration/cpcp-pilot",
+      "sha": "b2154484e1ad0618bc64b44a6524cb2de96b811b",
+      "tree": "b077d1670ca527618daff97dd8adada5f4102d30"
+    }
+  ],
+  "mechanical_checks": {
+    "generator_commands_exit": 0,
+    "helper_tests": {
+      "total": 12,
+      "failures": 0,
+      "errors": 0,
+      "solver": "NOT_RUN"
+    },
+    "deck_hash_comparison": [
+      {
+        "directory": "generated",
+        "name": "flat",
+        "deck_sha256_match": true,
+        "expected": "42f94c98468f2947a02f88b5fafeb8ffed61b62b81b181d40135f395cb1363f7",
+        "actual": "42f94c98468f2947a02f88b5fafeb8ffed61b62b81b181d40135f395cb1363f7",
+        "nodes": 4205,
+        "elements": 3136,
+        "positive_gauss_jacobians": true,
+        "removed_volume_relative_discretization_error": null
+      },
+      {
+        "directory": "generated",
+        "name": "pit_h040",
+        "deck_sha256_match": true,
+        "expected": "7b2a374cd83ad09f0927ee11f3815c6b8fb37d1e14cc022a51aa4963feeb06ef",
+        "actual": "7b2a374cd83ad09f0927ee11f3815c6b8fb37d1e14cc022a51aa4963feeb06ef",
+        "nodes": 4205,
+        "elements": 3136,
+        "positive_gauss_jacobians": true,
+        "removed_volume_relative_discretization_error": 0.02215283593241171
+      },
+      {
+        "directory": "generated",
+        "name": "pit_h060",
+        "deck_sha256_match": true,
+        "expected": "b4fb1ae91984501082cfb09ab6908961979a383500e957331ae5eefe2fe17460",
+        "actual": "b4fb1ae91984501082cfb09ab6908961979a383500e957331ae5eefe2fe17460",
+        "nodes": 4205,
+        "elements": 3136,
+        "positive_gauss_jacobians": true,
+        "removed_volume_relative_discretization_error": 0.022152835829503167
+      },
+      {
+        "directory": "generated_refined",
+        "name": "flat",
+        "deck_sha256_match": true,
+        "expected": "26df70577a63e6da9c3f6ea9e3bbcc3ac26f0beed95cd5a8a2f717e7aaa70a34",
+        "actual": "26df70577a63e6da9c3f6ea9e3bbcc3ac26f0beed95cd5a8a2f717e7aaa70a34",
+        "nodes": 29241,
+        "elements": 25088,
+        "positive_gauss_jacobians": true,
+        "removed_volume_relative_discretization_error": null
+      },
+      {
+        "directory": "generated_refined",
+        "name": "pit_h040",
+        "deck_sha256_match": true,
+        "expected": "83f27413a649e1f4f0bbb9e1563708c2a1b1ccd9f9adda41e780f88d5ae79524",
+        "actual": "83f27413a649e1f4f0bbb9e1563708c2a1b1ccd9f9adda41e780f88d5ae79524",
+        "nodes": 29241,
+        "elements": 25088,
+        "positive_gauss_jacobians": true,
+        "removed_volume_relative_discretization_error": 0.005239009459207398
+      },
+      {
+        "directory": "generated_refined",
+        "name": "pit_h060",
+        "deck_sha256_match": true,
+        "expected": "4f06338c8909a052a9b50265de02cd4f85193d09446636c696136042bf33ab97",
+        "actual": "4f06338c8909a052a9b50265de02cd4f85193d09446636c696136042bf33ab97",
+        "nodes": 29241,
+        "elements": 25088,
+        "positive_gauss_jacobians": true,
+        "removed_volume_relative_discretization_error": 0.0052390099839283106
+      }
+    ],
+    "recorded_helper_report_hashes_match": {
+      "session.py": true,
+      "test_session.py": true,
+      "flat-acceptance.json": true,
+      "observed_metrics.template.json": true
+    },
+    "solver_status": "NOT_RUN",
+    "physical_validation": "NOT_ESTABLISHED",
+    "full_preflight_comparison": {
+      "generated": {
+        "case_hash_matches": true,
+        "generator_hash_matches": true,
+        "all_case_data_match_excluding_prior_readback_record": true
+      },
+      "generated_refined": {
+        "case_hash_matches": true,
+        "generator_hash_matches": true,
+        "all_case_data_match_excluding_prior_readback_record": true
+      }
+    },
+    "source_git_blob_sha_verified": [
+      {
+        "path": "docs/03-COORDINATION-BRIEF.md",
+        "sha": "fa116bbc1726b19623af5acec9777a2c977fc49b",
+        "match": true
+      },
+      {
+        "path": "research/residual-life/nx-pilot/README.md",
+        "sha": "6edf8f43dbdf2ba2bad28ca55713209ac1642946",
+        "match": true
+      },
+      {
+        "path": "research/residual-life/nx-pilot/case.json",
+        "sha": "432b35e7eeb3d2f1c64a5660f48592798efd4075",
+        "match": true
+      },
+      {
+        "path": "research/residual-life/nx-pilot/flat-acceptance.json",
+        "sha": "771419e6fe3f535fa7a9ff6178f4762f40e4c692",
+        "match": true
+      },
+      {
+        "path": "research/residual-life/nx-pilot/prepare.py",
+        "sha": "8bc31fd1003636ee84ea279480c2232bc97bcdf9",
+        "match": true
+      },
+      {
+        "path": "research/residual-life/nx-pilot/SESSION.md",
+        "sha": "7f46fddb6bf8c13cd31e637eb0ce847e7b35f2ee",
+        "match": true
+      },
+      {
+        "path": "research/residual-life/nx-pilot/session.py",
+        "sha": "217ae87e0bf0ebcefb3122719d7c83d718acfd19",
+        "match": true
+      },
+      {
+        "path": "research/residual-life/nx-pilot/FIVE-SESSION-PLAN.md",
+        "sha": "dd549d5890b8629be3dac2b321ac33412a3f605d",
+        "match": true
+      },
+      {
+        "path": "research/residual-life/nx-pilot/observed_metrics.template.json",
+        "sha": "e9e28d8b240da62173e023d182b800712549418b",
+        "match": true
+      },
+      {
+        "path": "research/residual-life/nx-pilot/machine-profile.json",
+        "sha": "11f333864282589053dc85024acb8445223e0d08",
+        "match": true
+      },
+      {
+        "path": "research/residual-life/nx-pilot/test_session.py",
+        "sha": "133098426b11258f029507189856d2a17377be0e",
+        "match": true
+      },
+      {
+        "path": "research/residual-life/nx-pilot/verification.json",
+        "sha": "05f39357cca7d8299e67d46ec0acf1255c756f26",
+        "match": true
+      },
+      {
+        "path": "research/residual-life/nx-pilot/session_tools_verification.json",
+        "sha": "3daaf43d50cdc62dfb57fe656a9b0c88a584845a",
+        "match": true
+      },
+      {
+        "path": "research/residual-life/nx-pilot/build_bundle.py",
+        "sha": "671078119e7a6e946d63b8c78c3684fc0e755723",
+        "match": true
+      }
+    ]
+  },
+  "mechanical_commands": [
+    {
+      "argv": [
+        "python3",
+        "prepare.py",
+        "--out",
+        "generated"
+      ],
+      "cwd": "research/residual-life/nx-pilot",
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "python3",
+        "prepare.py",
+        "--refine",
+        "2",
+        "--out",
+        "generated_refined"
+      ],
+      "cwd": "research/residual-life/nx-pilot",
+      "exit_code": 0
+    },
+    {
+      "cwd": "research/residual-life/nx-pilot",
+      "result": "12/12 synthetic tests PASS",
+      "reproduce_argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "-v",
+        "test_session.py"
+      ]
+    }
+  ],
+  "helper_test_log": "test_capture_uses_exact_stem_and_refuses_second_attempt (test_session.SessionGuards.test_capture_uses_exact_stem_and_refuses_second_attempt) ... ok\ntest_changed_frozen_input_blocks_capture_and_acceptance (test_session.SessionGuards.test_changed_frozen_input_blocks_capture_and_acceptance) ... ok\ntest_exact_numeric_reference_match_still_requires_review (test_session.SessionGuards.test_exact_numeric_reference_match_still_requires_review) ... ok\ntest_external_symlink_files_and_directories_cannot_be_packed_or_captured (test_session.SessionGuards.test_external_symlink_files_and_directories_cannot_be_packed_or_captured) ... ok\ntest_fatal_diagnostic_overrides_zero_exit_and_completion_text (test_session.SessionGuards.test_fatal_diagnostic_overrides_zero_exit_and_completion_text) ... ok\ntest_incomplete_f06_does_not_establish_completion (test_session.SessionGuards.test_incomplete_f06_does_not_establish_completion) ... ok\ntest_junction_metadata_is_rejected_even_with_an_inside_target (test_session.SessionGuards.test_junction_metadata_is_rejected_even_with_an_inside_target) ... ok\ntest_missing_nonfinite_boolean_and_wrong_unit_metrics_are_not_ready (test_session.SessionGuards.test_missing_nonfinite_boolean_and_wrong_unit_metrics_are_not_ready) ... ok\ntest_reference_input_and_outside_files_cannot_supply_observations (test_session.SessionGuards.test_reference_input_and_outside_files_cannot_supply_observations) ... ok\ntest_return_archive_whitelist_hashes_and_unknown_status_are_explicit (test_session.SessionGuards.test_return_archive_whitelist_hashes_and_unknown_status_are_explicit) ... ok\ntest_wrong_reaction_sign_fails_the_declared_numeric_criterion (test_session.SessionGuards.test_wrong_reaction_sign_fails_the_declared_numeric_criterion) ... ok\ntest_zero_process_exit_without_results_remains_unknown (test_session.SessionGuards.test_zero_process_exit_without_results_remains_unknown) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.073s\n\nOK\n",
+  "archive_probe": {
+    "path": "docs/checks/01-03-prerun-archive-probe.py",
+    "exit_code": 0,
+    "exit_meaning": "probe completed and reported observations; not a solver or completeness PASS",
+    "result": {
+      "scope": "SYNTHETIC_NOT_CAE",
+      "solver": "NOT_RUN",
+      "assessment_status": "NUMERIC_REFERENCE_MATCH",
+      "overall_acceptance": "REVIEW_REQUIRED",
+      "source_evidence_accepted": true,
+      "pack_status": "PACKED_WITH_DECLARED_STATUS",
+      "cited_evidence_present_in_archive": false,
+      "cited_evidence_present_in_manifest": false,
+      "archive_contains_assessment": true
+    },
+    "required_archive_dependency_invariant_satisfied": false,
+    "source_session_blob": "217ae87e0bf0ebcefb3122719d7c83d718acfd19",
+    "reproduce_command": [
+      "python3",
+      "docs/checks/01-03-prerun-archive-probe.py",
+      "--package",
+      "<checkout>/research/residual-life/nx-pilot"
+    ]
+  },
+  "selected_case": {
+    "model_id": "C3",
+    "source_case_id": "active-high",
+    "source_commit": "92e28595038dcfaa6c92f0a7982cec03325cc2db",
+    "source_path": "research/residual-life/c3.py",
+    "check": {
+      "source_sha256": "fff45f334c520e7740ad41d7f9bd749ed08fcf4cf72daa588e7e46bbe0473393",
+      "source_git_blob": "e364beb5447ab3db873d76da2ed8884fde1e2ce2",
+      "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "case_id": "C3:active-high",
+      "functional": "first t in [0,10] with max(d(t),m(t))>=1; piecewise-linear interpolation; simultaneous recurrence from old state",
+      "dimensionless": true,
+      "T": 10,
+      "step": 1,
+      "initial": {
+        "d": "1/5",
+        "m": "1/10"
+      },
+      "parameters": {
+        "a": "1/10",
+        "b": "1/10"
+      },
+      "tau_exact": "155769837/25746212",
+      "tau_decimal": 6.050204084391133,
+      "cause": "mechanical",
+      "k_before": 6,
+      "state_before": [
+        "9309659/10000000",
+        "79224461/80000000"
+      ],
+      "k_after": 7,
+      "state_after": [
+        "1728769901/1600000000",
+        "473360941/400000000"
+      ],
+      "state_at_tau": [
+        "7731873169461149/8238787840000000",
+        "1"
+      ],
+      "all_earlier_knots_strictly_below_threshold": true,
+      "componentwise_monotone": true,
+      "safe_interval": "[0,tau)",
+      "coverage_note": "one explicitly assumed singleton state and declared synthetic scenario; no real-panel coverage",
+      "exact_source_execution_returncode": 0
+    },
+    "reference_status": "EXACT_WITHIN_DECLARED_SYNTHETIC_MODEL",
+    "gamma_from_C2": "NOT_ESTABLISHED",
+    "conservative_horizon": "OPEN",
+    "certificate_cost": "OPEN_NOT_ZERO",
+    "schema_mapping": "PENDING_02",
+    "pilot_integration": "PENDING_06"
+  },
+  "c3_stdout": "active-high 155769837/25746212 = 6.050204084 mechanical\narrest-high 3109/472 = 6.586864407 mechanical\nactive-low 11292394126/1626847461 = 6.941274088 metal\narrest-low no crossing through T censored\nrestart-low 10542587587/1102831893 = 9.559559942 metal\nuncertain-deep 684907/190239 = 3.600244955 metal\nuncertain-shallow no crossing through T censored\nthreshold-at-T 10 = 10.000000000 mechanical\ninitial-failure 0 = 0.000000000 initial\nFAA sample: {85: 39600, 91: 25580, 101: 37300, 102: 97390} min/max/mean/median 25580 97390 49967.5 38450.0\nPASS 9 trajectory cases; FAA arithmetic PASS\n",
+  "semantic_sources": [
+    {
+      "key": "brief",
+      "url": "https://github.com/andreybashun/Canon/blob/92e28595038dcfaa6c92f0a7982cec03325cc2db/docs/03-COORDINATION-BRIEF.md",
+      "git_blob": "fa116bbc1726b19623af5acec9777a2c977fc49b"
+    },
+    {
+      "key": "first",
+      "url": "https://github.com/andreybashun/Canon/blob/59a3e6b2f48376b2e03bf99a988784d802960845/docs/FIRST-EXAMPLE.md",
+      "git_blob": "08511bb484d9ed492f74b569e433d649ce80b0ed"
+    },
+    {
+      "key": "01prompt",
+      "url": "https://github.com/andreybashun/Canon/blob/59a3e6b2f48376b2e03bf99a988784d802960845/docs/prompts/01-architecture.md",
+      "git_blob": "f1fd9067525be3e3debd314f084e34171a31ecd6"
+    },
+    {
+      "key": "03prompt",
+      "url": "https://github.com/andreybashun/Canon/blob/59a3e6b2f48376b2e03bf99a988784d802960845/docs/prompts/03-residual-life.md",
+      "git_blob": "1ec528451afcc99e6601e9dc7eb58280def95b31"
+    },
+    {
+      "key": "contract",
+      "url": "https://github.com/andreybashun/Canon/blob/f8467f95fe7666106d0ff9dc03bb5e15012c4b1c/docs/RESIDUAL-LIFE-CONTRACT.md",
+      "git_blob": "cec35831242551ba6cebce5badb28bf19a010787"
+    },
+    {
+      "key": "c3",
+      "url": "https://github.com/andreybashun/Canon/blob/f8467f95fe7666106d0ff9dc03bb5e15012c4b1c/research/residual-life/c3.py",
+      "git_blob": "e364beb5447ab3db873d76da2ed8884fde1e2ce2"
+    },
+    {
+      "key": "plan",
+      "url": "https://github.com/andreybashun/Canon/blob/f8467f95fe7666106d0ff9dc03bb5e15012c4b1c/research/residual-life/nx-pilot/FIVE-SESSION-PLAN.md",
+      "git_blob": "dd549d5890b8629be3dac2b321ac33412a3f605d"
+    },
+    {
+      "key": "nx",
+      "url": "https://github.com/andreybashun/Canon/blob/f8467f95fe7666106d0ff9dc03bb5e15012c4b1c/research/residual-life/nx-pilot/README.md",
+      "git_blob": "1df0528b7d226bf06b41cbd93c02c8015a9c960a"
+    },
+    {
+      "key": "schema",
+      "url": "https://github.com/andreybashun/Canon/blob/b0118cdef04e2a28230d27fdf7fa848321cc671c/docs/interfaces/v0.1/schema.json",
+      "git_blob": "668c5674b824e9142606ddaba89fd5062e28222a"
+    },
+    {
+      "key": "ss05",
+      "url": "https://github.com/andreybashun/SoundSlices/blob/4d4c634e8c59ff56357f03b1c5607fe9d5be2e5b/docs/SS-ABSTRACT-v0.1.md",
+      "git_blob": "c3d13a5866731d81c8a375ab4f3d73d84ff8625a"
+    },
+    {
+      "key": "ss04",
+      "url": "https://github.com/andreybashun/SoundSlices/blob/52b3be4cc2df8680b38b9fd582b82dd708700649/research/SCALAR-BASELINE.md",
+      "git_blob": "15f2f2d5e952667a3f2ce9557f2ffaf3374bc887"
+    }
+  ],
+  "conditions": [
+    {
+      "id": "M1",
+      "owner": "03",
+      "due": "before acceptance of each affected evidence package",
+      "requirement": "Every cited source.file is in returned artifacts and manifest with assessment source_sha256; no silent omission",
+      "factual_issue": "CSV source accepted by assessor then omitted by pack",
+      "status": "OPEN"
+    },
+    {
+      "id": "M2",
+      "owner": "03",
+      "due": "flat acceptance; damaged-mechanics acceptance in session 2",
+      "requirement": "Declare extraction coverage, coordinates and stress representation; fix q, mesh-sensitivity measure and acceptance threshold before judging against it",
+      "status": "OPEN"
+    },
+    {
+      "id": "M3",
+      "owner": "03",
+      "due": "end session 2 before first coupled trajectory",
+      "requirement": "Freeze one model/query, units, history, initial state, law, scenario, time, threshold, interstep semantics and coupling scheme",
+      "status": "OPEN"
+    },
+    {
+      "id": "M4",
+      "owner": "03/04/05 with 01 acceptance",
+      "due": "define before dynamics; report by sessions 4–5",
+      "requirement": "Same-reference conservative horizon and measurable certificate cost or explicit incomplete status; window coverage and crossing conditions as needed",
+      "status": "OPEN"
+    },
+    {
+      "id": "M5",
+      "owner": "02/06 with 03",
+      "due": "mechanics transfer session 2; horizon transfer session 3",
+      "requirement": "Versioned mapping without fictitious aircraft/NHD/date data; preserve execution/evidence/model/operational statuses",
+      "status": "OPEN"
+    },
+    {
+      "id": "M6",
+      "owner": "03/home-session operator",
+      "due": "before automated extension",
+      "requirement": "Verified finite queue, logs/checkpoints and termination on error/time; current subprocess.run lacks timeout",
+      "status": "OPEN"
+    }
+  ],
+  "document_checks": {
+    "base_tree_complete": true,
+    "base_blobs": 57,
+    "original_modified_files_match_base": true,
+    "14_mechanical_source_blobs_reverified_by_root": true,
+    "flat_required_metric_count": 8,
+    "relative_markdown_links_checked": 25,
+    "broken_relative_links": [],
+    "expected_changed_paths": [
+      "docs/FIRST-EXAMPLE.md",
+      "docs/prompts/01-architecture.md",
+      "docs/CHAT-STARTERS.md",
+      "docs/checks/01-03-prerun-2026-12-08.md",
+      "docs/checks/01-03-prerun-2026-12-08.json",
+      "docs/checks/01-03-prerun-archive-probe.py"
+    ]
+  },
+  "independent_review": {
+    "mechanical_conditions": "M1/M2/M6 accepted in scope; M2 title clarified to acceptance not exploratory calculation",
+    "semantic_card_and_decision": "No mathematical or ownership blocker found; exact C3, no zero-cost claim, no fixed-point prerequisite on explicit recurrence",
+    "remote_workstream_mutations": false
+  },
+  "remaining_basis": [
+    "actual NX solve and mechanical evidence acceptance",
+    "complete source provenance in return archive",
+    "damaged-mesh numerical criterion and selected mechanical output",
+    "declared coupled dimensional model and threshold",
+    "versioned port mapping and adapter checks",
+    "conservative horizon and certificate cost for same query",
+    "applicability of mathematical hypotheses",
+    "physical panel data and independent validation",
+    "operational admission/repair authority and joint N/H/D"
+  ],
+  "delivered_file_hashes_except_this_json": {
+    "docs/FIRST-EXAMPLE.md": {
+      "git_blob_sha": "986c7f7cbab6140c645cbf4eb2b2f7bed15d985a",
+      "sha256": "b23e5c74164ce7dbed93d58bf8884c19b3afce7f9c88dbd4d81d4a7e36a80d97"
+    },
+    "docs/prompts/01-architecture.md": {
+      "git_blob_sha": "048e7e3f4dd668bf1722ee0829fdef54080aa906",
+      "sha256": "a4325bb00f15297c793858f1aaf24ead73e8ddb0a23d8b979c478d93c332e39b"
+    },
+    "docs/CHAT-STARTERS.md": {
+      "git_blob_sha": "bc314af5373f881643ea59b09bdd0fadaa038b4c",
+      "sha256": "8257e7b26218d939daf8eb77c59a4e2cb2eafe71edf153e53ce62d688f3bca9c"
+    },
+    "docs/checks/01-03-prerun-2026-12-08.md": {
+      "git_blob_sha": "d3ed62a4488dc8e67933240b115d62aa56b18c62",
+      "sha256": "232f2047a967288068d6f33e789a2f7b7ea44507f7d13b96ca703554fd3815e7"
+    },
+    "docs/checks/01-03-prerun-archive-probe.py": {
+      "git_blob_sha": "ca2b9ffb545b2b43dcd3079c9ae263f3317056c9",
+      "sha256": "6129c75543e1360cff80f7acc32eece9dedbdbf1f95053c91f87b6a48e194bbc"
+    }
+  },
+  "late_03_documentation_delta": {
+    "current_head": "bf3186bcc75476a757c155da4ea26c45cee4ba13",
+    "compared_from": "92e28595038dcfaa6c92f0a7982cec03325cc2db",
+    "ahead_by": 1,
+    "files": [
+      {
+        "path": "docs/03-CONTINUE.md",
+        "sha": "63789f1ec98a33f361f161169c8e06322fec0555",
+        "status": "added"
+      },
+      {
+        "path": "docs/checks/03-context-review-2026-12-08.md",
+        "sha": "ab9ae7ee20efbc0d0d002813d399cbc01d513664",
+        "status": "added"
+      },
+      {
+        "path": "research/residual-life/nx-pilot/README.md",
+        "sha": "481567fc92930fa3ac90f0587e2f48fd078187f2",
+        "status": "modified"
+      },
+      {
+        "path": "research/residual-life/nx-pilot/SESSION-PROMPT.md",
+        "sha": "1c11bb31fd9abdcae4b3e60d98fb4f329b890d03",
+        "status": "modified"
+      }
+    ],
+    "brief_unchanged": true,
+    "mechanical_code_and_inputs_unchanged": true,
+    "continuation_blob": "63789f1ec98a33f361f161169c8e06322fec0555"
+  }
+}
