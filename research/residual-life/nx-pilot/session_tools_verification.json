@@ -1,17 +1,16 @@
 {
   "date": "2026-12-08",
-  "at_utc": "2026-12-08T07:16:59.946992+00:00",
   "scope": "Session-helper guard behavior on SYNTHETIC_NOT_CAE fixtures only",
   "status": "PASS",
-  "python": "3.12.16",
+  "python": "3.13.5",
   "os": "Linux",
-  "tests_run": 12,
+  "tests_run": 18,
   "failures": 0,
   "errors": 0,
   "skipped": [],
   "sha256": {
-    "session.py": "09272486887e6f7c91f4bf35ea2cfc4da1ae8d1f7d2ba81d97372105cba9400d",
-    "test_session.py": "d2071f6da33a7e00f98c4c74ebe2f358a5354662e170502623a282aa05f27b72",
+    "session.py": "9480fc93e0d4af577fddad52dc154363227b5c045651fe53ce6a51de05578610",
+    "test_session.py": "81ae6c1e2f1c5344507f207b304e3d60ed9f6388dd1ccc28ef3830ea058b02fc",
     "flat-acceptance.json": "31ee2bc300976765a25d3da15c21649c7b9f33c0f8561311a288d08421b32bae",
     "observed_metrics.template.json": "3605c7947c138d69c77ff41bbdd9a9621e8539334481f8650a334a6e93368942"
   },
@@ -25,7 +24,8 @@
     "separate attempts",
     "symlink containment including metadata writes; simulated junction metadata",
     "return archive whitelist and byte hashes",
-    "signed reaction criterion"
+    "signed reaction criterion",
+    "M1: archived assessment dependency closure including partial assessments; CSV in solver/provenance; missing/changed/excluded sources; malformed/foreign assessment; canonical source paths; no published archive on verification failure"
   ],
   "not_checked": [
     "actual Windows native junction implementation",
@@ -36,11 +36,38 @@
     "physical validation",
     "remaining life"
   ],
-  "log": "test_capture_uses_exact_stem_and_refuses_second_attempt (test_session.SessionGuards.test_capture_uses_exact_stem_and_refuses_second_attempt) ... ok\ntest_changed_frozen_input_blocks_capture_and_acceptance (test_session.SessionGuards.test_changed_frozen_input_blocks_capture_and_acceptance) ... ok\ntest_exact_numeric_reference_match_still_requires_review (test_session.SessionGuards.test_exact_numeric_reference_match_still_requires_review) ... ok\ntest_external_symlink_files_and_directories_cannot_be_packed_or_captured (test_session.SessionGuards.test_external_symlink_files_and_directories_cannot_be_packed_or_captured) ... ok\ntest_fatal_diagnostic_overrides_zero_exit_and_completion_text (test_session.SessionGuards.test_fatal_diagnostic_overrides_zero_exit_and_completion_text) ... ok\ntest_incomplete_f06_does_not_establish_completion (test_session.SessionGuards.test_incomplete_f06_does_not_establish_completion) ... ok\ntest_junction_metadata_is_rejected_even_with_an_inside_target (test_session.SessionGuards.test_junction_metadata_is_rejected_even_with_an_inside_target) ... ok\ntest_missing_nonfinite_boolean_and_wrong_unit_metrics_are_not_ready (test_session.SessionGuards.test_missing_nonfinite_boolean_and_wrong_unit_metrics_are_not_ready) ... ok\ntest_reference_input_and_outside_files_cannot_supply_observations (test_session.SessionGuards.test_reference_input_and_outside_files_cannot_supply_observations) ... ok\ntest_return_archive_whitelist_hashes_and_unknown_status_are_explicit (test_session.SessionGuards.test_return_archive_whitelist_hashes_and_unknown_status_are_explicit) ... ok\ntest_wrong_reaction_sign_fails_the_declared_numeric_criterion (test_session.SessionGuards.test_wrong_reaction_sign_fails_the_declared_numeric_criterion) ... ok\ntest_zero_process_exit_without_results_remains_unknown (test_session.SessionGuards.test_zero_process_exit_without_results_remains_unknown) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.065s\n\nOK\n",
+  "log": "test_capture_uses_exact_stem_and_refuses_second_attempt (test_session.SessionGuards.test_capture_uses_exact_stem_and_refuses_second_attempt) ... ok\ntest_changed_frozen_input_blocks_capture_and_acceptance (test_session.SessionGuards.test_changed_frozen_input_blocks_capture_and_acceptance) ... ok\ntest_exact_numeric_reference_match_still_requires_review (test_session.SessionGuards.test_exact_numeric_reference_match_still_requires_review) ... ok\ntest_external_symlink_files_and_directories_cannot_be_packed_or_captured (test_session.SessionGuards.test_external_symlink_files_and_directories_cannot_be_packed_or_captured) ... ok\ntest_fatal_diagnostic_overrides_zero_exit_and_completion_text (test_session.SessionGuards.test_fatal_diagnostic_overrides_zero_exit_and_completion_text) ... ok\ntest_incomplete_f06_does_not_establish_completion (test_session.SessionGuards.test_incomplete_f06_does_not_establish_completion) ... ok\ntest_junction_metadata_is_rejected_even_with_an_inside_target (test_session.SessionGuards.test_junction_metadata_is_rejected_even_with_an_inside_target) ... ok\ntest_missing_nonfinite_boolean_and_wrong_unit_metrics_are_not_ready (test_session.SessionGuards.test_missing_nonfinite_boolean_and_wrong_unit_metrics_are_not_ready) ... ok\ntest_pack_checks_partial_assessment_dependencies_too (test_session.SessionGuards.test_pack_checks_partial_assessment_dependencies_too) ... ok\ntest_pack_normalizes_assessed_source_path (test_session.SessionGuards.test_pack_normalizes_assessed_source_path) ... ok\ntest_pack_preserves_csv_assessment_dependency (test_session.SessionGuards.test_pack_preserves_csv_assessment_dependency) ... ok\ntest_pack_refuses_malformed_or_foreign_assessment (test_session.SessionGuards.test_pack_refuses_malformed_or_foreign_assessment) ... ok\ntest_pack_refuses_missing_changed_or_unlisted_assessment_source (test_session.SessionGuards.test_pack_refuses_missing_changed_or_unlisted_assessment_source) ... ok\ntest_pack_rejects_assessment_change_during_archive_and_cleans_up (test_session.SessionGuards.test_pack_rejects_assessment_change_during_archive_and_cleans_up) ... ok\ntest_reference_input_and_outside_files_cannot_supply_observations (test_session.SessionGuards.test_reference_input_and_outside_files_cannot_supply_observations) ... ok\ntest_return_archive_whitelist_hashes_and_unknown_status_are_explicit (test_session.SessionGuards.test_return_archive_whitelist_hashes_and_unknown_status_are_explicit) ... ok\ntest_wrong_reaction_sign_fails_the_declared_numeric_criterion (test_session.SessionGuards.test_wrong_reaction_sign_fails_the_declared_numeric_criterion) ... ok\ntest_zero_process_exit_without_results_remains_unknown (test_session.SessionGuards.test_zero_process_exit_without_results_remains_unknown) ... ok\n\n----------------------------------------------------------------------\nRan 18 tests in 0.197s\n\nOK\n",
   "actual_deck_bookkeeping_smoke": {
     "status": "PASS",
     "solver": "NOT_RUN",
     "empty_observations": "NOT_READY",
-    "archive_status": "UNKNOWN_NO_F06"
+    "archive_status": "UNKNOWN_NO_F06",
+    "source_report_blob": "3daaf43d50cdc62dfb57fe656a9b0c88a584845a",
+    "scope": "HISTORICAL_BASELINE_NOT_RERUN_FOR_M1"
+  },
+  "m1": {
+    "base_commit": "bf3186bcc75476a757c155da4ea26c45cee4ba13",
+    "base_session_blob": "217ae87e0bf0ebcefb3122719d7c83d718acfd19",
+    "base_test_blob": "133098426b11258f029507189856d2a17377be0e",
+    "review_commit": "ab8a0a28150b87b745e9eeefff79a48e69f37daa",
+    "baseline_original_tests": {
+      "tests_run": 12,
+      "failures": 0,
+      "errors": 0
+    },
+    "red_with_new_tests": {
+      "tests_run": 18,
+      "failures": 10,
+      "errors": 1
+    },
+    "green": {
+      "tests_run": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "scope": "Synthetic bookkeeping only. All four original source/config blobs were reconstructed from connector text and hash-matched; no solver or deck generation was invoked.",
+    "release_zip": "NOT_REBUILT",
+    "review": "03 implementation verified; 01 acceptance not claimed"
   }
 }

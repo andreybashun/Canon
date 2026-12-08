@@ -350,6 +350,7 @@ def assess_flat(job, metrics_path):
         except (ValueError, TypeError):
             problems.append(f'{name}: recorded source evidence is incomplete or outside job')
             continue
+        source = dict(source, file=source_file.relative_to(job).as_posix())
         expected = criterion['expected']
         allowed = max(criterion['abs_tol'], criterion['rel_tol'] * abs(expected))
         comparisons.append({'metric': name, 'observed': value, 'expected': expected,
@@ -372,6 +373,25 @@ def assess_flat(job, metrics_path):
     return result
 
 
+def verify_assessment_dependencies(output, prefix, manifest):
+    """Check the archived assessment, not a later copy on the live filesystem."""
+    files = {item['path']: item for item in manifest['files']}
+    if 'flat-assessment.json' not in files:
+        return
+    assessment = json.loads(output.read(prefix + 'flat-assessment.json'))
+    if (not isinstance(assessment, dict) or assessment.get('job_id') != manifest['job_id']
+            or not isinstance(assessment.get('comparisons'), list)):
+        raise ValueError('Invalid or foreign flat assessment; preserve it and resolve before packing')
+    for row in assessment['comparisons']:
+        source = row.get('source') if isinstance(row, dict) else None
+        relative = source.get('file') if isinstance(source, dict) else None
+        if (not isinstance(relative, str) or not relative.startswith(('solver/', 'provenance/'))
+                or relative not in files):
+            raise ValueError('Assessment source missing or excluded from archive: ' + str(relative))
+        if row.get('source_sha256') != files[relative]['sha256']:
+            raise ValueError('Assessment source hash mismatch: ' + relative)
+
+
 def pack(job):
     job = Path(job).resolve()
     inspection = inspect_job(job)
@@ -389,31 +409,50 @@ def pack(job):
                 allowed = name in top_level
             else:
                 allowed = relative.parts[0] in {'input', 'solver', 'provenance'} and path.suffix.lower() in EXTENSIONS
+                allowed = allowed or (relative.parts[0] in {'solver', 'provenance'} and path.suffix.lower() == '.csv')
             if allowed and path.is_file():
                 selected.append((path, relative.as_posix()))
+    assessment_path = job / 'flat-assessment.json'
+    if assessment_path.exists() and not assessment_path.is_file():
+        raise ValueError('Flat assessment is not a regular file')
     archive = job.parent / (job.name + '_return_' + uuid.uuid4().hex[:8] + '.zip')
+    temporary = archive.with_suffix('.zip.tmp')
     manifest = {'kind': 'HOME_SESSION_RETURN_NOT_CERTIFICATE', 'at_utc': now(),
                 'job_id': read_json(job / 'job.json')['job_id'],
                 'inspection_status': inspection['status'],
                 'files': [{'path': rel, 'bytes': path.stat().st_size, 'sha256': sha256(path)}
                           for path, rel in selected]}
-    with zipfile.ZipFile(archive, 'x', zipfile.ZIP_DEFLATED) as output:
-        for path, relative in selected:
-            output.write(path, job.name + '/' + relative)
-        output.writestr(job.name + '/RETURN-MANIFEST.json',
-                        json.dumps(manifest, ensure_ascii=False, indent=2, allow_nan=False) + '\n')
-    # A native solver may still be writing: never publish a manifest whose bytes
-    # differ from the archive. Wait for actual completion before collecting again.
-    with zipfile.ZipFile(archive) as output:
-        for item in manifest['files']:
-            digest = hashlib.sha256()
-            with output.open(job.name + '/' + item['path']) as stream:
-                for chunk in iter(lambda: stream.read(1024 * 1024), b''):
-                    digest.update(chunk)
-            if digest.hexdigest() != item['sha256']:
-                raise ValueError('File changed while archiving; discard this archive and collect after completion')
+    prefix = job.name + '/'
+    created = False
+    try:
+        with zipfile.ZipFile(temporary, 'x', zipfile.ZIP_DEFLATED) as output:
+            created = True
+            for path, relative in selected:
+                output.write(path, prefix + relative)
+            output.writestr(prefix + 'RETURN-MANIFEST.json',
+                            json.dumps(manifest, ensure_ascii=False, indent=2, allow_nan=False) + '\n')
+        # A native solver may still be writing. Check bytes before publishing,
+        # then close every dependency of the assessment against those same bytes.
+        with zipfile.ZipFile(temporary) as output:
+            for item in manifest['files']:
+                digest = hashlib.sha256()
+                size = 0
+                with output.open(prefix + item['path']) as stream:
+                    for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+                        digest.update(chunk)
+                        size += len(chunk)
+                if size != item['bytes'] or digest.hexdigest() != item['sha256']:
+                    raise ValueError('File changed while archiving; collect after completion')
+            verify_assessment_dependencies(output, prefix, manifest)
+        archive_sha256 = sha256(temporary)
+        if archive.exists():
+            raise FileExistsError('Return archive name already exists')
+        os.replace(temporary, archive)
+    finally:
+        if created:
+            temporary.unlink(missing_ok=True)
     return {'status': 'PACKED_WITH_DECLARED_STATUS', 'archive': str(archive),
-            'sha256': sha256(archive), 'files': len(selected),
+            'sha256': archive_sha256, 'files': len(selected),
             'inspection_status': inspection['status']}
 
 

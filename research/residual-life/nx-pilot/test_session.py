@@ -262,6 +262,108 @@ class SessionGuards(unittest.TestCase):
                 self.assertEqual(len(contents), item["bytes"])
                 self.assertEqual(hashlib.sha256(contents).hexdigest(), item["sha256"])
 
+    def test_pack_preserves_csv_assessment_dependency(self):
+        job = self.job()
+        self.output(job)
+        source = job / "provenance" / "nested" / "extracted.CSV"
+        source.parent.mkdir(parents=True)
+        source.write_text(FIXTURE + "\n", encoding="ascii")
+        relative = source.relative_to(job).as_posix()
+        assessed = self.assess(job, self.observations(job, relative))
+        self.assertEqual(assessed["status"], "NUMERIC_REFERENCE_MATCH")
+        self.assertEqual(assessed["overall_acceptance"], "REVIEW_REQUIRED")
+        packed = session.pack(job)
+        with zipfile.ZipFile(packed["archive"]) as archive:
+            prefix = job.name + "/"
+            manifest = json.loads(archive.read(prefix + "RETURN-MANIFEST.json"))
+            assessment = json.loads(archive.read(prefix + "flat-assessment.json"))
+            files = {item["path"]: item for item in manifest["files"]}
+            for row in assessment["comparisons"]:
+                path = row["source"]["file"]
+                self.assertEqual(path, relative)
+                self.assertEqual(row["source_sha256"], files[path]["sha256"])
+                self.assertEqual(row["source_sha256"],
+                                 hashlib.sha256(archive.read(prefix + path)).hexdigest())
+
+    def test_pack_refuses_missing_changed_or_unlisted_assessment_source(self):
+        for kind in ("missing", "changed", "unlisted"):
+            with self.subTest(kind=kind):
+                job = self.job()
+                source = self.output(job)
+                if kind == "unlisted":
+                    source = job / "solver" / "private.lic"
+                    source.write_text(FIXTURE, encoding="ascii")
+                assessed = self.assess(job, self.observations(job, source.relative_to(job).as_posix()))
+                self.assertEqual(assessed["status"], "NUMERIC_REFERENCE_MATCH")
+                if kind == "missing":
+                    source.unlink()
+                elif kind == "changed":
+                    source.write_text(FIXTURE + " changed after assessment\n", encoding="ascii")
+                with self.assertRaises(ValueError):
+                    session.pack(job)
+                self.assertFalse(list(job.parent.glob(job.name + "_return_*")))
+                self.assertTrue((job / "flat-assessment.json").is_file())
+
+    def test_pack_checks_partial_assessment_dependencies_too(self):
+        job = self.job()
+        source = self.output(job)
+        observed = self.observations(job)
+        observed["metrics"]["reaction_force_x"]["value"] = None
+        assessed = self.assess(job, observed)
+        self.assertEqual(assessed["status"], "NOT_READY")
+        self.assertTrue(assessed["comparisons"])
+        source.unlink()
+        with self.assertRaises(ValueError):
+            session.pack(job)
+        self.assertFalse(list(job.parent.glob(job.name + "_return_*")))
+
+    def test_pack_refuses_malformed_or_foreign_assessment(self):
+        for kind in ("foreign", "malformed", "hash", "reference_input"):
+            with self.subTest(kind=kind):
+                job = self.job()
+                self.output(job)
+                assessed = self.assess(job, self.observations(job))
+                if kind == "foreign":
+                    assessed["job_id"] = "other_job"
+                elif kind == "malformed":
+                    assessed["comparisons"] = None
+                elif kind == "hash":
+                    assessed["comparisons"][0]["source_sha256"] = "0" * 64
+                else:
+                    row = assessed["comparisons"][0]
+                    row["source"]["file"] = "input/flat.dat"
+                    row["source_sha256"] = session.sha256(job / "input" / "flat.dat")
+                session.write_json(job / "flat-assessment.json", assessed)
+                with self.assertRaises(ValueError):
+                    session.pack(job)
+                self.assertFalse(list(job.parent.glob(job.name + "_return_*")))
+
+    def test_pack_rejects_assessment_change_during_archive_and_cleans_up(self):
+        job = self.job()
+        self.output(job)
+        assessed = self.assess(job, self.observations(job))
+        write = zipfile.ZipFile.write
+
+        def change_then_write(archive, filename, *args, **kwargs):
+            if Path(filename).name == "flat-assessment.json":
+                assessed["comparisons"][0]["source_sha256"] = "0" * 64
+                session.write_json(filename, assessed)
+            return write(archive, filename, *args, **kwargs)
+
+        with mock.patch.object(zipfile.ZipFile, "write", change_then_write):
+            with self.assertRaises(ValueError):
+                session.pack(job)
+        self.assertFalse(list(job.parent.glob(job.name + "_return_*")))
+
+    def test_pack_normalizes_assessed_source_path(self):
+        job = self.job()
+        self.output(job)
+        assessed = self.assess(job, self.observations(job, "solver/./flat.f06"))
+        self.assertEqual(assessed["status"], "NUMERIC_REFERENCE_MATCH")
+        self.assertTrue(all(row["source"]["file"] == "solver/flat.f06"
+                            for row in assessed["comparisons"]))
+        self.assertEqual(session.pack(job)["status"], "PACKED_WITH_DECLARED_STATUS")
+
     def test_wrong_reaction_sign_fails_the_declared_numeric_criterion(self):
         job = self.job()
         self.output(job)
