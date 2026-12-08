@@ -1,0 +1,55 @@
+{
+  "id": "NX-MECH-01",
+  "status": "PREPARED_NOT_SOLVED",
+  "purpose": "Synthetic mechanical launch and geometry check before coupled evolution",
+  "solver_target": "NX or Simcenter Nastran SOL 101; installed version and license pending",
+  "units": {"length": "mm", "force": "N", "stress": "MPa"},
+  "material": {
+    "name": "AA2024-T3",
+    "model": "homogeneous_isotropic_linear_elastic",
+    "E_MPa": 73000.0,
+    "nu": 0.33,
+    "parameter_status": "adopted benchmark values, not a measured aircraft material card",
+    "parameter_reference": "Hu et al. 2016, DOI 10.1016/j.corsci.2016.10.006, Table 1",
+    "engineered_protective_layers_modelled": false
+  },
+  "geometry": {
+    "status": "chosen_synthetic_not_B737_geometry",
+    "length_x_mm": 20.0,
+    "width_y_mm": 20.0,
+    "thickness_mm": 1.0,
+    "pit_radius_mm": 0.2,
+    "profile": "z_top=t-h*(1-(x*x+y*y)/(r*r))**2 inside r; z_top=t outside",
+    "cases": [
+      {"name": "flat", "pit_depth_mm": 0.0},
+      {"name": "pit_h040", "pit_depth_mm": 0.4},
+      {"name": "pit_h060", "pit_depth_mm": 0.6}
+    ]
+  },
+  "mesh": {
+    "element": "CHEXA8",
+    "positive_axis_mm": [0.0, 0.0125, 0.025, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.8, 1.0, 2.0, 5.0, 10.0],
+    "through_thickness_fractions": [0.0, 0.4, 0.7, 0.9, 1.0],
+    "stress_convergence_status": "NOT_RUN"
+  },
+  "loading": {"normal_traction_x_MPa": 20.0, "face": "x=+10 mm", "status": "synthetic static load, not a flight spectrum"},
+  "constraints": {
+    "x_minus_face": "UX=0",
+    "anchor_A_mm": [-10.0, -10.0, 0.0],
+    "anchor_A": "UY=UZ=0",
+    "anchor_B_mm": [-10.0, 10.0, 0.0],
+    "anchor_B": "UZ=0"
+  },
+  "later_coupled_case": {
+    "observable_size_uncertainty_mm": 0.1,
+    "uncertainty_status": "user-declared input condition; measurand and validation pending",
+    "study_horizons_days": [90, 120, 180],
+    "flight_hours_per_day_scenario": [8, 14],
+    "flight_cycles_per_day_scenario": [3, 4],
+    "hours_cycles_status": "joint operating scenario required; not a fleet distribution",
+    "climates": ["coastal_humid", "continental"],
+    "electrochemical_law_status": "NOT_IMPLEMENTED_IN_THIS_MECHANICAL_PACKAGE",
+    "Monte_Carlo_status": "NOT_RUN",
+    "remaining_life_status": "NOT_CALCULATED"
+  }
+}
