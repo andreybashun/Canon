@@ -1,0 +1,180 @@
+{
+  "review": "01-032-input-boundary-2026-12-09",
+  "date": "2026-12-09",
+  "timezone": "Europe/Moscow",
+  "scope": "Архитектурная проверка текущего входного контракта 03.2; доступные фрагменты переписки и закреплённые документы, не полная переписка.",
+  "decision": {
+    "points_2_3_4": "Внутри 03 как требования к входам и явно обозначенный сценарий одного примера; внутреннее обоснование реального поставщика остаётся у его владельца.",
+    "confirmed_scope_violation": false,
+    "scope_drift_risk": "Переход к полному обоснованию нагрузок, эксплуатации или микросреды всего самолёта без отдельной постановки.",
+    "physics_classification": "03 и предметные владельцы предлагают и обосновывают признаки и применимость; 01 принимает влияние на границу и общий охват.",
+    "new_numerical_ranges_assigned": false,
+    "new_run_authorized_or_requested": false
+  },
+  "source_files": [
+    {
+      "repo": "andreybashun/Canon",
+      "ref": "ab8a0a28150b87b745e9eeefff79a48e69f37daa",
+      "path": "docs/WORKPLAN.md",
+      "blob_sha": "26a01dbda57f9e45d3a5bf607e3f4f0e0fcf32e9"
+    },
+    {
+      "repo": "andreybashun/Canon",
+      "ref": "ab8a0a28150b87b745e9eeefff79a48e69f37daa",
+      "path": "docs/TASK-COR-01.md",
+      "blob_sha": "3840da6029274429fa75f69b885f6a3bf0ab6b84"
+    },
+    {
+      "repo": "andreybashun/Canon",
+      "ref": "ab8a0a28150b87b745e9eeefff79a48e69f37daa",
+      "path": "docs/FIRST-EXAMPLE.md",
+      "blob_sha": "986c7f7cbab6140c645cbf4eb2b2f7bed15d985a"
+    },
+    {
+      "repo": "andreybashun/Canon",
+      "ref": "cdf535ddc111578dde02e144598d6d8eb39961ce",
+      "path": "docs/03-CONTINUE.md",
+      "blob_sha": "878c7496e87b51df15bf390da3fdb8154bdfbd9f"
+    },
+    {
+      "repo": "andreybashun/Canon",
+      "ref": "cdf535ddc111578dde02e144598d6d8eb39961ce",
+      "path": "research/residual-life/nx-pilot/results/session-01/README.md",
+      "blob_sha": "2bbde0c8191873c444826c1639718972ab34813a"
+    },
+    {
+      "repo": "andreybashun/Canon",
+      "ref": "cdf535ddc111578dde02e144598d6d8eb39961ce",
+      "path": "docs/RESIDUAL-LIFE-CONTRACT.md",
+      "blob_sha": "5ea309c332605954e40c4ebaffc82b5a1731caca"
+    },
+    {
+      "repo": "andreybashun/Canon",
+      "ref": "cdf535ddc111578dde02e144598d6d8eb39961ce",
+      "path": "research/residual-life/nx-pilot/case.json",
+      "blob_sha": "432b35e7eeb3d2f1c64a5660f48592798efd4075"
+    },
+    {
+      "repo": "andreybashun/Canon",
+      "ref": "b0118cdef04e2a28230d27fdf7fa848321cc671c",
+      "path": "docs/interfaces/v0.1/matrix.json",
+      "blob_sha": "15d462edefd8ee1ddb05bf0b54723698819db6e2",
+      "status": "candidate; no wholesale architectural acceptance"
+    }
+  ],
+  "ownership": [
+    {
+      "point": 2,
+      "subject": "нагрузки/напряжения",
+      "direction03": "постановка механического входа, смысл выхода, условный случай",
+      "supplier": "прочность/нагружение/SRM; V08"
+    },
+    {
+      "point": 3,
+      "subject": "частота и история эксплуатации",
+      "direction03": "сценарий и отображение времени/счётчиков",
+      "supplier": "ИСТ/V03 для истории; отдельное основание будущего режима"
+    },
+    {
+      "point": 4,
+      "subject": "среда и смена фаз",
+      "direction03": "реакция пита и проверяемая гипотеза эволюции",
+      "supplier": "СРД/V06 для происхождения и применимости микросреды"
+    }
+  ],
+  "matrix_status": "Кандидат интерфейса v0.1; полного принятия матрицы этим аудитом нет.",
+  "other_roles": {
+    "01": "границы и приёмка",
+    "02": "порты/типы/единицы/происхождение/владельцы",
+    "06": "реализация поставщиков/адаптеров и обмен; предметные основания сохраняют владельцев"
+  },
+  "current_03_state": {
+    "ref": "cdf535ddc111578dde02e144598d6d8eb39961ce",
+    "session_1": "Семь Solve зафиксированы в опубликованном результате 03; исходные ZIP в этом аудите не воспроизводились.",
+    "M1": "Исправление заявлено 03; независимая приёмка этим шагом не объявляется.",
+    "M2": "Окончательная приёмка механического порта открыта.",
+    "current_action": "Обсудить модель с Андреем до кодирования/запусков.",
+    "C3_relation": "C3 active-high остаётся отдельным синтетическим случаем; отображение на новую NX-петлю открыто."
+  },
+  "checks": {
+    "fresh_architecture_head": "ab8a0a28150b87b745e9eeefff79a48e69f37daa",
+    "fresh_03_head": "cdf535ddc111578dde02e144598d6d8eb39961ce",
+    "base_tree_sha": "0444fcceaae67afe0966322e1c5c7518b6122350",
+    "base_tree_blob_count": 60,
+    "base_tree_truncated": false,
+    "original_pointer_files": [
+      {
+        "path": "docs/prompts/01-architecture.md",
+        "blob_sha": "048e7e3f4dd668bf1722ee0829fdef54080aa906",
+        "matches_base": true
+      },
+      {
+        "path": "docs/CHAT-STARTERS.md",
+        "blob_sha": "bc314af5373f881643ea59b09bdd0fadaa038b4c",
+        "matches_base": true
+      }
+    ],
+    "local_primary_sources": [
+      {
+        "path": "docs/WORKPLAN.md",
+        "blob_sha": "26a01dbda57f9e45d3a5bf607e3f4f0e0fcf32e9",
+        "matches_base": true
+      },
+      {
+        "path": "docs/TASK-COR-01.md",
+        "blob_sha": "3840da6029274429fa75f69b885f6a3bf0ab6b84",
+        "matches_base": true
+      },
+      {
+        "path": "docs/FIRST-EXAMPLE.md",
+        "blob_sha": "986c7f7cbab6140c645cbf4eb2b2f7bed15d985a",
+        "matches_base": true
+      }
+    ],
+    "03_fetched_source_identifiers_match_pinned_tree": true,
+    "independent_ownership_review": "Выполнено отдельное чтение первичных документов; уточнены роль 01 в классификации и сохранность существующих форматов 02/06.",
+    "relative_markdown_links_checked": 13,
+    "relative_markdown_links_missing": [],
+    "new_solve_or_lean_runs": 0,
+    "raw_zip_reanalysis": false,
+    "physical_validation": false,
+    "numerical_source_search": false,
+    "messages_sent_to_other_user_chats": false
+  },
+  "next_artifact": "Одна карточка входов и запроса кандидата модели в существующем контракте 03: смысл/единица/источник/версия/статус/поставщик/получатель/применимость/открытое основание.",
+  "remaining_grounds": [
+    "Выбор конкретного кандидата модели и физического смысла механического аргумента.",
+    "Происхождение и применимость входов к реальной панели.",
+    "Независимая приёмка M2 и постановка M3.",
+    "Отображение новой модели на существующие форматы 02 и адаптер 06.",
+    "Эталонный и консервативный горизонты, измеримая цена сертификата.",
+    "Натурная проверка оценок скорости/точности и гипотезы о частоте полётов.",
+    "Конкретизация требования об охвате всего самолёта; старые доказательства автоматически не переносятся."
+  ],
+  "intended_changes": [
+    "docs/checks/01-032-input-boundary-2026-12-09.md",
+    "docs/checks/01-032-input-boundary-2026-12-09.json",
+    "docs/prompts/01-architecture.md",
+    "docs/CHAT-STARTERS.md"
+  ],
+  "output_files_except_this_manifest": [
+    {
+      "path": "docs/checks/01-032-input-boundary-2026-12-09.md",
+      "blob_sha": "6f56dffc8d852dfd22ee6af9653ab30ec03053b4",
+      "sha256": "dd234db3f039e02b322cfedb78a9b53288182cae460947e275cee6c58a6401cf",
+      "bytes": 18467
+    },
+    {
+      "path": "docs/prompts/01-architecture.md",
+      "blob_sha": "66fade17c17e293a22a5fdbc3ccee070d0fc7887",
+      "sha256": "6fc1449080f7bf2a71bb6935640c6bf9a592464b86b022d4dbeb30b14e3bdbea",
+      "bytes": 13018
+    },
+    {
+      "path": "docs/CHAT-STARTERS.md",
+      "blob_sha": "f3aff84d72a73b0df0268fa16162d17b5393b284",
+      "sha256": "2a42d92462b47961b281930c389944abc76740752586d8c4ffd56f5ccc11d059",
+      "bytes": 8649
+    }
+  ]
+}
