@@ -1,0 +1,77 @@
+{
+  "schema": "03-session03-checkpoint-v0.1",
+  "source_commit": "e430e1dd6f8c44d98522306580fc1b2d802f6298",
+  "case": "03-PIT-01/S1",
+  "card": "03-PIT-CAND-01 v0.12",
+  "status": "HANDOFF_PREPARED_FULL_M3_OPEN",
+  "new_solves": 0,
+  "cumulative_solves": 9,
+  "actual_manual_hours": null,
+  "home_session_3_start_confirmed": false,
+  "completed_home_sessions": 2,
+  "packages": [
+    {
+      "file": "03-S3-step3.1-yield-screen.zip",
+      "bytes": 19303,
+      "sha256": "d547efec3a7ed71bcedd4719934a1c900a6f1c13c04f9f938e0b8cb0b2e6c5ed",
+      "manifest_files": 7,
+      "result_file": "summary.json",
+      "result_sha256": "3a38ac68b67b041898ff8ac7f419cd021112eed7394818e5ac7c5427fa7d28a5"
+    },
+    {
+      "file": "03-S3-step3.2-envelope.zip",
+      "bytes": 14151,
+      "sha256": "f8e98ec130250e7430fe0027eb9aa3fc03f8d3f066f836855038be41445e1e06",
+      "manifest_files": 8,
+      "result_file": "envelope.json",
+      "result_sha256": "20f4ca636c7b726404c45098fa395295c48c357ca92b14df62bab5c21d63cc99"
+    },
+    {
+      "file": "03-S3-step3.3-fe-bound.zip",
+      "bytes": 24621,
+      "sha256": "fdfd939de7cae59b4fddcc94154eae29d20eb7986beade0b5ba7055e46341b4d",
+      "manifest_files": 10,
+      "result_file": "geometry.json",
+      "result_sha256": "25fbf6938048db35ca41587025338ceab894d254c5912ac87077ae703f0d5b3c"
+    }
+  ],
+  "manifest_files_verified": 25,
+  "tests_reported": {
+    "yield_arithmetic": 5,
+    "envelope": 9,
+    "fe_geometry_and_scalar_condition": 11
+  },
+  "results": {
+    "time_window_s": [
+      0,
+      15552000
+    ],
+    "depth_bound_mm_exact": "621900990766/1507583314375",
+    "thickness_lower_mm_exact": "885682323609/1507583314375",
+    "thickness_lower_mm_outward": "0.58748",
+    "tau_D_s": null,
+    "VM_h040_z12_MPa": 53.718053807954874,
+    "VM_h0413_z12_MPa": 53.8849485540759,
+    "diagnostic_threshold_proposed_MPa": 289,
+    "VM_depth_change_MPa": 0.16689474612102373,
+    "VM_h040_mesh_difference_MPa": 1.4274456238817095,
+    "geometry_detJ_lower_mm3_exact": "587/8192000000",
+    "F_minus_I_norm_upper_exact": "14046887/100000000",
+    "F_inverse_minus_I_norm_upper_exact": "42140661/293500000",
+    "mechanical_uniform_bound_MPa": null,
+    "shape_coverage_proven": false,
+    "M2_accepted": false,
+    "M3_closed": false,
+    "H_HORIZON_structural": null,
+    "verified_horizon": null,
+    "operational_outcome": null
+  },
+  "limits": [
+    "derived ZIPs stored outside Git",
+    "S1 no M->E, no reactivation",
+    "FE family not established physical shape",
+    "sampled yield screen is not structural strength",
+    "no new Lean/COMSOL/NX runs",
+    "handoff not acceptance by recipient"
+  ]
+}
