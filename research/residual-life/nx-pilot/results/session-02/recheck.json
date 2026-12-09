@@ -1,0 +1,138 @@
+{
+  "schema": "03-session02-index-v0.1",
+  "source_commit": "b877ac6d02dc7eb2806e2bd1911a51936575efef",
+  "case": "03-PIT-01/S1",
+  "card": "03-PIT-CAND-01 v0.12",
+  "session": 2,
+  "technical_status": "FINISHED_RESEARCH_ONLY_M2_M3_OPEN",
+  "actual_manual_hours": null,
+  "new_solves": 2,
+  "solver_seconds_total": 122.654,
+  "cumulative_solves": 9,
+  "cumulative_solver_seconds": 272.977,
+  "raw_archives": [
+    {
+      "file": "20261208T204256Z_flat_base_2d59a9cc_return_4a80caf0(1).zip",
+      "bytes": 2776439,
+      "sha256": "86dbfd51164ab8bdf1d4bdd122aab35590ab1dffcdfad7d8c88d88cd6ed9e6fe"
+    },
+    {
+      "file": "20261208T205007Z_pit_h040_base_50ae39ba_return_7d3bd9d0(1).zip",
+      "bytes": 3922718,
+      "sha256": "87abe2825c3ebe26be5cc64653a213548bd95e0095c128d9e62af8deb3cd264e"
+    },
+    {
+      "file": "20261208T214828Z_pit_h040_refined_06880931_return_e9ba70cb(1).zip",
+      "bytes": 30699364,
+      "sha256": "65c6393526c388a0fee09f1f350bc2e78d9840e2121f3f745119e4aa677b07f9"
+    },
+    {
+      "file": "h040_z12_20261209_221219.zip",
+      "bytes": 45418324,
+      "sha256": "982921a090bb0b273067393d4f5eee6413c24d49d08deab63e4f54f0ed7d1bd7"
+    },
+    {
+      "file": "h0413_z12_20261209_222904_187f4c2e.zip",
+      "bytes": 45458134,
+      "sha256": "869b90b116525de7483e4da6bce7afdf726f6435371dfdbfd9fb6c1ee405dbd5"
+    }
+  ],
+  "derived_packages": [
+    {
+      "file": "03-S2-step2.1-sigma_h-review.zip",
+      "bytes": 131263,
+      "sha256": "7e623d6a707a259d93d5ce7986b6fa9508021a21868ae80fa196e831136212a8"
+    },
+    {
+      "file": "03-S2-step2.2-z12-review.zip",
+      "bytes": 136812,
+      "sha256": "ec178b759bf31b4d3f92a178a489c34edf0ee59067909e1d66db801e57f2b7f1"
+    },
+    {
+      "file": "03-S2-step2.2-z12.zip",
+      "bytes": 1620649,
+      "sha256": "4c2b8d3b11fdf0888b736b1031836309dc4f7fe218b3fc7366a9ac9fdb43709a"
+    },
+    {
+      "file": "03-S2-step2.3-h0413-z12-review.zip",
+      "bytes": 275152,
+      "sha256": "3a4bc19dab9f7dd396e64b092ecfa6612cb5df243f730c9024fe6794f9b7d5e7"
+    },
+    {
+      "file": "03-S2-step2.3-h0413-z12.zip",
+      "bytes": 1943610,
+      "sha256": "232e717563dc730fd65e53ce24e1af559c1cad417c205291592e2b066b8c014d"
+    },
+    {
+      "file": "03-S2-step2.4-s1.zip",
+      "bytes": 10583,
+      "sha256": "400b5ce6cf74bea51270008b07f6e694e8e35c08c6f4a918a86f55836944da40"
+    },
+    {
+      "file": "03-S2-step2.5-handoff.zip",
+      "bytes": 153947,
+      "sha256": "d0e432b4c457db9fc8e199c927fd3b28843d76058304c0af74dc810b2ba64c75"
+    }
+  ],
+  "test_counts": {
+    "s1": {
+      "passed": 8,
+      "total": 8
+    },
+    "handoff": {
+      "passed": 6,
+      "total": 6
+    }
+  },
+  "handoff_file_sha256": "1fd238be47047ff6addc9eed9f88809fb92718d833ce057d8a479ad8d7d637e3",
+  "handoff_code_sha256": "32eab6c1dcd64bf68a4817dd27619234cc4fac47628e3ad10dc0b6d3252ba7ed",
+  "handoff_test_sha256": "eb8b429a672f5cca80dc0bbc55fca1c0df9a2b6ed0759496ad34476c24f1a0db",
+  "results": {
+    "bound_T_s": 15552000,
+    "depth_bound_mm_exact_rational": "621900990766/1507583314375",
+    "depth_bound_mm_rounded_up": "0.413",
+    "tau_D_s": null,
+    "h040_z12": {
+      "GRID": 42237,
+      "CHEXA": 37632,
+      "solver_seconds": 63.609,
+      "aspect_ratio_violations": 3872,
+      "warping_violations": 12
+    },
+    "h0413_z12": {
+      "GRID": 42237,
+      "CHEXA": 37632,
+      "solver_seconds": 59.045,
+      "aspect_ratio_violations": 3872,
+      "warping_violations": 16
+    },
+    "mesh_sensitivity_MPa": {
+      "threshold": 1,
+      "base_refined_max": 7.2530667,
+      "refined_z12_max": 3.0780920333333337,
+      "refined_z12_bottom_max": 0.4174930000000039,
+      "records_over_threshold": 336,
+      "records": 2004,
+      "passes": false
+    },
+    "depth_effect_MPa": {
+      "max": 0.678175,
+      "bottom_max": 0.02495299999999645,
+      "local_records_exceeding_mesh_difference": 416,
+      "records": 2004
+    }
+  },
+  "open": [
+    "M1 independent acceptance",
+    "M2 mesh criterion failed; solver qualification and independent acceptance",
+    "M3 full E<->M dynamics, state, structural functional and declared dynamic request; S1 M->E disabled",
+    "M4 H_HORIZON and certified error/price",
+    "M5 02/06 schema and exchange acceptance",
+    "M6 autonomous solve queue untested"
+  ],
+  "limitations": [
+    "No physical shape trajectory or stress enclosure follows from depth bound. h0413 is a synthetic probe, not a physical endpoint.",
+    "All observations are research evidence. No full residual life, N/H/D or operational decision.",
+    "Raw archives stay outside Git and the consolidated derived-package ZIP."
+  ]
+}
