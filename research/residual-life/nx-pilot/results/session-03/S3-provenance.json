@@ -1,0 +1,161 @@
+{
+  "schema_version": "03-provenance-v0.1",
+  "case": "03-PIT-01/S1",
+  "contract": {
+    "commit": "ba51933589e3a62bc7ca6920d6b684b30b7c3c79",
+    "schema_blob": "7c0d99cac189ed1171f003127cacc629773337bd",
+    "validator_blob": "38cb20dbd12c0c081b7c3d1f9799fc3fb6033f1e"
+  },
+  "source_commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+  "source_git_blobs": [
+    {
+      "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+      "path": "docs/03-S3-HANDOFF.md",
+      "blob_sha": "24bd50659d211daca221eb962b3f8325cd51cc6e"
+    },
+    {
+      "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+      "path": "research/residual-life/nx-pilot/results/session-02/recheck.json",
+      "blob_sha": "9ff101205a968739a0f6030a3a22765f2afb955b"
+    },
+    {
+      "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+      "path": "research/residual-life/nx-pilot/results/session-03/recheck.json",
+      "blob_sha": "21c781c5e30974d2776612607da842ea535b6f2d"
+    }
+  ],
+  "evidence": {
+    "file": "S3-evidence.json",
+    "bytes": 16397,
+    "sha256": "c515dc12013ed4bd5e66e6300a3f5b65b34163bd41e4ca2d2f88421d272f7859",
+    "blob_sha": "526839d5c8ec08ecdea568f10ceb121d968a3d45",
+    "construction": "03 archived result data and fresh source re-extraction; not a positive fixture"
+  },
+  "local_verification": {
+    "node_version": "v22.16.0",
+    "validator_self_test": {
+      "passed": 26,
+      "total": 26,
+      "exit_code": 0
+    },
+    "actual_instance": {
+      "valid": true,
+      "errors": [],
+      "exit_code": 0
+    },
+    "json_schema_draft_2020_12": {
+      "engine": "Python jsonschema 4.26.0",
+      "schema_valid": true,
+      "instance_valid": true
+    },
+    "schema_byte_identity_verified": true,
+    "validator_byte_identity_verified": true,
+    "archives_verified": 8,
+    "manifest_members_verified": 56,
+    "archives": [
+      {
+        "file": "h040_z12_20261209_221219.zip",
+        "sha256": "982921a090bb0b273067393d4f5eee6413c24d49d08deab63e4f54f0ed7d1bd7",
+        "manifest_files": 5,
+        "sha256_verified": true,
+        "manifest_verified": true
+      },
+      {
+        "file": "h0413_z12_20261209_222904_187f4c2e.zip",
+        "sha256": "869b90b116525de7483e4da6bce7afdf726f6435371dfdbfd9fb6c1ee405dbd5",
+        "manifest_files": 6,
+        "sha256_verified": true,
+        "manifest_verified": true
+      },
+      {
+        "file": "03-S3-step3.1-yield-screen.zip",
+        "sha256": "d547efec3a7ed71bcedd4719934a1c900a6f1c13c04f9f938e0b8cb0b2e6c5ed",
+        "manifest_files": 7,
+        "sha256_verified": true,
+        "manifest_verified": true
+      },
+      {
+        "file": "03-S3-step3.2-envelope.zip",
+        "sha256": "f8e98ec130250e7430fe0027eb9aa3fc03f8d3f066f836855038be41445e1e06",
+        "manifest_files": 8,
+        "sha256_verified": true,
+        "manifest_verified": true
+      },
+      {
+        "file": "03-S3-step3.3-fe-bound.zip",
+        "sha256": "fdfd939de7cae59b4fddcc94154eae29d20eb7986beade0b5ba7055e46341b4d",
+        "manifest_files": 10,
+        "sha256_verified": true,
+        "manifest_verified": true
+      },
+      {
+        "file": "03-S2-step2.2-z12-review.zip",
+        "sha256": "ec178b759bf31b4d3f92a178a489c34edf0ee59067909e1d66db801e57f2b7f1",
+        "manifest_files": 5,
+        "sha256_verified": true,
+        "manifest_verified": true
+      },
+      {
+        "file": "03-S2-step2.4-s1.zip",
+        "sha256": "400b5ce6cf74bea51270008b07f6e694e8e35c08c6f4a918a86f55836944da40",
+        "manifest_files": 6,
+        "sha256_verified": true,
+        "manifest_verified": true
+      },
+      {
+        "file": "03-S2-step2.3-h0413-z12-review.zip",
+        "sha256": "3a4bc19dab9f7dd396e64b092ecfa6612cb5df243f730c9024fe6794f9b7d5e7",
+        "manifest_files": 9,
+        "sha256_verified": true,
+        "manifest_verified": true
+      }
+    ],
+    "S1_exact": {
+      "Vm_m3_mol": "9.705589e-6",
+      "Vm_basis": "declared rounded v0.12 input; not exact M/rho",
+      "depth_mm": "621900990766/1507583314375",
+      "thickness_mm": "885682323609/1507583314375",
+      "outward_rounding_verified": true
+    },
+    "NX_reextraction": [
+      {
+        "run_ref": "h040_z12",
+        "F06_member": "pit_h040_z12_s-pit_h040_z12.f06",
+        "F06_sha256": "1df9e7dd5c9187f90c81b01a959ebc774b38c46d224a07db3464b74ee6cce721",
+        "records": 338688,
+        "element": 19092,
+        "GRID": 21060,
+        "line": 829662,
+        "VM_MPa": 53.718053807954874,
+        "printed_VM_MPa": 53.71805,
+        "max_print_difference_MPa": 0.000012116313484966668
+      },
+      {
+        "run_ref": "h0413_z12",
+        "F06_member": "pit_h0413_z12_s-pit_h0413_z12.f06",
+        "F06_sha256": "678336da5e90de69ab71fdf7cfc5995476085e2c19d539aa1572c8b2663a46f0",
+        "records": 338688,
+        "element": 19092,
+        "GRID": 21060,
+        "line": 829666,
+        "VM_MPa": 53.8849485540759,
+        "printed_VM_MPa": 53.88495,
+        "max_print_difference_MPa": 0.000012340951450084958
+      }
+    ],
+    "FE_geometry_provenance": "geometry.json verified against archive and internal member hashes; DAT/F04 identity checked; no fresh FE geometry derivation in this intake",
+    "mesh_difference_provenance": "verified earlier S2 review.json and indexed value; no fresh mesh comparison",
+    "new_Solve": 0,
+    "OP2_decoded": false,
+    "solver_qualification": false
+  },
+  "coordination": {
+    "route_A_selected_by_04": "71913936352d82dc49423939e4325887d4304fd7",
+    "M5": "pending independent intake by 06",
+    "M2_accepted": false,
+    "M3_closed": false,
+    "H_HORIZON": "OPEN",
+    "independent_06_acceptance": false
+  },
+  "raw_archives_location": "outside Git, retained by 03/operator"
+}

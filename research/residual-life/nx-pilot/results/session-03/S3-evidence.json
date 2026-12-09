@@ -1,0 +1,507 @@
+{
+  "schema_version": "0.1",
+  "case": "03-PIT-01/S1",
+  "card": "03-PIT-CAND-01 v0.12",
+  "source_commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+  "records": {
+    "S1-BOUND": {
+      "owner": "03",
+      "kind": "calculation",
+      "status": "submitted",
+      "scope": "S1 scalar depth/thickness; not structural",
+      "source": [
+        {
+          "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+          "path": "docs/03-S3-HANDOFF.md",
+          "blob_sha": "24bd50659d211daca221eb962b3f8325cd51cc6e"
+        },
+        {
+          "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+          "path": "research/residual-life/nx-pilot/results/session-02/recheck.json",
+          "blob_sha": "9ff101205a968739a0f6030a3a22765f2afb955b"
+        },
+        {
+          "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+          "path": "research/residual-life/nx-pilot/results/session-03/recheck.json",
+          "blob_sha": "21c781c5e30974d2776612607da842ea535b6f2d"
+        }
+      ],
+      "ports": [
+        "V07",
+        "V10"
+      ],
+      "conditions": [
+        "tau_D>0; tau_D numerical value unknown",
+        "S1 diffusion decay; no reactivation or M->E",
+        "fixed nominal surface; initial thickness 1 mm; no other thickness loss for residual thickness bound"
+      ],
+      "open_obligations": [
+        "physical front shape not established",
+        "reactivation risk not assessed",
+        "structural criterion and horizon open"
+      ],
+      "time_window_s": [
+        0,
+        15552000
+      ],
+      "initial_depth": {
+        "unit": "mm",
+        "status": "assumed",
+        "representation": {
+          "kind": "scalar",
+          "value": 0.4
+        },
+        "guarantee": "none",
+        "meaning": "initial depth"
+      },
+      "initial_thickness": {
+        "unit": "mm",
+        "status": "assumed",
+        "representation": {
+          "kind": "scalar",
+          "value": 1
+        },
+        "guarantee": "none",
+        "meaning": "initial thickness"
+      },
+      "tau_D": {
+        "unit": "s",
+        "status": "unknown",
+        "representation": {
+          "kind": "unknown",
+          "reason": "numerical value not established"
+        },
+        "guarantee": "none",
+        "meaning": "numerical value not established"
+      },
+      "depth_upper": {
+        "unit": "mm",
+        "status": "derived",
+        "representation": {
+          "kind": "scalar",
+          "value": 0.41252
+        },
+        "guarantee": "conditional_bound",
+        "meaning": "upper bound at T; full-window scalar majorant h_max(t)<=0.400+v_ref*t"
+      },
+      "depth_upper_exact": "621900990766/1507583314375",
+      "depth_upper_outward": "0.41252",
+      "residual_thickness_lower": {
+        "unit": "mm",
+        "status": "derived",
+        "representation": {
+          "kind": "scalar",
+          "value": 0.58748
+        },
+        "guarantee": "conditional_bound",
+        "meaning": "lower bound at T; geometric only"
+      },
+      "residual_thickness_lower_exact": "885682323609/1507583314375",
+      "residual_thickness_lower_outward": "0.58748"
+    },
+    "NX-H040-Z12": {
+      "owner": "03",
+      "kind": "calculation",
+      "status": "submitted",
+      "scope": "h040 Z12 initial control geometry",
+      "source": [
+        {
+          "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+          "path": "docs/03-S3-HANDOFF.md",
+          "blob_sha": "24bd50659d211daca221eb962b3f8325cd51cc6e"
+        },
+        {
+          "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+          "path": "research/residual-life/nx-pilot/results/session-02/recheck.json",
+          "blob_sha": "9ff101205a968739a0f6030a3a22765f2afb955b"
+        },
+        {
+          "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+          "path": "research/residual-life/nx-pilot/results/session-03/recheck.json",
+          "blob_sha": "21c781c5e30974d2776612607da842ea535b6f2d"
+        }
+      ],
+      "ports": [
+        "V08"
+      ],
+      "conditions": [
+        "NX Nastran 11.0 SOL 101; nominal tension 20 MPa",
+        "maximum over printed CHEXA centres and corners only"
+      ],
+      "open_obligations": [
+        "M2 mesh criterion failed; solver qualification open",
+        "not a uniform stress bound"
+      ],
+      "run_ref": "h040_z12",
+      "raw_archive": {
+        "file": "h040_z12_20261209_221219.zip",
+        "sha256": "982921a090bb0b273067393d4f5eee6413c24d49d08deab63e4f54f0ed7d1bd7"
+      },
+      "derived_archive": {
+        "file": "03-S3-step3.1-yield-screen.zip",
+        "sha256": "d547efec3a7ed71bcedd4719934a1c900a6f1c13c04f9f938e0b8cb0b2e6c5ed",
+        "result_file": "summary.json",
+        "result_sha256": "3a38ac68b67b041898ff8ac7f419cd021112eed7394818e5ac7c5427fa7d28a5"
+      },
+      "depth": {
+        "unit": "mm",
+        "status": "assumed",
+        "representation": {
+          "kind": "scalar",
+          "value": 0.4
+        },
+        "guarantee": "none",
+        "meaning": "control geometry depth"
+      },
+      "nominal_tension": {
+        "unit": "MPa",
+        "status": "assumed",
+        "representation": {
+          "kind": "scalar",
+          "value": 20
+        },
+        "guarantee": "none",
+        "meaning": "nominal tension"
+      },
+      "sampled_VM_max": {
+        "unit": "MPa",
+        "status": "derived",
+        "representation": {
+          "kind": "scalar",
+          "value": 53.718053807954874
+        },
+        "guarantee": "none",
+        "meaning": "reported discrete sampled maximum"
+      },
+      "CHEXA_count": 37632
+    },
+    "NX-H0413-Z12": {
+      "owner": "03",
+      "kind": "calculation",
+      "status": "submitted",
+      "scope": "h0413 Z12 synthetic control geometry; no physical end time",
+      "source": [
+        {
+          "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+          "path": "docs/03-S3-HANDOFF.md",
+          "blob_sha": "24bd50659d211daca221eb962b3f8325cd51cc6e"
+        },
+        {
+          "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+          "path": "research/residual-life/nx-pilot/results/session-02/recheck.json",
+          "blob_sha": "9ff101205a968739a0f6030a3a22765f2afb955b"
+        },
+        {
+          "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+          "path": "research/residual-life/nx-pilot/results/session-03/recheck.json",
+          "blob_sha": "21c781c5e30974d2776612607da842ea535b6f2d"
+        }
+      ],
+      "ports": [
+        "V08"
+      ],
+      "conditions": [
+        "NX Nastran 11.0 SOL 101; nominal tension 20 MPa",
+        "maximum over printed CHEXA centres and corners only"
+      ],
+      "open_obligations": [
+        "M2 mesh criterion failed; solver qualification open",
+        "not a uniform stress bound"
+      ],
+      "run_ref": "h0413_z12",
+      "raw_archive": {
+        "file": "h0413_z12_20261209_222904_187f4c2e.zip",
+        "sha256": "869b90b116525de7483e4da6bce7afdf726f6435371dfdbfd9fb6c1ee405dbd5"
+      },
+      "derived_archive": {
+        "file": "03-S3-step3.1-yield-screen.zip",
+        "sha256": "d547efec3a7ed71bcedd4719934a1c900a6f1c13c04f9f938e0b8cb0b2e6c5ed",
+        "result_file": "summary.json",
+        "result_sha256": "3a38ac68b67b041898ff8ac7f419cd021112eed7394818e5ac7c5427fa7d28a5"
+      },
+      "depth": {
+        "unit": "mm",
+        "status": "assumed",
+        "representation": {
+          "kind": "scalar",
+          "value": 0.413
+        },
+        "guarantee": "none",
+        "meaning": "control geometry depth"
+      },
+      "nominal_tension": {
+        "unit": "MPa",
+        "status": "assumed",
+        "representation": {
+          "kind": "scalar",
+          "value": 20
+        },
+        "guarantee": "none",
+        "meaning": "nominal tension"
+      },
+      "sampled_VM_max": {
+        "unit": "MPa",
+        "status": "derived",
+        "representation": {
+          "kind": "scalar",
+          "value": 53.8849485540759
+        },
+        "guarantee": "none",
+        "meaning": "reported discrete sampled maximum"
+      },
+      "CHEXA_count": 37632
+    },
+    "FE-GEOMETRY": {
+      "owner": "03",
+      "kind": "geometry",
+      "status": "submitted",
+      "scope": "linear nodal coordinate family between two exported Z12 DATs",
+      "source": [
+        {
+          "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+          "path": "docs/03-S3-HANDOFF.md",
+          "blob_sha": "24bd50659d211daca221eb962b3f8325cd51cc6e"
+        },
+        {
+          "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+          "path": "research/residual-life/nx-pilot/results/session-02/recheck.json",
+          "blob_sha": "9ff101205a968739a0f6030a3a22765f2afb955b"
+        },
+        {
+          "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+          "path": "research/residual-life/nx-pilot/results/session-03/recheck.json",
+          "blob_sha": "21c781c5e30974d2776612607da842ea535b6f2d"
+        }
+      ],
+      "ports": [
+        "V08"
+      ],
+      "conditions": [
+        "all 37632 CHEXA; natural cube [-1,1]^3; h in [0.400,0.413] mm",
+        "same XY, connectivity, material, constraints, nodal forces"
+      ],
+      "open_obligations": [
+        "physical coverage of S1 not established",
+        "geometric regularity is not a stress error bound"
+      ],
+      "run_refs": [
+        "h040_z12",
+        "h0413_z12"
+      ],
+      "raw_archives": [
+        {
+          "file": "h040_z12_20261209_221219.zip",
+          "sha256": "982921a090bb0b273067393d4f5eee6413c24d49d08deab63e4f54f0ed7d1bd7"
+        },
+        {
+          "file": "h0413_z12_20261209_222904_187f4c2e.zip",
+          "sha256": "869b90b116525de7483e4da6bce7afdf726f6435371dfdbfd9fb6c1ee405dbd5"
+        }
+      ],
+      "derived_archive": {
+        "file": "03-S3-step3.3-fe-bound.zip",
+        "sha256": "fdfd939de7cae59b4fddcc94154eae29d20eb7986beade0b5ba7055e46341b4d",
+        "result_file": "geometry.json",
+        "result_sha256": "25fbf6938048db35ca41587025338ceab894d254c5912ac87077ae703f0d5b3c"
+      },
+      "depth_range_mm": [
+        0.4,
+        0.413
+      ],
+      "natural_coordinate_range": [
+        -1,
+        1
+      ],
+      "CHEXA_count": 37632,
+      "detJ_lower_exact": "587/8192000000",
+      "detJ_unit": "mm3",
+      "vertical_gap_lower_mm": "0.014675",
+      "F_minus_I_norm_upper": "0.140468870",
+      "F_inverse_minus_I_norm_upper_exact": "42140661/293500000",
+      "F_inverse_minus_I_norm_outward": "0.14358",
+      "shape_coverage_proven": false
+    },
+    "MECH-CERT-CONDITION": {
+      "owner": "03",
+      "kind": "model_basis",
+      "status": "open",
+      "scope": "conditional discrete reference only; not continuous or physical transfer",
+      "source": [
+        {
+          "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+          "path": "docs/03-S3-HANDOFF.md",
+          "blob_sha": "24bd50659d211daca221eb962b3f8325cd51cc6e"
+        },
+        {
+          "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+          "path": "research/residual-life/nx-pilot/results/session-02/recheck.json",
+          "blob_sha": "9ff101205a968739a0f6030a3a22765f2afb955b"
+        },
+        {
+          "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+          "path": "research/residual-life/nx-pilot/results/session-03/recheck.json",
+          "blob_sha": "21c781c5e30974d2776612607da842ea535b6f2d"
+        }
+      ],
+      "ports": [
+        "V08",
+        "V11a",
+        "V11b"
+      ],
+      "conditions": [
+        "P is declared sampled von Mises measure; 289 MPa diagnostic only",
+        "A requires uniform Lipschitz L and endpoint error eps",
+        "B requires SPD anchor K_a, common free DOF and recovery points, rho<1 and certified W,R0,delta_R"
+      ],
+      "open_obligations": [
+        "L,eps,rho,W,R0,delta_R not established",
+        "K and recovery coefficients not extracted; OP2 not decoded",
+        "continuous and physical transfer not established"
+      ],
+      "derived_archives": [
+        {
+          "file": "03-S3-step3.1-yield-screen.zip",
+          "sha256": "d547efec3a7ed71bcedd4719934a1c900a6f1c13c04f9f938e0b8cb0b2e6c5ed",
+          "result_file": "summary.json",
+          "result_sha256": "3a38ac68b67b041898ff8ac7f419cd021112eed7394818e5ac7c5427fa7d28a5"
+        },
+        {
+          "file": "03-S3-step3.2-envelope.zip",
+          "sha256": "f8e98ec130250e7430fe0027eb9aa3fc03f8d3f066f836855038be41445e1e06",
+          "result_file": "envelope.json",
+          "result_sha256": "20f4ca636c7b726404c45098fa395295c48c357ca92b14df62bab5c21d63cc99"
+        },
+        {
+          "file": "03-S3-step3.3-fe-bound.zip",
+          "sha256": "fdfd939de7cae59b4fddcc94154eae29d20eb7986beade0b5ba7055e46341b4d",
+          "result_file": "geometry.json",
+          "result_sha256": "25fbf6938048db35ca41587025338ceab894d254c5912ac87077ae703f0d5b3c"
+        }
+      ],
+      "depth_range_mm": [
+        0.4,
+        0.413
+      ],
+      "diagnostic_threshold": {
+        "unit": "MPa",
+        "status": "assumed",
+        "representation": {
+          "kind": "scalar",
+          "value": 289
+        },
+        "guarantee": "none",
+        "meaning": "research screen only, not accepted structural criterion"
+      },
+      "route_A": {
+        "envelope": "P(h)<=53.802+0.0065*L+eps MPa",
+        "sufficient": "eps+0.0065*L<235.198 MPa"
+      },
+      "route_B": {
+        "envelope": "P(h)<=P(a)+W*(delta_R+rho*R0)/(1-rho)",
+        "sufficient": "eps+W*(delta_R+rho*R0)/(1-rho)<235.281 MPa",
+        "anchor": "P(a)<=53.719+eps MPa"
+      },
+      "L": {
+        "unit": "MPa/mm",
+        "status": "unknown",
+        "representation": {
+          "kind": "unknown",
+          "reason": "uniform Lipschitz bound not established"
+        },
+        "guarantee": "none",
+        "meaning": "uniform Lipschitz bound not established"
+      },
+      "eps": {
+        "unit": "MPa",
+        "status": "unknown",
+        "representation": {
+          "kind": "unknown",
+          "reason": "reference error not established"
+        },
+        "guarantee": "none",
+        "meaning": "reference error not established"
+      },
+      "rho": {
+        "unit": "1",
+        "status": "unknown",
+        "representation": {
+          "kind": "unknown",
+          "reason": "normalized stiffness variation not established"
+        },
+        "guarantee": "none",
+        "meaning": "normalized stiffness variation not established"
+      },
+      "W": {
+        "unit": "sqrt(N*mm)",
+        "status": "unknown",
+        "representation": {
+          "kind": "unknown",
+          "reason": "energy norm bound not established"
+        },
+        "guarantee": "none",
+        "meaning": "energy norm bound not established"
+      },
+      "R0": {
+        "unit": "MPa/sqrt(N*mm)",
+        "status": "unknown",
+        "representation": {
+          "kind": "unknown",
+          "reason": "anchor recovery norm not established"
+        },
+        "guarantee": "none",
+        "meaning": "anchor recovery norm not established"
+      },
+      "delta_R": {
+        "unit": "MPa/sqrt(N*mm)",
+        "status": "unknown",
+        "representation": {
+          "kind": "unknown",
+          "reason": "recovery variation not established"
+        },
+        "guarantee": "none",
+        "meaning": "recovery variation not established"
+      },
+      "uniform_mechanical_bound": {
+        "unit": "MPa",
+        "status": "unknown",
+        "representation": {
+          "kind": "unknown",
+          "reason": "uniform mechanical envelope UNKNOWN"
+        },
+        "guarantee": "none",
+        "meaning": "uniform mechanical envelope UNKNOWN"
+      },
+      "hydrostatic_mesh_difference": {
+        "unit": "MPa",
+        "status": "derived",
+        "representation": {
+          "kind": "scalar",
+          "value": 3.0780920333333337
+        },
+        "guarantee": "none",
+        "meaning": "reported refined/Z12 comparison"
+      },
+      "mesh_threshold": {
+        "unit": "MPa",
+        "status": "assumed",
+        "representation": {
+          "kind": "scalar",
+          "value": 1
+        },
+        "guarantee": "none",
+        "meaning": "research mesh criterion"
+      },
+      "M2_accepted": false
+    }
+  },
+  "open_obligations": [
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "H_HORIZON",
+    "structural criterion",
+    "physical shape coverage",
+    "reactivation risk"
+  ]
+}
