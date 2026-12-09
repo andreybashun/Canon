@@ -1,0 +1,135 @@
+{
+  "execution": "JS functions in author environment; Node CLI not executed",
+  "passed": 26,
+  "total": 26,
+  "results": [
+    {
+      "name": "positive fixed-snapshot fixture (test only)",
+      "pass": true
+    },
+    {
+      "name": "aircraft_id",
+      "pass": true,
+      "first_error": "$.aircraft_id: unexpected"
+    },
+    {
+      "name": "calendar_origin",
+      "pass": true,
+      "first_error": "$.records.S1-BOUND.origin: unexpected"
+    },
+    {
+      "name": "NHD",
+      "pass": true,
+      "first_error": "$.N_cycles: unexpected"
+    },
+    {
+      "name": "admit",
+      "pass": true,
+      "first_error": "$.outcome: unexpected"
+    },
+    {
+      "name": "verified_horizon",
+      "pass": true,
+      "first_error": "$.verified_horizon: unexpected"
+    },
+    {
+      "name": "accepted",
+      "pass": true,
+      "first_error": "$.records.S1-BOUND.status: differs from fixed S3 checkpoint contract"
+    },
+    {
+      "name": "missing_record",
+      "pass": true,
+      "first_error": "$.records.FE-GEOMETRY: missing"
+    },
+    {
+      "name": "fake_tau",
+      "pass": true,
+      "first_error": "$.records.S1-BOUND.tau_D.representation: differs from fixed S3 checkpoint contract"
+    },
+    {
+      "name": "wrong_unit",
+      "pass": true,
+      "first_error": "$.records.S1-BOUND.depth_upper.unit: differs from fixed S3 checkpoint contract"
+    },
+    {
+      "name": "inward_round",
+      "pass": true,
+      "first_error": "$.records.S1-BOUND.depth_upper_outward: differs from fixed S3 checkpoint contract"
+    },
+    {
+      "name": "exact_rational",
+      "pass": true,
+      "first_error": "$.records.S1-BOUND.depth_upper_exact: differs from fixed S3 checkpoint contract"
+    },
+    {
+      "name": "source_sha",
+      "pass": true,
+      "first_error": "$.records.NX-H040-Z12.source: differs from fixed S3 checkpoint contract"
+    },
+    {
+      "name": "swap_run",
+      "pass": true,
+      "first_error": "$.records.NX-H040-Z12.run_ref: differs from fixed S3 checkpoint contract"
+    },
+    {
+      "name": "archive_hash",
+      "pass": true,
+      "first_error": "$.records.NX-H0413-Z12.raw_archive: differs from fixed S3 checkpoint contract"
+    },
+    {
+      "name": "sampled_to_bound",
+      "pass": true,
+      "first_error": "$.records.NX-H040-Z12.sampled_VM_max.guarantee: differs from fixed S3 checkpoint contract"
+    },
+    {
+      "name": "synthetic_to_physical",
+      "pass": true,
+      "first_error": "$.records.NX-H0413-Z12.scope: differs from fixed S3 checkpoint contract"
+    },
+    {
+      "name": "fe_shape",
+      "pass": true,
+      "first_error": "$.records.FE-GEOMETRY.shape_coverage_proven: differs from fixed S3 checkpoint contract"
+    },
+    {
+      "name": "fe_as_stress",
+      "pass": true,
+      "first_error": "$.records.FE-GEOMETRY.stress_bound: unexpected"
+    },
+    {
+      "name": "fake_L",
+      "pass": true,
+      "first_error": "$.records.MECH-CERT-CONDITION.L.representation: differs from fixed S3 checkpoint contract"
+    },
+    {
+      "name": "unknown_to_zero",
+      "pass": true,
+      "first_error": "$.records.MECH-CERT-CONDITION.uniform_mechanical_bound.representation: differs from fixed S3 checkpoint contract"
+    },
+    {
+      "name": "M2",
+      "pass": true,
+      "first_error": "$.records.MECH-CERT-CONDITION.M2_accepted: differs from fixed S3 checkpoint contract"
+    },
+    {
+      "name": "drop_conditions",
+      "pass": true,
+      "first_error": "$.records.S1-BOUND.conditions: differs from fixed S3 checkpoint contract"
+    },
+    {
+      "name": "wrong_case",
+      "pass": true,
+      "first_error": "$.case: differs from fixed S3 checkpoint contract"
+    },
+    {
+      "name": "drop_open",
+      "pass": true,
+      "first_error": "$.open_obligations: differs from fixed S3 checkpoint contract"
+    },
+    {
+      "name": "outward upper/lower and exact thickness complement",
+      "pass": true
+    }
+  ]
+}
