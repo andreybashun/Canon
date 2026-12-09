@@ -1,0 +1,1247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "S3 research evidence checkpoint v0.1 (fixed snapshot)",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "case": {
+      "const": "03-PIT-01/S1"
+    },
+    "card": {
+      "const": "03-PIT-CAND-01 v0.12"
+    },
+    "source_commit": {
+      "const": "35d0e31bfc36a8252a312ebf73f7a449bd856810"
+    },
+    "records": {
+      "type": "object",
+      "properties": {
+        "S1-BOUND": {
+          "type": "object",
+          "properties": {
+            "owner": {
+              "const": "03"
+            },
+            "kind": {
+              "const": "calculation"
+            },
+            "status": {
+              "const": "submitted"
+            },
+            "scope": {
+              "const": "S1 scalar depth/thickness; not structural"
+            },
+            "source": {
+              "const": [
+                {
+                  "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+                  "path": "docs/03-S3-HANDOFF.md",
+                  "blob_sha": "24bd50659d211daca221eb962b3f8325cd51cc6e"
+                },
+                {
+                  "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+                  "path": "research/residual-life/nx-pilot/results/session-02/recheck.json",
+                  "blob_sha": "9ff101205a968739a0f6030a3a22765f2afb955b"
+                },
+                {
+                  "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+                  "path": "research/residual-life/nx-pilot/results/session-03/recheck.json",
+                  "blob_sha": "21c781c5e30974d2776612607da842ea535b6f2d"
+                }
+              ]
+            },
+            "ports": {
+              "const": [
+                "V07",
+                "V10"
+              ]
+            },
+            "conditions": {
+              "const": [
+                "tau_D>0; tau_D numerical value unknown",
+                "S1 diffusion decay; no reactivation or M->E",
+                "fixed nominal surface; initial thickness 1 mm; no other thickness loss for residual thickness bound"
+              ]
+            },
+            "open_obligations": {
+              "const": [
+                "physical front shape not established",
+                "reactivation risk not assessed",
+                "structural criterion and horizon open"
+              ]
+            },
+            "time_window_s": {
+              "const": [
+                0,
+                15552000
+              ]
+            },
+            "initial_depth": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "const": "mm"
+                },
+                "status": {
+                  "const": "assumed"
+                },
+                "representation": {
+                  "const": {
+                    "kind": "scalar",
+                    "value": 0.4
+                  }
+                },
+                "guarantee": {
+                  "const": "none"
+                },
+                "meaning": {
+                  "const": "initial depth"
+                }
+              },
+              "required": [
+                "unit",
+                "status",
+                "representation",
+                "guarantee",
+                "meaning"
+              ],
+              "additionalProperties": false
+            },
+            "initial_thickness": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "const": "mm"
+                },
+                "status": {
+                  "const": "assumed"
+                },
+                "representation": {
+                  "const": {
+                    "kind": "scalar",
+                    "value": 1
+                  }
+                },
+                "guarantee": {
+                  "const": "none"
+                },
+                "meaning": {
+                  "const": "initial thickness"
+                }
+              },
+              "required": [
+                "unit",
+                "status",
+                "representation",
+                "guarantee",
+                "meaning"
+              ],
+              "additionalProperties": false
+            },
+            "tau_D": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "const": "s"
+                },
+                "status": {
+                  "const": "unknown"
+                },
+                "representation": {
+                  "const": {
+                    "kind": "unknown",
+                    "reason": "numerical value not established"
+                  }
+                },
+                "guarantee": {
+                  "const": "none"
+                },
+                "meaning": {
+                  "const": "numerical value not established"
+                }
+              },
+              "required": [
+                "unit",
+                "status",
+                "representation",
+                "guarantee",
+                "meaning"
+              ],
+              "additionalProperties": false
+            },
+            "depth_upper": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "const": "mm"
+                },
+                "status": {
+                  "const": "derived"
+                },
+                "representation": {
+                  "const": {
+                    "kind": "scalar",
+                    "value": 0.41252
+                  }
+                },
+                "guarantee": {
+                  "const": "conditional_bound"
+                },
+                "meaning": {
+                  "const": "upper bound at T; full-window scalar majorant h_max(t)<=0.400+v_ref*t"
+                }
+              },
+              "required": [
+                "unit",
+                "status",
+                "representation",
+                "guarantee",
+                "meaning"
+              ],
+              "additionalProperties": false
+            },
+            "depth_upper_exact": {
+              "const": "621900990766/1507583314375"
+            },
+            "depth_upper_outward": {
+              "const": "0.41252"
+            },
+            "residual_thickness_lower": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "const": "mm"
+                },
+                "status": {
+                  "const": "derived"
+                },
+                "representation": {
+                  "const": {
+                    "kind": "scalar",
+                    "value": 0.58748
+                  }
+                },
+                "guarantee": {
+                  "const": "conditional_bound"
+                },
+                "meaning": {
+                  "const": "lower bound at T; geometric only"
+                }
+              },
+              "required": [
+                "unit",
+                "status",
+                "representation",
+                "guarantee",
+                "meaning"
+              ],
+              "additionalProperties": false
+            },
+            "residual_thickness_lower_exact": {
+              "const": "885682323609/1507583314375"
+            },
+            "residual_thickness_lower_outward": {
+              "const": "0.58748"
+            }
+          },
+          "required": [
+            "owner",
+            "kind",
+            "status",
+            "scope",
+            "source",
+            "ports",
+            "conditions",
+            "open_obligations",
+            "time_window_s",
+            "initial_depth",
+            "initial_thickness",
+            "tau_D",
+            "depth_upper",
+            "depth_upper_exact",
+            "depth_upper_outward",
+            "residual_thickness_lower",
+            "residual_thickness_lower_exact",
+            "residual_thickness_lower_outward"
+          ],
+          "additionalProperties": false
+        },
+        "NX-H040-Z12": {
+          "type": "object",
+          "properties": {
+            "owner": {
+              "const": "03"
+            },
+            "kind": {
+              "const": "calculation"
+            },
+            "status": {
+              "const": "submitted"
+            },
+            "scope": {
+              "const": "h040 Z12 initial control geometry"
+            },
+            "source": {
+              "const": [
+                {
+                  "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+                  "path": "docs/03-S3-HANDOFF.md",
+                  "blob_sha": "24bd50659d211daca221eb962b3f8325cd51cc6e"
+                },
+                {
+                  "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+                  "path": "research/residual-life/nx-pilot/results/session-02/recheck.json",
+                  "blob_sha": "9ff101205a968739a0f6030a3a22765f2afb955b"
+                },
+                {
+                  "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+                  "path": "research/residual-life/nx-pilot/results/session-03/recheck.json",
+                  "blob_sha": "21c781c5e30974d2776612607da842ea535b6f2d"
+                }
+              ]
+            },
+            "ports": {
+              "const": [
+                "V08"
+              ]
+            },
+            "conditions": {
+              "const": [
+                "NX Nastran 11.0 SOL 101; nominal tension 20 MPa",
+                "maximum over printed CHEXA centres and corners only"
+              ]
+            },
+            "open_obligations": {
+              "const": [
+                "M2 mesh criterion failed; solver qualification open",
+                "not a uniform stress bound"
+              ]
+            },
+            "run_ref": {
+              "const": "h040_z12"
+            },
+            "raw_archive": {
+              "const": {
+                "file": "h040_z12_20261209_221219.zip",
+                "sha256": "982921a090bb0b273067393d4f5eee6413c24d49d08deab63e4f54f0ed7d1bd7"
+              }
+            },
+            "derived_archive": {
+              "const": {
+                "file": "03-S3-step3.1-yield-screen.zip",
+                "sha256": "d547efec3a7ed71bcedd4719934a1c900a6f1c13c04f9f938e0b8cb0b2e6c5ed",
+                "result_file": "summary.json",
+                "result_sha256": "3a38ac68b67b041898ff8ac7f419cd021112eed7394818e5ac7c5427fa7d28a5"
+              }
+            },
+            "depth": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "const": "mm"
+                },
+                "status": {
+                  "const": "assumed"
+                },
+                "representation": {
+                  "const": {
+                    "kind": "scalar",
+                    "value": 0.4
+                  }
+                },
+                "guarantee": {
+                  "const": "none"
+                },
+                "meaning": {
+                  "const": "control geometry depth"
+                }
+              },
+              "required": [
+                "unit",
+                "status",
+                "representation",
+                "guarantee",
+                "meaning"
+              ],
+              "additionalProperties": false
+            },
+            "nominal_tension": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "const": "MPa"
+                },
+                "status": {
+                  "const": "assumed"
+                },
+                "representation": {
+                  "const": {
+                    "kind": "scalar",
+                    "value": 20
+                  }
+                },
+                "guarantee": {
+                  "const": "none"
+                },
+                "meaning": {
+                  "const": "nominal tension"
+                }
+              },
+              "required": [
+                "unit",
+                "status",
+                "representation",
+                "guarantee",
+                "meaning"
+              ],
+              "additionalProperties": false
+            },
+            "sampled_VM_max": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "const": "MPa"
+                },
+                "status": {
+                  "const": "derived"
+                },
+                "representation": {
+                  "const": {
+                    "kind": "scalar",
+                    "value": 53.718053807954874
+                  }
+                },
+                "guarantee": {
+                  "const": "none"
+                },
+                "meaning": {
+                  "const": "reported discrete sampled maximum"
+                }
+              },
+              "required": [
+                "unit",
+                "status",
+                "representation",
+                "guarantee",
+                "meaning"
+              ],
+              "additionalProperties": false
+            },
+            "CHEXA_count": {
+              "const": 37632
+            }
+          },
+          "required": [
+            "owner",
+            "kind",
+            "status",
+            "scope",
+            "source",
+            "ports",
+            "conditions",
+            "open_obligations",
+            "run_ref",
+            "raw_archive",
+            "derived_archive",
+            "depth",
+            "nominal_tension",
+            "sampled_VM_max",
+            "CHEXA_count"
+          ],
+          "additionalProperties": false
+        },
+        "NX-H0413-Z12": {
+          "type": "object",
+          "properties": {
+            "owner": {
+              "const": "03"
+            },
+            "kind": {
+              "const": "calculation"
+            },
+            "status": {
+              "const": "submitted"
+            },
+            "scope": {
+              "const": "h0413 Z12 synthetic control geometry; no physical end time"
+            },
+            "source": {
+              "const": [
+                {
+                  "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+                  "path": "docs/03-S3-HANDOFF.md",
+                  "blob_sha": "24bd50659d211daca221eb962b3f8325cd51cc6e"
+                },
+                {
+                  "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+                  "path": "research/residual-life/nx-pilot/results/session-02/recheck.json",
+                  "blob_sha": "9ff101205a968739a0f6030a3a22765f2afb955b"
+                },
+                {
+                  "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+                  "path": "research/residual-life/nx-pilot/results/session-03/recheck.json",
+                  "blob_sha": "21c781c5e30974d2776612607da842ea535b6f2d"
+                }
+              ]
+            },
+            "ports": {
+              "const": [
+                "V08"
+              ]
+            },
+            "conditions": {
+              "const": [
+                "NX Nastran 11.0 SOL 101; nominal tension 20 MPa",
+                "maximum over printed CHEXA centres and corners only"
+              ]
+            },
+            "open_obligations": {
+              "const": [
+                "M2 mesh criterion failed; solver qualification open",
+                "not a uniform stress bound"
+              ]
+            },
+            "run_ref": {
+              "const": "h0413_z12"
+            },
+            "raw_archive": {
+              "const": {
+                "file": "h0413_z12_20261209_222904_187f4c2e.zip",
+                "sha256": "869b90b116525de7483e4da6bce7afdf726f6435371dfdbfd9fb6c1ee405dbd5"
+              }
+            },
+            "derived_archive": {
+              "const": {
+                "file": "03-S3-step3.1-yield-screen.zip",
+                "sha256": "d547efec3a7ed71bcedd4719934a1c900a6f1c13c04f9f938e0b8cb0b2e6c5ed",
+                "result_file": "summary.json",
+                "result_sha256": "3a38ac68b67b041898ff8ac7f419cd021112eed7394818e5ac7c5427fa7d28a5"
+              }
+            },
+            "depth": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "const": "mm"
+                },
+                "status": {
+                  "const": "assumed"
+                },
+                "representation": {
+                  "const": {
+                    "kind": "scalar",
+                    "value": 0.413
+                  }
+                },
+                "guarantee": {
+                  "const": "none"
+                },
+                "meaning": {
+                  "const": "control geometry depth"
+                }
+              },
+              "required": [
+                "unit",
+                "status",
+                "representation",
+                "guarantee",
+                "meaning"
+              ],
+              "additionalProperties": false
+            },
+            "nominal_tension": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "const": "MPa"
+                },
+                "status": {
+                  "const": "assumed"
+                },
+                "representation": {
+                  "const": {
+                    "kind": "scalar",
+                    "value": 20
+                  }
+                },
+                "guarantee": {
+                  "const": "none"
+                },
+                "meaning": {
+                  "const": "nominal tension"
+                }
+              },
+              "required": [
+                "unit",
+                "status",
+                "representation",
+                "guarantee",
+                "meaning"
+              ],
+              "additionalProperties": false
+            },
+            "sampled_VM_max": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "const": "MPa"
+                },
+                "status": {
+                  "const": "derived"
+                },
+                "representation": {
+                  "const": {
+                    "kind": "scalar",
+                    "value": 53.8849485540759
+                  }
+                },
+                "guarantee": {
+                  "const": "none"
+                },
+                "meaning": {
+                  "const": "reported discrete sampled maximum"
+                }
+              },
+              "required": [
+                "unit",
+                "status",
+                "representation",
+                "guarantee",
+                "meaning"
+              ],
+              "additionalProperties": false
+            },
+            "CHEXA_count": {
+              "const": 37632
+            }
+          },
+          "required": [
+            "owner",
+            "kind",
+            "status",
+            "scope",
+            "source",
+            "ports",
+            "conditions",
+            "open_obligations",
+            "run_ref",
+            "raw_archive",
+            "derived_archive",
+            "depth",
+            "nominal_tension",
+            "sampled_VM_max",
+            "CHEXA_count"
+          ],
+          "additionalProperties": false
+        },
+        "FE-GEOMETRY": {
+          "type": "object",
+          "properties": {
+            "owner": {
+              "const": "03"
+            },
+            "kind": {
+              "const": "geometry"
+            },
+            "status": {
+              "const": "submitted"
+            },
+            "scope": {
+              "const": "linear nodal coordinate family between two exported Z12 DATs"
+            },
+            "source": {
+              "const": [
+                {
+                  "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+                  "path": "docs/03-S3-HANDOFF.md",
+                  "blob_sha": "24bd50659d211daca221eb962b3f8325cd51cc6e"
+                },
+                {
+                  "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+                  "path": "research/residual-life/nx-pilot/results/session-02/recheck.json",
+                  "blob_sha": "9ff101205a968739a0f6030a3a22765f2afb955b"
+                },
+                {
+                  "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+                  "path": "research/residual-life/nx-pilot/results/session-03/recheck.json",
+                  "blob_sha": "21c781c5e30974d2776612607da842ea535b6f2d"
+                }
+              ]
+            },
+            "ports": {
+              "const": [
+                "V08"
+              ]
+            },
+            "conditions": {
+              "const": [
+                "all 37632 CHEXA; natural cube [-1,1]^3; h in [0.400,0.413] mm",
+                "same XY, connectivity, material, constraints, nodal forces"
+              ]
+            },
+            "open_obligations": {
+              "const": [
+                "physical coverage of S1 not established",
+                "geometric regularity is not a stress error bound"
+              ]
+            },
+            "run_refs": {
+              "const": [
+                "h040_z12",
+                "h0413_z12"
+              ]
+            },
+            "raw_archives": {
+              "const": [
+                {
+                  "file": "h040_z12_20261209_221219.zip",
+                  "sha256": "982921a090bb0b273067393d4f5eee6413c24d49d08deab63e4f54f0ed7d1bd7"
+                },
+                {
+                  "file": "h0413_z12_20261209_222904_187f4c2e.zip",
+                  "sha256": "869b90b116525de7483e4da6bce7afdf726f6435371dfdbfd9fb6c1ee405dbd5"
+                }
+              ]
+            },
+            "derived_archive": {
+              "const": {
+                "file": "03-S3-step3.3-fe-bound.zip",
+                "sha256": "fdfd939de7cae59b4fddcc94154eae29d20eb7986beade0b5ba7055e46341b4d",
+                "result_file": "geometry.json",
+                "result_sha256": "25fbf6938048db35ca41587025338ceab894d254c5912ac87077ae703f0d5b3c"
+              }
+            },
+            "depth_range_mm": {
+              "const": [
+                0.4,
+                0.413
+              ]
+            },
+            "natural_coordinate_range": {
+              "const": [
+                -1,
+                1
+              ]
+            },
+            "CHEXA_count": {
+              "const": 37632
+            },
+            "detJ_lower_exact": {
+              "const": "587/8192000000"
+            },
+            "detJ_unit": {
+              "const": "mm3"
+            },
+            "vertical_gap_lower_mm": {
+              "const": "0.014675"
+            },
+            "F_minus_I_norm_upper": {
+              "const": "0.140468870"
+            },
+            "F_inverse_minus_I_norm_upper_exact": {
+              "const": "42140661/293500000"
+            },
+            "F_inverse_minus_I_norm_outward": {
+              "const": "0.14358"
+            },
+            "shape_coverage_proven": {
+              "const": false
+            }
+          },
+          "required": [
+            "owner",
+            "kind",
+            "status",
+            "scope",
+            "source",
+            "ports",
+            "conditions",
+            "open_obligations",
+            "run_refs",
+            "raw_archives",
+            "derived_archive",
+            "depth_range_mm",
+            "natural_coordinate_range",
+            "CHEXA_count",
+            "detJ_lower_exact",
+            "detJ_unit",
+            "vertical_gap_lower_mm",
+            "F_minus_I_norm_upper",
+            "F_inverse_minus_I_norm_upper_exact",
+            "F_inverse_minus_I_norm_outward",
+            "shape_coverage_proven"
+          ],
+          "additionalProperties": false
+        },
+        "MECH-CERT-CONDITION": {
+          "type": "object",
+          "properties": {
+            "owner": {
+              "const": "03"
+            },
+            "kind": {
+              "const": "model_basis"
+            },
+            "status": {
+              "const": "open"
+            },
+            "scope": {
+              "const": "conditional discrete reference only; not continuous or physical transfer"
+            },
+            "source": {
+              "const": [
+                {
+                  "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+                  "path": "docs/03-S3-HANDOFF.md",
+                  "blob_sha": "24bd50659d211daca221eb962b3f8325cd51cc6e"
+                },
+                {
+                  "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+                  "path": "research/residual-life/nx-pilot/results/session-02/recheck.json",
+                  "blob_sha": "9ff101205a968739a0f6030a3a22765f2afb955b"
+                },
+                {
+                  "commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+                  "path": "research/residual-life/nx-pilot/results/session-03/recheck.json",
+                  "blob_sha": "21c781c5e30974d2776612607da842ea535b6f2d"
+                }
+              ]
+            },
+            "ports": {
+              "const": [
+                "V08",
+                "V11a",
+                "V11b"
+              ]
+            },
+            "conditions": {
+              "const": [
+                "P is declared sampled von Mises measure; 289 MPa diagnostic only",
+                "A requires uniform Lipschitz L and endpoint error eps",
+                "B requires SPD anchor K_a, common free DOF and recovery points, rho<1 and certified W,R0,delta_R"
+              ]
+            },
+            "open_obligations": {
+              "const": [
+                "L,eps,rho,W,R0,delta_R not established",
+                "K and recovery coefficients not extracted; OP2 not decoded",
+                "continuous and physical transfer not established"
+              ]
+            },
+            "derived_archives": {
+              "const": [
+                {
+                  "file": "03-S3-step3.1-yield-screen.zip",
+                  "sha256": "d547efec3a7ed71bcedd4719934a1c900a6f1c13c04f9f938e0b8cb0b2e6c5ed",
+                  "result_file": "summary.json",
+                  "result_sha256": "3a38ac68b67b041898ff8ac7f419cd021112eed7394818e5ac7c5427fa7d28a5"
+                },
+                {
+                  "file": "03-S3-step3.2-envelope.zip",
+                  "sha256": "f8e98ec130250e7430fe0027eb9aa3fc03f8d3f066f836855038be41445e1e06",
+                  "result_file": "envelope.json",
+                  "result_sha256": "20f4ca636c7b726404c45098fa395295c48c357ca92b14df62bab5c21d63cc99"
+                },
+                {
+                  "file": "03-S3-step3.3-fe-bound.zip",
+                  "sha256": "fdfd939de7cae59b4fddcc94154eae29d20eb7986beade0b5ba7055e46341b4d",
+                  "result_file": "geometry.json",
+                  "result_sha256": "25fbf6938048db35ca41587025338ceab894d254c5912ac87077ae703f0d5b3c"
+                }
+              ]
+            },
+            "depth_range_mm": {
+              "const": [
+                0.4,
+                0.413
+              ]
+            },
+            "diagnostic_threshold": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "const": "MPa"
+                },
+                "status": {
+                  "const": "assumed"
+                },
+                "representation": {
+                  "const": {
+                    "kind": "scalar",
+                    "value": 289
+                  }
+                },
+                "guarantee": {
+                  "const": "none"
+                },
+                "meaning": {
+                  "const": "research screen only, not accepted structural criterion"
+                }
+              },
+              "required": [
+                "unit",
+                "status",
+                "representation",
+                "guarantee",
+                "meaning"
+              ],
+              "additionalProperties": false
+            },
+            "route_A": {
+              "const": {
+                "envelope": "P(h)<=53.802+0.0065*L+eps MPa",
+                "sufficient": "eps+0.0065*L<235.198 MPa"
+              }
+            },
+            "route_B": {
+              "const": {
+                "envelope": "P(h)<=P(a)+W*(delta_R+rho*R0)/(1-rho)",
+                "sufficient": "eps+W*(delta_R+rho*R0)/(1-rho)<235.281 MPa",
+                "anchor": "P(a)<=53.719+eps MPa"
+              }
+            },
+            "L": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "const": "MPa/mm"
+                },
+                "status": {
+                  "const": "unknown"
+                },
+                "representation": {
+                  "const": {
+                    "kind": "unknown",
+                    "reason": "uniform Lipschitz bound not established"
+                  }
+                },
+                "guarantee": {
+                  "const": "none"
+                },
+                "meaning": {
+                  "const": "uniform Lipschitz bound not established"
+                }
+              },
+              "required": [
+                "unit",
+                "status",
+                "representation",
+                "guarantee",
+                "meaning"
+              ],
+              "additionalProperties": false
+            },
+            "eps": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "const": "MPa"
+                },
+                "status": {
+                  "const": "unknown"
+                },
+                "representation": {
+                  "const": {
+                    "kind": "unknown",
+                    "reason": "reference error not established"
+                  }
+                },
+                "guarantee": {
+                  "const": "none"
+                },
+                "meaning": {
+                  "const": "reference error not established"
+                }
+              },
+              "required": [
+                "unit",
+                "status",
+                "representation",
+                "guarantee",
+                "meaning"
+              ],
+              "additionalProperties": false
+            },
+            "rho": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "const": "1"
+                },
+                "status": {
+                  "const": "unknown"
+                },
+                "representation": {
+                  "const": {
+                    "kind": "unknown",
+                    "reason": "normalized stiffness variation not established"
+                  }
+                },
+                "guarantee": {
+                  "const": "none"
+                },
+                "meaning": {
+                  "const": "normalized stiffness variation not established"
+                }
+              },
+              "required": [
+                "unit",
+                "status",
+                "representation",
+                "guarantee",
+                "meaning"
+              ],
+              "additionalProperties": false
+            },
+            "W": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "const": "sqrt(N*mm)"
+                },
+                "status": {
+                  "const": "unknown"
+                },
+                "representation": {
+                  "const": {
+                    "kind": "unknown",
+                    "reason": "energy norm bound not established"
+                  }
+                },
+                "guarantee": {
+                  "const": "none"
+                },
+                "meaning": {
+                  "const": "energy norm bound not established"
+                }
+              },
+              "required": [
+                "unit",
+                "status",
+                "representation",
+                "guarantee",
+                "meaning"
+              ],
+              "additionalProperties": false
+            },
+            "R0": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "const": "MPa/sqrt(N*mm)"
+                },
+                "status": {
+                  "const": "unknown"
+                },
+                "representation": {
+                  "const": {
+                    "kind": "unknown",
+                    "reason": "anchor recovery norm not established"
+                  }
+                },
+                "guarantee": {
+                  "const": "none"
+                },
+                "meaning": {
+                  "const": "anchor recovery norm not established"
+                }
+              },
+              "required": [
+                "unit",
+                "status",
+                "representation",
+                "guarantee",
+                "meaning"
+              ],
+              "additionalProperties": false
+            },
+            "delta_R": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "const": "MPa/sqrt(N*mm)"
+                },
+                "status": {
+                  "const": "unknown"
+                },
+                "representation": {
+                  "const": {
+                    "kind": "unknown",
+                    "reason": "recovery variation not established"
+                  }
+                },
+                "guarantee": {
+                  "const": "none"
+                },
+                "meaning": {
+                  "const": "recovery variation not established"
+                }
+              },
+              "required": [
+                "unit",
+                "status",
+                "representation",
+                "guarantee",
+                "meaning"
+              ],
+              "additionalProperties": false
+            },
+            "uniform_mechanical_bound": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "const": "MPa"
+                },
+                "status": {
+                  "const": "unknown"
+                },
+                "representation": {
+                  "const": {
+                    "kind": "unknown",
+                    "reason": "uniform mechanical envelope UNKNOWN"
+                  }
+                },
+                "guarantee": {
+                  "const": "none"
+                },
+                "meaning": {
+                  "const": "uniform mechanical envelope UNKNOWN"
+                }
+              },
+              "required": [
+                "unit",
+                "status",
+                "representation",
+                "guarantee",
+                "meaning"
+              ],
+              "additionalProperties": false
+            },
+            "hydrostatic_mesh_difference": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "const": "MPa"
+                },
+                "status": {
+                  "const": "derived"
+                },
+                "representation": {
+                  "const": {
+                    "kind": "scalar",
+                    "value": 3.0780920333333337
+                  }
+                },
+                "guarantee": {
+                  "const": "none"
+                },
+                "meaning": {
+                  "const": "reported refined/Z12 comparison"
+                }
+              },
+              "required": [
+                "unit",
+                "status",
+                "representation",
+                "guarantee",
+                "meaning"
+              ],
+              "additionalProperties": false
+            },
+            "mesh_threshold": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "const": "MPa"
+                },
+                "status": {
+                  "const": "assumed"
+                },
+                "representation": {
+                  "const": {
+                    "kind": "scalar",
+                    "value": 1
+                  }
+                },
+                "guarantee": {
+                  "const": "none"
+                },
+                "meaning": {
+                  "const": "research mesh criterion"
+                }
+              },
+              "required": [
+                "unit",
+                "status",
+                "representation",
+                "guarantee",
+                "meaning"
+              ],
+              "additionalProperties": false
+            },
+            "M2_accepted": {
+              "const": false
+            }
+          },
+          "required": [
+            "owner",
+            "kind",
+            "status",
+            "scope",
+            "source",
+            "ports",
+            "conditions",
+            "open_obligations",
+            "derived_archives",
+            "depth_range_mm",
+            "diagnostic_threshold",
+            "route_A",
+            "route_B",
+            "L",
+            "eps",
+            "rho",
+            "W",
+            "R0",
+            "delta_R",
+            "uniform_mechanical_bound",
+            "hydrostatic_mesh_difference",
+            "mesh_threshold",
+            "M2_accepted"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "S1-BOUND",
+        "NX-H040-Z12",
+        "NX-H0413-Z12",
+        "FE-GEOMETRY",
+        "MECH-CERT-CONDITION"
+      ],
+      "additionalProperties": false
+    },
+    "open_obligations": {
+      "const": [
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "H_HORIZON",
+        "structural criterion",
+        "physical shape coverage",
+        "reactivation risk"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "case",
+    "card",
+    "source_commit",
+    "records",
+    "open_obligations"
+  ],
+  "additionalProperties": false
+}

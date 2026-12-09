@@ -1,0 +1,258 @@
+{
+  "schema": "06-s3-intake-receipt-v0.1",
+  "decision": "accepted_research_exchange_only",
+  "M5_S3": "accepted",
+  "M5_full": "open_pending_full_chain",
+  "source_03": "4f7fba656612451eb24cd83a6a958797165db956",
+  "contract_02": "ba51933589e3a62bc7ca6920d6b684b30b7c3c79",
+  "source_06": "18999ff043fbe0632fac6e4227e71dcf6a3d1c93",
+  "source_record": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+  "evidence": {
+    "blob": "526839d5c8ec08ecdea568f10ceb121d968a3d45",
+    "sha256": "c515dc12013ed4bd5e66e6300a3f5b65b34163bd41e4ca2d2f88421d272f7859",
+    "bytes": 16397
+  },
+  "schema_blob": "7c0d99cac189ed1171f003127cacc629773337bd",
+  "validator_blob": "38cb20dbd12c0c081b7c3d1f9799fc3fb6033f1e",
+  "execution": {
+    "node": "v22.16.0",
+    "python_jsonschema": "4.26.0",
+    "schema_validation": "PASS",
+    "instance_validation": "PASS",
+    "node_self_test": {
+      "passed": 26,
+      "total": 26
+    },
+    "node_instance": {
+      "valid": true,
+      "errors": []
+    },
+    "actual_instance_mutations": {
+      "passed": 27,
+      "total": 27,
+      "rejected_by_both_engines": [
+        "wrong_case",
+        "wrong_card",
+        "wrong_source_commit",
+        "wrong_run",
+        "wrong_archive",
+        "wrong_units",
+        "wrong_mesh",
+        "missing_output",
+        "physical_endpoint",
+        "sampled_as_bound",
+        "assumed_as_measured",
+        "drop_condition",
+        "unknown_to_zero",
+        "shape_coverage",
+        "M2_promoted",
+        "accepted",
+        "aircraft",
+        "calendar",
+        "N",
+        "H",
+        "D",
+        "verified_horizon",
+        "infinite_RUL",
+        "certified_admit",
+        "repair",
+        "full_no_crossing",
+        "drop_open"
+      ],
+      "node_exit_each": 1
+    },
+    "exact_arithmetic": {
+      "depth": "621900990766/1507583314375",
+      "thickness": "885682323609/1507583314375",
+      "time_s": 15552000,
+      "outward_rounding": true,
+      "faraday_declared_rounded_inputs": true,
+      "FE_inverse_outward": true
+    },
+    "source_checks": {
+      "git_refs": 3,
+      "archive_index_matches": 8,
+      "distinct_NX_runs": 2,
+      "source_card_blob": "3e18da33a81ebee6d92b1f1956b7a4fd1cc9ff26",
+      "reported_S1_NX_FE_and_unknown_consistent": true
+    },
+    "C2": {
+      "runtime": "JS function execution",
+      "positive": true,
+      "negative_pass": 17,
+      "negative_total": 17,
+      "foreign_S3_rejected": true,
+      "outcomes": [
+        "ENGINEER_CONTEXT",
+        "ENGINEER_CONTEXT"
+      ],
+      "verified_horizon": [
+        null,
+        null
+      ],
+      "repeat": [
+        true,
+        false
+      ]
+    },
+    "C3": {
+      "source_commit": "35d0e31bfc36a8252a312ebf73f7a449bd856810",
+      "blob": "e364beb5447ab3db873d76da2ed8884fde1e2ce2",
+      "environment": "local Python; Git blob verified",
+      "passed": 9,
+      "total": 9,
+      "FAA_arithmetic": "PASS"
+    }
+  },
+  "additional_js_rerun": {
+    "self_test": [
+      {
+        "name": "positive fixed-snapshot fixture (test only)",
+        "pass": true
+      },
+      {
+        "name": "aircraft_id",
+        "pass": true,
+        "first_error": "$.aircraft_id: unexpected"
+      },
+      {
+        "name": "calendar_origin",
+        "pass": true,
+        "first_error": "$.records.S1-BOUND.origin: unexpected"
+      },
+      {
+        "name": "NHD",
+        "pass": true,
+        "first_error": "$.N_cycles: unexpected"
+      },
+      {
+        "name": "admit",
+        "pass": true,
+        "first_error": "$.outcome: unexpected"
+      },
+      {
+        "name": "verified_horizon",
+        "pass": true,
+        "first_error": "$.verified_horizon: unexpected"
+      },
+      {
+        "name": "accepted",
+        "pass": true,
+        "first_error": "$.records.S1-BOUND.status: differs from fixed S3 checkpoint contract"
+      },
+      {
+        "name": "missing_record",
+        "pass": true,
+        "first_error": "$.records.FE-GEOMETRY: missing"
+      },
+      {
+        "name": "fake_tau",
+        "pass": true,
+        "first_error": "$.records.S1-BOUND.tau_D.representation: differs from fixed S3 checkpoint contract"
+      },
+      {
+        "name": "wrong_unit",
+        "pass": true,
+        "first_error": "$.records.S1-BOUND.depth_upper.unit: differs from fixed S3 checkpoint contract"
+      },
+      {
+        "name": "inward_round",
+        "pass": true,
+        "first_error": "$.records.S1-BOUND.depth_upper_outward: differs from fixed S3 checkpoint contract"
+      },
+      {
+        "name": "exact_rational",
+        "pass": true,
+        "first_error": "$.records.S1-BOUND.depth_upper_exact: differs from fixed S3 checkpoint contract"
+      },
+      {
+        "name": "source_sha",
+        "pass": true,
+        "first_error": "$.records.NX-H040-Z12.source: differs from fixed S3 checkpoint contract"
+      },
+      {
+        "name": "swap_run",
+        "pass": true,
+        "first_error": "$.records.NX-H040-Z12.run_ref: differs from fixed S3 checkpoint contract"
+      },
+      {
+        "name": "archive_hash",
+        "pass": true,
+        "first_error": "$.records.NX-H0413-Z12.raw_archive: differs from fixed S3 checkpoint contract"
+      },
+      {
+        "name": "sampled_to_bound",
+        "pass": true,
+        "first_error": "$.records.NX-H040-Z12.sampled_VM_max.guarantee: differs from fixed S3 checkpoint contract"
+      },
+      {
+        "name": "synthetic_to_physical",
+        "pass": true,
+        "first_error": "$.records.NX-H0413-Z12.scope: differs from fixed S3 checkpoint contract"
+      },
+      {
+        "name": "fe_shape",
+        "pass": true,
+        "first_error": "$.records.FE-GEOMETRY.shape_coverage_proven: differs from fixed S3 checkpoint contract"
+      },
+      {
+        "name": "fe_as_stress",
+        "pass": true,
+        "first_error": "$.records.FE-GEOMETRY.stress_bound: unexpected"
+      },
+      {
+        "name": "fake_L",
+        "pass": true,
+        "first_error": "$.records.MECH-CERT-CONDITION.L.representation: differs from fixed S3 checkpoint contract"
+      },
+      {
+        "name": "unknown_to_zero",
+        "pass": true,
+        "first_error": "$.records.MECH-CERT-CONDITION.uniform_mechanical_bound.representation: differs from fixed S3 checkpoint contract"
+      },
+      {
+        "name": "M2",
+        "pass": true,
+        "first_error": "$.records.MECH-CERT-CONDITION.M2_accepted: differs from fixed S3 checkpoint contract"
+      },
+      {
+        "name": "drop_conditions",
+        "pass": true,
+        "first_error": "$.records.S1-BOUND.conditions: differs from fixed S3 checkpoint contract"
+      },
+      {
+        "name": "wrong_case",
+        "pass": true,
+        "first_error": "$.case: differs from fixed S3 checkpoint contract"
+      },
+      {
+        "name": "drop_open",
+        "pass": true,
+        "first_error": "$.open_obligations: differs from fixed S3 checkpoint contract"
+      },
+      {
+        "name": "outward upper/lower and exact thickness complement",
+        "pass": true
+      }
+    ],
+    "instance_errors": []
+  },
+  "not_verified": [
+    "8 external archives and 56 members: byte-level verification reported by 03 only",
+    "two F06 re-extractions (677376 records) reported by 03 only",
+    "FE geometry derivation, DAT/F04/OP2/solver qualification",
+    "physical applicability, structural horizon, full M3/M4/M5",
+    "real CPCP integration and authorization"
+  ],
+  "new_solves": 0,
+  "open": [
+    "M2",
+    "M3",
+    "M4",
+    "H_HORIZON",
+    "full M5",
+    "structural criterion",
+    "physical shape coverage",
+    "reactivation risk"
+  ]
+}
