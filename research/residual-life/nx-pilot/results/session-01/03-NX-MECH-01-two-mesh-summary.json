@@ -1,0 +1,301 @@
+{
+  "kind": "NX_MECH_01_TWO_MESH_COMPARISON",
+  "scope": "synthetic mechanical pilot; latest h060 refined archive reviewed with existing ASCII adapter in this turn; other three results reused from saved review reports",
+  "source_commit_declared": "02592741c8f7e3305448fe4611ac52fc9cb098ab",
+  "sources": [
+    {
+      "report": "03-pit-h040-review-50ae39ba.json",
+      "report_sha256": "555f30610361c70dfe6007b765ef12547328d5d5f3957112aa665810e5312f5f",
+      "case": "pit_h040",
+      "mesh": "base",
+      "job_id": "20261208T205007Z_pit_h040_base_50ae39ba",
+      "archive_sha256": "87abe2825c3ebe26be5cc64653a213548bd95e0095c128d9e62af8deb3cd264e",
+      "source_sha256": {
+        "input/pit_h040.dat": "7b2a374cd83ad09f0927ee11f3815c6b8fb37d1e14cc022a51aa4963feeb06ef",
+        "solver/pit_h040_s-pit_h040.dat": "9ed08164417dcdb9a5cb7629e5ec87cbab02c73a0bfbf4fe5a01a57f6052bb19",
+        "solver/pit_h040_s-pit_h040.f06": "a69bfeff2cb12987b71225ecf539a30cc4073a4c846bd876cb0e9553552ac614",
+        "solver/pit_h040_s-pit_h040.log": "d087bf0d75d4f8b92cf2130a438750a2c12c13549c2b9210b451196903aacd5a"
+      }
+    },
+    {
+      "report": "03-pit-h060-review-45160355.json",
+      "report_sha256": "c052653adee8abb8e7df19b2b760ba4905f980614170155452ff61ae2b1d6a2c",
+      "case": "pit_h060",
+      "mesh": "base",
+      "job_id": "20261208T211920Z_pit_h060_base_45160355",
+      "archive_sha256": "58cef59476a5392e74932791fe3befb687bb43c5b06d8f13f3c0c145eeb08e37",
+      "source_sha256": {
+        "input/pit_h060.dat": "b4fb1ae91984501082cfb09ab6908961979a383500e957331ae5eefe2fe17460",
+        "solver/pit_h060_s-pit_h060.dat": "553306e3b5c04eb98f0245e83023d1e4b3d378a6210f66c8908222f462381e0f",
+        "solver/pit_h060_s-pit_h060.f06": "6f8da5d1d6b4bf2d6bcd5022eb513e6e7ff0f52df1b84552ccfb2cebe7634007",
+        "solver/pit_h060_s-pit_h060.log": "285a76baf1d71591a3a18fbc604f6ec7ffe42cabbb5c230289ec970f95fe39d7"
+      }
+    },
+    {
+      "report": "03-h040-refined-verified.json",
+      "report_sha256": "32f894771e5b32766d9bc811aa2631e20f99b1d5fe2d8ae50e2f52f5aa2440a0",
+      "case": "pit_h040",
+      "mesh": "refined",
+      "job_id": "20261208T214828Z_pit_h040_refined_06880931",
+      "archive_sha256": "65c6393526c388a0fee09f1f350bc2e78d9840e2121f3f745119e4aa677b07f9",
+      "source_sha256": {
+        "input/pit_h040.dat": "83f27413a649e1f4f0bbb9e1563708c2a1b1ccd9f9adda41e780f88d5ae79524",
+        "solver/pit_h040_s-pit_h040.dat": "57e3200b97217430c54a58cc10c4acbad201a18bfa5773c5bb9d0b147e106dc9",
+        "solver/pit_h040_s-pit_h040.f06": "362fe745ea9178fc8a1a1f31449c3809f0ef4d7d7adbcbaa597c9fc3c6922d1b",
+        "solver/pit_h040_s-pit_h040.log": "2d54670cd9a1543c997ba44ddd194af4e1f5e8648133f54d9d852259ed8c46cc"
+      }
+    },
+    {
+      "report": "03-h060-refined-verified.json",
+      "report_sha256": "ca717b5d09269f677f8e551dc695498f6d4d4c29bc63285de5b52c4c9d4d1c0b",
+      "case": "pit_h060",
+      "mesh": "refined",
+      "job_id": "20261208T215852Z_pit_h060_refined_d400ae07",
+      "archive_sha256": "d486f85aeb577f45a1668ce53a5dea4dcb8144d973e68494d73a15462bdfc247",
+      "source_sha256": {
+        "input/pit_h060.dat": "4f06338c8909a052a9b50265de02cd4f85193d09446636c696136042bf33ab97",
+        "solver/pit_h060_s-pit_h060.dat": "94f63d0950f2df61bd4ddbf18d63029ca241891e566a885df8343bdc3ad66db2",
+        "solver/pit_h060_s-pit_h060.f06": "23df98e6c95c418821cb1157a7bcf70bc2d8f6a273c65dd3570f122fbcfaa335",
+        "solver/pit_h060_s-pit_h060.log": "9b425d7ebac5b4974ca516f73aa858ea76ef16d8d0d7d07b975bf34b389408f9"
+      }
+    }
+  ],
+  "region": "material in fixed square footprint [-0.2,0.2] mm x [-0.2,0.2] mm, full remaining thickness; structured cells wholly inside; volume-weighted centre samples, not exact continuum average",
+  "relative_difference_definition": "abs(base-refined)/abs(refined)",
+  "metrics": {
+    "compliance_mm_per_N": {
+      "base_h040_h060": [
+        1.3700013379921875e-05,
+        1.3700873984453124e-05
+      ],
+      "refined_h040_h060": [
+        1.3700046627870472e-05,
+        1.3700894206989477e-05
+      ],
+      "absolute_mesh_differences": [
+        3.3247948597286796e-11,
+        2.0222536352995733e-11
+      ],
+      "relative_mesh_differences": [
+        2.4268493020782397e-06,
+        1.476001204554901e-06
+      ],
+      "depth_increment_base": 8.606045312489958e-10,
+      "depth_increment_refined": 8.475791190047047e-10,
+      "sum_observed_mesh_differences": 5.347048495028253e-11,
+      "depth_increment_vs_mesh_differences_ratio": 15.851345275674861,
+      "prior_research_threshold": 0.01,
+      "passes_prior_threshold": true
+    },
+    "mean_sigma_xx_MPa": {
+      "base_h040_h060": [
+        20.57130123163317,
+        20.605439748003466
+      ],
+      "refined_h040_h060": [
+        20.515212292404474,
+        20.575942554646968
+      ],
+      "absolute_mesh_differences": [
+        0.0560889392286974,
+        0.02949719335649803
+      ],
+      "relative_mesh_differences": [
+        0.0027340170030540553,
+        0.0014335767743401016
+      ],
+      "depth_increment_base": 0.034138516370294525,
+      "depth_increment_refined": 0.06073026224249389,
+      "sum_observed_mesh_differences": 0.08558613258519543,
+      "depth_increment_vs_mesh_differences_ratio": 0.709580634246335,
+      "prior_research_threshold": 0.05,
+      "passes_prior_threshold": true
+    },
+    "mean_von_mises_MPa": {
+      "base_h040_h060": [
+        20.704910473531037,
+        21.148845577554976
+      ],
+      "refined_h040_h060": [
+        20.77697577267717,
+        21.219492690492462
+      ],
+      "absolute_mesh_differences": [
+        0.07206529914613213,
+        0.07064711293748616
+      ],
+      "relative_mesh_differences": [
+        0.0034685172632728314,
+        0.003329349761935641
+      ],
+      "depth_increment_base": 0.44393510402393943,
+      "depth_increment_refined": 0.44251691781529345,
+      "sum_observed_mesh_differences": 0.1427124120836183,
+      "depth_increment_vs_mesh_differences_ratio": 3.100759852310626,
+      "prior_research_threshold": null,
+      "passes_prior_threshold": null
+    },
+    "peak_sigma_xx_MPa": {
+      "base_h040_h060": [
+        58.37319,
+        61.89293
+      ],
+      "refined_h040_h060": [
+        59.61222,
+        61.2526
+      ],
+      "absolute_mesh_differences": [
+        1.2390299999999996,
+        0.6403299999999987
+      ],
+      "relative_mesh_differences": [
+        0.02078483237161776,
+        0.01045392358854969
+      ],
+      "depth_increment_base": 3.5197399999999988,
+      "depth_increment_refined": 1.6403800000000004,
+      "sum_observed_mesh_differences": 1.8793599999999984,
+      "depth_increment_vs_mesh_differences_ratio": 0.8728396901072716,
+      "prior_research_threshold": null,
+      "passes_prior_threshold": null
+    },
+    "centre_peak_sigma_xx_MPa": {
+      "base_h040_h060": [
+        44.65102,
+        51.13231
+      ],
+      "refined_h040_h060": [
+        50.5056,
+        55.31362
+      ],
+      "absolute_mesh_differences": [
+        5.854579999999999,
+        4.181310000000003
+      ],
+      "relative_mesh_differences": [
+        0.11591942279667994,
+        0.07559277443783291
+      ],
+      "depth_increment_base": 6.481289999999994,
+      "depth_increment_refined": 4.808019999999999,
+      "sum_observed_mesh_differences": 10.035890000000002,
+      "depth_increment_vs_mesh_differences_ratio": 0.47908257264677057,
+      "prior_research_threshold": null,
+      "passes_prior_threshold": null
+    },
+    "peak_von_mises_MPa": {
+      "base_h040_h060": [
+        50.938451869799906,
+        54.29423986414691
+      ],
+      "refined_h040_h060": [
+        52.290608184073164,
+        54.46097351300899
+      ],
+      "absolute_mesh_differences": [
+        1.3521563142732589,
+        0.16673364886207764
+      ],
+      "relative_mesh_differences": [
+        0.025858492781598644,
+        0.0030615253108218915
+      ],
+      "depth_increment_base": 3.355787994347004,
+      "depth_increment_refined": 2.170365328935823,
+      "sum_observed_mesh_differences": 1.5188899631353365,
+      "depth_increment_vs_mesh_differences_ratio": 1.4289154458929283,
+      "prior_research_threshold": null,
+      "passes_prior_threshold": null
+    }
+  },
+  "quality": {
+    "pit_h040": {
+      "base": [
+        [
+          468,
+          "HEXA          N/A        288           N/A           N/A            28           N/A             0             0             0"
+        ],
+        [
+          473,
+          "HEXA     ELEMENT ID       49 PRODUCED LARGEST  ASPECT RATIO     OF     400.00 (TOLERANCE =      100.00)."
+        ],
+        [
+          474,
+          "HEXA     ELEMENT ID     1048 PRODUCED SMALLEST FACE WARP FACTOR OF       0.49 (TOLERANCE =        0.71)."
+        ]
+      ],
+      "refined": [
+        [
+          441,
+          "HEXA          N/A       2432           N/A           N/A             8           N/A             0             0             0"
+        ],
+        [
+          446,
+          "HEXA     ELEMENT ID      201 PRODUCED LARGEST  ASPECT RATIO     OF     400.00 (TOLERANCE =      100.00)."
+        ],
+        [
+          447,
+          "HEXA     ELEMENT ID     8216 PRODUCED SMALLEST FACE WARP FACTOR OF       0.69 (TOLERANCE =        0.71)."
+        ]
+      ]
+    },
+    "pit_h060": {
+      "base": [
+        [
+          480,
+          "HEXA          N/A        288           N/A           N/A            40           N/A             0             0             0"
+        ],
+        [
+          485,
+          "HEXA     ELEMENT ID       49 PRODUCED LARGEST  ASPECT RATIO     OF     400.00 (TOLERANCE =      100.00)."
+        ],
+        [
+          486,
+          "HEXA     ELEMENT ID     1048 PRODUCED SMALLEST FACE WARP FACTOR OF       0.41 (TOLERANCE =        0.71)."
+        ]
+      ],
+      "refined": [
+        [
+          484,
+          "HEXA          N/A       2432           N/A           N/A            44           N/A             0             0             0"
+        ],
+        [
+          489,
+          "HEXA     ELEMENT ID      201 PRODUCED LARGEST  ASPECT RATIO     OF     400.00 (TOLERANCE =      100.00)."
+        ],
+        [
+          490,
+          "HEXA     ELEMENT ID     8216 PRODUCED SMALLEST FACE WARP FACTOR OF       0.51 (TOLERANCE =        0.71)."
+        ]
+      ]
+    }
+  },
+  "interpretation": {
+    "prior_research_screen": "PASS for compliance and local mean sigma_xx at both tested depths",
+    "mean_sigma_xx": "depth signal on refined mesh smaller than sum of two observed mesh discrepancies; not an error bound",
+    "candidate_q": "volume-weighted mean of element-centre von Mises values in the same fixed region, units MPa; exploratory alternative selected after seeing both meshes, not a retrospective acceptance criterion",
+    "candidate_q_status": "PROPOSED_FOR_SYNTHETIC_COUPLING_NOT_PHYSICALLY_VALIDATED",
+    "M2": "FIELD_EXTRACTION_AND_TWO_MESH_SCREEN_COMPLETED; FINAL_MECHANICAL_PORT_ACCEPTANCE_OPEN",
+    "open": [
+      "mesh aspect ratio and warping",
+      "solver provenance/qualification",
+      "independent acceptance by 01",
+      "candidate q physical interpretation and declared coupling law",
+      "no certified error enclosure from two meshes",
+      "M3 dimensional coupled model not executed",
+      "physical validation and operational admission not established"
+    ]
+  },
+  "session": {
+    "number": 1,
+    "limit": 5,
+    "start_local": "2026-12-08T22:39:18.0632838+03:00",
+    "last_archive_local": "2026-12-09T01:05:46.087769+03:00",
+    "elapsed_seconds_approx": 8788,
+    "manual_window_hours": 6,
+    "end_local": "2026-12-09T04:39:18+03:00",
+    "completed_solve_count": 7,
+    "status": "ACTIVE_AT_LAST_OBSERVATION"
+  },
+  "git_mutations_this_turn": false
+}

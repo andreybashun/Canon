@@ -1,0 +1,571 @@
+{
+  "schema": 1,
+  "scope": "Reanalysis of seven stored actual NX 11 SOL 101 output packages in synthetic research scope; no new CAE Solve, no physical or operational qualification",
+  "date": "2026-12-09",
+  "source_commit": "02592741c8f7e3305448fe4611ac52fc9cb098ab",
+  "python": "3.13.5",
+  "adapter": {
+    "path": "research/residual-life/nx-pilot/review_nx_mech_01.py",
+    "git_blob": "894318bbda2f6439eca7c221dfbdb5b11be6995b",
+    "sha256": "5238403b5a9a7546f46f30e7919e2bbba3efd714f4ec4440d044d173b72b5376",
+    "recheck": "Six original cases replayed with byte-identical historical v2; diagnostic base flat replayed with the two explicit PRGPST allow/require changes now in primary adapter. Six original cases retain same behavior in that version. CLI wrapper does not run a solver."
+  },
+  "verification": {
+    "home_tests_reported_by_owner": "18/18 OK, 3.659 s, Python 3.10.1 on Windows; no fresh home execution",
+    "actual_input_sha256_matches_prior_01": "6/6",
+    "archives_reanalysed": 7,
+    "manifest_files_verified": 100,
+    "solver_seconds_total": 150.323,
+    "flat_required_metrics": "8/8 on base, diagnostic base, refined",
+    "native_log_completion": "7/7",
+    "all_printed_fields_complete": true,
+    "autospc": "original base has no per-DOF table; diagnostic replacement and other five cases show only DOF 4,5,6 removed",
+    "no_certified_error_enclosure": true
+  },
+  "session": {
+    "number": 1,
+    "status": "CLOSED_BY_OWNER",
+    "started_local": "2026-12-08T22:39:18.0632838+03:00",
+    "last_archive_local": "2026-12-09T01:05:46.087769+03:00",
+    "manual_hours_owner_approx": 4,
+    "exact_end_local": null,
+    "remaining_sessions": 4,
+    "remaining_manual_hours_max": 24,
+    "remaining_total_window_hours_max_if_verified_automation": 48
+  },
+  "stress_representation": "basic GRID CS 0; centre and eight corner records per CHEXA; no additional nodal averaging",
+  "flat_grid_pair_order": [
+    "UX(-10,0,0) to UX(10,0,0)",
+    "UY(0,-10,0) to UY(0,10,0)",
+    "UZ(0,0,0) to UZ(0,0,1)"
+  ],
+  "region": "material in square footprint [-0.2,0.2] mm x [-0.2,0.2] mm, entire remaining thickness, volume-weighted element-centre samples, not exact continuum integral",
+  "runs": [
+    {
+      "job_id": "20261208T191652Z_flat_base_0739149a",
+      "case": "flat",
+      "mesh": "base",
+      "stem": "flat_s-flat",
+      "archive": "20261208T191652Z_flat_base_0739149a_return_43efaf8e.zip",
+      "bytes": 2735531,
+      "sha256": "483e9e9b5febc44f1192cb4acfb2672a812b2be3eef4eb49b95bfbbecd53e878",
+      "manifest_files_verified": 16,
+      "review_status": "REVIEW_EXECUTED",
+      "solver_seconds": 11.456,
+      "source_sha256": {
+        "input/flat.dat": "42f94c98468f2947a02f88b5fafeb8ffed61b62b81b181d40135f395cb1363f7",
+        "solver/flat_s-flat.dat": "e514dab1d2fd200c466f23598f962fa2acc89de0a554ca63b858f42649e0b24d",
+        "solver/flat_s-flat.f06": "af9037d94642148e20748bc060511671e333bf32feff5eb823256d7aacbef502",
+        "solver/flat_s-flat.log": "b62c7630f3edbb097306ae69bdcae48a1d8aec31844fad65ba02451d02315437"
+      },
+      "coverage": {
+        "GRID": 4205,
+        "load_GRID": 145,
+        "reaction_GRID": 145,
+        "CHEXA": 3136,
+        "stress_locations": 28224,
+        "constrained_translational_DOF": 148
+      },
+      "autospc_counts_DOF_1_to_6": null,
+      "coordinate_rounding": {
+        "changed_nodes": 0,
+        "max_abs_delta_mm": 0
+      },
+      "force_rounding": {
+        "changed_nodes": 0,
+        "max_abs_delta_N": 0,
+        "resultant_delta_x_N": 0
+      },
+      "balance_x_N": 0,
+      "compliance_mm_per_N": 0.00001369863,
+      "mean_sigma_xx_MPa": 20,
+      "mean_von_mises_MPa": 20.000000000000025,
+      "peak_sigma_xx_MPa": 20,
+      "peak_von_mises_MPa": 20.000000000122665,
+      "flat_metrics": {
+        "applied_force_x": {
+          "value": 400,
+          "unit": "N",
+          "within_tolerance": true
+        },
+        "reaction_force_x": {
+          "value": -400,
+          "unit": "N",
+          "within_tolerance": true
+        },
+        "end_extension": {
+          "value": 0.005479452,
+          "unit": "mm",
+          "within_tolerance": true
+        },
+        "width_change": {
+          "value": -0.0018082189999966683,
+          "unit": "mm",
+          "within_tolerance": true
+        },
+        "thickness_change": {
+          "value": -0.00009041095997035602,
+          "unit": "mm",
+          "within_tolerance": true
+        },
+        "sigma_xx_min": {
+          "value": 20,
+          "unit": "MPa",
+          "within_tolerance": true
+        },
+        "sigma_xx_max": {
+          "value": 20,
+          "unit": "MPa",
+          "within_tolerance": true
+        },
+        "other_stress_max_abs": {
+          "value": 2.519986e-10,
+          "unit": "MPa",
+          "within_tolerance": true
+        }
+      },
+      "flat_grid_pairs": [
+        [
+          71,
+          4131
+        ],
+        [
+          2031,
+          2171
+        ],
+        [
+          2101,
+          2105
+        ]
+      ]
+    },
+    {
+      "job_id": "20261208T204256Z_flat_base_2d59a9cc",
+      "case": "flat",
+      "mesh": "base",
+      "stem": "flat_s-flat_prgpst",
+      "archive": "20261208T204256Z_flat_base_2d59a9cc_return_4a80caf0.zip",
+      "bytes": 2776439,
+      "sha256": "86dbfd51164ab8bdf1d4bdd122aab35590ab1dffcdfad7d8c88d88cd6ed9e6fe",
+      "manifest_files_verified": 14,
+      "review_status": "REVIEW_EXECUTED",
+      "solver_seconds": 9.573,
+      "source_sha256": {
+        "input/flat.dat": "42f94c98468f2947a02f88b5fafeb8ffed61b62b81b181d40135f395cb1363f7",
+        "solver/flat_s-flat_prgpst.dat": "54d31128de1aabe3a4321219e0ce8812cb93335a524d96d6bc524c905e0dc835",
+        "solver/flat_s-flat_prgpst.f06": "30414d55b92c3c6b06aa60ac9e6ab30036ad71111928726b2c32d7a37429105b",
+        "solver/flat_s-flat_prgpst.log": "4b17973a0d2400f90a0959751377e2e9fc0a26d07b3f3a8120b8182a74d18a3e"
+      },
+      "coverage": {
+        "GRID": 4205,
+        "load_GRID": 145,
+        "reaction_GRID": 145,
+        "CHEXA": 3136,
+        "stress_locations": 28224,
+        "constrained_translational_DOF": 148
+      },
+      "autospc_counts_DOF_1_to_6": [
+        0,
+        0,
+        0,
+        4205,
+        4205,
+        4205
+      ],
+      "coordinate_rounding": {
+        "changed_nodes": 0,
+        "max_abs_delta_mm": 0
+      },
+      "force_rounding": {
+        "changed_nodes": 0,
+        "max_abs_delta_N": 0,
+        "resultant_delta_x_N": 0
+      },
+      "balance_x_N": 0,
+      "compliance_mm_per_N": 0.00001369863,
+      "mean_sigma_xx_MPa": 20,
+      "mean_von_mises_MPa": 20.000000000000025,
+      "peak_sigma_xx_MPa": 20,
+      "peak_von_mises_MPa": 20.000000000122665,
+      "flat_metrics": {
+        "applied_force_x": {
+          "value": 400,
+          "unit": "N",
+          "within_tolerance": true
+        },
+        "reaction_force_x": {
+          "value": -400,
+          "unit": "N",
+          "within_tolerance": true
+        },
+        "end_extension": {
+          "value": 0.005479452,
+          "unit": "mm",
+          "within_tolerance": true
+        },
+        "width_change": {
+          "value": -0.0018082189999966683,
+          "unit": "mm",
+          "within_tolerance": true
+        },
+        "thickness_change": {
+          "value": -0.00009041095997035602,
+          "unit": "mm",
+          "within_tolerance": true
+        },
+        "sigma_xx_min": {
+          "value": 20,
+          "unit": "MPa",
+          "within_tolerance": true
+        },
+        "sigma_xx_max": {
+          "value": 20,
+          "unit": "MPa",
+          "within_tolerance": true
+        },
+        "other_stress_max_abs": {
+          "value": 2.519986e-10,
+          "unit": "MPa",
+          "within_tolerance": true
+        }
+      },
+      "flat_grid_pairs": [
+        [
+          71,
+          4131
+        ],
+        [
+          2031,
+          2171
+        ],
+        [
+          2101,
+          2105
+        ]
+      ]
+    },
+    {
+      "job_id": "20261208T205007Z_pit_h040_base_50ae39ba",
+      "case": "pit_h040",
+      "mesh": "base",
+      "stem": "pit_h040_s-pit_h040",
+      "archive": "20261208T205007Z_pit_h040_base_50ae39ba_return_7d3bd9d0.zip",
+      "bytes": 3922718,
+      "sha256": "87abe2825c3ebe26be5cc64653a213548bd95e0095c128d9e62af8deb3cd264e",
+      "manifest_files_verified": 14,
+      "review_status": "REVIEW_EXECUTED",
+      "solver_seconds": 8.041,
+      "source_sha256": {
+        "input/pit_h040.dat": "7b2a374cd83ad09f0927ee11f3815c6b8fb37d1e14cc022a51aa4963feeb06ef",
+        "solver/pit_h040_s-pit_h040.dat": "9ed08164417dcdb9a5cb7629e5ec87cbab02c73a0bfbf4fe5a01a57f6052bb19",
+        "solver/pit_h040_s-pit_h040.f06": "a69bfeff2cb12987b71225ecf539a30cc4073a4c846bd876cb0e9553552ac614",
+        "solver/pit_h040_s-pit_h040.log": "d087bf0d75d4f8b92cf2130a438750a2c12c13549c2b9210b451196903aacd5a"
+      },
+      "coverage": {
+        "GRID": 4205,
+        "load_GRID": 145,
+        "reaction_GRID": 145,
+        "CHEXA": 3136,
+        "stress_locations": 28224,
+        "constrained_translational_DOF": 148
+      },
+      "autospc_counts_DOF_1_to_6": [
+        0,
+        0,
+        0,
+        4205,
+        4205,
+        4205
+      ],
+      "coordinate_rounding": {
+        "changed_nodes": 360,
+        "max_abs_delta_mm": 5e-7
+      },
+      "force_rounding": {
+        "changed_nodes": 0,
+        "max_abs_delta_N": 0,
+        "resultant_delta_x_N": 0
+      },
+      "balance_x_N": -0.000024969999969925993,
+      "compliance_mm_per_N": 0.000013700013379921875,
+      "mean_sigma_xx_MPa": 20.57130123163317,
+      "mean_von_mises_MPa": 20.704910473531037,
+      "peak_sigma_xx_MPa": 58.37319,
+      "peak_von_mises_MPa": 50.938451869799906
+    },
+    {
+      "job_id": "20261208T211920Z_pit_h060_base_45160355",
+      "case": "pit_h060",
+      "mesh": "base",
+      "stem": "pit_h060_s-pit_h060",
+      "archive": "20261208T211920Z_pit_h060_base_45160355_return_3cc7a14b.zip",
+      "bytes": 3960975,
+      "sha256": "58cef59476a5392e74932791fe3befb687bb43c5b06d8f13f3c0c145eeb08e37",
+      "manifest_files_verified": 14,
+      "review_status": "REVIEW_EXECUTED",
+      "solver_seconds": 9.221,
+      "source_sha256": {
+        "input/pit_h060.dat": "b4fb1ae91984501082cfb09ab6908961979a383500e957331ae5eefe2fe17460",
+        "solver/pit_h060_s-pit_h060.dat": "553306e3b5c04eb98f0245e83023d1e4b3d378a6210f66c8908222f462381e0f",
+        "solver/pit_h060_s-pit_h060.f06": "6f8da5d1d6b4bf2d6bcd5022eb513e6e7ff0f52df1b84552ccfb2cebe7634007",
+        "solver/pit_h060_s-pit_h060.log": "285a76baf1d71591a3a18fbc604f6ec7ffe42cabbb5c230289ec970f95fe39d7"
+      },
+      "coverage": {
+        "GRID": 4205,
+        "load_GRID": 145,
+        "reaction_GRID": 145,
+        "CHEXA": 3136,
+        "stress_locations": 28224,
+        "constrained_translational_DOF": 148
+      },
+      "autospc_counts_DOF_1_to_6": [
+        0,
+        0,
+        0,
+        4205,
+        4205,
+        4205
+      ],
+      "coordinate_rounding": {
+        "changed_nodes": 408,
+        "max_abs_delta_mm": 5e-7
+      },
+      "force_rounding": {
+        "changed_nodes": 0,
+        "max_abs_delta_N": 0,
+        "resultant_delta_x_N": 0
+      },
+      "balance_x_N": 0.000036149999971257785,
+      "compliance_mm_per_N": 0.000013700873984453124,
+      "mean_sigma_xx_MPa": 20.605439748003466,
+      "mean_von_mises_MPa": 21.148845577554976,
+      "peak_sigma_xx_MPa": 61.89293,
+      "peak_von_mises_MPa": 54.29423986414691
+    },
+    {
+      "job_id": "20261208T213503Z_flat_refined_85a0f6f9",
+      "case": "flat",
+      "mesh": "refined",
+      "stem": "flat_s_1-flat",
+      "archive": "20261208T213503Z_flat_refined_85a0f6f9_return_1b79e814.zip",
+      "bytes": 20135469,
+      "sha256": "9423326a527cfa1adbe0f4ae1b6dd162ca9577696bcaf56fe766969cd4f6b46d",
+      "manifest_files_verified": 14,
+      "review_status": "REVIEW_EXECUTED",
+      "solver_seconds": 36.98,
+      "source_sha256": {
+        "input/flat.dat": "26df70577a63e6da9c3f6ea9e3bbcc3ac26f0beed95cd5a8a2f717e7aaa70a34",
+        "solver/flat_s_1-flat.dat": "463bb29a5423070080260b8b508f3b9f9e5c172a3a3ff7f9802779e3333f4052",
+        "solver/flat_s_1-flat.f06": "1588e64324dd22f60ca08c4a1174b5cd05b7855e34f84bbdc2a786902a80eb7b",
+        "solver/flat_s_1-flat.log": "64458aab6cee620bc4b5e3456c529c36bf389025006f854a514ef6c37a3f9102"
+      },
+      "coverage": {
+        "GRID": 29241,
+        "load_GRID": 513,
+        "reaction_GRID": 513,
+        "CHEXA": 25088,
+        "stress_locations": 225792,
+        "constrained_translational_DOF": 516
+      },
+      "autospc_counts_DOF_1_to_6": [
+        0,
+        0,
+        0,
+        29241,
+        29241,
+        29241
+      ],
+      "coordinate_rounding": {
+        "changed_nodes": 0,
+        "max_abs_delta_mm": 0
+      },
+      "force_rounding": {
+        "changed_nodes": 8,
+        "max_abs_delta_N": 5e-7,
+        "resultant_delta_x_N": 0.000002
+      },
+      "balance_x_N": 0.0000019999999949504854,
+      "compliance_mm_per_N": 0.000013698629931448265,
+      "mean_sigma_xx_MPa": 20,
+      "mean_von_mises_MPa": 20.00000001562153,
+      "peak_sigma_xx_MPa": 20.00039,
+      "peak_von_mises_MPa": 20.00035020189416,
+      "flat_metrics": {
+        "applied_force_x": {
+          "value": 400.000002,
+          "unit": "N",
+          "within_tolerance": true
+        },
+        "reaction_force_x": {
+          "value": -400,
+          "unit": "N",
+          "within_tolerance": true
+        },
+        "end_extension": {
+          "value": 0.005479452,
+          "unit": "mm",
+          "within_tolerance": true
+        },
+        "width_change": {
+          "value": -0.001808219001201955,
+          "unit": "mm",
+          "within_tolerance": true
+        },
+        "thickness_change": {
+          "value": -0.00009041096007224501,
+          "unit": "mm",
+          "within_tolerance": true
+        },
+        "sigma_xx_min": {
+          "value": 19.99937,
+          "unit": "MPa",
+          "within_tolerance": true
+        },
+        "sigma_xx_max": {
+          "value": 20.00039,
+          "unit": "MPa",
+          "within_tolerance": true
+        },
+        "other_stress_max_abs": {
+          "value": 0.0001973026,
+          "unit": "MPa",
+          "within_tolerance": true
+        }
+      },
+      "flat_grid_pairs": [
+        [
+          253,
+          28981
+        ],
+        [
+          14365,
+          14869
+        ],
+        [
+          14617,
+          14625
+        ]
+      ]
+    },
+    {
+      "job_id": "20261208T214828Z_pit_h040_refined_06880931",
+      "case": "pit_h040",
+      "mesh": "refined",
+      "stem": "pit_h040_s-pit_h040",
+      "archive": "20261208T214828Z_pit_h040_refined_06880931_return_e9ba70cb.zip",
+      "bytes": 30699364,
+      "sha256": "65c6393526c388a0fee09f1f350bc2e78d9840e2121f3f745119e4aa677b07f9",
+      "manifest_files_verified": 14,
+      "review_status": "REVIEW_EXECUTED",
+      "solver_seconds": 38.66,
+      "source_sha256": {
+        "input/pit_h040.dat": "83f27413a649e1f4f0bbb9e1563708c2a1b1ccd9f9adda41e780f88d5ae79524",
+        "solver/pit_h040_s-pit_h040.dat": "57e3200b97217430c54a58cc10c4acbad201a18bfa5773c5bb9d0b147e106dc9",
+        "solver/pit_h040_s-pit_h040.f06": "362fe745ea9178fc8a1a1f31449c3809f0ef4d7d7adbcbaa597c9fc3c6922d1b",
+        "solver/pit_h040_s-pit_h040.log": "2d54670cd9a1543c997ba44ddd194af4e1f5e8648133f54d9d852259ed8c46cc"
+      },
+      "coverage": {
+        "GRID": 29241,
+        "load_GRID": 513,
+        "reaction_GRID": 513,
+        "CHEXA": 25088,
+        "stress_locations": 225792,
+        "constrained_translational_DOF": 516
+      },
+      "autospc_counts_DOF_1_to_6": [
+        0,
+        0,
+        0,
+        29241,
+        29241,
+        29241
+      ],
+      "coordinate_rounding": {
+        "changed_nodes": 3784,
+        "max_abs_delta_mm": 5e-7
+      },
+      "force_rounding": {
+        "changed_nodes": 8,
+        "max_abs_delta_N": 5e-7,
+        "resultant_delta_x_N": 0.000002
+      },
+      "balance_x_N": -0.0000014240000041354506,
+      "compliance_mm_per_N": 0.000013700046627870472,
+      "mean_sigma_xx_MPa": 20.515212292404474,
+      "mean_von_mises_MPa": 20.77697577267717,
+      "peak_sigma_xx_MPa": 59.61222,
+      "peak_von_mises_MPa": 52.290608184073164
+    },
+    {
+      "job_id": "20261208T215852Z_pit_h060_refined_d400ae07",
+      "case": "pit_h060",
+      "mesh": "refined",
+      "stem": "pit_h060_s-pit_h060",
+      "archive": "20261208T215852Z_pit_h060_refined_d400ae07_return_e8f15619.zip",
+      "bytes": 31056943,
+      "sha256": "d486f85aeb577f45a1668ce53a5dea4dcb8144d973e68494d73a15462bdfc247",
+      "manifest_files_verified": 14,
+      "review_status": "REVIEW_EXECUTED",
+      "solver_seconds": 36.392,
+      "source_sha256": {
+        "input/pit_h060.dat": "4f06338c8909a052a9b50265de02cd4f85193d09446636c696136042bf33ab97",
+        "solver/pit_h060_s-pit_h060.dat": "94f63d0950f2df61bd4bf18d63029ca241891e566a885df8343bdc3ad66db2",
+        "solver/pit_h060_s-pit_h060.f06": "23df98e6c95c418821cb1157a7bcf70bc2d8f6a273c65dd3570f122fbcfaa335",
+        "solver/pit_h060_s-pit_h060.log": "9b425d7ebac5b4974ca516f73aa858ea76ef16d8d0d7d07b975bf34b389408f9"
+      },
+      "coverage": {
+        "GRID": 29241,
+        "load_GRID": 513,
+        "reaction_GRID": 513,
+        "CHEXA": 25088,
+        "stress_locations": 225792,
+        "constrained_translational_DOF": 516
+      },
+      "autospc_counts_DOF_1_to_6": [
+        0,
+        0,
+        0,
+        29241,
+        29241,
+        29241
+      ],
+      "coordinate_rounding": {
+        "changed_nodes": 3832,
+        "max_abs_delta_mm": 5e-7
+      },
+      "force_rounding": {
+        "changed_nodes": 8,
+        "max_abs_delta_N": 5e-7,
+        "resultant_delta_x_N": 0.000002
+      },
+      "balance_x_N": -0.000006004999988817872,
+      "compliance_mm_per_N": 0.000013700894206989477,
+      "mean_sigma_xx_MPa": 20.575942554646968,
+      "mean_von_mises_MPa": 21.219492690492462,
+      "peak_sigma_xx_MPa": 61.2526,
+      "peak_von_mises_MPa": 54.46097351300899
+    }
+  ],
+  "external_artifacts": {
+    "raw_archives": "Keep owner copies; not in Git, raw F06/OP2/LOG and identifiers intentionally excluded. Archive names and SHA256 above identify exact files. Do not assume new chat can access them.",
+    "flat_review_packages": [
+      {
+        "name": "03-flat-review-0739149a.zip",
+        "sha256": "b1057843b611b4a5a02021b1ae1f490ebdfa58d9127b39a644e7ac2162df8bc5"
+      },
+      {
+        "name": "03-flat-refined-review-85a0f6f9.zip",
+        "sha256": "9e822d9d558fca620ac4d9504b16ddb13695cb7fd348f1b70e8df5f5f9300a9b"
+      }
+    ]
+  },
+  "open": [
+    "M1 implementation and synthetic tests passed, independent 01 acceptance pending; not a generic evidence closure theorem",
+    "M2 field extraction and two-mesh research screen done; mesh quality and final port acceptance open",
+    "M3 dimensional model and loop not frozen or executed",
+    "M4 conservative error/horizon and cost open",
+    "M5 versioned exchange 02/06 pending",
+    "M6 automation not verified",
+    "solver installation provenance/qualification unresolved; COMSOL not run; physical validation and aircraft admission not established"
+  ]
+}

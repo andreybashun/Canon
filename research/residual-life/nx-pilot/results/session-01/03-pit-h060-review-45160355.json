@@ -1,0 +1,265 @@
+{
+  "kind": "NX_MECH_01_RESEARCH_REVIEW_NOT_CERTIFICATE",
+  "scope": "Actual returned F06 ASCII fields, DAT and native LOG on pit_h060/base; no OP2 decoding, no solver binary trust qualification, no certified error bound, no physical validation or aircraft admission",
+  "working_sha_reported": "02592741c8f7e3305448fe4611ac52fc9cb098ab",
+  "working_sha_limit": "Reported checkout; archive has no RELEASE.json, independent SHA proof only for listed inputs and archive bytes.",
+  "review": {
+    "case": "pit_h060",
+    "mesh": "base",
+    "job_id": "20261208T211920Z_pit_h060_base_45160355",
+    "archive_sha256": "58cef59476a5392e74932791fe3befb687bb43c5b06d8f13f3c0c145eeb08e37",
+    "checked_manifest_files": 14,
+    "source_sha256": {
+      "input/pit_h060.dat": "b4fb1ae91984501082cfb09ab6908961979a383500e957331ae5eefe2fe17460",
+      "solver/pit_h060_s-pit_h060.dat": "553306e3b5c04eb98f0245e83023d1e4b3d378a6210f66c8908222f462381e0f",
+      "solver/pit_h060_s-pit_h060.f06": "6f8da5d1d6b4bf2d6bcd5022eb513e6e7ff0f52df1b84552ccfb2cebe7634007",
+      "solver/pit_h060_s-pit_h060.log": "285a76baf1d71591a3a18fbc604f6ec7ffe42cabbb5c230289ec970f95fe39d7"
+    },
+    "native_log_complete": true,
+    "runtime_seconds": 9.221,
+    "physical_bulk_equal_except_coordinates": true,
+    "changed_grid_coordinates": 408,
+    "max_coordinate_delta_mm": [
+      0.0,
+      0.0,
+      5e-07
+    ],
+    "source_and_submitted_params": [
+      {
+        "POST": "-1"
+      },
+      {
+        "OIBULK": "YES",
+        "OMACHPR": "YES",
+        "POST": "-1",
+        "POSTEXT": "YES",
+        "PRGPST": "YES",
+        "UNITSYS": "N-MM-C"
+      }
+    ],
+    "coverage": {
+      "GRID": 4205,
+      "load_GRID": 145,
+      "reaction_GRID": 145,
+      "CHEXA": 3136,
+      "stress_locations": 28224,
+      "centres": 3136,
+      "constrained_translational_DOF": 148,
+      "stress_representation": "basic GRID CS 0; element centre and eight corner records per CHEXA; no additional nodal averaging"
+    },
+    "autospc": {
+      "records": 12615,
+      "by_DOF": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 4205,
+        "5": 4205,
+        "6": 4205
+      },
+      "table_lines": [
+        506,
+        14635
+      ],
+      "rotations_only": true
+    },
+    "singularities": [
+      [
+        14636,
+        "*** USER INFORMATION MESSAGE - SINGULARITIES FOUND USING EIGENVALUE METHOD"
+      ],
+      [
+        14637,
+        "***   12615 SINGULARITIES FOUND     12615 SINGULARITIES ELIMINATED"
+      ]
+    ],
+    "geometry_test_lines": [
+      [
+        480,
+        "HEXA          N/A        288           N/A           N/A            40           N/A             0             0             0"
+      ],
+      [
+        485,
+        "HEXA     ELEMENT ID       49 PRODUCED LARGEST  ASPECT RATIO     OF     400.00 (TOLERANCE =      100.00)."
+      ],
+      [
+        486,
+        "HEXA     ELEMENT ID     1048 PRODUCED SMALLEST FACE WARP FACTOR OF       0.41 (TOLERANCE =        0.71)."
+      ]
+    ],
+    "epsilon_and_external_work_printed": {
+      "line": 14646,
+      "values": [
+        "1",
+        "-5.9091595E-14",
+        "1.0960699E+00"
+      ]
+    },
+    "applied_vector_sum": [
+      400.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "reaction_vector_sum": [
+      -399.99996385000003,
+      2.702416e-11,
+      4.0536459999999995e-12,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "balance_x_N": 3.6149999971257785e-05,
+    "work_Fdotu_Nmm": 2.1921398375125,
+    "compliance_mm_per_N": 1.3700873984453124e-05,
+    "effective_displacement_mm": 0.00548034959378125,
+    "strain_energy_derived_Nmm": 1.09606991875625,
+    "sigma_xx_max_all": {
+      "value_MPa": 61.89293,
+      "element": 1612,
+      "location": 2230,
+      "xyz_mm": [
+        0.0125,
+        -0.1,
+        0.666006
+      ],
+      "f06_line": 73622
+    },
+    "sigma_xx_min_all": {
+      "value_MPa": -1.214686,
+      "element": 2068,
+      "location": 2674,
+      "xyz_mm": [
+        0.1,
+        -0.025,
+        0.608774
+      ],
+      "f06_line": 88832
+    },
+    "sigma_xx_max_centres": {
+      "value_MPa": 51.13231,
+      "element": 1608,
+      "location": "CENTER",
+      "xyz_mm": [
+        0.00625,
+        -0.125,
+        0.736454375
+      ],
+      "f06_line": 73471
+    },
+    "von_mises_max_all": {
+      "value_MPa": 54.29423986414691,
+      "element": 1608,
+      "location": 2085,
+      "xyz_mm": [
+        0.0,
+        -0.1,
+        0.6625
+      ],
+      "f06_line": 73495
+    },
+    "von_mises_max_centres": {
+      "value_MPa": 45.10598993186303,
+      "element": 1608,
+      "location": "CENTER",
+      "xyz_mm": [
+        0.00625,
+        -0.125,
+        0.736454375
+      ],
+      "f06_line": 73471
+    },
+    "exploratory_region": {
+      "definition": "material in fixed square footprint [-0.2,0.2] mm x [-0.2,0.2] mm, full remaining thickness; structured cells wholly inside; volume-weighted centre samples, not exact continuum average",
+      "elements": 576,
+      "volume_mm3": 0.1343104890625,
+      "sigma_xx_mean_MPa": 20.605439748003466,
+      "von_mises_mean_MPa": 21.148845577554976
+    }
+  },
+  "checks": {
+    "expected_input_deck_sha256": "b4fb1ae91984501082cfb09ab6908961979a383500e957331ae5eefe2fe17460",
+    "expected_input_deck_match": true,
+    "full_manifest_and_capture_hash_checks": true,
+    "all_rotations_and_no_translational_autospc": true,
+    "coordinate_rounding_unaccepted": true,
+    "mesh_quality_unaccepted": true
+  },
+  "comparison": {
+    "prior_report_sha256": "555f30610361c70dfe6007b765ef12547328d5d5f3957112aa665810e5312f5f",
+    "rows": [
+      {
+        "case": "flat",
+        "sigma_xx_peak_MPa": 20.0,
+        "sigma_xx_center_peak_MPa": 20.0,
+        "von_mises_peak_MPa": 20.000000000122665,
+        "compliance_mm_per_N": 1.369863e-05,
+        "compliance_change_pct": 0.0,
+        "q_MPa": 20.0
+      },
+      {
+        "case": "pit_h040",
+        "sigma_xx_peak_MPa": 58.37319,
+        "sigma_xx_center_peak_MPa": 44.65102,
+        "von_mises_peak_MPa": 50.938451869799906,
+        "compliance_mm_per_N": 1.3700013379921875e-05,
+        "compliance_change_pct": 0.010098673530678504,
+        "q_MPa": 20.57130123163317
+      },
+      {
+        "case": "pit_h060",
+        "sigma_xx_peak_MPa": 61.89293,
+        "sigma_xx_center_peak_MPa": 51.13231,
+        "von_mises_peak_MPa": 54.29423986414691,
+        "compliance_mm_per_N": 1.3700873984453124e-05,
+        "compliance_change_pct": 0.016381086671612977,
+        "q_MPa": 20.605439748003466
+      }
+    ],
+    "q_change_h040_to_h060_pct": 0.16595214850969597,
+    "interpretation": "The 5% candidate base/refined agreement threshold is insufficient by itself to establish this much smaller observed depth effect. It is not a certified numerical bound."
+  },
+  "session": {
+    "number": 1,
+    "limit": 5,
+    "start_local": "2026-12-08T22:39:18.063283+03:00",
+    "archive_time_utc": "2026-12-08T21:28:58.676842+00:00",
+    "elapsed_seconds_at_pack": 6580.613559,
+    "manual_limit_hours": 6
+  },
+  "mesh_comparison_proposal": {
+    "q": "volume-weighted centre sigma_xx in fixed footprint, as defined in exploratory_region; not a physically validated coupling quantity",
+    "relative_difference": "abs(base-refined)/abs(refined), undefined if refined is zero",
+    "compliance_threshold_relative": 0.01,
+    "q_threshold_relative": 0.05,
+    "scope": "candidate research thresholds previously proposed; spatial averaging rule specified after first base solve, before refined data; not a certificate or retroactive flat/pit acceptance"
+  },
+  "status": "BASE_CASES_EXECUTED_FIELDS_REVIEWED_MESH_AND_INSTALLATION_OPEN",
+  "open": [
+    "coordinate export rounding up to 5e-7 mm; no predeclared tolerance",
+    "aspect ratio and face warp warnings",
+    "q response resolution and physical coupling",
+    "refined solves not yet run",
+    "solver provenance and qualification",
+    "01 independent review, physical validation, operational admission"
+  ],
+  "reproduction": {
+    "script": "review_nx_mech_01.py",
+    "script_sha256": "312310c68aeedd2438fafd2d5a81b2cb0f4ba4691753dff253be6cc954beb6ef",
+    "args": [
+      "--archive",
+      "20261208T211920Z_pit_h060_base_45160355_return_3cc7a14b.zip",
+      "--case",
+      "pit_h060",
+      "--mesh",
+      "base",
+      "--stem",
+      "pit_h060_s-pit_h060",
+      "--out",
+      "run-review.json"
+    ],
+    "script_scope": "Base h060 tested; refined support not yet tested."
+  }
+}

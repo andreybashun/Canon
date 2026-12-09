@@ -1,0 +1,95 @@
+{
+  "kind": "NX_MECH_01_FLAT_AUTOSPC_DIAGNOSTIC_NOT_CERTIFICATE",
+  "session": 1,
+  "source_commit_declared": "02592741c8f7e3305448fe4611ac52fc9cb098ab",
+  "original": {
+    "job_id": "20261208T191652Z_flat_base_0739149a",
+    "archive_sha256": "483e9e9b5febc44f1192cb4acfb2672a812b2be3eef4eb49b95bfbbecd53e878",
+    "manifest_files_verified": 16,
+    "submitted_dat_sha256": "e514dab1d2fd200c466f23598f962fa2acc89de0a554ca63b858f42649e0b24d",
+    "f06_sha256": "af9037d94642148e20748bc060511671e333bf32feff5eb823256d7aacbef502"
+  },
+  "diagnostic": {
+    "job_id": "20261208T204256Z_flat_base_2d59a9cc",
+    "archive_sha256": "86dbfd51164ab8bdf1d4bdd122aab35590ab1dffcdfad7d8c88d88cd6ed9e6fe",
+    "manifest_files_verified": 14,
+    "frozen_input_integrity": true,
+    "submitted_dat_sha256": "54d31128de1aabe3a4321219e0ce8812cb93335a524d96d6bc524c905e0dc835",
+    "f06_sha256": "30414d55b92c3c6b06aa60ac9e6ab30036ad71111928726b2c32d7a37429105b",
+    "native_log_completion": true,
+    "runtime_seconds": 9.573,
+    "f06_end_line": 124517
+  },
+  "deck_comparison": {
+    "frozen_dat_byte_equal": true,
+    "bulk_physical_cards_unchanged": true,
+    "actual_deck_line_delta": [
+      "comment solution name, file name, creation time",
+      "ID name",
+      "additional case-control PARAM,POST,-1 and PARAM,PRGPST,YES",
+      "additional bulk PARAM PRGPST YES",
+      "ENDDATA checksum"
+    ],
+    "unchanged_fields_scope": "all lines other than listed delta; no inference about solver binary integrity"
+  },
+  "autospc": {
+    "status": "PASS_ROTATIONS_ONLY_ON_DIAGNOSTIC_RUN",
+    "f06_line_range": [
+      458,
+      14589
+    ],
+    "grid_ids": "1..4205",
+    "row_count": 12615,
+    "unique_grid_dof_pairs": 12615,
+    "expected_set_exact": true,
+    "counts_by_dof": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 4205,
+      "5": 4205,
+      "6": 4205
+    },
+    "all_rows_stiffness_ratio_printed_zero": true,
+    "old_uset": [
+      "BF",
+      "F"
+    ],
+    "new_uset": [
+      "SB",
+      "S"
+    ],
+    "solver_report_found": 12615,
+    "solver_report_eliminated": 12615
+  },
+  "printed_output_comparison": {
+    "u": {
+      "rows_original": 4205,
+      "rows_diagnostic": 4205,
+      "identical_token_sequences": true
+    },
+    "load": {
+      "rows_original": 145,
+      "rows_diagnostic": 145,
+      "identical_token_sequences": true
+    },
+    "reaction": {
+      "rows_original": 145,
+      "rows_diagnostic": 145,
+      "identical_token_sequences": true
+    },
+    "stress": {
+      "rows_original": 87808,
+      "rows_diagnostic": 87808,
+      "identical_token_sequences": true
+    }
+  },
+  "open": [
+    "288 aspect-ratio violations (maximum 400, threshold 100); damaged mesh sensitivity untested",
+    "solver installation authenticity and licensing provenance unverified",
+    "OP2 not decoded",
+    "independent 01 acceptance pending",
+    "no physical or operational acceptance"
+  ],
+  "overall": "FLAT_NUMERIC_CHECK_AND_AUTOSPC_DIAGNOSTIC_PASS_IN_DECLARED_SYNTHETIC_SCOPE"
+}

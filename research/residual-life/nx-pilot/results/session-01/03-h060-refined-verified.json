@@ -1,0 +1,229 @@
+{
+  "flat_metrics": null,
+  "case": "pit_h060",
+  "mesh": "refined",
+  "job_id": "20261208T215852Z_pit_h060_refined_d400ae07",
+  "archive_sha256": "d486f85aeb577f45a1668ce53a5dea4dcb8144d973e68494d73a15462bdfc247",
+  "checked_manifest_files": 14,
+  "source_sha256": {
+    "input/pit_h060.dat": "4f06338c8909a052a9b50265de02cd4f85193d09446636c696136042bf33ab97",
+    "solver/pit_h060_s-pit_h060.dat": "94f63d0950f2df61bd4ddbf18d63029ca241891e566a885df8343bdc3ad66db2",
+    "solver/pit_h060_s-pit_h060.f06": "23df98e6c95c418821cb1157a7bcf70bc2d8f6a273c65dd3570f122fbcfaa335",
+    "solver/pit_h060_s-pit_h060.log": "9b425d7ebac5b4974ca516f73aa858ea76ef16d8d0d7d07b975bf34b389408f9"
+  },
+  "native_log_complete": true,
+  "runtime_seconds": 36.392,
+  "physical_bulk_equal_except_coordinates": false,
+  "force_export_differences": {
+    "changed_nodes": 8,
+    "differences_by_GRID_N": {
+      "28947": [
+        5e-07,
+        0.0,
+        0.0
+      ],
+      "28949": [
+        5e-07,
+        0.0,
+        0.0
+      ],
+      "28951": [
+        5e-07,
+        0.0,
+        0.0
+      ],
+      "28953": [
+        -5e-07,
+        0.0,
+        0.0
+      ],
+      "29019": [
+        5e-07,
+        0.0,
+        0.0
+      ],
+      "29021": [
+        5e-07,
+        0.0,
+        0.0
+      ],
+      "29023": [
+        5e-07,
+        0.0,
+        0.0
+      ],
+      "29025": [
+        -5e-07,
+        0.0,
+        0.0
+      ]
+    },
+    "max_abs_component_delta_N": 5e-07,
+    "sum_abs_component_delta_N": 4e-06,
+    "resultant_delta_N": [
+      2e-06,
+      0.0,
+      0.0
+    ]
+  },
+  "changed_grid_coordinates": 3832,
+  "max_coordinate_delta_mm": [
+    0.0,
+    0.0,
+    5e-07
+  ],
+  "source_and_submitted_params": [
+    {
+      "POST": "-1"
+    },
+    {
+      "OIBULK": "YES",
+      "OMACHPR": "YES",
+      "POST": "-1",
+      "POSTEXT": "YES",
+      "PRGPST": "YES",
+      "UNITSYS": "N-MM-C"
+    }
+  ],
+  "coverage": {
+    "GRID": 29241,
+    "load_GRID": 513,
+    "reaction_GRID": 513,
+    "CHEXA": 25088,
+    "stress_locations": 225792,
+    "centres": 25088,
+    "constrained_translational_DOF": 516,
+    "stress_representation": "basic GRID CS 0; element centre and eight corner records per CHEXA; no additional nodal averaging"
+  },
+  "autospc": {
+    "records": 87723,
+    "by_DOF": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 29241,
+      "5": 29241,
+      "6": 29241
+    },
+    "table_lines": [
+      510,
+      98759
+    ],
+    "rotations_only": true
+  },
+  "singularities": [
+    [
+      98760,
+      "*** USER INFORMATION MESSAGE - SINGULARITIES FOUND USING EIGENVALUE METHOD"
+    ],
+    [
+      98761,
+      "***   87723 SINGULARITIES FOUND     87723 SINGULARITIES ELIMINATED"
+    ]
+  ],
+  "geometry_test_lines": [
+    [
+      484,
+      "HEXA          N/A       2432           N/A           N/A            44           N/A             0             0             0"
+    ],
+    [
+      489,
+      "HEXA     ELEMENT ID      201 PRODUCED LARGEST  ASPECT RATIO     OF     400.00 (TOLERANCE =      100.00)."
+    ],
+    [
+      490,
+      "HEXA     ELEMENT ID     8216 PRODUCED SMALLEST FACE WARP FACTOR OF       0.51 (TOLERANCE =        0.71)."
+    ]
+  ],
+  "epsilon_and_external_work_printed": {
+    "line": 98770,
+    "values": [
+      "1",
+      "7.0282070E-14",
+      "1.0960715E+00"
+    ]
+  },
+  "applied_vector_sum": [
+    400.000002,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "reaction_vector_sum": [
+    -400.000008005,
+    7.025935e-12,
+    -5.1070263e-12,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "balance_x_N": -6.004999988817872e-06,
+  "work_Fdotu_Nmm": 2.192143095039747,
+  "compliance_mm_per_N": 1.3700894206989477e-05,
+  "effective_displacement_mm": 0.005480357710197579,
+  "strain_energy_derived_Nmm": 1.0960715475198735,
+  "sigma_xx_max_all": {
+    "value_MPa": 61.2526,
+    "element": 12736,
+    "location": 15093,
+    "xyz_mm": [
+      0.00625,
+      -0.0375,
+      0.442576
+    ],
+    "f06_line": 558501
+  },
+  "sigma_xx_min_all": {
+    "value_MPa": -1.230032,
+    "element": 16760,
+    "location": 19187,
+    "xyz_mm": [
+      0.125,
+      -0.05,
+      0.779529
+    ],
+    "f06_line": 692823
+  },
+  "sigma_xx_max_centres": {
+    "value_MPa": 55.31362,
+    "element": 12704,
+    "location": "CENTER",
+    "xyz_mm": [
+      0.003125,
+      -0.1125,
+      0.70224025
+    ],
+    "f06_line": 557412
+  },
+  "von_mises_max_all": {
+    "value_MPa": 54.46097351300899,
+    "element": 12712,
+    "location": 14553,
+    "xyz_mm": [
+      0.0,
+      -0.1,
+      0.6625
+    ],
+    "f06_line": 557700
+  },
+  "von_mises_max_centres": {
+    "value_MPa": 49.70347384965372,
+    "element": 12704,
+    "location": "CENTER",
+    "xyz_mm": [
+      0.003125,
+      -0.1125,
+      0.70224025
+    ],
+    "f06_line": 557412
+  },
+  "exploratory_region": {
+    "definition": "material in fixed square footprint [-0.2,0.2] mm x [-0.2,0.2] mm, full remaining thickness; structured cells wholly inside; volume-weighted centre samples, not exact continuum average",
+    "elements": 4608,
+    "volume_mm3": 0.134735588984375,
+    "sigma_xx_mean_MPa": 20.575942554646968,
+    "von_mises_mean_MPa": 21.219492690492462
+  }
+}

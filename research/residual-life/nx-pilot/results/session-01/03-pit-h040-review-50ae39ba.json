@@ -1,0 +1,353 @@
+{
+  "kind": "NX_MECH_01_RESEARCH_REVIEW_NOT_CERTIFICATE",
+  "scope": "Actual returned ASCII fields from two base runs; no OP2 decode, solver binary qualification, certified mesh bound, physical or operational admission",
+  "flat": {
+    "case": "flat",
+    "job_id": "20261208T191652Z_flat_base_0739149a",
+    "archive_sha256": "483e9e9b5febc44f1192cb4acfb2672a812b2be3eef4eb49b95bfbbecd53e878",
+    "checked_manifest_files": 16,
+    "source_sha256": {
+      "input/flat.dat": "42f94c98468f2947a02f88b5fafeb8ffed61b62b81b181d40135f395cb1363f7",
+      "solver/flat_s-flat.dat": "e514dab1d2fd200c466f23598f962fa2acc89de0a554ca63b858f42649e0b24d",
+      "solver/flat_s-flat.f06": "af9037d94642148e20748bc060511671e333bf32feff5eb823256d7aacbef502",
+      "solver/flat_s-flat.log": "b62c7630f3edbb097306ae69bdcae48a1d8aec31844fad65ba02451d02315437"
+    },
+    "native_log_complete": true,
+    "runtime_seconds": 11.456,
+    "physical_bulk_equal_except_coordinates": true,
+    "changed_grid_coordinates": 0,
+    "max_coordinate_delta_mm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "source_and_submitted_params": [
+      {
+        "POST": "-1"
+      },
+      {
+        "OIBULK": "YES",
+        "OMACHPR": "YES",
+        "POST": "-1",
+        "POSTEXT": "YES",
+        "UNITSYS": "N-MM-C"
+      }
+    ],
+    "coverage": {
+      "GRID": 4205,
+      "load_GRID": 145,
+      "reaction_GRID": 145,
+      "CHEXA": 3136,
+      "stress_locations": 28224,
+      "centres": 3136,
+      "constrained_translational_DOF": 148,
+      "stress_representation": "basic GRID CS 0; element centre and eight corner records per CHEXA; no additional nodal averaging"
+    },
+    "autospc": null,
+    "singularities": [
+      [
+        453,
+        "*** USER INFORMATION MESSAGE - SINGULARITIES FOUND USING EIGENVALUE METHOD"
+      ],
+      [
+        454,
+        "***   12615 SINGULARITIES FOUND     12615 SINGULARITIES ELIMINATED"
+      ]
+    ],
+    "geometry_test_lines": [
+      [
+        431,
+        "HEXA          N/A        288           N/A           N/A             0           N/A             0             0             0"
+      ],
+      [
+        436,
+        "HEXA     ELEMENT ID       49 PRODUCED LARGEST  ASPECT RATIO     OF     400.00 (TOLERANCE =      100.00)."
+      ]
+    ],
+    "epsilon_and_external_work_printed": {
+      "line": 463,
+      "values": [
+        "1",
+        "-1.7409195E-13",
+        "1.0958904E+00"
+      ]
+    },
+    "applied_vector_sum": [
+      400.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "reaction_vector_sum": [
+      -400.0,
+      3.478284e-11,
+      4.2668100000000005e-12,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "balance_x_N": 0.0,
+    "work_Fdotu_Nmm": 2.1917808,
+    "compliance_mm_per_N": 1.369863e-05,
+    "effective_displacement_mm": 0.005479452,
+    "strain_energy_derived_Nmm": 1.0958904,
+    "sigma_xx_max_all": {
+      "value_MPa": 20.0,
+      "element": 1,
+      "location": "CENTER",
+      "xyz_mm": [
+        -7.5,
+        -7.5,
+        0.2
+      ],
+      "f06_line": 5640
+    },
+    "sigma_xx_min_all": {
+      "value_MPa": 20.0,
+      "element": 1,
+      "location": "CENTER",
+      "xyz_mm": [
+        -7.5,
+        -7.5,
+        0.2
+      ],
+      "f06_line": 5640
+    },
+    "sigma_xx_max_centres": {
+      "value_MPa": 20.0,
+      "element": 1,
+      "location": "CENTER",
+      "xyz_mm": [
+        -7.5,
+        -7.5,
+        0.2
+      ],
+      "f06_line": 5640
+    },
+    "von_mises_max_all": {
+      "value_MPa": 20.000000000122665,
+      "element": 2411,
+      "location": 3263,
+      "xyz_mm": [
+        0.3,
+        0.0,
+        0.7
+      ],
+      "f06_line": 86104
+    },
+    "von_mises_max_centres": {
+      "value_MPa": 20.000000000042178,
+      "element": 1553,
+      "location": "CENTER",
+      "xyz_mm": [
+        -0.00625,
+        0.9,
+        0.2
+      ],
+      "f06_line": 57447
+    },
+    "exploratory_region": {
+      "definition": "material in fixed square footprint [-0.2,0.2] mm x [-0.2,0.2] mm, full remaining thickness; structured cells wholly inside; volume-weighted centre samples, not exact continuum average",
+      "elements": 576,
+      "volume_mm3": 0.16,
+      "sigma_xx_mean_MPa": 20.0,
+      "von_mises_mean_MPa": 20.000000000000025
+    }
+  },
+  "pit_h040": {
+    "case": "pit_h040",
+    "job_id": "20261208T205007Z_pit_h040_base_50ae39ba",
+    "archive_sha256": "87abe2825c3ebe26be5cc64653a213548bd95e0095c128d9e62af8deb3cd264e",
+    "checked_manifest_files": 14,
+    "source_sha256": {
+      "input/pit_h040.dat": "7b2a374cd83ad09f0927ee11f3815c6b8fb37d1e14cc022a51aa4963feeb06ef",
+      "solver/pit_h040_s-pit_h040.dat": "9ed08164417dcdb9a5cb7629e5ec87cbab02c73a0bfbf4fe5a01a57f6052bb19",
+      "solver/pit_h040_s-pit_h040.f06": "a69bfeff2cb12987b71225ecf539a30cc4073a4c846bd876cb0e9553552ac614",
+      "solver/pit_h040_s-pit_h040.log": "d087bf0d75d4f8b92cf2130a438750a2c12c13549c2b9210b451196903aacd5a"
+    },
+    "native_log_complete": true,
+    "runtime_seconds": 8.041,
+    "physical_bulk_equal_except_coordinates": true,
+    "changed_grid_coordinates": 360,
+    "max_coordinate_delta_mm": [
+      0.0,
+      0.0,
+      5e-07
+    ],
+    "source_and_submitted_params": [
+      {
+        "POST": "-1"
+      },
+      {
+        "OIBULK": "YES",
+        "OMACHPR": "YES",
+        "POST": "-1",
+        "POSTEXT": "YES",
+        "PRGPST": "YES",
+        "UNITSYS": "N-MM-C"
+      }
+    ],
+    "coverage": {
+      "GRID": 4205,
+      "load_GRID": 145,
+      "reaction_GRID": 145,
+      "CHEXA": 3136,
+      "stress_locations": 28224,
+      "centres": 3136,
+      "constrained_translational_DOF": 148,
+      "stress_representation": "basic GRID CS 0; element centre and eight corner records per CHEXA; no additional nodal averaging"
+    },
+    "autospc": {
+      "records": 12615,
+      "by_DOF": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 4205,
+        "5": 4205,
+        "6": 4205
+      },
+      "table_lines": [
+        494,
+        14623
+      ],
+      "rotations_only": true
+    },
+    "singularities": [
+      [
+        14624,
+        "*** USER INFORMATION MESSAGE - SINGULARITIES FOUND USING EIGENVALUE METHOD"
+      ],
+      [
+        14625,
+        "***   12615 SINGULARITIES FOUND     12615 SINGULARITIES ELIMINATED"
+      ]
+    ],
+    "geometry_test_lines": [
+      [
+        468,
+        "HEXA          N/A        288           N/A           N/A            28           N/A             0             0             0"
+      ],
+      [
+        473,
+        "HEXA     ELEMENT ID       49 PRODUCED LARGEST  ASPECT RATIO     OF     400.00 (TOLERANCE =      100.00)."
+      ],
+      [
+        474,
+        "HEXA     ELEMENT ID     1048 PRODUCED SMALLEST FACE WARP FACTOR OF       0.49 (TOLERANCE =        0.71)."
+      ]
+    ],
+    "epsilon_and_external_work_printed": {
+      "line": 14634,
+      "values": [
+        "1",
+        "-1.0032877E-13",
+        "1.0960011E+00"
+      ]
+    },
+    "applied_vector_sum": [
+      400.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "reaction_vector_sum": [
+      -400.00002496999997,
+      2.608047e-11,
+      3.810286e-12,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "balance_x_N": -2.4969999969925993e-05,
+    "work_Fdotu_Nmm": 2.1920021407875,
+    "compliance_mm_per_N": 1.3700013379921875e-05,
+    "effective_displacement_mm": 0.00548000535196875,
+    "strain_energy_derived_Nmm": 1.09600107039375,
+    "sigma_xx_max_all": {
+      "value_MPa": 58.37319,
+      "element": 1612,
+      "location": 2230,
+      "xyz_mm": [
+        0.0125,
+        -0.1,
+        0.777338
+      ],
+      "f06_line": 73610
+    },
+    "sigma_xx_min_all": {
+      "value_MPa": -0.02769621,
+      "element": 1064,
+      "location": 1525,
+      "xyz_mm": [
+        -0.1,
+        0.0,
+        0.775
+      ],
+      "f06_line": 55322
+    },
+    "sigma_xx_max_centres": {
+      "value_MPa": 44.65102,
+      "element": 1608,
+      "location": "CENTER",
+      "xyz_mm": [
+        0.00625,
+        -0.125,
+        0.8076365
+      ],
+      "f06_line": 73459
+    },
+    "von_mises_max_all": {
+      "value_MPa": 50.938451869799906,
+      "element": 1608,
+      "location": 2085,
+      "xyz_mm": [
+        0.0,
+        -0.1,
+        0.775
+      ],
+      "f06_line": 73483
+    },
+    "von_mises_max_centres": {
+      "value_MPa": 39.2642705867783,
+      "element": 1608,
+      "location": "CENTER",
+      "xyz_mm": [
+        0.00625,
+        -0.125,
+        0.8076365
+      ],
+      "f06_line": 73459
+    },
+    "exploratory_region": {
+      "definition": "material in fixed square footprint [-0.2,0.2] mm x [-0.2,0.2] mm, full remaining thickness; structured cells wholly inside; volume-weighted centre samples, not exact continuum average",
+      "elements": 576,
+      "volume_mm3": 0.14287367453125,
+      "sigma_xx_mean_MPa": 20.57130123163317,
+      "von_mises_mean_MPa": 20.704910473531037
+    }
+  },
+  "comparison": {
+    "compliance_change_percent": 0.010098673530678504,
+    "sigma_xx_peak_ratio": 2.9186595
+  },
+  "mesh_comparison_proposal": {
+    "q": "volume-weighted centre sigma_xx in fixed footprint, as defined in exploratory_region; not a physically validated coupling quantity",
+    "relative_difference": "abs(base-refined)/abs(refined), undefined if refined is zero",
+    "compliance_threshold_relative": 0.01,
+    "q_threshold_relative": 0.05,
+    "scope": "candidate research thresholds previously proposed; spatial averaging rule specified after first base solve, before refined data; not a certificate or retroactive flat/pit acceptance"
+  },
+  "status": "BASE_PIT_EXECUTED_FIELDS_REVIEWED_MESH_AND_INSTALLATION_OPEN",
+  "open": [
+    "360 rounded GRID coordinates on pit import/export, no prior coordinate tolerance adopted",
+    "aspect ratio and warp exceed solver tolerance; investigate local mesh before accepting damaged mechanics",
+    "candidate q and network coupling law require agreement; refined mesh not run",
+    "no trust qualification of solver installation",
+    "independent 01 review, physical validation and operational admission open"
+  ]
+}
