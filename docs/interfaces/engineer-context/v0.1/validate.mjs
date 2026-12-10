@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs';
-export function evaluate(prior,p,review){
+function evaluateInternal(prior,p,review){
  const errors=[];
  const obj=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
  const str=x=>typeof x==="string"&&x.trim().length>0;
@@ -19,7 +19,7 @@ export function evaluate(prior,p,review){
  check(keys(p.versions,Object.keys(prior.versions))&&Object.values(p.versions).every(str),"actual versions required");
  const q=p.query;
  check(keys(q,["N_cycles","H_flight_hours","D_utc","origin","criterion","U","termination_conditions"])&& (q.N_cycles===null||(Number.isInteger(q.N_cycles)&&q.N_cycles>=0))&&(q.H_flight_hours===null||(Number.isFinite(q.H_flight_hours)&&q.H_flight_hours>=0))&&utc(q.D_utc)&&utc(q.origin)&&Date.parse(q.D_utc)>Date.parse(q.origin)&&str(q.criterion)&&str(q.U)&&str(q.termination_conditions),"concrete joint query absent or invalid");
- check(keys(p.spatial,["tree_id","paths","transform_id","observation_ref","uncertainty_ref"])&&str(p.spatial.tree_id)&&list(p.spatial.paths)&&p.spatial.paths.length>0&&p.spatial.paths.every(x=>/^[0-7]+$/.test(x)||x==="root")&&str(p.spatial.transform_id)&&str(p.spatial.observation_ref)&&str(p.spatial.uncertainty_ref),"spatial observation/provenance absent");
+ check(keys(p.spatial,["tree_id","paths","transform_id","observation_ref","uncertainty_ref"])&&str(p.spatial.tree_id)&&Array.isArray(p.spatial.paths)&&p.spatial.paths.length>0&&new Set(p.spatial.paths).size===p.spatial.paths.length&&p.spatial.paths.every(x=>typeof x==='string'&&/^[0-7]*$/.test(x))&&str(p.spatial.transform_id)&&str(p.spatial.observation_ref)&&str(p.spatial.uncertainty_ref),"spatial observation/provenance absent");
  check(Array.isArray(p.history)&&p.history.length>prior.history.events.length&&prior.history.events.every((v,i)=>eq(v,p.history[i]))&&p.history.every(x=>keys(x,["id","source","detail"])&&Object.values(x).every(str))&&new Set(p.history.map(x=>x.id)).size===p.history.length,"history not append-only/traceable");
  check(keys(p.repeat,["status","flag","previous_finding_id","evidence_ids","reason"])&&str(p.repeat.reason)&&list(p.repeat.evidence_ids)&&((p.repeat.status==="not_established"&&p.repeat.flag===null&&p.repeat.previous_finding_id===null)||(p.repeat.status==="confirmed"&&p.repeat.flag===true&&str(p.repeat.previous_finding_id)&&p.repeat.previous_finding_id!==p.identity?.finding_id&&p.repeat.evidence_ids.length>0)||(p.repeat.status==="not_repeat_same_finding"&&p.repeat.flag===false&&p.repeat.evidence_ids.length>0)),"repeat unknown/confirmed provenance invalid");
  check(str(p.conditions_ref)&&str(p.change_reason),"conditions/change reason absent");
@@ -52,6 +52,10 @@ export function evaluate(prior,p,review){
  for(const k of G)if(!g[k])errors.push(k+" not independently established");
  return result(true,g);
 }
+export function evaluate(prior,p,review){
+ try{return evaluateInternal(prior,p,review);}
+ catch(e){return {format_valid:false,checks:{G1:false,G2:false,G3:false,G4:false},RETURN_READY:false,authorization:false,errors:["malformed input; fail closed"]};}
+}
 export function tests(c){
  const clone=x=>JSON.parse(JSON.stringify(x));const ids=Object.fromEntries(Object.keys(c.identity).map(k=>[k,"TEST-"+k]));const vers=Object.fromEntries(Object.keys(c.versions).map(k=>[k,"TEST-"+k]));
  const evidence=Array.from({length:12},(_,i)=>({id:"TEST-E"+i,source:"TEST fixture only",sha256:(i+1).toString(16).padStart(64,"0"),configuration_id:ids.configuration_id,conditions_ref:"TEST-conditions",request_revision:2}));
@@ -62,6 +66,10 @@ export function tests(c){
  const results=[];
  const add=(name,mutP,mutR,expected)=>{const x=clone(p);if(mutP)mutP(x);let r=review(x);if(mutR)r=mutR(r,x)??r;const y=evaluate(c,x,r);results.push({name,pass:y.RETURN_READY===expected&&y.authorization===false&&!Object.hasOwn(y,"outcome"),format_valid:y.format_valid,RETURN_READY:y.RETURN_READY});};
  add("complete mock, eligibility only",null,null,true);
+ add("canonical empty root path",x=>x.spatial.paths=[""],null,true);
+ add("noncanonical root alias",x=>x.spatial.paths=["root"],null,false);
+ add("malformed repeat refs",x=>x.repeat.evidence_ids=7,null,false);
+ add("malformed history event",x=>x.history=[null],null,false);
  add("no independent review",null,()=>({}),false);
  add("package self-declares PO closure",x=>x.PO_RETURN="closed",null,false);
  add("lost requirement",x=>delete x.original_context.requirements.R2,null,false);
