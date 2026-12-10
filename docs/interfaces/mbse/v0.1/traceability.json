@@ -1,0 +1,1001 @@
+{
+  "schema": "Canon MBSE trace registry v0.1",
+  "mode": 1,
+  "sources": {
+    "context": {
+      "commit": "90eeed4423adde3bbe323c041dd220e6ae54e221",
+      "path": "docs/interfaces/engineer-context/v0.1/context.json",
+      "blob_sha": "da34cff18981dc5102cd2ee36c90bacefb02762c"
+    },
+    "intervention": {
+      "commit": "f82b1210bdbccd0ee227e0426697b8adad7d5387",
+      "path": "docs/interfaces/intervention/v0.1/fixture.json",
+      "blob_sha": "8bba07f836f1766faf61535a16ccea296233bdff"
+    },
+    "matrix": {
+      "commit": "f82b1210bdbccd0ee227e0426697b8adad7d5387",
+      "path": "docs/interfaces/v0.1/matrix.json",
+      "blob_sha": "15d462edefd8ee1ddb05bf0b54723698819db6e2"
+    },
+    "decision": {
+      "commit": "d6d894bf063eaf67ab4e7fe7550d97d624ece92d",
+      "path": "docs/checks/01-mbse-layer-decision-2026-12-10.md",
+      "blob_sha": "adaeaa8900e4531d7688ececbac9ffc659b61833"
+    },
+    "ec06": {
+      "commit": "49e0e12cfcc5096ea7012138671b334dbd703aa6",
+      "path": "docs/06-ENGINEER-CONTEXT-HANDOFF.md",
+      "blob_sha": "feca5659f2255adfd5e581e96ea0c6e17c97edd9"
+    },
+    "temporal06": {
+      "commit": "a18fae7c8e5043ba8a0af2fe6aa9251afc47933b",
+      "path": "docs/06-TEMPORAL-COMPOSITION-HANDOFF.md",
+      "blob_sha": "6ac2276ef407bce66227b0102833ad0261c9914e"
+    }
+  },
+  "rows": [
+    {
+      "id": "R1",
+      "source": "context",
+      "pointer": "/requirements/R1",
+      "owner": "Ответственный конструктор/прочность и владелец паспорта; версионная геометрия, применимый структурный базис, свидетельство покрытия области и допустимости ограничений. Для существующей детали — её фактическая конфигурация, не обещание изменения в будущем.",
+      "criterion": "Конструкция: объявить область применимости — материал/ориентация, номинальная геометрия, толщина и слои, конфигурация, критичность и нагрузки; обеспечить доступность значимой области для квалифицируемой диагностики или независимо доказанное ограничение скрытых состояний в недоступных областях. Согласовать условия эксплуатации, необходимые конструктивные ограничения и контроль.",
+      "model_revision": "0.1",
+      "models": [
+        "R1",
+        "Identity",
+        "SpatialRef",
+        "NRM"
+      ],
+      "ports": [
+        "V01",
+        "V02",
+        "V08",
+        "V09"
+      ],
+      "transition": "context/return",
+      "assertion": "representation and source linkage only; subject requirement remains open",
+      "evidence": [
+        "ec06"
+      ],
+      "check": "trace_coverage",
+      "result": "OPEN",
+      "obligations": [
+        "PO-OBS",
+        "PO-TRAJ",
+        "PO-JOINT",
+        "PO-RETURN"
+      ]
+    },
+    {
+      "id": "R2",
+      "source": "context",
+      "pointer": "/requirements/R2",
+      "owner": "Внешний поставщик НК совместно с конструктором; протокол измерения, метрологические и квалификационные свидетельства при реальной конфигурации/доступе, совместная неопределённость, предел обнаружения, слепые зоны, правила неприменимости/отказа, остаточные необнаружимые дефекты включены в оболочку.",
+      "criterion": "Диагностика: получить гарантированную оболочку глубины, минимальной остаточной толщины, опасной морфологии (включая скрытое расширение и локальную кривизну, если значимы), и механической целостности/трещинного состояния в пределах выбранного критерия. Допускается доказанный эквивалентный достаточный функционал или ограничение конструкцией; не требовать точной инверсии. Покрыть совместно область находки и потенциально скрытое поражение без удаления материала для исходного запроса.",
+      "model_revision": "0.1",
+      "models": [
+        "R2",
+        "DamageRecord",
+        "EvidenceRef"
+      ],
+      "ports": [
+        "V01",
+        "V07",
+        "V08"
+      ],
+      "transition": "context/return",
+      "assertion": "representation and source linkage only; subject requirement remains open",
+      "evidence": [
+        "ec06"
+      ],
+      "check": "trace_coverage",
+      "result": "OPEN",
+      "obligations": [
+        "PO-OBS",
+        "PO-TRAJ",
+        "PO-JOINT",
+        "PO-RETURN"
+      ]
+    },
+    {
+      "id": "R3",
+      "source": "context",
+      "pointer": "/requirements/R3",
+      "owner": "Эксплуатант, CPCP, поставщики нагрузки/среды, предметный владелец 03; трассируемые источники, диапазоны и обоснование охвата, не среднее по флоту вместо индивидуальной границы.",
+      "criterion": "История и прогноз: ограничить значимую историю потери металла/обработок, нагрузки, среды и режимы затухания/возобновления роста; неизвестный возраст пита допускается при доказанной оболочке будущей эволюции из текущего состояния. Предъявить совместные конечные N/H/D, U, условия прекращения и историю повторности.",
+      "model_revision": "0.1",
+      "models": [
+        "R3",
+        "Request",
+        "IST"
+      ],
+      "ports": [
+        "V03",
+        "V06",
+        "V10",
+        "V13"
+      ],
+      "transition": "context/return",
+      "assertion": "representation and source linkage only; subject requirement remains open",
+      "evidence": [
+        "ec06"
+      ],
+      "check": "trace_coverage",
+      "result": "OPEN",
+      "obligations": [
+        "PO-OBS",
+        "PO-TRAJ",
+        "PO-JOINT",
+        "PO-RETURN"
+      ]
+    },
+    {
+      "id": "R4",
+      "source": "context",
+      "pointer": "/requirements/R4",
+      "owner": "Ответственный инженер прочности/SRM, 03; 04 — количественная гарантия, 05 — шов формы и семантика композиции; проверяемые свидетельства применимости и H_HORIZON по данному запросу, не назначение L/eps по двум точкам.",
+      "criterion": "Модели и гарантии: утвердить применимые g_SR, предметную границу, валидированную область моделей и охват всех совместимых траекторий, включая существенные режимы и неопределённости. Раздельно учесть измерение, физический модельный разрыв, вычислительную ошибку и перенос на горизонт; если иной механизм существенен, предъявить применимую композицию или оставить контекст.",
+      "model_revision": "0.1",
+      "models": [
+        "R4",
+        "SRM",
+        "QuantitativeSS",
+        "SemanticSS"
+      ],
+      "ports": [
+        "V08",
+        "V09",
+        "V11a",
+        "V11b"
+      ],
+      "transition": "context/return",
+      "assertion": "representation and source linkage only; subject requirement remains open",
+      "evidence": [
+        "ec06"
+      ],
+      "check": "trace_coverage",
+      "result": "OPEN",
+      "obligations": [
+        "PO-OBS",
+        "PO-TRAJ",
+        "PO-JOINT",
+        "PO-RETURN"
+      ]
+    },
+    {
+      "id": "R5",
+      "source": "context",
+      "pointer": "/requirements/R5",
+      "owner": "Поставщики данных, 02/06; трассируемый версионированный пакет, контроль идентичности/привязки, различение measured/inferred/assumed/unknown, непрерывность истории.",
+      "criterion": "Данные и идентичность: сохранить исходную находку, связь с бортом/экземпляром детали/поверхностью, координаты, дерево/адреса и версии, наблюдения и их неопределённости, время, версии моделей/весов, историю, причины контекста и repeat_flag с его доказательством либо UNKNOWN.",
+      "model_revision": "0.1",
+      "models": [
+        "R5",
+        "ContextPacket",
+        "Identity",
+        "IST"
+      ],
+      "ports": [
+        "V02",
+        "V03",
+        "V12",
+        "V13"
+      ],
+      "transition": "context/return",
+      "assertion": "representation and source linkage only; subject requirement remains open",
+      "evidence": [
+        "ec06"
+      ],
+      "check": "trace_coverage",
+      "result": "OPEN",
+      "obligations": [
+        "PO-OBS",
+        "PO-TRAJ",
+        "PO-JOINT",
+        "PO-RETURN"
+      ]
+    },
+    {
+      "id": "R6",
+      "source": "context",
+      "pointer": "/requirements/R6",
+      "owner": "Ответственный инженер/проектирование с 01 (приёмка), 02 (интерфейсы), 03–05 (предметные доказательства), 06 (исполнение); один совместный паспорт применимости, матрица требований и зависимостей, протокол проверки совокупности, а не независимые справки.",
+      "criterion": "Совместимость требований и применимая процедура: предъявить свидетельство совместной выполнимости R1–R5 в одной конфигурации и условиях, достаточности для входа в ЦД, применимых ограничений и полномочий.",
+      "model_revision": "0.1",
+      "models": [
+        "R6",
+        "ExternalReturn",
+        "ReturnPacket"
+      ],
+      "ports": [
+        "V09",
+        "V12",
+        "V17"
+      ],
+      "transition": "context/return",
+      "assertion": "representation and source linkage only; subject requirement remains open",
+      "evidence": [
+        "ec06"
+      ],
+      "check": "trace_coverage",
+      "result": "OPEN",
+      "obligations": [
+        "PO-OBS",
+        "PO-TRAJ",
+        "PO-JOINT",
+        "PO-RETURN"
+      ]
+    },
+    {
+      "id": "H-R1",
+      "source": "intervention",
+      "pointer": "/requirements/H-R1",
+      "owner": "03 и внешний НК; 02 — типизация",
+      "criterion": "Самостоятельная идентичность и версия модели повреждения: тип/механизм, область и система отсчёта, связь с экземпляром детали/поверхностью/устойчивым адресом octree, текущее множество состояний и скрытые параметры, исходные измерения, неопределённость и область применимости, открытые причины. Необнаруженные трещины не приравнивать нулю. Повторное наблюдение, реактивация старого очага и новая находка различены; неопределённая связь — UNKNOWN.",
+      "model_revision": "0.1",
+      "models": [
+        "HR1",
+        "DamageRecord",
+        "SyntheticIntervention::D1",
+        "SyntheticIntervention::D2"
+      ],
+      "ports": [
+        "V01",
+        "V02",
+        "V07"
+      ],
+      "transition": "intervention/registration (not return)",
+      "assertion": "representation and source linkage only; subject requirement remains open",
+      "evidence": [
+        "temporal06"
+      ],
+      "check": "trace_coverage",
+      "result": "OPEN",
+      "obligations": [
+        "HIST-ANCHOR",
+        "HIST-TRANSFER",
+        "HIST-JOINT",
+        "HIST-RECORD"
+      ]
+    },
+    {
+      "id": "H-R2",
+      "source": "intervention",
+      "pointer": "/requirements/H-R2",
+      "owner": "Конструктор/прочность, эксплуатант, ремонт и НК; 03 — значимые функционалы",
+      "criterion": "История участка с номиналом и фактическими состояниями до/после каждого воздействия; локальное распределение толщины/потери или консервативные границы с датумом, единицами, областью и совместной погрешностью. Хранить различимые потери коррозией и инженерным снятием, не дублировать уже включённую утрату.",
+      "model_revision": "0.1",
+      "models": [
+        "HR2",
+        "StateRecord",
+        "InterventionRecord"
+      ],
+      "ports": [
+        "V02",
+        "V03",
+        "V08"
+      ],
+      "transition": "intervention/registration (not return)",
+      "assertion": "representation and source linkage only; subject requirement remains open",
+      "evidence": [
+        "temporal06"
+      ],
+      "check": "trace_coverage",
+      "result": "OPEN",
+      "obligations": [
+        "HIST-ANCHOR",
+        "HIST-TRANSFER",
+        "HIST-JOINT",
+        "HIST-RECORD"
+      ]
+    },
+    {
+      "id": "H-R3",
+      "source": "intervention",
+      "pointer": "/requirements/H-R3",
+      "owner": "ЦД формирует требования; ответственный инженер и внешний НК исполняют по применимой процедуре",
+      "criterion": "До необратимого изменения, когда безопасно и разрешено, сохранить наблюдение исходного очага, время, пространственный охват, метод, исходные данные/фото и квалификацию измерения, измеримые глубину/форму/остаточную толщину с погрешностями или явно UNKNOWN. Не требовать конкретного НК, не задерживать обязательную зачистку/ремонт/меры безопасности ради данных. Утрата наблюдаемости фиксируется как ограничение.",
+      "model_revision": "0.1",
+      "models": [
+        "HR3",
+        "EvidenceRef",
+        "ExternalInspector",
+        "RegisterIntervention"
+      ],
+      "ports": [
+        "V01",
+        "V17"
+      ],
+      "transition": "intervention/registration (not return)",
+      "assertion": "representation and source linkage only; subject requirement remains open",
+      "evidence": [
+        "temporal06"
+      ],
+      "check": "trace_coverage",
+      "result": "OPEN",
+      "obligations": [
+        "HIST-ANCHOR",
+        "HIST-TRANSFER",
+        "HIST-JOINT",
+        "HIST-RECORD"
+      ]
+    },
+    {
+      "id": "H-R4",
+      "source": "intervention",
+      "pointer": "/requirements/H-R4",
+      "owner": "Ответственный инженер/эксплуатант и 02/06",
+      "criterion": "Событие воздействия: предыдущее состояние и версия, область и тип операции (диагностика/снятие/защита/ремонт/замена), время, фактическое выполнение и источник, количество/распределение снятого материала либо границы/UNKNOWN, подтверждённая геометрия и состояние после операции, остаточные ограничения и применимость. Закрытие находки не стирает историю. При замене — новый экземпляр детали, связь предшественника/преемника; исходные свидетельства сохраняются, не переносятся автоматически как свойства новой детали. Ретроспективная поправка — отдельная версия с основанием.",
+      "model_revision": "0.1",
+      "models": [
+        "HR4",
+        "InterventionRecord",
+        "RegisterIntervention"
+      ],
+      "ports": [
+        "V03",
+        "V13",
+        "V17"
+      ],
+      "transition": "intervention/registration (not return)",
+      "assertion": "representation and source linkage only; subject requirement remains open",
+      "evidence": [
+        "temporal06"
+      ],
+      "check": "trace_coverage",
+      "result": "OPEN",
+      "obligations": [
+        "HIST-ANCHOR",
+        "HIST-TRANSFER",
+        "HIST-JOINT",
+        "HIST-RECORD"
+      ]
+    },
+    {
+      "id": "H-R5",
+      "source": "intervention",
+      "pointer": "/requirements/H-R5",
+      "owner": "03 и предметные владельцы; 04/05 — гарантия/семантический шов",
+      "criterion": "Оператор перехода по каждому временному интервалу и событию с подтверждённым охватом, моделью роста/затухания/реактивации, значимой механической и электрохимической памятью; без вмешательства потеря необратима; диффузионные часы S1 не сбрасывать при разбиении одного эпизода, перенос при смене среды/ремонте требует основания. Возраст нового пита, состояние после ремонта и накопленная потеря — раздельные величины.",
+      "model_revision": "0.1",
+      "models": [
+        "HR5",
+        "IST",
+        "Q_hist"
+      ],
+      "ports": [
+        "V03",
+        "V06",
+        "V07"
+      ],
+      "transition": "intervention/registration (not return)",
+      "assertion": "representation and source linkage only; subject requirement remains open",
+      "evidence": [
+        "temporal06"
+      ],
+      "check": "trace_coverage",
+      "result": "OPEN",
+      "obligations": [
+        "HIST-ANCHOR",
+        "HIST-TRANSFER",
+        "HIST-JOINT",
+        "HIST-RECORD"
+      ]
+    },
+    {
+      "id": "H-R6",
+      "source": "intervention",
+      "pointer": "/requirements/H-R6",
+      "owner": "02/06, эксплуатант/CPCP; 04/05 — перенос; 01 — архитектурная приёмка",
+      "criterion": "Пространственно-временное согласование, совместная неопределённость, неизменяемые свидетельства и происхождение (measured/inferred/assumed/unknown, версии модели/весов/истории, ссылки на данные). Событие/свидетельство учитывается однократно, общий источник не объявляется независимым; refine не создаёт измерений. В CPCP передавать repeat_flag с основанием, экспозицию, ограничения НК, вмешательства и условия сопоставимости; локальный и глобальный контексты раздельны.",
+      "model_revision": "0.1",
+      "models": [
+        "HR6",
+        "SpatialRef",
+        "EvidenceRef",
+        "IST"
+      ],
+      "ports": [
+        "V02",
+        "V03",
+        "V13",
+        "V15",
+        "V16"
+      ],
+      "transition": "intervention/registration (not return)",
+      "assertion": "representation and source linkage only; subject requirement remains open",
+      "evidence": [
+        "temporal06"
+      ],
+      "check": "trace_coverage",
+      "result": "OPEN",
+      "obligations": [
+        "HIST-ANCHOR",
+        "HIST-TRANSFER",
+        "HIST-JOINT",
+        "HIST-RECORD"
+      ]
+    },
+    {
+      "id": "PO-OBS",
+      "source": "context",
+      "pointer": "/obligations/PO-OBS",
+      "owner": "Физическое покрытие опасных форм, скрытого поражения и необнаружимых трещин для заявленной конструкции и диагностических условий; достаточный совместный бюджет неопределённости, связанный с критерием. Конструктор, НК, 03; проверка 04/05.",
+      "criterion": "PO-OBS (R1–R2)",
+      "model_revision": "0.1",
+      "models": [
+        "ExternalReturn",
+        "ReturnPacket"
+      ],
+      "ports": [
+        "V12"
+      ],
+      "transition": "external review",
+      "assertion": "closure not established",
+      "evidence": [
+        "ec06"
+      ],
+      "check": "open_preserved",
+      "result": "OPEN",
+      "obligations": [
+        "PO-OBS"
+      ]
+    },
+    {
+      "id": "PO-TRAJ",
+      "source": "context",
+      "pointer": "/obligations/PO-TRAJ",
+      "owner": "Применимый структурный предел, охват будущей эволюции, истории/реактивации и режимов; физически валидный перенос модели и количественный H_HORIZON для выбранного запроса. 03 и предметные владельцы, 04/05.",
+      "criterion": "PO-TRAJ (R3–R4)",
+      "model_revision": "0.1",
+      "models": [
+        "ExternalReturn",
+        "ReturnPacket"
+      ],
+      "ports": [
+        "V12"
+      ],
+      "transition": "external review",
+      "assertion": "closure not established",
+      "evidence": [
+        "ec06"
+      ],
+      "check": "open_preserved",
+      "result": "OPEN",
+      "obligations": [
+        "PO-TRAJ"
+      ]
+    },
+    {
+      "id": "PO-JOINT",
+      "source": "context",
+      "pointer": "/obligations/PO-JOINT",
+      "owner": "Свидетельство существования хотя бы одной совместно допустимой реализации: конструкция и доступ, измерительная способность и точность, покрытие значимых состояний, модель и условия эксплуатации удовлетворены одновременно. Проверка конфликтов (доступ/прочность, подготовка/режим без зачистки, точность/область и условия эксплуатации). Отдельная достижимость каждого требования недостаточна. Владелец — проектирование и ответственные предметные владельцы; 01 принимает обоснование, 04/05 проверяют гарантии.",
+      "criterion": "PO-JOINT (R6 зависит от R1–R5)",
+      "model_revision": "0.1",
+      "models": [
+        "ExternalReturn",
+        "ReturnPacket"
+      ],
+      "ports": [
+        "V12"
+      ],
+      "transition": "external review",
+      "assertion": "closure not established",
+      "evidence": [
+        "ec06"
+      ],
+      "check": "open_preserved",
+      "result": "OPEN",
+      "obligations": [
+        "PO-JOINT"
+      ]
+    },
+    {
+      "id": "PO-RETURN",
+      "source": "context",
+      "pointer": "/obligations/PO-RETURN",
+      "owner": "Проверяемый формат пакета и исполнение gate возврата с сохранением истории и причин. 02/06, после приёмки 01 и согласования применимых гарантий 04/05.",
+      "criterion": "PO-RETURN (R5–R6)",
+      "model_revision": "0.1",
+      "models": [
+        "ExternalReturn",
+        "ReturnPacket"
+      ],
+      "ports": [
+        "V12"
+      ],
+      "transition": "external review",
+      "assertion": "closure not established",
+      "evidence": [
+        "ec06"
+      ],
+      "check": "open_preserved",
+      "result": "OPEN",
+      "obligations": [
+        "PO-RETURN"
+      ]
+    },
+    {
+      "id": "HIST-ANCHOR",
+      "source": "intervention",
+      "pointer": "/obligations/HIST-ANCHOR",
+      "owner": "NDT/design/operator/03",
+      "criterion": "See /hist_definition and temporal06 §4 for precise condition",
+      "model_revision": "0.1",
+      "models": [
+        "ModelRecord",
+        "InterventionRecord"
+      ],
+      "ports": [
+        "V03",
+        "V17"
+      ],
+      "transition": "temporal preservation",
+      "assertion": "closure not established",
+      "evidence": [
+        "temporal06"
+      ],
+      "check": "open_preserved",
+      "result": "OPEN",
+      "obligations": [
+        "HIST-ANCHOR"
+      ]
+    },
+    {
+      "id": "HIST-TRANSFER",
+      "source": "intervention",
+      "pointer": "/obligations/HIST-TRANSFER",
+      "owner": "03/subject owners/04/05",
+      "criterion": "See /hist_definition and temporal06 §4 for precise condition",
+      "model_revision": "0.1",
+      "models": [
+        "ModelRecord",
+        "InterventionRecord"
+      ],
+      "ports": [
+        "V03",
+        "V17"
+      ],
+      "transition": "temporal preservation",
+      "assertion": "closure not established",
+      "evidence": [
+        "temporal06"
+      ],
+      "check": "open_preserved",
+      "result": "OPEN",
+      "obligations": [
+        "HIST-TRANSFER"
+      ]
+    },
+    {
+      "id": "HIST-JOINT",
+      "source": "intervention",
+      "pointer": "/obligations/HIST-JOINT",
+      "owner": "03/subject owners/01/04/05",
+      "criterion": "See /hist_definition and temporal06 §4 for precise condition",
+      "model_revision": "0.1",
+      "models": [
+        "ModelRecord",
+        "InterventionRecord"
+      ],
+      "ports": [
+        "V03",
+        "V17"
+      ],
+      "transition": "temporal preservation",
+      "assertion": "closure not established",
+      "evidence": [
+        "temporal06"
+      ],
+      "check": "open_preserved",
+      "result": "OPEN",
+      "obligations": [
+        "HIST-JOINT"
+      ]
+    },
+    {
+      "id": "HIST-RECORD",
+      "source": "intervention",
+      "pointer": "/obligations/HIST-RECORD",
+      "owner": "02/06/05; 01 acceptance",
+      "criterion": "See /hist_definition and temporal06 §4 for precise condition",
+      "model_revision": "0.1",
+      "models": [
+        "ModelRecord",
+        "InterventionRecord"
+      ],
+      "ports": [
+        "V03",
+        "V17"
+      ],
+      "transition": "temporal preservation",
+      "assertion": "closure not established",
+      "evidence": [
+        "temporal06"
+      ],
+      "check": "open_preserved",
+      "result": "OPEN",
+      "obligations": [
+        "HIST-RECORD"
+      ]
+    },
+    {
+      "id": "G1",
+      "source": "context",
+      "pointer": "/return_criteria/G1",
+      "owner": "02/06 with independent subject review and 01",
+      "criterion": "идентичность объекта/находки, сохранение исходной истории, repeat_flag и источников; соответствие первоначальному Q либо явно санкционированная новая версия Q. Ремонт/замена меняют состояние и версию (при замене — идентичность детали с сохранением связи), не стирают старую находку.",
+      "model_revision": "0.1",
+      "models": [
+        "ReturnPacket",
+        "ExternalReturn"
+      ],
+      "ports": [
+        "V12"
+      ],
+      "transition": "Q_admit external gate",
+      "assertion": "independent confirmation required; not executed",
+      "evidence": [
+        "ec06"
+      ],
+      "check": "gate_separation",
+      "result": "OPEN",
+      "obligations": [
+        "PO-RETURN"
+      ]
+    },
+    {
+      "id": "G2",
+      "source": "context",
+      "pointer": "/return_criteria/G2",
+      "owner": "02/06 with independent subject review and 01",
+      "criterion": "доказательства R1–R6 применимы к одной конфигурации и условиям; PO-OBS, PO-TRAJ, PO-JOINT закрыты принятыми свидетельствами; PO-RETURN закрыт проверкой реализации gate/формата. Не принимать UNKNOWN/конфликт за PASS; нет необоснованных допущений о нулевой глубине, отсутствии трещины/роста или о точности.",
+      "model_revision": "0.1",
+      "models": [
+        "ReturnPacket",
+        "ExternalReturn"
+      ],
+      "ports": [
+        "V12"
+      ],
+      "transition": "Q_admit external gate",
+      "assertion": "independent confirmation required; not executed",
+      "evidence": [
+        "ec06"
+      ],
+      "check": "gate_separation",
+      "result": "OPEN",
+      "obligations": [
+        "PO-RETURN"
+      ]
+    },
+    {
+      "id": "G3",
+      "source": "context",
+      "pointer": "/return_criteria/G3",
+      "owner": "02/06 with independent subject review and 01",
+      "criterion": "конкретный Q задан; X0≠∅ и T(q)≠∅, доказан охват истинного состояния/режимов и T(q)⊆D_M; применимая процедура оценки и полномочия подтверждены. Это проверка возможности оценки, а не требование заранее доказать допуск.",
+      "model_revision": "0.1",
+      "models": [
+        "ReturnPacket",
+        "ExternalReturn"
+      ],
+      "ports": [
+        "V12"
+      ],
+      "transition": "Q_admit external gate",
+      "assertion": "independent confirmation required; not executed",
+      "evidence": [
+        "ec06"
+      ],
+      "check": "gate_separation",
+      "result": "OPEN",
+      "obligations": [
+        "PO-RETURN"
+      ]
+    },
+    {
+      "id": "G4",
+      "source": "context",
+      "pointer": "/return_criteria/G4",
+      "owner": "02/06 with independent subject review and 01",
+      "criterion": "новая информация/свидетельство существенно меняет доказательное основание того же запроса (закрывает причину либо подтверждает её устранение); все проверки и версии зарегистрированы. Без изменения основания повторный проход не запускается.",
+      "model_revision": "0.1",
+      "models": [
+        "ReturnPacket",
+        "ExternalReturn"
+      ],
+      "ports": [
+        "V12"
+      ],
+      "transition": "Q_admit external gate",
+      "assertion": "independent confirmation required; not executed",
+      "evidence": [
+        "ec06"
+      ],
+      "check": "gate_separation",
+      "result": "OPEN",
+      "obligations": [
+        "PO-RETURN"
+      ]
+    },
+    {
+      "id": "Q_admit",
+      "source": "context",
+      "pointer": "/query",
+      "owner": "01/03/SRM",
+      "criterion": "Robust covered finite N/H/D; approved structural criterion and separate repair evidence",
+      "model_revision": "0.1",
+      "models": [
+        "Q_admit",
+        "qAdmit",
+        "actualContext",
+        "BoundedPass"
+      ],
+      "ports": [
+        "V10",
+        "V12"
+      ],
+      "transition": "bounded pass",
+      "assertion": "actual ENGINEER_CONTEXT; E1 limited geometry, E2 deficit; not repair",
+      "evidence": [
+        "ec06"
+      ],
+      "check": "context_boundary",
+      "result": "ENGINEER_CONTEXT",
+      "obligations": [
+        "PO-OBS",
+        "PO-TRAJ",
+        "PO-JOINT",
+        "PO-RETURN"
+      ]
+    },
+    {
+      "id": "Q_hist",
+      "source": "intervention",
+      "pointer": "/hist_gate",
+      "owner": "03/01",
+      "criterion": "Same basis; new history, nonempty covered state, applicable transfer; strict improvement not required",
+      "model_revision": "0.1",
+      "models": [
+        "Q_hist",
+        "RegisterIntervention"
+      ],
+      "ports": [
+        "V03",
+        "V07",
+        "V08",
+        "V10"
+      ],
+      "transition": "historical gate",
+      "assertion": "no real return",
+      "evidence": [
+        "temporal06"
+      ],
+      "check": "gate_separation",
+      "result": "OPEN",
+      "obligations": [
+        "HIST-ANCHOR",
+        "HIST-TRANSFER",
+        "HIST-JOINT",
+        "HIST-RECORD"
+      ]
+    },
+    {
+      "id": "E1",
+      "source": "context",
+      "pointer": "/sorry/E1",
+      "owner": "03/01",
+      "criterion": "Analytical nonidentifiability in declared geometry family only",
+      "model_revision": "0.1",
+      "models": [
+        "actualContext"
+      ],
+      "ports": [
+        "V12"
+      ],
+      "transition": "bounded finalization",
+      "assertion": "conditional analytical result, not physical impossibility",
+      "evidence": [
+        "ec06"
+      ],
+      "check": "context_boundary",
+      "result": "CONDITIONAL_ANALYTIC",
+      "obligations": [
+        "PO-OBS"
+      ]
+    },
+    {
+      "id": "E2",
+      "source": "context",
+      "pointer": "/sorry/E2",
+      "owner": "03/01",
+      "criterion": "Insufficient evidence for Q",
+      "model_revision": "0.1",
+      "models": [
+        "actualContext"
+      ],
+      "ports": [
+        "V12"
+      ],
+      "transition": "bounded finalization",
+      "assertion": "SORRY is reason, not enum or repair",
+      "evidence": [
+        "ec06"
+      ],
+      "check": "context_boundary",
+      "result": "UNKNOWN",
+      "obligations": [
+        "PO-TRAJ",
+        "PO-JOINT"
+      ]
+    },
+    {
+      "id": "D1-D2",
+      "source": "intervention",
+      "pointer": "/damage_history",
+      "owner": "03/02",
+      "criterion": "Keep both revisions; t_state=0, t_known=0/2",
+      "model_revision": "0.1",
+      "models": [
+        "SyntheticIntervention::D1",
+        "SyntheticIntervention::D2"
+      ],
+      "ports": [
+        "V02",
+        "V03",
+        "V07"
+      ],
+      "transition": "retroactive knowledge",
+      "assertion": "D1 UNKNOWN; D2 assumed vector; no early knowledge",
+      "evidence": [
+        "temporal06"
+      ],
+      "check": "three_slices",
+      "result": "SYNTHETIC_TEST",
+      "obligations": [
+        "HIST-RECORD"
+      ]
+    },
+    {
+      "id": "I1-C1",
+      "source": "intervention",
+      "pointer": "/event",
+      "owner": "engineer/02/06",
+      "criterion": "Same event and identity; distinct D/C; pre minus removal",
+      "model_revision": "0.1",
+      "models": [
+        "SyntheticIntervention::I1",
+        "SyntheticIntervention::C1"
+      ],
+      "ports": [
+        "V17",
+        "V08"
+      ],
+      "transition": "record and preserve",
+      "assertion": "700 vs 800 um overlap/disjoint control; no double loss",
+      "evidence": [
+        "temporal06"
+      ],
+      "check": "ledger",
+      "result": "SYNTHETIC_TEST",
+      "obligations": [
+        "HIST-TRANSFER",
+        "HIST-JOINT"
+      ]
+    },
+    {
+      "id": "Vertical",
+      "source": "decision",
+      "pointer": "",
+      "owner": "01/02/06",
+      "criterion": "Separate future authorization and composition proof",
+      "model_revision": "0.1",
+      "models": [
+        "EngineeringBoundary"
+      ],
+      "ports": [
+        "V15",
+        "V16"
+      ],
+      "transition": "not activated",
+      "assertion": "No master DT, no fleet statistic, no transfer guarantee",
+      "evidence": [
+        "decision"
+      ],
+      "check": "open_preserved",
+      "result": "OPEN",
+      "obligations": [
+        "VERTICAL"
+      ]
+    }
+  ],
+  "projection": [
+    {
+      "sysml": "ModelRecord",
+      "kerml": "ModelRecord",
+      "relation": "candidate type/feature correspondence; not proven translation"
+    },
+    {
+      "sysml": "DamageRecord",
+      "kerml": "DamageRecord",
+      "relation": "candidate type/feature correspondence; not proven translation"
+    },
+    {
+      "sysml": "StateRecord",
+      "kerml": "StateRecord",
+      "relation": "candidate type/feature correspondence; not proven translation"
+    },
+    {
+      "sysml": "InterventionRecord",
+      "kerml": "InterventionRecord",
+      "relation": "candidate type/feature correspondence; not proven translation"
+    },
+    {
+      "sysml": "SyntheticIntervention::D1",
+      "kerml": "D1",
+      "relation": "typed feature identity/role only; values not projected"
+    },
+    {
+      "sysml": "SyntheticIntervention::D2",
+      "kerml": "D2",
+      "relation": "typed feature identity/role only; values not projected"
+    },
+    {
+      "sysml": "SyntheticIntervention::C1",
+      "kerml": "C1",
+      "relation": "typed feature identity/role only; values not projected"
+    },
+    {
+      "sysml": "SyntheticIntervention::I1",
+      "kerml": "I1",
+      "relation": "typed feature identity/role only; values not projected"
+    }
+  ],
+  "slices": [
+    {
+      "tick": 0,
+      "D": "D1",
+      "C": null,
+      "I": null,
+      "pre": null,
+      "corrosion": null
+    },
+    {
+      "tick": 1,
+      "D": "D1",
+      "C": "C1",
+      "I": "I1",
+      "pre": null,
+      "corrosion": null
+    },
+    {
+      "tick": 2,
+      "D": "D2",
+      "C": "C1",
+      "I": "I1",
+      "pre": [
+        800,
+        1000
+      ],
+      "corrosion": [
+        200,
+        0
+      ]
+    }
+  ],
+  "semantic_boundaries": {
+    "real_validation": "OPEN",
+    "language_validation": "BLOCKED_ENVIRONMENT",
+    "conditional_analytic": "only source-stated scope",
+    "synthetic": "fixture arithmetic only",
+    "guarantee_direction": "S1 upper depth/lower remaining thickness conditional; no transfer to g_SR. Q_hist same basis and covered nonempty state; no strict improvement required. Intervention exact synthetic arithmetic, not physical error bound.",
+    "atomic_G4": "OPEN",
+    "general_as_of": "OPEN",
+    "mode2_bridge": "OPEN",
+    "vertical": "OPEN",
+    "api": "OPEN"
+  }
+}
