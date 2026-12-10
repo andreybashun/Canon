@@ -1,0 +1,830 @@
+{
+  "revision": "0.1-S01-S03",
+  "execution": "Author JavaScript engine: exact functions serialized in semantic-control.mjs invoked on GitHub connector-read source data and revised registry; native Node CLI and independent 06 not executed.",
+  "source_pins": {
+    "context": {
+      "path": "docs/interfaces/engineer-context/v0.1/context.json",
+      "commit": "ee433dfa5dfd1b72de60a4654844b1e39edf8fce",
+      "blob_sha": "da34cff18981dc5102cd2ee36c90bacefb02762c"
+    },
+    "intervention": {
+      "path": "docs/interfaces/intervention/v0.1/fixture.json",
+      "commit": "ee433dfa5dfd1b72de60a4654844b1e39edf8fce",
+      "blob_sha": "8bba07f836f1766faf61535a16ccea296233bdff"
+    },
+    "sysml": {
+      "path": "docs/interfaces/mbse/v0.1/CanonMBSE.sysml",
+      "commit": "ee433dfa5dfd1b72de60a4654844b1e39edf8fce",
+      "blob_sha": "efb177950c05712ba6a8e9f8418075fbd87a1b0a"
+    },
+    "kerml": {
+      "path": "docs/interfaces/mbse/v0.1/CanonKernel.kerml",
+      "commit": "ee433dfa5dfd1b72de60a4654844b1e39edf8fce",
+      "blob_sha": "caaebd81ef997388ba1e8175b88c752b55ec6036"
+    }
+  },
+  "language_models_unchanged": true,
+  "tests": [
+    {
+      "id": "BASE",
+      "name": "fixed source/instance/claim/guarantee map",
+      "expected": "valid",
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "S-01",
+      "name": "I1 damage substituted with C1",
+      "expected": "S-01 instance",
+      "pass": true,
+      "errors": [
+        "S-01 instance/identity/datum/request binding",
+        "S-02 finite cuts agree with source and registry",
+        "S-02 no future knowledge and independent event registration"
+      ]
+    },
+    {
+      "id": "S-01",
+      "name": "wrong current-model target",
+      "expected": "S-01 instance",
+      "pass": true,
+      "errors": [
+        "S-01 instance/identity/datum/request binding"
+      ]
+    },
+    {
+      "id": "S-01",
+      "name": "foreign component in instance",
+      "expected": "S-01 instance",
+      "pass": true,
+      "errors": [
+        "S-01 instance/identity/datum/request binding"
+      ]
+    },
+    {
+      "id": "S-01",
+      "name": "foreign material datum",
+      "expected": "S-01 instance",
+      "pass": true,
+      "errors": [
+        "S-01 instance/identity/datum/request binding"
+      ]
+    },
+    {
+      "id": "S-01",
+      "name": "G1 substituted for material G0",
+      "expected": "S-01 instance",
+      "pass": true,
+      "errors": [
+        "S-01 instance/identity/datum/request binding"
+      ]
+    },
+    {
+      "id": "S-01",
+      "name": "wrong revision",
+      "expected": "S-01 instance",
+      "pass": true,
+      "errors": [
+        "S-01 instance/identity/datum/request binding",
+        "S-01 common identity, family and revision consistency"
+      ]
+    },
+    {
+      "id": "S-01",
+      "name": "wrong original request revision",
+      "expected": "S-01 instance",
+      "pass": true,
+      "errors": [
+        "S-01 instance/identity/datum/request binding"
+      ]
+    },
+    {
+      "id": "S-01",
+      "name": "actualContext bound to foreign request",
+      "expected": "S-01 instance",
+      "pass": true,
+      "errors": [
+        "S-01 instance/identity/datum/request binding"
+      ]
+    },
+    {
+      "id": "S-01",
+      "name": "synthetic ID promoted to real context",
+      "expected": "S-01 no synthetic",
+      "pass": true,
+      "errors": [
+        "S-01 instance/identity/datum/request binding",
+        "S-01 no synthetic actual identity or horizon"
+      ]
+    },
+    {
+      "id": "S-02",
+      "name": "D1 observation omitted",
+      "expected": "S-02 source",
+      "pass": true,
+      "errors": [
+        "S-02 source/time/spatial claim binding",
+        "S-02 finite cuts agree with source and registry",
+        "S-02 no future knowledge and independent event registration"
+      ]
+    },
+    {
+      "id": "S-02",
+      "name": "before substituted with E-op",
+      "expected": "S-02 source",
+      "pass": true,
+      "errors": [
+        "S-02 source/time/spatial claim binding",
+        "S-02 finite cuts agree with source and registry",
+        "S-02 no future knowledge and independent event registration"
+      ]
+    },
+    {
+      "id": "S-02",
+      "name": "D2 selected in tick 1",
+      "expected": "S-02 finite",
+      "pass": true,
+      "errors": [
+        "S-02 finite cuts agree with source and registry"
+      ]
+    },
+    {
+      "id": "S-02",
+      "name": "source times mixed",
+      "expected": "S-02 source",
+      "pass": true,
+      "errors": [
+        "S-02 source/time/spatial claim binding",
+        "S-02 finite cuts agree with source and registry",
+        "S-02 no future knowledge and independent event registration"
+      ]
+    },
+    {
+      "id": "S-02",
+      "name": "spatial indices reversed",
+      "expected": "S-02 source",
+      "pass": true,
+      "errors": [
+        "S-02 source/time/spatial claim binding"
+      ]
+    },
+    {
+      "id": "S-02",
+      "name": "shared E-pre counted twice",
+      "expected": "S-02 finite",
+      "pass": true,
+      "errors": [
+        "S-02 finite cuts agree with source and registry"
+      ]
+    },
+    {
+      "id": "S-02",
+      "name": "old revision erased from history",
+      "expected": "S-02 source",
+      "pass": true,
+      "errors": [
+        "S-02 source/time/spatial claim binding",
+        "S-02 no duplicate sources or lost revision"
+      ]
+    },
+    {
+      "id": "S-02",
+      "name": "late E-pre blocks D2/before/corrosion, not I1",
+      "pass": true,
+      "cut2": {
+        "tick": 2,
+        "D": "D1",
+        "C": "C1",
+        "I": "I1",
+        "available": [
+          "C1",
+          "D1",
+          "I1",
+          "after",
+          "operation",
+          "removal"
+        ],
+        "evidence_ids": [
+          "E-op",
+          "E-post",
+          "O0"
+        ],
+        "pre": null,
+        "corrosion": null,
+        "removal": [
+          100,
+          0
+        ],
+        "after": [
+          700,
+          1000
+        ],
+        "D_quantity_status": "unknown"
+      },
+      "cut1": {
+        "tick": 1,
+        "D": "D1",
+        "C": "C1",
+        "I": "I1",
+        "available": [
+          "C1",
+          "D1",
+          "I1",
+          "after",
+          "operation",
+          "removal"
+        ],
+        "evidence_ids": [
+          "E-op",
+          "E-post",
+          "O0"
+        ],
+        "pre": null,
+        "corrosion": null,
+        "removal": [
+          100,
+          0
+        ],
+        "after": [
+          700,
+          1000
+        ],
+        "D_quantity_status": "unknown"
+      }
+    },
+    {
+      "id": "S-02",
+      "name": "missing E-pre blocks D2/before/corrosion, not I1",
+      "pass": true,
+      "cut2": {
+        "tick": 2,
+        "D": "D1",
+        "C": "C1",
+        "I": "I1",
+        "available": [
+          "C1",
+          "D1",
+          "I1",
+          "after",
+          "operation",
+          "removal"
+        ],
+        "evidence_ids": [
+          "E-op",
+          "E-post",
+          "O0"
+        ],
+        "pre": null,
+        "corrosion": null,
+        "removal": [
+          100,
+          0
+        ],
+        "after": [
+          700,
+          1000
+        ],
+        "D_quantity_status": "unknown"
+      },
+      "cut1": {
+        "tick": 1,
+        "D": "D1",
+        "C": "C1",
+        "I": "I1",
+        "available": [
+          "C1",
+          "D1",
+          "I1",
+          "after",
+          "operation",
+          "removal"
+        ],
+        "evidence_ids": [
+          "E-op",
+          "E-post",
+          "O0"
+        ],
+        "pre": null,
+        "corrosion": null,
+        "removal": [
+          100,
+          0
+        ],
+        "after": [
+          700,
+          1000
+        ],
+        "D_quantity_status": "unknown"
+      }
+    },
+    {
+      "id": "S-02",
+      "name": "unknown E-pre time blocks D2/before/corrosion, not I1",
+      "pass": true,
+      "cut2": {
+        "tick": 2,
+        "D": "D1",
+        "C": "C1",
+        "I": "I1",
+        "available": [
+          "C1",
+          "D1",
+          "I1",
+          "after",
+          "operation",
+          "removal"
+        ],
+        "evidence_ids": [
+          "E-op",
+          "E-post",
+          "O0"
+        ],
+        "pre": null,
+        "corrosion": null,
+        "removal": [
+          100,
+          0
+        ],
+        "after": [
+          700,
+          1000
+        ],
+        "D_quantity_status": "unknown"
+      },
+      "cut1": {
+        "tick": 1,
+        "D": "D1",
+        "C": "C1",
+        "I": "I1",
+        "available": [
+          "C1",
+          "D1",
+          "I1",
+          "after",
+          "operation",
+          "removal"
+        ],
+        "evidence_ids": [
+          "E-op",
+          "E-post",
+          "O0"
+        ],
+        "pre": null,
+        "corrosion": null,
+        "removal": [
+          100,
+          0
+        ],
+        "after": [
+          700,
+          1000
+        ],
+        "D_quantity_status": "unknown"
+      }
+    },
+    {
+      "id": "S-02",
+      "name": "missing E-post blocks C1/after, not I1",
+      "pass": true,
+      "cut2": {
+        "tick": 2,
+        "D": "D2",
+        "C": null,
+        "I": "I1",
+        "available": [
+          "D1",
+          "D2",
+          "I1",
+          "before",
+          "corrosion",
+          "operation",
+          "removal"
+        ],
+        "evidence_ids": [
+          "E-op",
+          "E-pre",
+          "O0"
+        ],
+        "pre": [
+          800,
+          1000
+        ],
+        "corrosion": [
+          200,
+          0
+        ],
+        "removal": [
+          100,
+          0
+        ],
+        "after": null,
+        "D_quantity_status": "assumed"
+      },
+      "cut1": {
+        "tick": 1,
+        "D": "D1",
+        "C": null,
+        "I": "I1",
+        "available": [
+          "D1",
+          "I1",
+          "operation",
+          "removal"
+        ],
+        "evidence_ids": [
+          "E-op",
+          "O0"
+        ],
+        "pre": null,
+        "corrosion": null,
+        "removal": [
+          100,
+          0
+        ],
+        "after": null,
+        "D_quantity_status": "unknown"
+      }
+    },
+    {
+      "id": "S-02",
+      "name": "missing E-op blocks I1/operation/removal independently",
+      "pass": true,
+      "cut2": {
+        "tick": 2,
+        "D": "D2",
+        "C": "C1",
+        "I": null,
+        "available": [
+          "C1",
+          "D1",
+          "D2",
+          "after",
+          "before",
+          "corrosion"
+        ],
+        "evidence_ids": [
+          "E-post",
+          "E-pre",
+          "O0"
+        ],
+        "pre": [
+          800,
+          1000
+        ],
+        "corrosion": [
+          200,
+          0
+        ],
+        "removal": null,
+        "after": [
+          700,
+          1000
+        ],
+        "D_quantity_status": "assumed"
+      },
+      "cut1": {
+        "tick": 1,
+        "D": "D1",
+        "C": "C1",
+        "I": null,
+        "available": [
+          "C1",
+          "D1",
+          "after"
+        ],
+        "evidence_ids": [
+          "E-post",
+          "O0"
+        ],
+        "pre": null,
+        "corrosion": null,
+        "removal": null,
+        "after": [
+          700,
+          1000
+        ],
+        "D_quantity_status": "unknown"
+      }
+    },
+    {
+      "id": "S-02",
+      "name": "missing O0 blocks D1 and D2, not independent event",
+      "pass": true,
+      "cut2": {
+        "tick": 2,
+        "D": null,
+        "C": "C1",
+        "I": "I1",
+        "available": [
+          "C1",
+          "I1",
+          "after",
+          "before",
+          "corrosion",
+          "operation",
+          "removal"
+        ],
+        "evidence_ids": [
+          "E-op",
+          "E-post",
+          "E-pre"
+        ],
+        "pre": [
+          800,
+          1000
+        ],
+        "corrosion": [
+          200,
+          0
+        ],
+        "removal": [
+          100,
+          0
+        ],
+        "after": [
+          700,
+          1000
+        ],
+        "D_quantity_status": null
+      },
+      "cut1": {
+        "tick": 1,
+        "D": null,
+        "C": "C1",
+        "I": "I1",
+        "available": [
+          "C1",
+          "I1",
+          "after",
+          "operation",
+          "removal"
+        ],
+        "evidence_ids": [
+          "E-op",
+          "E-post"
+        ],
+        "pre": null,
+        "corrosion": null,
+        "removal": [
+          100,
+          0
+        ],
+        "after": [
+          700,
+          1000
+        ],
+        "D_quantity_status": null
+      }
+    },
+    {
+      "id": "S-03",
+      "name": "synthetic assessment promoted to quantity guarantee",
+      "expected": "S-03 guarantee",
+      "pass": true,
+      "errors": [
+        "S-03 guarantee/UNKNOWN/gate/obligation binding"
+      ]
+    },
+    {
+      "id": "S-03",
+      "name": "D1 sufficient despite UNKNOWN",
+      "expected": "S-03 guarantee",
+      "pass": true,
+      "errors": [
+        "S-03 guarantee/UNKNOWN/gate/obligation binding"
+      ]
+    },
+    {
+      "id": "S-03",
+      "name": "joint sufficient from independent checks",
+      "expected": "S-03 guarantee",
+      "pass": true,
+      "errors": [
+        "S-03 guarantee/UNKNOWN/gate/obligation binding"
+      ]
+    },
+    {
+      "id": "S-03",
+      "name": "repeat unknown replaced by false",
+      "expected": "S-03 guarantee",
+      "pass": true,
+      "errors": [
+        "S-03 guarantee/UNKNOWN/gate/obligation binding"
+      ]
+    },
+    {
+      "id": "S-03",
+      "name": "residual damage unknown replaced by zero",
+      "expected": "S-03 guarantee",
+      "pass": true,
+      "errors": [
+        "S-03 guarantee/UNKNOWN/gate/obligation binding"
+      ]
+    },
+    {
+      "id": "S-03",
+      "name": "E2 deficit downgraded to unknown",
+      "expected": "S-03 E2",
+      "pass": true,
+      "errors": [
+        "S-03 E2 fact distinct from guarantee"
+      ]
+    },
+    {
+      "id": "S-03",
+      "name": "E2 establishes physical impossibility",
+      "expected": "S-03 guarantee",
+      "pass": true,
+      "errors": [
+        "S-03 guarantee/UNKNOWN/gate/obligation binding"
+      ]
+    },
+    {
+      "id": "S-03",
+      "name": "R6 dependency lost",
+      "expected": "S-03 guarantee",
+      "pass": true,
+      "errors": [
+        "S-03 guarantee/UNKNOWN/gate/obligation binding"
+      ]
+    },
+    {
+      "id": "S-03",
+      "name": "PO falsely closed",
+      "expected": "S-03 guarantee",
+      "pass": true,
+      "errors": [
+        "S-03 guarantee/UNKNOWN/gate/obligation binding"
+      ]
+    },
+    {
+      "id": "S-03",
+      "name": "HIST falsely closed",
+      "expected": "S-03 obligation",
+      "pass": true,
+      "errors": [
+        "S-03 obligation open HIST-RECORD"
+      ]
+    },
+    {
+      "id": "S-03",
+      "name": "registration used as gate",
+      "expected": "S-03 distinct",
+      "pass": true,
+      "errors": [
+        "S-03 distinct gate/input semantics"
+      ]
+    },
+    {
+      "id": "S-03",
+      "name": "registration requires RETURN_READY",
+      "expected": "S-03 guarantee",
+      "pass": true,
+      "errors": [
+        "S-03 guarantee/UNKNOWN/gate/obligation binding"
+      ]
+    },
+    {
+      "id": "S-03",
+      "name": "historical gate replaced by G1-G4",
+      "expected": "S-03 guarantee",
+      "pass": true,
+      "errors": [
+        "S-03 guarantee/UNKNOWN/gate/obligation binding"
+      ]
+    },
+    {
+      "id": "S-03",
+      "name": "automatic repair",
+      "expected": "S-03 no automatic",
+      "pass": true,
+      "errors": [
+        "S-03 guarantee/UNKNOWN/gate/obligation binding",
+        "S-03 no automatic outcome or return"
+      ]
+    },
+    {
+      "id": "S-03",
+      "name": "automatic admission",
+      "expected": "S-03 no automatic",
+      "pass": true,
+      "errors": [
+        "S-03 guarantee/UNKNOWN/gate/obligation binding",
+        "S-03 no automatic outcome or return"
+      ]
+    }
+  ],
+  "passed": 38,
+  "total": 38,
+  "prior_controls": {
+    "execution": "original control.mjs functions invoked in same JS environment against revised registry; not a new independent PC run",
+    "passed": 15,
+    "total": 15,
+    "tests": [
+      {
+        "name": "baseline source/trace/representation",
+        "pass": true,
+        "errors": []
+      },
+      {
+        "name": "missing R trace",
+        "pass": true,
+        "errors": [
+          "trace coverage"
+        ]
+      },
+      {
+        "name": "wrong model version",
+        "pass": true,
+        "errors": [
+          "trace fields R1"
+        ]
+      },
+      {
+        "name": "missing typed target",
+        "pass": true,
+        "errors": [
+          "trace reference R1"
+        ]
+      },
+      {
+        "name": "wrong port",
+        "pass": true,
+        "errors": [
+          "trace reference R1"
+        ]
+      },
+      {
+        "name": "swap D/C SysML",
+        "pass": true,
+        "errors": [
+          "D/I/C reference roles"
+        ]
+      },
+      {
+        "name": "swap D/C KerML",
+        "pass": true,
+        "errors": [
+          "D/I/C reference roles"
+        ]
+      },
+      {
+        "name": "wrong port conjugation",
+        "pass": true,
+        "errors": [
+          "port/direction"
+        ]
+      },
+      {
+        "name": "drop UNKNOWN",
+        "pass": true,
+        "errors": [
+          "unknown D1"
+        ]
+      },
+      {
+        "name": "late evidence moved to early model",
+        "pass": true,
+        "errors": [
+          "time mapping D2"
+        ]
+      },
+      {
+        "name": "late data in early slice",
+        "pass": true,
+        "errors": [
+          "as-of slices"
+        ]
+      },
+      {
+        "name": "false repair",
+        "pass": true,
+        "errors": [
+          "context boundary"
+        ]
+      },
+      {
+        "name": "close open PO",
+        "pass": true,
+        "errors": [
+          "PO/HIST promotion PO-JOINT"
+        ]
+      },
+      {
+        "name": "double loss",
+        "pass": true,
+        "errors": [
+          "loss ledger"
+        ]
+      },
+      {
+        "name": "merge gates",
+        "pass": true,
+        "errors": [
+          "gate separation"
+        ]
+      }
+    ]
+  },
+  "scope": "Finite mode 1 external correspondence. No general as-of, execution of gates, proof of equivalence, physical validation, qualification or new operational outcomes."
+}
