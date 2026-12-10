@@ -1,0 +1,134 @@
+[
+  {
+    "name": "two linked independent synthetic models",
+    "pass": true,
+    "valid": true,
+    "first_error": null
+  },
+  {
+    "name": "historical model lost",
+    "pass": true,
+    "valid": false,
+    "first_error": "historical revisions not retained"
+  },
+  {
+    "name": "historical revision lost",
+    "pass": true,
+    "valid": false,
+    "first_error": "historical revisions not retained"
+  },
+  {
+    "name": "models substituted",
+    "pass": true,
+    "valid": false,
+    "first_error": "models missing or substituted"
+  },
+  {
+    "name": "double counted corrosion",
+    "pass": true,
+    "valid": false,
+    "first_error": "double subtraction or inconsistent post-state"
+  },
+  {
+    "name": "duplicate loss ID",
+    "pass": true,
+    "valid": false,
+    "first_error": "loss attribution"
+  },
+  {
+    "name": "wrong datum",
+    "pass": true,
+    "valid": false,
+    "first_error": "model identity/datum/time/quantity"
+  },
+  {
+    "name": "wrong identity",
+    "pass": true,
+    "valid": false,
+    "first_error": "model identity/datum/time/quantity"
+  },
+  {
+    "name": "late evidence attributed to early decision",
+    "pass": true,
+    "valid": false,
+    "first_error": "late knowledge attributed to earlier model"
+  },
+  {
+    "name": "physical/knowledge times mixed",
+    "pass": true,
+    "valid": false,
+    "first_error": "historical revisions not retained"
+  },
+  {
+    "name": "UNKNOWN falsely sufficient",
+    "pass": true,
+    "valid": false,
+    "first_error": "false sufficiency or query substitution"
+  },
+  {
+    "name": "history missing event",
+    "pass": true,
+    "valid": false,
+    "first_error": "lost history/event/revision"
+  },
+  {
+    "name": "false HIST closure",
+    "pass": true,
+    "valid": false,
+    "first_error": "lost requirements or false closure"
+  },
+  {
+    "name": "false RETURN_READY",
+    "pass": true,
+    "valid": false,
+    "first_error": "scope/outcome promotion"
+  },
+  {
+    "name": "partial current state retained independently",
+    "pass": true,
+    "valid": true,
+    "first_error": null
+  },
+  {
+    "name": "partial historical reconstruction retained independently",
+    "pass": true,
+    "valid": true,
+    "first_error": null
+  },
+  {
+    "name": "UNKNOWN not zero",
+    "pass": true,
+    "valid": false,
+    "first_error": "model identity/datum/time/quantity"
+  },
+  {
+    "name": "removal exceeds remaining metal",
+    "pass": true,
+    "valid": false,
+    "first_error": "removal not subset of remaining metal"
+  },
+  {
+    "name": "previous record overwritten",
+    "pass": true,
+    "valid": false,
+    "first_error": "prior record overwritten"
+  },
+  {
+    "name": "original history roundtrip",
+    "pass": true,
+    "valid": true,
+    "first_error": null
+  },
+  {
+    "name": "disjoint spatial support",
+    "pass": true,
+    "valid": true,
+    "first_error": null
+  },
+  {
+    "name": "section 6.2 arithmetic: same maxima 200/100, overlap 700 vs disjoint 800 um",
+    "pass": true,
+    "overlap_um": 700,
+    "disjoint_um": 800
+  }
+]

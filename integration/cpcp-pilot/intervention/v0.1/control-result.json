@@ -1,0 +1,943 @@
+{
+  "scope": "fixed two-cell fixture; direct references only, not general as-of",
+  "passed": 22,
+  "total": 22,
+  "pass": true,
+  "checks": [
+    {
+      "name": "pinned fixture validated",
+      "pass": true,
+      "detail": {
+        "valid": true,
+        "errors": [],
+        "RETURN_READY": false,
+        "authorization": false
+      }
+    },
+    {
+      "name": "published tests",
+      "pass": true,
+      "detail": {
+        "passed": 22,
+        "total": 22
+      }
+    },
+    {
+      "name": "tick0 observation only and D1 unknown",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "tick1 event preserved; before and corrosion blocked",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "tick1 C1 and D1 separate",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "tick2 late revision and sources",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "old revisions and early sources retained",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "early cut independent of late extension",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "container or nested early timestamp cannot authorize late source",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "future source in early decision rejected",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "missing required source blocked",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "unknown source availability blocked",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "datum identity and geometry roles preserved",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "single accounting of each loss",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "shared provenance not independent",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "double subtraction rejected",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "partial C keeps D",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "partial D keeps C",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "information and directed gain differ",
+      "pass": true,
+      "detail": {
+        "scalar_only_baseline_um": [
+          700,
+          800
+        ],
+        "overlap": {
+          "post_um": [
+            700,
+            1000
+          ],
+          "min_um": 700,
+          "E": 1,
+          "delta_lower_um": 0
+        },
+        "disjoint": {
+          "post_um": [
+            800,
+            900
+          ],
+          "min_um": 800,
+          "E": 1,
+          "delta_lower_um": 100
+        },
+        "full_fixture_C": {
+          "baseline_um": [
+            700,
+            700
+          ],
+          "E": null,
+          "reason": "zero baseline width; E not applicable",
+          "delta_lower_um": 0
+        }
+      }
+    },
+    {
+      "name": "UNKNOWN and no physical or joint sufficiency",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "registration is not either gate or authorization",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "original archive unchanged",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "slices": [
+    {
+      "tick": 0,
+      "identity": {
+        "aircraft_id": "TEST-A",
+        "configuration_id": "TEST-CFG",
+        "component_instance_id": "TEST-PANEL",
+        "surface_id": "TEST-SURFACE",
+        "finding_id": "TEST-PIT"
+      },
+      "reference_datum": {
+        "tree_id": "TEST-TREE",
+        "tree_version": "T1",
+        "frame_id": "TEST-MATERIAL-FRAME",
+        "geometry_version": "G0",
+        "transform_id": "TEST-IDENTITY",
+        "paths": [
+          "0",
+          "1"
+        ],
+        "registration_error_um": 0
+      },
+      "evidence": [
+        {
+          "id": "O0",
+          "t_state": 0,
+          "t_known": 0,
+          "method": "synthetic initial observation; not qualified NDT",
+          "source": "fixture/O0",
+          "uncertainty": "depth unknown",
+          "qualification": null
+        }
+      ],
+      "history": [
+        {
+          "id": "O0",
+          "type": "observation"
+        }
+      ],
+      "damage_history": [
+        {
+          "id": "D",
+          "revision": 1,
+          "identity": {
+            "aircraft_id": "TEST-A",
+            "configuration_id": "TEST-CFG",
+            "component_instance_id": "TEST-PANEL",
+            "surface_id": "TEST-SURFACE",
+            "finding_id": "TEST-PIT"
+          },
+          "spatial": {
+            "tree_id": "TEST-TREE",
+            "tree_version": "T1",
+            "frame_id": "TEST-MATERIAL-FRAME",
+            "geometry_version": "G0",
+            "transform_id": "TEST-IDENTITY",
+            "paths": [
+              "0",
+              "1"
+            ],
+            "registration_error_um": 0
+          },
+          "t_state": 0,
+          "t_known": 0,
+          "quantity": {
+            "status": "unknown",
+            "representation": {
+              "kind": "unknown",
+              "reason": "not established"
+            },
+            "guarantee": "none"
+          },
+          "assessment": {
+            "query": "Q-damage-test",
+            "area": "0,1",
+            "functional": "spatial corrosion loss in two cells",
+            "criterion": "exact synthetic two-cell vector; no structural threshold",
+            "required_accuracy_um": 0,
+            "guarantee": "synthetic arithmetic only",
+            "sufficient": null,
+            "evidence_ids": [
+              "O0"
+            ],
+            "open_obligations": [
+              "HIST-ANCHOR",
+              "HIST-TRANSFER",
+              "HIST-JOINT",
+              "HIST-RECORD"
+            ]
+          }
+        }
+      ],
+      "current_model": {
+        "status": "UNKNOWN",
+        "reason": "record or required direct source not available at cut"
+      },
+      "event": {
+        "status": "UNKNOWN",
+        "reason": "intervention or source not available"
+      },
+      "repeat": {
+        "status": "not_established",
+        "flag": null,
+        "previous_finding_id": null,
+        "evidence_ids": [],
+        "reason": "fixture; no operational repeat proof"
+      },
+      "joint_sufficient": null,
+      "obligations": {
+        "HIST-ANCHOR": "OPEN",
+        "HIST-TRANSFER": "OPEN",
+        "HIST-JOINT": "OPEN",
+        "HIST-RECORD": "OPEN"
+      },
+      "operational_outcome": "ENGINEER_CONTEXT",
+      "RETURN_READY": false,
+      "authorization": false,
+      "Q_hist_executed": false,
+      "Q_admit_executed": false
+    },
+    {
+      "tick": 1,
+      "identity": {
+        "aircraft_id": "TEST-A",
+        "configuration_id": "TEST-CFG",
+        "component_instance_id": "TEST-PANEL",
+        "surface_id": "TEST-SURFACE",
+        "finding_id": "TEST-PIT"
+      },
+      "reference_datum": {
+        "tree_id": "TEST-TREE",
+        "tree_version": "T1",
+        "frame_id": "TEST-MATERIAL-FRAME",
+        "geometry_version": "G0",
+        "transform_id": "TEST-IDENTITY",
+        "paths": [
+          "0",
+          "1"
+        ],
+        "registration_error_um": 0
+      },
+      "evidence": [
+        {
+          "id": "O0",
+          "t_state": 0,
+          "t_known": 0,
+          "method": "synthetic initial observation; not qualified NDT",
+          "source": "fixture/O0",
+          "uncertainty": "depth unknown",
+          "qualification": null
+        },
+        {
+          "id": "E-op",
+          "t_state": 1,
+          "t_known": 1,
+          "method": "synthetic operation record",
+          "source": "fixture/op",
+          "uncertainty": "zero in arithmetic fixture only",
+          "qualification": null
+        },
+        {
+          "id": "E-post",
+          "t_state": 1,
+          "t_known": 1,
+          "method": "assumed exact synthetic vector",
+          "source": "fixture/post",
+          "uncertainty": "zero in arithmetic fixture only",
+          "qualification": null
+        }
+      ],
+      "history": [
+        {
+          "id": "O0",
+          "type": "observation"
+        },
+        {
+          "id": "I1",
+          "type": "intervention"
+        }
+      ],
+      "damage_history": [
+        {
+          "id": "D",
+          "revision": 1,
+          "identity": {
+            "aircraft_id": "TEST-A",
+            "configuration_id": "TEST-CFG",
+            "component_instance_id": "TEST-PANEL",
+            "surface_id": "TEST-SURFACE",
+            "finding_id": "TEST-PIT"
+          },
+          "spatial": {
+            "tree_id": "TEST-TREE",
+            "tree_version": "T1",
+            "frame_id": "TEST-MATERIAL-FRAME",
+            "geometry_version": "G0",
+            "transform_id": "TEST-IDENTITY",
+            "paths": [
+              "0",
+              "1"
+            ],
+            "registration_error_um": 0
+          },
+          "t_state": 0,
+          "t_known": 0,
+          "quantity": {
+            "status": "unknown",
+            "representation": {
+              "kind": "unknown",
+              "reason": "not established"
+            },
+            "guarantee": "none"
+          },
+          "assessment": {
+            "query": "Q-damage-test",
+            "area": "0,1",
+            "functional": "spatial corrosion loss in two cells",
+            "criterion": "exact synthetic two-cell vector; no structural threshold",
+            "required_accuracy_um": 0,
+            "guarantee": "synthetic arithmetic only",
+            "sufficient": null,
+            "evidence_ids": [
+              "O0"
+            ],
+            "open_obligations": [
+              "HIST-ANCHOR",
+              "HIST-TRANSFER",
+              "HIST-JOINT",
+              "HIST-RECORD"
+            ]
+          }
+        }
+      ],
+      "current_model": {
+        "id": "C",
+        "revision": 1,
+        "identity": {
+          "aircraft_id": "TEST-A",
+          "configuration_id": "TEST-CFG",
+          "component_instance_id": "TEST-PANEL",
+          "surface_id": "TEST-SURFACE",
+          "finding_id": "TEST-PIT"
+        },
+        "spatial": {
+          "tree_id": "TEST-TREE",
+          "tree_version": "T1",
+          "frame_id": "TEST-MATERIAL-FRAME",
+          "geometry_version": "G0",
+          "transform_id": "TEST-IDENTITY",
+          "paths": [
+            "0",
+            "1"
+          ],
+          "registration_error_um": 0
+        },
+        "t_state": 1,
+        "t_known": 1,
+        "quantity": {
+          "status": "assumed",
+          "representation": {
+            "kind": "exact_fixture",
+            "values": [
+              700,
+              1000
+            ]
+          },
+          "guarantee": "none"
+        },
+        "assessment": {
+          "query": "Q-state-test",
+          "area": "0,1",
+          "functional": "minimum remaining thickness in two cells",
+          "criterion": "exact synthetic two-cell vector; no structural threshold",
+          "required_accuracy_um": 0,
+          "guarantee": "synthetic arithmetic only",
+          "sufficient": true,
+          "evidence_ids": [
+            "E-post"
+          ],
+          "open_obligations": [
+            "HIST-ANCHOR",
+            "HIST-TRANSFER",
+            "HIST-JOINT",
+            "HIST-RECORD"
+          ]
+        }
+      },
+      "event": {
+        "id": "I1",
+        "identity": {
+          "aircraft_id": "TEST-A",
+          "configuration_id": "TEST-CFG",
+          "component_instance_id": "TEST-PANEL",
+          "surface_id": "TEST-SURFACE",
+          "finding_id": "TEST-PIT"
+        },
+        "spatial": {
+          "tree_id": "TEST-TREE",
+          "tree_version": "T1",
+          "frame_id": "TEST-MATERIAL-FRAME",
+          "geometry_version": "G0",
+          "transform_id": "TEST-IDENTITY",
+          "paths": [
+            "0",
+            "1"
+          ],
+          "registration_error_um": 0
+        },
+        "t_state": 1,
+        "t_known": 1,
+        "operation": "synthetic removal, no addition or replacement",
+        "source": "E-op",
+        "historical_model_id": "D",
+        "current_model_id": "C",
+        "before": {
+          "status": "UNKNOWN",
+          "reason": "record or required direct source not available at cut"
+        },
+        "after": {
+          "id": "G-plus",
+          "version": "G1",
+          "t_state": 1,
+          "t_known": 1,
+          "thickness": {
+            "status": "assumed",
+            "representation": {
+              "kind": "exact_fixture",
+              "values": [
+                700,
+                1000
+              ]
+            },
+            "guarantee": "none"
+          },
+          "source": "E-post"
+        },
+        "corrosion": {
+          "status": "UNKNOWN",
+          "reason": "record or required direct source not available at cut"
+        },
+        "removed_remaining_metal": {
+          "loss_id": "L-removal",
+          "quantity": {
+            "status": "assumed",
+            "representation": {
+              "kind": "exact_fixture",
+              "values": [
+                100,
+                0
+              ]
+            },
+            "guarantee": "none"
+          },
+          "source": "E-op"
+        },
+        "residual_damage": {
+          "status": "unknown",
+          "representation": {
+            "kind": "unknown",
+            "reason": "not established"
+          },
+          "guarantee": "none"
+        }
+      },
+      "repeat": {
+        "status": "not_established",
+        "flag": null,
+        "previous_finding_id": null,
+        "evidence_ids": [],
+        "reason": "fixture; no operational repeat proof"
+      },
+      "joint_sufficient": null,
+      "obligations": {
+        "HIST-ANCHOR": "OPEN",
+        "HIST-TRANSFER": "OPEN",
+        "HIST-JOINT": "OPEN",
+        "HIST-RECORD": "OPEN"
+      },
+      "operational_outcome": "ENGINEER_CONTEXT",
+      "RETURN_READY": false,
+      "authorization": false,
+      "Q_hist_executed": false,
+      "Q_admit_executed": false
+    },
+    {
+      "tick": 2,
+      "identity": {
+        "aircraft_id": "TEST-A",
+        "configuration_id": "TEST-CFG",
+        "component_instance_id": "TEST-PANEL",
+        "surface_id": "TEST-SURFACE",
+        "finding_id": "TEST-PIT"
+      },
+      "reference_datum": {
+        "tree_id": "TEST-TREE",
+        "tree_version": "T1",
+        "frame_id": "TEST-MATERIAL-FRAME",
+        "geometry_version": "G0",
+        "transform_id": "TEST-IDENTITY",
+        "paths": [
+          "0",
+          "1"
+        ],
+        "registration_error_um": 0
+      },
+      "evidence": [
+        {
+          "id": "O0",
+          "t_state": 0,
+          "t_known": 0,
+          "method": "synthetic initial observation; not qualified NDT",
+          "source": "fixture/O0",
+          "uncertainty": "depth unknown",
+          "qualification": null
+        },
+        {
+          "id": "E-pre",
+          "t_state": 0,
+          "t_known": 2,
+          "method": "assumed exact synthetic vector",
+          "source": "fixture/pre",
+          "uncertainty": "zero in arithmetic fixture only",
+          "qualification": null
+        },
+        {
+          "id": "E-op",
+          "t_state": 1,
+          "t_known": 1,
+          "method": "synthetic operation record",
+          "source": "fixture/op",
+          "uncertainty": "zero in arithmetic fixture only",
+          "qualification": null
+        },
+        {
+          "id": "E-post",
+          "t_state": 1,
+          "t_known": 1,
+          "method": "assumed exact synthetic vector",
+          "source": "fixture/post",
+          "uncertainty": "zero in arithmetic fixture only",
+          "qualification": null
+        }
+      ],
+      "history": [
+        {
+          "id": "O0",
+          "type": "observation"
+        },
+        {
+          "id": "I1",
+          "type": "intervention"
+        },
+        {
+          "id": "D@2",
+          "type": "retrospective_revision"
+        }
+      ],
+      "damage_history": [
+        {
+          "id": "D",
+          "revision": 1,
+          "identity": {
+            "aircraft_id": "TEST-A",
+            "configuration_id": "TEST-CFG",
+            "component_instance_id": "TEST-PANEL",
+            "surface_id": "TEST-SURFACE",
+            "finding_id": "TEST-PIT"
+          },
+          "spatial": {
+            "tree_id": "TEST-TREE",
+            "tree_version": "T1",
+            "frame_id": "TEST-MATERIAL-FRAME",
+            "geometry_version": "G0",
+            "transform_id": "TEST-IDENTITY",
+            "paths": [
+              "0",
+              "1"
+            ],
+            "registration_error_um": 0
+          },
+          "t_state": 0,
+          "t_known": 0,
+          "quantity": {
+            "status": "unknown",
+            "representation": {
+              "kind": "unknown",
+              "reason": "not established"
+            },
+            "guarantee": "none"
+          },
+          "assessment": {
+            "query": "Q-damage-test",
+            "area": "0,1",
+            "functional": "spatial corrosion loss in two cells",
+            "criterion": "exact synthetic two-cell vector; no structural threshold",
+            "required_accuracy_um": 0,
+            "guarantee": "synthetic arithmetic only",
+            "sufficient": null,
+            "evidence_ids": [
+              "O0"
+            ],
+            "open_obligations": [
+              "HIST-ANCHOR",
+              "HIST-TRANSFER",
+              "HIST-JOINT",
+              "HIST-RECORD"
+            ]
+          }
+        },
+        {
+          "id": "D",
+          "revision": 2,
+          "identity": {
+            "aircraft_id": "TEST-A",
+            "configuration_id": "TEST-CFG",
+            "component_instance_id": "TEST-PANEL",
+            "surface_id": "TEST-SURFACE",
+            "finding_id": "TEST-PIT"
+          },
+          "spatial": {
+            "tree_id": "TEST-TREE",
+            "tree_version": "T1",
+            "frame_id": "TEST-MATERIAL-FRAME",
+            "geometry_version": "G0",
+            "transform_id": "TEST-IDENTITY",
+            "paths": [
+              "0",
+              "1"
+            ],
+            "registration_error_um": 0
+          },
+          "t_state": 0,
+          "t_known": 2,
+          "quantity": {
+            "status": "assumed",
+            "representation": {
+              "kind": "exact_fixture",
+              "values": [
+                200,
+                0
+              ]
+            },
+            "guarantee": "none"
+          },
+          "assessment": {
+            "query": "Q-damage-test",
+            "area": "0,1",
+            "functional": "spatial corrosion loss in two cells",
+            "criterion": "exact synthetic two-cell vector; no structural threshold",
+            "required_accuracy_um": 0,
+            "guarantee": "synthetic arithmetic only",
+            "sufficient": true,
+            "evidence_ids": [
+              "O0",
+              "E-pre"
+            ],
+            "open_obligations": [
+              "HIST-ANCHOR",
+              "HIST-TRANSFER",
+              "HIST-JOINT",
+              "HIST-RECORD"
+            ]
+          }
+        }
+      ],
+      "current_model": {
+        "id": "C",
+        "revision": 1,
+        "identity": {
+          "aircraft_id": "TEST-A",
+          "configuration_id": "TEST-CFG",
+          "component_instance_id": "TEST-PANEL",
+          "surface_id": "TEST-SURFACE",
+          "finding_id": "TEST-PIT"
+        },
+        "spatial": {
+          "tree_id": "TEST-TREE",
+          "tree_version": "T1",
+          "frame_id": "TEST-MATERIAL-FRAME",
+          "geometry_version": "G0",
+          "transform_id": "TEST-IDENTITY",
+          "paths": [
+            "0",
+            "1"
+          ],
+          "registration_error_um": 0
+        },
+        "t_state": 1,
+        "t_known": 1,
+        "quantity": {
+          "status": "assumed",
+          "representation": {
+            "kind": "exact_fixture",
+            "values": [
+              700,
+              1000
+            ]
+          },
+          "guarantee": "none"
+        },
+        "assessment": {
+          "query": "Q-state-test",
+          "area": "0,1",
+          "functional": "minimum remaining thickness in two cells",
+          "criterion": "exact synthetic two-cell vector; no structural threshold",
+          "required_accuracy_um": 0,
+          "guarantee": "synthetic arithmetic only",
+          "sufficient": true,
+          "evidence_ids": [
+            "E-post"
+          ],
+          "open_obligations": [
+            "HIST-ANCHOR",
+            "HIST-TRANSFER",
+            "HIST-JOINT",
+            "HIST-RECORD"
+          ]
+        }
+      },
+      "event": {
+        "id": "I1",
+        "identity": {
+          "aircraft_id": "TEST-A",
+          "configuration_id": "TEST-CFG",
+          "component_instance_id": "TEST-PANEL",
+          "surface_id": "TEST-SURFACE",
+          "finding_id": "TEST-PIT"
+        },
+        "spatial": {
+          "tree_id": "TEST-TREE",
+          "tree_version": "T1",
+          "frame_id": "TEST-MATERIAL-FRAME",
+          "geometry_version": "G0",
+          "transform_id": "TEST-IDENTITY",
+          "paths": [
+            "0",
+            "1"
+          ],
+          "registration_error_um": 0
+        },
+        "t_state": 1,
+        "t_known": 1,
+        "operation": "synthetic removal, no addition or replacement",
+        "source": "E-op",
+        "historical_model_id": "D",
+        "current_model_id": "C",
+        "before": {
+          "id": "G-minus",
+          "version": "G0",
+          "t_state": 0,
+          "t_known": 2,
+          "thickness": {
+            "status": "assumed",
+            "representation": {
+              "kind": "exact_fixture",
+              "values": [
+                800,
+                1000
+              ]
+            },
+            "guarantee": "none"
+          },
+          "source": "E-pre"
+        },
+        "after": {
+          "id": "G-plus",
+          "version": "G1",
+          "t_state": 1,
+          "t_known": 1,
+          "thickness": {
+            "status": "assumed",
+            "representation": {
+              "kind": "exact_fixture",
+              "values": [
+                700,
+                1000
+              ]
+            },
+            "guarantee": "none"
+          },
+          "source": "E-post"
+        },
+        "corrosion": {
+          "loss_id": "L-corrosion",
+          "quantity": {
+            "status": "assumed",
+            "representation": {
+              "kind": "exact_fixture",
+              "values": [
+                200,
+                0
+              ]
+            },
+            "guarantee": "none"
+          },
+          "source": "E-pre"
+        },
+        "removed_remaining_metal": {
+          "loss_id": "L-removal",
+          "quantity": {
+            "status": "assumed",
+            "representation": {
+              "kind": "exact_fixture",
+              "values": [
+                100,
+                0
+              ]
+            },
+            "guarantee": "none"
+          },
+          "source": "E-op"
+        },
+        "residual_damage": {
+          "status": "unknown",
+          "representation": {
+            "kind": "unknown",
+            "reason": "not established"
+          },
+          "guarantee": "none"
+        }
+      },
+      "repeat": {
+        "status": "not_established",
+        "flag": null,
+        "previous_finding_id": null,
+        "evidence_ids": [],
+        "reason": "fixture; no operational repeat proof"
+      },
+      "joint_sufficient": null,
+      "obligations": {
+        "HIST-ANCHOR": "OPEN",
+        "HIST-TRANSFER": "OPEN",
+        "HIST-JOINT": "OPEN",
+        "HIST-RECORD": "OPEN"
+      },
+      "operational_outcome": "ENGINEER_CONTEXT",
+      "RETURN_READY": false,
+      "authorization": false,
+      "Q_hist_executed": false,
+      "Q_admit_executed": false
+    }
+  ],
+  "metrics": {
+    "scalar_only_baseline_um": [
+      700,
+      800
+    ],
+    "overlap": {
+      "post_um": [
+        700,
+        1000
+      ],
+      "min_um": 700,
+      "E": 1,
+      "delta_lower_um": 0
+    },
+    "disjoint": {
+      "post_um": [
+        800,
+        900
+      ],
+      "min_um": 800,
+      "E": 1,
+      "delta_lower_um": 100
+    },
+    "full_fixture_C": {
+      "baseline_um": [
+        700,
+        700
+      ],
+      "E": null,
+      "reason": "zero baseline width; E not applicable",
+      "delta_lower_um": 0
+    }
+  },
+  "open": [
+    "HIST-ANCHOR",
+    "HIST-TRANSFER",
+    "HIST-JOINT",
+    "HIST-RECORD",
+    "general transitive as-of and trusted immutable journal",
+    "PO-RETURN and atomic replay",
+    "physical guarantees",
+    "vertical composition not activated"
+  ]
+}

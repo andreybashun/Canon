@@ -1,0 +1,291 @@
+{
+  "task": "01->06 temporal composition control intervention/v0.1, 2026-12-10",
+  "decision": "PRESENTED_FOR_01_ACCEPTANCE_LOCAL_RESEARCH_CONTROL_ONLY",
+  "base_06": "49e0e12cfcc5096ea7012138671b334dbd703aa6",
+  "source_01": "cefbd162ee6afd0193aab18eae12dbae6354df87",
+  "source_02": "f82b1210bdbccd0ee227e0426697b8adad7d5387",
+  "source_03": "a439841362659f67c5b5c9ed9a5fc7bb73dca599",
+  "source_04": "1e99b75987a4fbb7fcea46001dcd28d0b8ffa2f5",
+  "source_05": "ab0f4170925b1d5c2d86e735f4fa147e64af2545",
+  "blobs": {
+    "fixture": "8bba07f836f1766faf61535a16ccea296233bdff",
+    "validator": "9288cca413de2d4342563be7c93ca2229bc35057",
+    "control": "4fb768da651f57d26c44199e7e6d14c59c63163c",
+    "self_test": "7743756a778ce660bfbacc8d63c804ea1d829879",
+    "instance": "33090d06605490e1b886b4b2400e516eceaaee37",
+    "result": "c175ec51e76a51fa5644a4b857f30e4623a394d3"
+  },
+  "source_verification": {
+    "decision_01_blob": "0a7ed52f208e728e68b07b53a36194172184dc54",
+    "card_03_blob": "9686b6886d582e9ea7e592f9ddd46de8512913fc",
+    "source_refs": [
+      {
+        "commit": "a439841362659f67c5b5c9ed9a5fc7bb73dca599",
+        "path": "docs/03-PIT-HISTORY.md",
+        "blob": "9686b6886d582e9ea7e592f9ddd46de8512913fc"
+      },
+      {
+        "commit": "e8fa0ca8180dbe28bcecc68e6ab43bbd3d282313",
+        "path": "docs/checks/01-03-pit-history-acceptance-2026-12-10.md",
+        "blob": "97b56b5b697a3ae4bb3fbcdeb55ab4a383efb275"
+      }
+    ],
+    "verbatim_requirements_and_owners": [
+      "H-R1",
+      "H-R2",
+      "H-R3",
+      "H-R4",
+      "H-R5",
+      "H-R6"
+    ],
+    "verbatim_hist_definition": true,
+    "verbatim_hist_gate": true,
+    "independent_model_roles_consistent_with_03_section7": true,
+    "guarantees_04_blob": "dde53520ca215fc98e561c4afec3549e51aa7f7d",
+    "semantics_05_blob": "47c6f676664c1ee00b9ac40b6ec17c68220b30b3"
+  },
+  "execution": {
+    "environment": "local container Node v22.16.0",
+    "transport": "Direct git DNS resolution failed; exact fixture transferred from GitHub connector via dictionary-packed JSON, reconstructed original bytes; exact validator text transferred. Both git hash-object values matched pinned source before running.",
+    "commands": [
+      "node integration/cpcp-pilot/intervention/v0.1/validate.mjs --self-test",
+      "node integration/cpcp-pilot/intervention/v0.1/validate.mjs integration/cpcp-pilot/intervention/v0.1/fixture.json",
+      "node integration/cpcp-pilot/intervention/v0.1/control.mjs"
+    ],
+    "native_exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "self_test": {
+      "pass": 22,
+      "total": 22
+    },
+    "instance": {
+      "valid": true,
+      "errors": [],
+      "RETURN_READY": false,
+      "authorization": false
+    },
+    "control": {
+      "pass": 22,
+      "total": 22,
+      "includes_repetition_of_published_tests": true
+    },
+    "log_integrity": "Output JSON independently reserialized from executed equivalent functions in connector JavaScript runtime and uploaded with Git blob SHA equal to each actual native stdout file. Control source blob also identical."
+  },
+  "cuts": [
+    {
+      "tick": 0,
+      "evidence": [
+        "O0"
+      ],
+      "history": [
+        "O0"
+      ],
+      "D": [
+        {
+          "id": "D",
+          "revision": 1,
+          "status": "unknown",
+          "values": null,
+          "t_state": 0,
+          "t_known": 0
+        }
+      ],
+      "C": null,
+      "before": null,
+      "corrosion": null,
+      "after": null,
+      "removal": null,
+      "operational_outcome": "ENGINEER_CONTEXT",
+      "return_ready": false,
+      "authorization": false,
+      "joint_sufficient": null,
+      "repeat": null
+    },
+    {
+      "tick": 1,
+      "evidence": [
+        "O0",
+        "E-op",
+        "E-post"
+      ],
+      "history": [
+        "O0",
+        "I1"
+      ],
+      "D": [
+        {
+          "id": "D",
+          "revision": 1,
+          "status": "unknown",
+          "values": null,
+          "t_state": 0,
+          "t_known": 0
+        }
+      ],
+      "C": [
+        700,
+        1000
+      ],
+      "before": null,
+      "corrosion": null,
+      "after": [
+        700,
+        1000
+      ],
+      "removal": [
+        100,
+        0
+      ],
+      "operational_outcome": "ENGINEER_CONTEXT",
+      "return_ready": false,
+      "authorization": false,
+      "joint_sufficient": null,
+      "repeat": null
+    },
+    {
+      "tick": 2,
+      "evidence": [
+        "O0",
+        "E-pre",
+        "E-op",
+        "E-post"
+      ],
+      "history": [
+        "O0",
+        "I1",
+        "D@2"
+      ],
+      "D": [
+        {
+          "id": "D",
+          "revision": 1,
+          "status": "unknown",
+          "values": null,
+          "t_state": 0,
+          "t_known": 0
+        },
+        {
+          "id": "D",
+          "revision": 2,
+          "status": "assumed",
+          "values": [
+            200,
+            0
+          ],
+          "t_state": 0,
+          "t_known": 2
+        }
+      ],
+      "C": [
+        700,
+        1000
+      ],
+      "before": [
+        800,
+        1000
+      ],
+      "corrosion": [
+        200,
+        0
+      ],
+      "after": [
+        700,
+        1000
+      ],
+      "removal": [
+        100,
+        0
+      ],
+      "operational_outcome": "ENGINEER_CONTEXT",
+      "return_ready": false,
+      "authorization": false,
+      "joint_sufficient": null,
+      "repeat": null
+    }
+  ],
+  "metrics": {
+    "scalar_only_baseline_um": [
+      700,
+      800
+    ],
+    "overlap": {
+      "post_um": [
+        700,
+        1000
+      ],
+      "min_um": 700,
+      "E": 1,
+      "delta_lower_um": 0
+    },
+    "disjoint": {
+      "post_um": [
+        800,
+        900
+      ],
+      "min_um": 800,
+      "E": 1,
+      "delta_lower_um": 100
+    },
+    "full_fixture_C": {
+      "baseline_um": [
+        700,
+        700
+      ],
+      "E": null,
+      "reason": "zero baseline width; E not applicable",
+      "delta_lower_um": 0
+    }
+  },
+  "scope": "Fixed synthetic two-cell profile, three cuts, explicit direct references only. No generic as-of, no trusted temporal journal, no physical evidence, no operational decisions, no gate execution, no vertical composition.",
+  "open": [
+    {
+      "id": "HIST-ANCHOR",
+      "owner": "NDT/designer/operator/03",
+      "reentry": "qualified anchors and coverage of hidden defects with uncertainty in actual configuration"
+    },
+    {
+      "id": "HIST-TRANSFER",
+      "owner": "03 and subject owners, 04/05",
+      "reentry": "validated material-datum/geometry transformations, joint uncertainty and covered event/trajectory transitions; replacement/addition separately"
+    },
+    {
+      "id": "HIST-JOINT",
+      "owner": "03/subject owners/01/04/05",
+      "reentry": "nonempty joint witness, physical coverage and sufficient common functional, no double-counting"
+    },
+    {
+      "id": "HIST-RECORD",
+      "owner": "02/06/05, acceptance 01",
+      "reentry": "trusted append-only records, honest times, explicit complete direct and transitive dependency graph including qualification and review; missing/unknown/cyclic dependencies and late changes must fail safely; preserve historical slices and decisions across revisions"
+    },
+    {
+      "id": "PO-OBS/TRAJ/JOINT/RETURN, COMP, C0, SSAbstractPilot",
+      "owner": "existing owners",
+      "reentry": "prior acceptance criteria unchanged; no mock or arithmetic closes them"
+    },
+    {
+      "id": "PO-RETURN atomic replay",
+      "owner": "02/06/01",
+      "reentry": "trusted durable atomic registry and consume-and-start, independent review, duplicate/concurrent replay tests; previous stateless replay deficit preserved"
+    },
+    {
+      "id": "M1/M2/M3/M4/full M5/M6, mechanical envelope, shape seam, reactivation, H_HORIZON",
+      "owner": "existing owners",
+      "reentry": "existing physical/quantitative/formal criteria unchanged"
+    },
+    {
+      "id": "T3/E_V/aggregate and vertical composition",
+      "owner": "01",
+      "reentry": "separate architecture decision, not triggered here"
+    }
+  ],
+  "unchanged_contracts": "C2/C3/S3/ENGINEER_CONTEXT; existing files not edited; this delta does not rerun their previous regressions; C3 belongs to 03 and remains referenced by existing SHA.",
+  "resource": {
+    "new_solves": 0,
+    "new_lean_runs": 0,
+    "home_sessions_used": 0
+  }
+}
