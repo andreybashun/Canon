@@ -1,0 +1,193 @@
+{
+  "schema": "Canon MBSE local validation receipt v0.1",
+  "target": {
+    "commit": "336ad56430d623ab356150c4643078b52207281d",
+    "files": {
+      "CanonMBSE.sysml": "efb177950c05712ba6a8e9f8418075fbd87a1b0a",
+      "CanonKernel.kerml": "caaebd81ef997388ba1e8175b88c752b55ec6036",
+      "traceability.json": "f77686a1bab2e72ecc456ff2904bb1cdf0a9e808",
+      "control.mjs": "61b5f503ee58f66a2b00d9f61858af5344062a34"
+    }
+  },
+  "provenance": "Owner's Windows VS Code session and terminal reports in 02 chat; transcribed diagnostics and stdout, not direct execution by 02 on the PC.",
+  "local_binding": {
+    "checkout_requested": "336ad56430d623ab356150c4643078b52207281d",
+    "local_head_reported": null,
+    "git_status_reported": null,
+    "local_blob_sha_verified": false,
+    "workspace": "C:\\Canon-MBSE",
+    "note": "Target repository blobs checked in GitHub; local checkout identity not independently confirmed by supplied output."
+  },
+  "language": {
+    "tool": "VS Code extension elan8.spec42@0.65.0",
+    "baseline": "No problems have been detected in the workspace.",
+    "baseline_evidence": "Owner screenshot of Problems after opening both authored files",
+    "negative_controls": [
+      {
+        "file": "__syntax.sysml",
+        "input": "package NegativeSyntax { part def Probe {",
+        "diagnostic": "missing closing '}'",
+        "code": "sysml(missing_closing_brace)",
+        "location": "Ln 2, Col 1",
+        "pass": true
+      },
+      {
+        "file": "__typing.sysml",
+        "input": "package NegativeTyping { private import ScalarValues::*; part def Probe { attribute n : Integer = \"text\"; } }",
+        "diagnostic": "The value has type ScalarValues::String, but feature 'n' expects ScalarValues::Integer.",
+        "code": "semantic(attribute_value_type_mismatch)",
+        "location": "Ln 1, Col 97",
+        "pass": true
+      },
+      {
+        "file": "__negative.kerml",
+        "input": "package NegativeKerML { class Probe { feature x : UnknownType; } }",
+        "diagnostic": "Type 'UnknownType' does not resolve.",
+        "code": "semantic(unresolved_type_reference)",
+        "location": "Ln 1, Col 51",
+        "pass": true
+      },
+      {
+        "file": "__negative.sysml",
+        "input": "package NegativeTest { part def Probe { part x : UnknownType; } }",
+        "diagnostic": "Type 'UnknownType' does not resolve.",
+        "code": "semantic(unresolved_type_reference)",
+        "location": "Ln 1, Col 50",
+        "pass": true
+      }
+    ],
+    "passed": 4,
+    "total": 4,
+    "assessment": "GUI diagnostics observed for the tested fragment; SysML syntax, scalar assignment typing and unresolved type reference in both languages. Not full language conformance or complete KerML type validation.",
+    "cli": "not executed/reported",
+    "standard_library_revision": null,
+    "server_build": null,
+    "full_conformance": "OPEN"
+  },
+  "content": {
+    "tool": "Node v20.9.0",
+    "commands": [
+      "node --version",
+      "node docs/interfaces/mbse/v0.1/control.mjs ."
+    ],
+    "stdout": {
+      "passed": 15,
+      "total": 15,
+      "tests": [
+        {
+          "name": "baseline source/trace/representation",
+          "pass": true,
+          "errors": []
+        },
+        {
+          "name": "missing R trace",
+          "pass": true,
+          "errors": [
+            "trace coverage"
+          ]
+        },
+        {
+          "name": "wrong model version",
+          "pass": true,
+          "errors": [
+            "trace fields R1"
+          ]
+        },
+        {
+          "name": "missing typed target",
+          "pass": true,
+          "errors": [
+            "trace reference R1"
+          ]
+        },
+        {
+          "name": "wrong port",
+          "pass": true,
+          "errors": [
+            "trace reference R1"
+          ]
+        },
+        {
+          "name": "swap D/C SysML",
+          "pass": true,
+          "errors": [
+            "D/I/C reference roles"
+          ]
+        },
+        {
+          "name": "swap D/C KerML",
+          "pass": true,
+          "errors": [
+            "D/I/C reference roles"
+          ]
+        },
+        {
+          "name": "wrong port conjugation",
+          "pass": true,
+          "errors": [
+            "port/direction"
+          ]
+        },
+        {
+          "name": "drop UNKNOWN",
+          "pass": true,
+          "errors": [
+            "unknown D1"
+          ]
+        },
+        {
+          "name": "late evidence moved to early model",
+          "pass": true,
+          "errors": [
+            "time mapping D2"
+          ]
+        },
+        {
+          "name": "late data in early slice",
+          "pass": true,
+          "errors": [
+            "as-of slices"
+          ]
+        },
+        {
+          "name": "false repair",
+          "pass": true,
+          "errors": [
+            "context boundary"
+          ]
+        },
+        {
+          "name": "close open PO",
+          "pass": true,
+          "errors": [
+            "PO/HIST promotion PO-JOINT"
+          ]
+        },
+        {
+          "name": "double loss",
+          "pass": true,
+          "errors": [
+            "loss ledger"
+          ]
+        },
+        {
+          "name": "merge gates",
+          "pass": true,
+          "errors": [
+            "gate separation"
+          ]
+        }
+      ]
+    },
+    "exit_code": null,
+    "author_result_exact_match": true,
+    "note": "Same controls repeated, not 30 independent tests; patterns and fixture assertions, not a language parser."
+  },
+  "open": [
+    "local commit/clean status and byte hashes not supplied",
+    "exact language-server and standard library revisions; reproducible CLI diagnostics",
+    "full SysML/KerML conformance and projection semantics; tool qualification; API; mode 2",
+    "PO/HIST, atomic G4, general as-of, formal composition, physical validation, vertical composition"
+  ],
+  "next": "01 accepts or requests targeted follow-up. If strict local identity needed, report git rev-parse HEAD, git status --short and model blob hashes; for language completeness use pinned tool/library and saved diagnostics. No new CAE or Lean."
+}
