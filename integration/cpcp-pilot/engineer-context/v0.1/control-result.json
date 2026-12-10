@@ -1,0 +1,467 @@
+{
+  "execution": "v22.16.0",
+  "context_blob": "da34cff18981dc5102cd2ee36c90bacefb02762c",
+  "validator_blob": "5b53d8ec0a023c302a066be635b44074156d0b66",
+  "pass": true,
+  "passed": 16,
+  "total": 16,
+  "results": [
+    {
+      "name": "actual no new basis; no re-entry",
+      "pass": true,
+      "detail": {
+        "format_valid": false,
+        "checks": {
+          "G1": false,
+          "G2": false,
+          "G3": false,
+          "G4": false
+        },
+        "RETURN_READY": false,
+        "authorization": false,
+        "errors": [
+          "closed return packet shape"
+        ]
+      }
+    },
+    {
+      "name": "finite context finalization, no admission or repair",
+      "pass": true,
+      "detail": {
+        "gate_calls": 1,
+        "physical_calls": 0,
+        "retries": 0
+      }
+    },
+    {
+      "name": "preserve whole context across serialization",
+      "pass": true,
+      "detail": {
+        "context_blob": "da34cff18981dc5102cd2ee36c90bacefb02762c"
+      }
+    },
+    {
+      "name": "Q E1 E2 R1-R6 PO G1-G4 dependencies preserved",
+      "pass": true,
+      "detail": {
+        "reasons": [
+          "E1",
+          "E2"
+        ],
+        "open": [
+          "PO-OBS",
+          "PO-TRAJ",
+          "PO-JOINT",
+          "PO-RETURN"
+        ]
+      }
+    },
+    {
+      "name": "UNKNOWN preserved, no manufactured history",
+      "pass": true,
+      "detail": {
+        "identity": {
+          "aircraft_id": null,
+          "configuration_id": null,
+          "component_instance_id": null,
+          "surface_id": null,
+          "finding_id": null
+        },
+        "repeat": {
+          "status": "not_established",
+          "flag": null,
+          "previous_finding_id": null,
+          "evidence_ids": [],
+          "reason": "UNKNOWN; no actual finding/history supplied."
+        },
+        "conflict": null
+      }
+    },
+    {
+      "name": "published validator self-test",
+      "pass": true,
+      "detail": {
+        "passed": 30,
+        "total": 30
+      }
+    },
+    {
+      "name": "complete mock only eligibility, not outcome",
+      "pass": true,
+      "detail": {
+        "format_valid": true,
+        "checks": {
+          "G1": true,
+          "G2": true,
+          "G3": true,
+          "G4": true
+        },
+        "RETURN_READY": true,
+        "authorization": false,
+        "errors": []
+      }
+    },
+    {
+      "name": "complete packet without trusted review",
+      "pass": true,
+      "detail": {
+        "format_valid": true,
+        "checks": {
+          "G1": false,
+          "G2": false,
+          "G3": false,
+          "G4": false
+        },
+        "RETURN_READY": false,
+        "authorization": false,
+        "errors": [
+          "independent review missing or not bound to exact candidate"
+        ]
+      }
+    },
+    {
+      "name": "incomplete requirements",
+      "pass": true,
+      "detail": {
+        "format_valid": false,
+        "checks": {
+          "G1": false,
+          "G2": false,
+          "G3": false,
+          "G4": false
+        },
+        "RETURN_READY": false,
+        "authorization": false,
+        "errors": [
+          "R1-R6 references incomplete"
+        ]
+      }
+    },
+    {
+      "name": "conflicting packet",
+      "pass": true,
+      "detail": {
+        "format_valid": true,
+        "checks": {
+          "G1": true,
+          "G2": false,
+          "G3": false,
+          "G4": true
+        },
+        "RETURN_READY": false,
+        "authorization": false,
+        "errors": [
+          "G2 not independently established",
+          "G3 not independently established"
+        ]
+      }
+    },
+    {
+      "name": "unknown conflict",
+      "pass": true,
+      "detail": {
+        "format_valid": true,
+        "checks": {
+          "G1": true,
+          "G2": false,
+          "G3": false,
+          "G4": true
+        },
+        "RETURN_READY": false,
+        "authorization": false,
+        "errors": [
+          "G2 not independently established",
+          "G3 not independently established"
+        ]
+      }
+    },
+    {
+      "name": "unchanged basis against supplied registry",
+      "pass": true,
+      "detail": {
+        "format_valid": true,
+        "checks": {
+          "G1": true,
+          "G2": true,
+          "G3": true,
+          "G4": false
+        },
+        "RETURN_READY": false,
+        "authorization": false,
+        "errors": [
+          "G4 not independently established"
+        ]
+      }
+    },
+    {
+      "name": "replay marked by supplied review",
+      "pass": true,
+      "detail": {
+        "format_valid": true,
+        "checks": {
+          "G1": true,
+          "G2": true,
+          "G3": true,
+          "G4": false
+        },
+        "RETURN_READY": false,
+        "authorization": false,
+        "errors": [
+          "G4 not independently established"
+        ]
+      }
+    },
+    {
+      "name": "automatic repair injected",
+      "pass": true,
+      "detail": {
+        "format_valid": false,
+        "checks": {
+          "G1": false,
+          "G2": false,
+          "G3": false,
+          "G4": false
+        },
+        "RETURN_READY": false,
+        "authorization": false,
+        "errors": [
+          "closed return packet shape"
+        ]
+      }
+    },
+    {
+      "name": "expose stateless replay limitation (OPEN)",
+      "pass": true,
+      "detail": {
+        "first": {
+          "format_valid": true,
+          "checks": {
+            "G1": true,
+            "G2": true,
+            "G3": true,
+            "G4": true
+          },
+          "RETURN_READY": true,
+          "authorization": false,
+          "errors": []
+        },
+        "second": {
+          "format_valid": true,
+          "checks": {
+            "G1": true,
+            "G2": true,
+            "G3": true,
+            "G4": true
+          },
+          "RETURN_READY": true,
+          "authorization": false,
+          "errors": []
+        },
+        "atomic_replay_protection": "NOT_IMPLEMENTED"
+      }
+    },
+    {
+      "name": "actual context not mutated by isolated controls",
+      "pass": true,
+      "detail": {
+        "actual_return_ready": false,
+        "actual_outcome": "ENGINEER_CONTEXT"
+      }
+    }
+  ],
+  "author_tests": [
+    {
+      "name": "complete mock, eligibility only",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": true
+    },
+    {
+      "name": "canonical empty root path",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": true
+    },
+    {
+      "name": "noncanonical root alias",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "malformed repeat refs",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "malformed history event",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "no independent review",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "package self-declares PO closure",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "lost requirement",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "lost SORRY reason",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "lost history",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "lost original identity",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "invented repeat flag",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "unauthorized revised Q",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "mixed configuration",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "missing joint evidence",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "joint not accepted",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "implementation not independently accepted",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "unknown or empty X0",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "empty T",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "no coverage",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "unknown criterion",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "conflict",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "unknown conflict",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "unchanged basis",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "replayed basis",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "review bound to different packet",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "automatic admit",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "missing history acceptance",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "missing requirement acceptance",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "original research context remains ENGINEER_CONTEXT; all PO open; no actual identity or horizon",
+      "pass": true
+    }
+  ],
+  "actual_result_ref": "context.json",
+  "actual_outcome": "ENGINEER_CONTEXT",
+  "actual_return_ready": false,
+  "actual_authorization": false,
+  "subject_passes": 0,
+  "reentry_started": 0,
+  "open": [
+    "PO-OBS",
+    "PO-TRAJ",
+    "PO-JOINT",
+    "PO-RETURN",
+    "general scheduler and cancellation",
+    "atomic replay registry",
+    "trusted substantive review"
+  ]
+}

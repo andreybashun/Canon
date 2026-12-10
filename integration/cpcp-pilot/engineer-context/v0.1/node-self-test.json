@@ -1,0 +1,184 @@
+{
+  "passed": 30,
+  "total": 30,
+  "results": [
+    {
+      "name": "complete mock, eligibility only",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": true
+    },
+    {
+      "name": "canonical empty root path",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": true
+    },
+    {
+      "name": "noncanonical root alias",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "malformed repeat refs",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "malformed history event",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "no independent review",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "package self-declares PO closure",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "lost requirement",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "lost SORRY reason",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "lost history",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "lost original identity",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "invented repeat flag",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "unauthorized revised Q",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "mixed configuration",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "missing joint evidence",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "joint not accepted",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "implementation not independently accepted",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "unknown or empty X0",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "empty T",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "no coverage",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "unknown criterion",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "conflict",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "unknown conflict",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "unchanged basis",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "replayed basis",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "review bound to different packet",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "automatic admit",
+      "pass": true,
+      "format_valid": false,
+      "RETURN_READY": false
+    },
+    {
+      "name": "missing history acceptance",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "missing requirement acceptance",
+      "pass": true,
+      "format_valid": true,
+      "RETURN_READY": false
+    },
+    {
+      "name": "original research context remains ENGINEER_CONTEXT; all PO open; no actual identity or horizon",
+      "pass": true
+    }
+  ]
+}

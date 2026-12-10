@@ -1,0 +1,111 @@
+{
+  "task": "01->06 engineer-context composition control 2026-12-10",
+  "status": "READY_FOR_01_ACCEPTANCE_WITH_OPEN_IMPLEMENTATION_OBLIGATIONS",
+  "source_01": "f650e18b61c2be2a40275b566029c4485e529a99",
+  "source_02": "90eeed4423adde3bbe323c041dd220e6ae54e221",
+  "source_03": "def05fc89fba4c72a9dcd9f422d84e88b181edf6",
+  "source_04": "c6511c1f3302912f152d0981d9f5d2b60c2faa6f",
+  "source_05": "82dfe46f3c827f257df691ad8888b2e0192c6f42",
+  "base_06": "957c9593cd3bdca07a85693a7380f7547e7abb45",
+  "context_blob": "da34cff18981dc5102cd2ee36c90bacefb02762c",
+  "validator_blob": "5b53d8ec0a023c302a066be635b44074156d0b66",
+  "control_blob": "63d09db42d1f630d3388f70ecdd13a17f8ccea91",
+  "execution": {
+    "environment": "local Node v22.16.0; direct git DNS blocked; exact UTF-8 blobs transported through connector and verified by SHA-1 Git blob before CLI execution",
+    "commands": [
+      "node validate.mjs --self-test",
+      "node control.mjs"
+    ],
+    "published_self_test": {
+      "passed": 30,
+      "total": 30,
+      "exit_code": 0,
+      "log_blob": "e660f9a5fb1a80b750493c47f62cdc4848eedc0b"
+    },
+    "control": {
+      "passed": 16,
+      "total": 16,
+      "exit_code": 0,
+      "log_blob": "c22769ae279d352f55642bbb92e7cd445e84429d",
+      "contains_expected_reproduction_of_replay_gap": true
+    },
+    "native_logs": "Re-serialized independently through connector runtime and Git blob SHA matched actual local native output; stored without byte changes"
+  },
+  "source_checks": {
+    "references": [
+      {
+        "commit": "def05fc89fba4c72a9dcd9f422d84e88b181edf6",
+        "path": "docs/03-PIT-COMPLETION.md",
+        "blob": "6f70812c025c4ca41c5f826aa069a619126530b1"
+      },
+      {
+        "commit": "ae941255544288dbb5b994a85034506906522d08",
+        "path": "docs/checks/01-03-pit-completion-acceptance-2026-12-10.md",
+        "blob": "6e8b0205ce3e3303c213c5b316a1ecf8c62357f2"
+      },
+      {
+        "commit": "ae941255544288dbb5b994a85034506906522d08",
+        "path": "docs/checks/01-conveyor-completion-decision-2026-12-10.md",
+        "blob": "5a70ce27016e9802546d40950b4dc8a33fbfccac"
+      }
+    ],
+    "verbatim_card_matches": [
+      "Q",
+      "E1",
+      "E2",
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "PO-OBS",
+      "PO-TRAJ",
+      "PO-JOINT",
+      "PO-RETURN",
+      "G1",
+      "G2",
+      "G3",
+      "G4"
+    ]
+  },
+  "actual": {
+    "outcome": "ENGINEER_CONTEXT",
+    "return_ready": false,
+    "authorization": false,
+    "subject_passes": 0,
+    "reentry_started": 0,
+    "retained_context_blob": "da34cff18981dc5102cd2ee36c90bacefb02762c",
+    "scope": "One read-only bounded finalization of already accepted context. No new subject solver or operational exchange."
+  },
+  "regression": {
+    "environment": "connector JS functions on pinned inputs; not Node CLI",
+    "C2": {
+      "positive": true,
+      "negative": 17,
+      "pilot_negative": 22,
+      "pilot_pass": true,
+      "research_context_rejected_as_operational": true
+    },
+    "S3": {
+      "self_test": 26,
+      "actual_errors": []
+    },
+    "C3": {
+      "source_commit": "def05fc89fba4c72a9dcd9f422d84e88b181edf6",
+      "blob": "e364beb5447ab3db873d76da2ed8884fde1e2ce2",
+      "execution": "NOT_RUN; source blob same as prior accepted reference"
+    }
+  },
+  "open": {
+    "PO_OBS": "R1/R2 qualified observation/coverage",
+    "PO_TRAJ": "R3/R4 applicable structural criterion and trajectory/uncertainty/H_HORIZON",
+    "PO_JOINT": "R1-R6 joint witness and conflict evaluation",
+    "PO_RETURN": "trusted review, provenance/current applicability, durable atomic consume-and-start with replay and concurrency tests; 01 acceptance",
+    "COMP_01_02": "no execution of dependent/independent subject steps or general join",
+    "COMP_03_06": "no shared budget allocator, timeout/cancellation or bounded scheduling proof in implementation",
+    "COMP_04_05": "fixed-instance archival equality verified; general preservation/merge/taint/current applicability not proven"
+  },
+  "new_solves": 0,
+  "home_sessions_used": 0
+}
