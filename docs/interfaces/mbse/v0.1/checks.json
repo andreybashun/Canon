@@ -1,0 +1,148 @@
+{
+  "execution": "author JavaScript engine, direct function invocation; native Node CLI not executed for this new registry",
+  "tests": [
+    {
+      "name": "baseline source/trace/representation",
+      "pass": true,
+      "errors": []
+    },
+    {
+      "name": "missing R trace",
+      "pass": true,
+      "errors": [
+        "trace coverage"
+      ]
+    },
+    {
+      "name": "wrong model version",
+      "pass": true,
+      "errors": [
+        "trace fields R1"
+      ]
+    },
+    {
+      "name": "missing typed target",
+      "pass": true,
+      "errors": [
+        "trace reference R1"
+      ]
+    },
+    {
+      "name": "wrong port",
+      "pass": true,
+      "errors": [
+        "trace reference R1"
+      ]
+    },
+    {
+      "name": "swap D/C SysML",
+      "pass": true,
+      "errors": [
+        "D/I/C reference roles"
+      ]
+    },
+    {
+      "name": "swap D/C KerML",
+      "pass": true,
+      "errors": [
+        "D/I/C reference roles"
+      ]
+    },
+    {
+      "name": "wrong port conjugation",
+      "pass": true,
+      "errors": [
+        "port/direction"
+      ]
+    },
+    {
+      "name": "drop UNKNOWN",
+      "pass": true,
+      "errors": [
+        "unknown D1"
+      ]
+    },
+    {
+      "name": "late evidence moved to early model",
+      "pass": true,
+      "errors": [
+        "time mapping D2"
+      ]
+    },
+    {
+      "name": "late data in early slice",
+      "pass": true,
+      "errors": [
+        "as-of slices"
+      ]
+    },
+    {
+      "name": "false repair",
+      "pass": true,
+      "errors": [
+        "context boundary"
+      ]
+    },
+    {
+      "name": "close open PO",
+      "pass": true,
+      "errors": [
+        "PO/HIST promotion PO-JOINT"
+      ]
+    },
+    {
+      "name": "double loss",
+      "pass": true,
+      "errors": [
+        "loss ledger"
+      ]
+    },
+    {
+      "name": "merge gates",
+      "pass": true,
+      "errors": [
+        "gate separation"
+      ]
+    }
+  ],
+  "passed": 15,
+  "total": 15,
+  "language": {
+    "status": "BLOCKED_ENVIRONMENT",
+    "reason": "No compatible parser/LSP run in author execution; home PC extension 0.65.0 reported installed, actual CLI, libraries and diagnostics pending",
+    "next": "validate both authored files with Spec42; record --version, doctor, check JSON, exit code and negative controls; unresolved conformance OPEN"
+  },
+  "sources": {
+    "context": {
+      "commit": "90eeed4423adde3bbe323c041dd220e6ae54e221",
+      "path": "docs/interfaces/engineer-context/v0.1/context.json",
+      "blob_sha": "da34cff18981dc5102cd2ee36c90bacefb02762c"
+    },
+    "intervention": {
+      "commit": "f82b1210bdbccd0ee227e0426697b8adad7d5387",
+      "path": "docs/interfaces/intervention/v0.1/fixture.json",
+      "blob_sha": "8bba07f836f1766faf61535a16ccea296233bdff"
+    },
+    "matrix": {
+      "commit": "f82b1210bdbccd0ee227e0426697b8adad7d5387",
+      "path": "docs/interfaces/v0.1/matrix.json",
+      "blob_sha": "15d462edefd8ee1ddb05bf0b54723698819db6e2"
+    },
+    "decision": {
+      "commit": "d6d894bf063eaf67ab4e7fe7550d97d624ece92d",
+      "path": "docs/checks/01-mbse-layer-decision-2026-12-10.md",
+      "blob_sha": "adaeaa8900e4531d7688ececbac9ffc659b61833"
+    },
+    "ec06": {
+      "commit": "49e0e12cfcc5096ea7012138671b334dbd703aa6",
+      "path": "docs/06-ENGINEER-CONTEXT-HANDOFF.md",
+      "blob_sha": "feca5659f2255adfd5e581e96ea0c6e17c97edd9"
+    },
+    "temporal06": {
+      "commit": "a18fae7c8e5043ba8a0af2fe6aa9251afc47933b",
+      "path": "docs/06-TEMPORAL-COMPOSITION-HANDOFF.md",
+      "blob_sha": "6ac2276ef407bce66227b0102833ad0261c9914e"
+    }
+  },
+  "notes": "Prior 06 test evidence referenced but not counted as new tests; content checks use name/field patterns, not a language parser."
+}
