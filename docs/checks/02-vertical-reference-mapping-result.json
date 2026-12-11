@@ -1,0 +1,419 @@
+{
+  "source_commit": "0ae40d8526181450545071afbb8dfc72f871a12a",
+  "source_blobs": {
+    "examples/vertical_reference/check.mjs": "ae4f115a3b33b970fed5e2c75aa71097e86f3a6e",
+    "examples/vertical_reference/result.json": "b798f364f0fdf5831ae8e02343b0259aa82306bf"
+  },
+  "execution": "Actual connector-read source and checker functions in ECMAScript author environment; native Node CLI not executed. Reference function re-executed without edits; all output exactly matches pinned result.json.",
+  "reference": {
+    "passed": 11,
+    "total": 11,
+    "exact_match": true
+  },
+  "mapping": {
+    "scope": "read-only correspondence check of fixed V-REF-01; not C2 schema validation, new fleet model, physical validation or operational authorization",
+    "checks": [
+      {
+        "name": "lossless roundtrip of context/roster/observations and held-out inputs",
+        "pass": true
+      },
+      {
+        "name": "no invented component, surface or repeat-damage identity",
+        "pass": true
+      },
+      {
+        "name": "exact match of entire original master result",
+        "pass": true
+      },
+      {
+        "name": "direct overlap and source-pair lineage",
+        "pass": true
+      },
+      {
+        "name": "factor scope preserved and unmatched comparator retained",
+        "pass": true
+      },
+      {
+        "name": "conditional negative coverage kept separate from unknown roster",
+        "pass": true
+      },
+      {
+        "name": "historical and late evidence retained in archive but excluded from current basis",
+        "pass": true
+      },
+      {
+        "name": "same finding, two observation sources, no second board count",
+        "pass": true
+      },
+      {
+        "name": "surface subdivision preserves area and references, adds no observation",
+        "pass": true
+      },
+      {
+        "name": "held-out record cannot feed fit",
+        "pass": true
+      },
+      {
+        "name": "equal-area comparisons, adverse case, no authorization/uninspected inference",
+        "pass": true
+      },
+      {
+        "name": "missing negative coverage is not absence",
+        "pass": true
+      },
+      {
+        "name": "late source cannot contribute overlap",
+        "pass": true
+      },
+      {
+        "name": "same cell label does not merge different findings or sources",
+        "pass": true
+      }
+    ],
+    "passed": 14,
+    "total": 14,
+    "reproduced": {
+      "directA": [
+        2
+      ],
+      "zone": [
+        2,
+        3
+      ],
+      "priority": [
+        2,
+        3
+      ],
+      "ignoredFactorPriority": [
+        1,
+        0
+      ],
+      "score2": {
+        "cell": 2,
+        "positive": 2,
+        "negative": 1,
+        "unknown": 1,
+        "denominator": 4,
+        "lower": 0.5,
+        "upper": 0.75
+      },
+      "score3": {
+        "cell": 3,
+        "positive": 2,
+        "negative": 1,
+        "unknown": 1,
+        "denominator": 4,
+        "lower": 0.5,
+        "upper": 0.75
+      },
+      "comparison": {
+        "local": {
+          "inspected_area": 2,
+          "confirmed_damaged_area": 0,
+          "unknown_uninspected": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "individual_authorization": false
+        },
+        "withMaster": {
+          "inspected_area": 2,
+          "confirmed_damaged_area": 2,
+          "unknown_uninspected": [
+            0,
+            1,
+            4,
+            5,
+            6,
+            7
+          ],
+          "individual_authorization": false
+        },
+        "withoutFactorMatching": {
+          "inspected_area": 2,
+          "confirmed_damaged_area": 0,
+          "unknown_uninspected": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "individual_authorization": false
+        },
+        "adverseLocal": {
+          "inspected_area": 2,
+          "confirmed_damaged_area": 2,
+          "unknown_uninspected": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "individual_authorization": false
+        },
+        "adverseWithMaster": {
+          "inspected_area": 2,
+          "confirmed_damaged_area": 0,
+          "unknown_uninspected": [
+            0,
+            1,
+            4,
+            5,
+            6,
+            7
+          ],
+          "individual_authorization": false
+        }
+      }
+    },
+    "provenance": [
+      {
+        "identities": [
+          {
+            "aircraft_id": "A",
+            "configuration_id": "SYNTH-TYPE-v1",
+            "component_instance_id": null,
+            "surface_id": null,
+            "finding_id": "A1"
+          },
+          {
+            "aircraft_id": "B",
+            "configuration_id": "SYNTH-TYPE-v1",
+            "component_instance_id": null,
+            "surface_id": null,
+            "finding_id": "B1"
+          }
+        ],
+        "sources": [
+          "A-A1-obs",
+          "B-B1-obs"
+        ],
+        "pointers": [
+          "/records/0",
+          "/records/1"
+        ],
+        "cells": [
+          2
+        ]
+      },
+      {
+        "identities": [
+          {
+            "aircraft_id": "A",
+            "configuration_id": "SYNTH-TYPE-v1",
+            "component_instance_id": null,
+            "surface_id": null,
+            "finding_id": "A1"
+          },
+          {
+            "aircraft_id": "B",
+            "configuration_id": "SYNTH-TYPE-v1",
+            "component_instance_id": null,
+            "surface_id": null,
+            "finding_id": "B1"
+          }
+        ],
+        "sources": [
+          "A-A1-repeat-observation",
+          "B-B1-obs"
+        ],
+        "pointers": [
+          "/records/5",
+          "/records/1"
+        ],
+        "cells": [
+          2
+        ]
+      },
+      {
+        "identities": [
+          {
+            "aircraft_id": "B",
+            "configuration_id": "SYNTH-TYPE-v1",
+            "component_instance_id": null,
+            "surface_id": null,
+            "finding_id": "B1"
+          },
+          {
+            "aircraft_id": "C",
+            "configuration_id": "SYNTH-TYPE-v1",
+            "component_instance_id": null,
+            "surface_id": null,
+            "finding_id": "C1"
+          }
+        ],
+        "sources": [
+          "B-B1-obs",
+          "C-C1-obs"
+        ],
+        "pointers": [
+          "/records/1",
+          "/records/2"
+        ],
+        "cells": [
+          3
+        ]
+      }
+    ],
+    "retained_archive": [
+      {
+        "identity": {
+          "aircraft_id": "A",
+          "configuration_id": "SYNTH-TYPE-v1",
+          "component_instance_id": null,
+          "surface_id": null,
+          "finding_id": "A1"
+        },
+        "source": "A-A1-obs",
+        "source_pointer": "/records/0",
+        "t_state": 10,
+        "t_known": 10,
+        "status": "confirmed"
+      },
+      {
+        "identity": {
+          "aircraft_id": "B",
+          "configuration_id": "SYNTH-TYPE-v1",
+          "component_instance_id": null,
+          "surface_id": null,
+          "finding_id": "B1"
+        },
+        "source": "B-B1-obs",
+        "source_pointer": "/records/1",
+        "t_state": 10,
+        "t_known": 10,
+        "status": "confirmed"
+      },
+      {
+        "identity": {
+          "aircraft_id": "C",
+          "configuration_id": "SYNTH-TYPE-v1",
+          "component_instance_id": null,
+          "surface_id": null,
+          "finding_id": "C1"
+        },
+        "source": "C-C1-obs",
+        "source_pointer": "/records/2",
+        "t_state": 10,
+        "t_known": 10,
+        "status": "confirmed"
+      },
+      {
+        "identity": {
+          "aircraft_id": "E",
+          "configuration_id": "SYNTH-TYPE-v1",
+          "component_instance_id": null,
+          "surface_id": null,
+          "finding_id": "E1"
+        },
+        "source": "E-E1-obs",
+        "source_pointer": "/records/3",
+        "t_state": 10,
+        "t_known": 10,
+        "status": "confirmed"
+      },
+      {
+        "identity": {
+          "aircraft_id": "F",
+          "configuration_id": "SYNTH-TYPE-v1",
+          "component_instance_id": null,
+          "surface_id": null,
+          "finding_id": "F1"
+        },
+        "source": "F-F1-obs",
+        "source_pointer": "/records/4",
+        "t_state": 10,
+        "t_known": 10,
+        "status": "confirmed"
+      },
+      {
+        "identity": {
+          "aircraft_id": "A",
+          "configuration_id": "SYNTH-TYPE-v1",
+          "component_instance_id": null,
+          "surface_id": null,
+          "finding_id": "A1"
+        },
+        "source": "A-A1-repeat-observation",
+        "source_pointer": "/records/5",
+        "t_state": 10,
+        "t_known": 10,
+        "status": "confirmed"
+      },
+      {
+        "identity": {
+          "aircraft_id": "A",
+          "configuration_id": "SYNTH-TYPE-v1",
+          "component_instance_id": null,
+          "surface_id": null,
+          "finding_id": "A-old"
+        },
+        "source": "A-A-old-obs",
+        "source_pointer": "/records/6",
+        "t_state": 4,
+        "t_known": 5,
+        "status": "historical_after_intervention"
+      },
+      {
+        "identity": {
+          "aircraft_id": "U",
+          "configuration_id": "SYNTH-TYPE-v1",
+          "component_instance_id": null,
+          "surface_id": null,
+          "finding_id": "U-late"
+        },
+        "source": "U-U-late-obs",
+        "source_pointer": "/records/7",
+        "t_state": 10,
+        "t_known": 11,
+        "status": "confirmed"
+      }
+    ],
+    "coverage_sources": [
+      {
+        "aircraft_id": "A",
+        "complete": true,
+        "source_pointer": "/roster/0/complete",
+        "scope": "all eight fixture surface cells; conditional completeness only"
+      },
+      {
+        "aircraft_id": "B",
+        "complete": true,
+        "source_pointer": "/roster/1/complete",
+        "scope": "all eight fixture surface cells; conditional completeness only"
+      },
+      {
+        "aircraft_id": "C",
+        "complete": true,
+        "source_pointer": "/roster/2/complete",
+        "scope": "all eight fixture surface cells; conditional completeness only"
+      },
+      {
+        "aircraft_id": "U",
+        "complete": false,
+        "source_pointer": "/roster/3/complete",
+        "scope": "all eight fixture surface cells; conditional completeness only"
+      },
+      {
+        "aircraft_id": "E",
+        "complete": true,
+        "source_pointer": "/roster/4/complete",
+        "scope": "all eight fixture surface cells; conditional completeness only"
+      },
+      {
+        "aircraft_id": "F",
+        "complete": true,
+        "source_pointer": "/roster/5/complete",
+        "scope": "all eight fixture surface cells; conditional completeness only"
+      }
+    ]
+  }
+}
