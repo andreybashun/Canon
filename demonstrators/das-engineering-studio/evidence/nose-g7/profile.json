@@ -1,0 +1,29 @@
+{
+  "version": "G7",
+  "browser": "158.0.4370.61",
+  "geometry": {
+    "frame": [
+      9.65,
+      0.425,
+      0.405,
+      -0.2
+    ],
+    "tip": [
+      9.966666666666667,
+      0,
+      0,
+      -0.2
+    ],
+    "cap": {
+      "radius_x": 0.3074429919746032,
+      "radius_y": 0.2663034453116124,
+      "tip_z": 9.966666666666667,
+      "transition": "curvature_matched"
+    },
+    "from_z": 7.8,
+    "sampled_sections": 97,
+    "azimuths": 360,
+    "maxSlope": -0.052501298643028105,
+    "maxSlopeIncrease": -0.0007154710906040473
+  }
+}

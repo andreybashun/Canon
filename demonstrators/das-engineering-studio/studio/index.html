@@ -5,7 +5,7 @@
 <body>
 <header><div class="mark" aria-hidden="true">◈</div><strong>DAS <span>Engineering Studio</span></strong><i></i><span class="route">Геометрическое рабочее место</span><div class="head-id">DAS-NAV-01</div></header>
 <main id="workspace">
-<aside class="left"><div class="panel-head"><span class="eyebrow">НАВИГАТОР</span><h1>DAS-AIR-01</h1><small>Синтетический самолёт · G1</small></div>
+<aside class="left"><div class="panel-head"><span class="eyebrow">НАВИГАТОР</span><h1>DAS-AIR-01</h1><small id="productVersion">Синтетический самолёт</small></div>
 <section class="filters"><h2>Фильтры</h2>
 <label>Система ATA<select id="ata"><option value="">Все системы</option></select></label>
 <label>Геометрическая роль<select id="role"><option value="">Все роли</option></select></label>
@@ -14,13 +14,13 @@
 <div id="catalog" class="catalog"></div></aside>
 <section class="stage"><div class="stage-bar"><div><span class="live"></span><b>Пространство</b></div><div><select id="representation" aria-label="Представление самолёта"><option value="wire" selected>Каркас</option><option value="wire-inner">Каркас с внутренними рёбрами</option><option value="surface">Тело</option><option value="surface-edges">Тело с рёбрами</option></select><button id="home">Общий вид</button><button id="local">К панели ↗</button></div></div>
 <div class="viewport" id="viewport"><canvas id="scene" aria-label="Трёхмерное пространство DAS-AIR-01"></canvas>
-<div class="hud"><span id="viewName">ОБЩИЙ ВИД</span><small id="selectionTag">AIR-F1 / м</small></div><div id="tooltip" hidden></div>
+<div class="hud"><span id="viewName">ОБЩИЙ ВИД</span><small id="selectionTag">AIR-F1 / м</small></div><div id="tooltip" hidden></div><span id="pivot" hidden aria-hidden="true"></span>
 <div class="legend"><span class="core-dot"></span> Ядро <span class="belt-dot"></span> Пояс</div><canvas id="axes" width="86" height="86" aria-label="Ориентация осей AIR-F1"></canvas></div>
 <div class="tools"><label>Выбор<select id="mode"><option value="object">Объект</option><option value="cell">Октант</option></select></label>
 <label>Сечение<select id="section"><option value="">Выкл.</option><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></label>
 <label id="sliceRow" hidden><span id="offsetLabel">Смещение, м</span><input id="offset" type="range" min="-32" max="32" step=".01" value="0"></label>
 <button id="isolate" aria-pressed="false">Изоляция</button><button id="focus">Фокус</button><button id="inspectorToggle" aria-expanded="true" aria-controls="inspector">Инспектор</button></div>
-<div class="view-hint">ЛКМ · орбита &nbsp; / &nbsp; ПКМ · сдвиг &nbsp; / &nbsp; колесо · масштаб &nbsp; / &nbsp; Shift + выбор · изменить ядро</div></section>
+<div class="view-hint">Удерживать колесо · поворот вокруг точки &nbsp; / &nbsp; прокрутка · масштаб &nbsp; / &nbsp; ПКМ · сдвиг &nbsp; / &nbsp; Shift + выбор · изменить ядро</div></section>
 <aside class="right" id="inspector"><div class="panel-head"><span class="eyebrow">ИНСПЕКТОР</span><h2 id="inspectName">Пространство самолёта</h2><small id="inspectId">AIR-T1</small></div>
 <div class="right-scroll"><section><h2>Контекст выбора</h2><div id="facts"></div></section>
 <section><h2>Слои представления</h2><label class="check"><input type="checkbox" id="lattice"> Пространственный каркас</label><label class="check"><input type="checkbox" checked id="belt"> Соседний пояс</label><label class="check"><input type="checkbox" id="provenance"> Конфигурация и история</label><div id="history" hidden></div></section>

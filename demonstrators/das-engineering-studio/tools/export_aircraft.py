@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "master" / "das-air-01.json"
+SOURCE = ROOT / "master" / "das-air-01-m7.json"
 TARGET = ROOT / "studio" / "data" / "aircraft.json"
 FIELDS = ("id", "label", "role", "ata", "anchor", "source", "surface_id",
           "instance_id", "place_id", "peer", "detail")
@@ -15,6 +15,9 @@ GEOMETRY = {
 
 
 def export(master):
+    release = master.get("release", "REL-01")
+    history = [*master.get("prior_releases", []), {"id": release,
+               "source_version": master["version"], "geometry_version": master["geometry_version"]}]
     by_id = {entity["id"]: entity for entity in master["entities"]}
     released = []
     for id_ in master["release_ids"]:
@@ -24,17 +27,22 @@ def export(master):
             {key: part[key] for key in ("kind", "color", *GEOMETRY[part["kind"]])}
             for part in entity["parts"]
         ]
+        for part, public in zip(entity["parts"], record["parts"]):
+            if part["kind"] == "loft" and "nose_cap" in part:
+                public["nose_cap"] = {k: part["nose_cap"][k] for k in ("tip_z", "radius_x", "radius_y")}
+                if part["nose_cap"].get("transition") == "curvature_matched":
+                    public["nose_cap"]["transition"] = "curvature_matched"
         released.append(record)
     return {
         "product": master["id"], "master_version": master["version"],
         "geometry_version": master["geometry_version"], "configuration": "CFG-01",
         "frame": master["frame"], "initial": master["initial"], "entities": released,
         "manifest": {
-            "release": "REL-01", "source_refs": [e["source"] for e in released],
+            "release": release, "source_refs": [e["source"] for e in released],
             "transform": "AIR-F1 identity, metres; analytic primitives and synthetic loft stations",
             "scope": "Explicitly released synthetic geometry; other source content is undisclosed.",
             "ata": "Synthetic many-to-many mapping. External volumes have no ATA code.",
-            "observations": [], "history": [{"id": "REL-01", "source_version": "M1", "geometry_version": "G1"}]
+            "observations": [], "history": history
         }
     }
 

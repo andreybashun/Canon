@@ -36,7 +36,14 @@ async function run(){
       report.screenshots.push({file:name,sha256:sha(bytes)});
     }
     await step("Открыть рабочее место","Полная сцена, фиксированный корень, две внешние зоны",async()=>{
-      await page.goto(url,{waitUntil:"domcontentloaded"});
+      const [release]=await Promise.all([
+        page.waitForResponse(r=>r.url()===new URL("data/aircraft.json",url).href),
+        page.goto(url,{waitUntil:"domcontentloaded"})
+      ]);
+      const bytes=await release.body(),pkg=JSON.parse(bytes);
+      assert.equal(sha(bytes),sha(fs.readFileSync(path.join(__dirname,"../studio/data/aircraft.json"))));
+      report.package={product:pkg.product,release:pkg.manifest.release,master:pkg.master_version,
+        geometry:pkg.geometry_version,sha256:sha(bytes)};
       await page.waitForSelector("#workspace[data-ready=true]");
       assert.equal(await page.locator('[data-entity^="AIR-"]').count(),2);
       const gl=await tool("scene").evaluate(c=>{
@@ -64,6 +71,8 @@ async function run(){
       for(const sign of [-1,1]){
         const pt=new THREE.Vector3(sign*8,.15+.045*8,-2.05).project(home);
         await page.mouse.move(b.x+(1+pt.x)*b.width/2,b.y+(1-pt.y)*b.height/2);
+        await page.waitForFunction(id=>document.getElementById("tooltip").textContent.startsWith(id+" ·"),
+          sign<0?"WING-L":"WING-R");
         found.add((await read("tooltip")).split(" · ")[0]);
       }
       assert.deepEqual([...found].sort(),["WING-L","WING-R"]);
@@ -103,6 +112,7 @@ async function run(){
       await page.mouse.move(rect.x+rect.width/2,rect.y+rect.height/2);
       const panelHit=await read("tooltip");assert.match(panelHit,/^PANEL-R ·/);
       await shot("panel.png");await tool("isolate").click();assert.equal(await tool("isolate").getAttribute("aria-pressed"),"true");
+      await shot("isolated-panel.png");
       await tool("isolate").click();await tool("inspectorToggle").click();assert(!(await tool("inspector").isVisible()));
       await tool("inspectorToggle").click();return {facts,history:await read("history"),address:panelAddress,panelHit};
     });
@@ -131,15 +141,18 @@ async function run(){
       const after=await read("treeVersion");
       const count=s=>Number(s.match(/(\d+) лист/)[1]);
       assert.equal(count(after)-count(before),front*7);assert.equal(await btn(parent).count(),1);
+      await tool("role").selectOption("");await tool("lattice").check();await shot("refined-core.png");
       return {before,roots,plan,after};
     });
-    await step("Переход в пояс и возврат к панели","Сосед доступен из ядра; общий вид и повторный выбор сохраняют адрес панели, G1 и историю",async()=>{
+    await step("Переход в пояс и возврат к панели","Сосед доступен из ядра; общий вид и повторный выбор сохраняют адрес панели, версию геометрии и историю",async()=>{
       const next=await tool("neighbor").inputValue();await tool("toNeighbor").click();assert.equal(await read("inspectId"),"AIR-T1/"+next);
       await tool("home").click();await tool("role").selectOption("");await tool("ata").selectOption("");
       await tool("objectsTab").click();await page.locator('[data-entity="AIR-PATCH"]').click();
       assert.match(await read("facts"),/Без ATA/);
+      await tool("focus").click();await shot("exterior.png");
       await page.locator('[data-entity="PANEL-R"]').click();assert.equal(await read("selectionTag"),panelAddress);
       assert.match(await read("treeVersion"),/v2/);assert.match(await read("history"),/Наблюдений: 0/);
+      assert((await read("facts")).includes(report.package.geometry+" / CFG-01"));
       return {neighbor:next,restored:await read("facts"),history:await read("history")};
     });
     assert.deepEqual(report.page_errors,[]);report.status="PASS";

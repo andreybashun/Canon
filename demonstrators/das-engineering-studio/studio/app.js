@@ -30,6 +30,7 @@ async function start(){
   const opened=new Set([""]); let region,preview,view;
   const cache=new Map();
   const {geometry_version:version, configuration:cfg}=data;
+  $("productVersion").textContent="Синтетический самолёт · "+version;
   const ata=()=>$("ata").value, role=()=>$("role").value;
   state.matches=e=>(!ata()||e.ata.includes(ata()))&&(!role()||e.role===role());
   state.contextOnly=e=>e.role==="exterior" && $("aircontext").checked && !!ata() &&
@@ -78,7 +79,7 @@ async function start(){
     $("viewName").textContent=local?"ЛОКАЛЬНЫЙ ВИД":"ОБЩИЙ ВИД";
     if(view && region)view.setState({...state,region});
   });
-  for(const [code,label] of Object.entries(ataNames).sort())option($("ata"),code,code+" · "+label);
+  for(const code of [...new Set(records.flatMap(e=>e.ata))].sort())option($("ata"),code,code+" · "+ataNames[code]);
   for(const [key,label] of Object.entries(roles))option($("role"),key,label);
   function makeButton(text,handler,cls){
     const b=node("button",text,cls);b.onclick=handler;return b;
@@ -136,7 +137,7 @@ async function start(){
     }else rows.push(["Дерево",data.frame.tree_id],["Корень","64 × 64 × 64 м"],["Оси","+X вправо · +Y вверх · +Z нос"],["Источник",data.product+" / "+data.master_version]);
     facts($("facts"),rows);
     $("history").hidden=!$("provenance").checked;
-    $("history").textContent="REL-01 · "+data.master_version+" → "+version+" / "+cfg+
+    $("history").textContent=data.manifest.history.map(h=>h.id+" · "+h.source_version+" → "+h.geometry_version).join(" / ")+" / "+cfg+
       ". Наблюдений: "+data.manifest.observations.length+". Физическое состояние: UNKNOWN.";
     $("zones").replaceChildren();
     if(state.roots.length){

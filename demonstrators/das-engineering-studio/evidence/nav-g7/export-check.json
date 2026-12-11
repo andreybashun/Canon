@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "scope": "Preliminary export control for DAS-AIR-01 G7",
+  "python": "3.10.1",
+  "released": 18,
+  "withheld": 1,
+  "geometry_version": "G7",
+  "source_refs_checked": 18,
+  "master_before": "d953c32bca1aa40631f078057c0b924c58ca348a8a1dacb958edac446f73c3f0",
+  "master_after": "d953c32bca1aa40631f078057c0b924c58ca348a8a1dacb958edac446f73c3f0",
+  "package_sha256": [
+    "c5555af12013e3d746e6a84519c790c9f72221bfe79affac853dbdaf150073c7",
+    "c5555af12013e3d746e6a84519c790c9f72221bfe79affac853dbdaf150073c7"
+  ]
+}

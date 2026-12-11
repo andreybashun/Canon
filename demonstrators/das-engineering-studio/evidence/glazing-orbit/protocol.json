@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "browser": "158.0.4370.61",
+  "surface": {
+    "panes": 34,
+    "vertices": 422,
+    "maxGap": 0.0000010127292900397045
+  },
+  "target": "GLZ-01",
+  "anchor_drift_px": 0.000008553660085770481,
+  "radius_before": 4.315007800775644,
+  "radius_after": 4.3150077723540985,
+  "wheel_radius": 4.120007862671229,
+  "page_errors": []
+}

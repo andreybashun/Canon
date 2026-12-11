@@ -32,10 +32,13 @@ export class View {
     this.grid.material.transparent=true;this.grid.material.opacity=.48;this.scene.add(this.grid);
     this.overlay=new T.Group(); this.scene.add(this.overlay);
     this.meshes=[]; this.support=new Map();
+    const skinPart=records.find(e=>e.id==="FUS-01").parts.find(p=>p.kind==="loft");
+    const skin=makePart(skinPart);
     for (const e of records) {
       const boxes=[];
       for (const part of e.parts) {
-        const mesh=makePart(part);mesh.userData.entity=e;
+        const mesh=part===skinPart?skin:makePart(part,e.id==="GLZ-01"?skin.geometry:null);
+        mesh.userData.entity=e;
         this.scene.add(mesh);this.meshes.push(mesh);
         mesh.updateMatrixWorld(true);
         const box=new T.Box3().setFromObject(mesh);
@@ -44,6 +47,7 @@ export class View {
       this.support.set(e.id,boxes);
     }
     this.ray=new T.Raycaster();
+    this.bindPivotOrbit(()=>onHover(null));
     this.controls.addEventListener("change",()=>{
       const local=this.controls.getDistance()<13;
       if(local!==this.local){this.local=local;onZoom(local);}
@@ -64,6 +68,51 @@ export class View {
       this.camera.aspect=w/Math.max(1,h);this.camera.updateProjectionMatrix();
       this.renderer.setSize(w,h,false);this.schedule();
     }).observe(canvas);
+  }
+  bindPivotOrbit(clearHover) {
+    const canvas=this.canvas, marker=document.getElementById("pivot");
+    let drag=null;
+    const finish=()=>{
+      if(!drag)return;
+      const id=drag.id;drag=null;marker.hidden=true;this.controls.enabled=true;
+      if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);
+    };
+    canvas.addEventListener("pointerdown",event=>{
+      if(event.button!==1 || event.pointerType==="touch" || event.buttons!==4)return;
+      event.preventDefault();event.stopImmediatePropagation();
+      const hit=this.pick(event);
+      const camera=this.camera,target=this.controls.target;
+      const back=camera.position.clone().sub(target).normalize();
+      const plane=new T.Plane().setFromNormalAndCoplanarPoint(back,target);
+      const pivot=hit?.point ?? this.ray.ray.intersectPlane(plane,new T.Vector3());
+      if(!pivot)return;
+      drag={id:event.pointerId,x:event.clientX,y:event.clientY,pivot,
+        eye:camera.position.clone().sub(pivot),aim:target.clone().sub(pivot),
+        right:new T.Vector3(1,0,0).applyQuaternion(camera.quaternion),
+        polar:back.angleTo(camera.up)};
+      this.controls.enabled=false;canvas.setPointerCapture(event.pointerId);clearHover();
+      const rect=canvas.getBoundingClientRect();
+      marker.style.left=(event.clientX-rect.left)+"px";marker.style.top=(event.clientY-rect.top)+"px";marker.hidden=false;
+    },true);
+    canvas.addEventListener("pointermove",event=>{
+      if(!drag || drag.id!==event.pointerId)return;
+      event.stopImmediatePropagation();event.preventDefault();
+      if(!(event.buttons&4)){finish();return;}
+      const scale=2*Math.PI*this.controls.rotateSpeed/canvas.clientHeight;
+      const yaw=(drag.x-event.clientX)*scale;
+      const polar=T.MathUtils.clamp(drag.polar+(drag.y-event.clientY)*scale,.001,Math.PI-.001);
+      const rotation=new T.Quaternion().setFromAxisAngle(this.camera.up,yaw)
+        .multiply(new T.Quaternion().setFromAxisAngle(drag.right,polar-drag.polar));
+      // Rotate both endpoints of the sight line: an off-axis pivot keeps its screen pixel.
+      this.camera.position.copy(drag.eye).applyQuaternion(rotation).add(drag.pivot);
+      this.controls.target.copy(drag.aim).applyQuaternion(rotation).add(drag.pivot);
+      this.controls.update();
+    },true);
+    for(const type of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(type,event=>{
+      if(drag?.id===event.pointerId){event.stopImmediatePropagation();finish();}
+    },true);
+    canvas.addEventListener("auxclick",e=>{if(e.button===1)e.preventDefault();});
+    window.addEventListener("blur",finish);
   }
   schedule() {
     if(this.frame) return;
@@ -154,23 +203,25 @@ export class View {
       const point=this.ray.ray.intersectPlane(this.clip,new T.Vector3());
       if(!point)return null;
       const path=s.space.locate(point.toArray());
-      return path===null?{outside:true}:{path};
+      return path===null?{outside:true}:{path,point};
     }
     const hits=this.ray.intersectObjects(this.meshes.filter(m=>m.visible),false)
       .filter(h=>!this.clip || this.clip.distanceToPoint(h.point)>=-1e-6);
-    const hit=hits.find(h=>!h.object.userData.volume) ?? hits[0];
+    const first=hits.find(h=>!h.object.userData.volume) ?? hits[0];
+    // Coincident glazing wins over its host skin, also when only its contour is shown.
+    const hit=hits.find(h=>h.object.userData.flush && first && h.distance<=first.distance+1e-5) ?? first;
     if(hit) {
       const path=s.space.locate(hit.point.toArray());
-      return {id:s.mode==="cell"?null:hit.object.userData.entity.id,path};
+      return {id:s.mode==="cell"?null:hit.object.userData.entity.id,path,point:hit.point};
     }
     if(s.mode==="cell") {
-      let best=null,dist=Infinity;
+      let best=null,point=null,dist=Infinity;
       for(const p of s.space.leaves){
         const b=s.space.bounds(p);
         const pt=this.ray.ray.intersectBox(new T.Box3(v3(b.min),v3(b.max)),new T.Vector3());
-        if(pt && this.ray.ray.origin.distanceTo(pt)<dist){dist=this.ray.ray.origin.distanceTo(pt);best=p;}
+        if(pt && this.ray.ray.origin.distanceTo(pt)<dist){dist=this.ray.ray.origin.distanceTo(pt);best=p;point=pt;}
       }
-      return best===null?{outside:true}:{path:best};
+      return best===null?{outside:true}:{path:best,point};
     }
     return null;
   }

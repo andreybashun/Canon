@@ -8,3 +8,4 @@ dialog{width:min(530px,90vw);border:1px solid var(--border);border-radius:9px;co
 @media(max-width:850px){main{grid-template-columns:170px minmax(210px,1fr) 195px}main.folded{grid-template-columns:170px minmax(210px,1fr)}.panel-head,.right-scroll section,.filters{padding:10px}.route{display:none}.view-hint{font-size:10px}.tools{padding:5px}.stage-bar{padding:6px}.item small{display:none}}
 
 #axes{position:absolute;right:8px;bottom:2px;width:86px;height:86px;pointer-events:none}
+#pivot{position:absolute;pointer-events:none;width:11px;height:11px;border:2px solid #ffc46f;border-radius:50%;box-shadow:0 0 0 1px #19313d;transform:translate(-50%,-50%)}
