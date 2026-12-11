@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DAS Engineering Studio — environment preflight only</title>
+<style>body{background:#172332;color:#e0e9f4;font:16px system-ui;max-width:900px;margin:40px auto;padding:0 20px}canvas{display:block;border:1px solid #76889b}pre{background:#111b27;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere}small{color:#d6bb80}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three-r180/three.module.min.js"}}</script></head>
+<body><small>RESEARCH DEMONSTRATOR / SYNTHETIC TEST / NOT FOR AIRWORTHINESS APPROVAL</small>
+<h1>Environment preflight — not DAS-NAV-01</h1>
+<p>This is a dependency and rendering probe, not the aircraft model or a navigation test.</p>
+<canvas id="viewport" width="320" height="240"></canvas>
+<pre id="result">RUNNING — module import and WebGL2 probe</pre>
+<script type="module">
+const out = document.querySelector("#result"), canvas=document.querySelector("#viewport");
+const result={scope:"preflight only; not DAS-NAV-01",status:"FAIL",secure_context:isSecureContext};
+try {
+  const THREE=await import("three");
+  const {OrbitControls}=await import("./vendor/three-r180/OrbitControls.js");
+  result.revision=THREE.REVISION;
+  result.local_modules=true;
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:false,preserveDrawingBuffer:true});
+  renderer.setSize(320,240,false);
+  const gl=renderer.getContext();result.webgl2=gl instanceof WebGL2RenderingContext;
+  const ext=gl.getExtension("WEBGL_debug_renderer_info");
+  result.renderer=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0x000000);
+  const camera=new THREE.PerspectiveCamera(50,320/240,0.1,50);camera.position.set(3,2,4);
+  const controls=new OrbitControls(camera,canvas);controls.target.set(0,0,0);controls.update();
+  scene.add(new THREE.Mesh(new THREE.BoxGeometry(2,2,2),new THREE.MeshBasicMaterial({color:0xff4080})));
+  renderer.render(scene,camera);
+  const pixel=new Uint8Array(4);gl.readPixels(160,120,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+  result.center_pixel=Array.from(pixel);result.gl_error=gl.getError();
+  result.drawn= pixel[0]>0&&pixel[3]===255&&result.gl_error===0;
+  controls.addEventListener("change",()=>renderer.render(scene,camera));
+  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("abc"));
+  result.sha256=Array.from(new Uint8Array(buf),v=>v.toString(16).padStart(2,"0")).join("");
+  result.status=result.revision==="180"&&result.local_modules&&result.webgl2&&result.drawn&&result.secure_context&&result.sha256==="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"? "PASS":"FAIL";
+} catch(error){result.error=String(error)}
+out.textContent=JSON.stringify(result,null,2);
+window.preflightResult=result;
+</script></body></html>

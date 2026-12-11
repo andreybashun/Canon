@@ -1,0 +1,31 @@
+{
+  "scope": "environment only; not DAS-NAV-01",
+  "python": "3.13.5",
+  "node": "v22.16.0",
+  "playwright": "1.57.0",
+  "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "attempts": [
+    {
+      "args": [],
+      "pageerrors": [],
+      "external_requests": [],
+      "browser_version": "144.0.7559.96",
+      "status": "FAIL",
+      "error": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:42241/\nCall log:\n  - navigating to \"http://127.0.0.1:42241/\", waiting until \"load\"\n"
+    },
+    {
+      "args": [
+        "--use-angle=swiftshader",
+        "--enable-unsafe-swiftshader"
+      ],
+      "pageerrors": [],
+      "external_requests": [],
+      "browser_version": "144.0.7559.96",
+      "status": "FAIL",
+      "error": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:42241/\nCall log:\n  - navigating to \"http://127.0.0.1:42241/\", waiting until \"load\"\n"
+    }
+  ],
+  "three_r180_local_renderer": "NOT_RUN",
+  "windows": "NOT_RUN",
+  "das_nav_01": "NOT_RUN"
+}
