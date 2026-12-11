@@ -1,0 +1,224 @@
+{
+  "scope": "Повторный входной контроль среды Windows, направление 08",
+  "run": 2,
+  "status": "PASS",
+  "finished_moscow": "2026-12-12T00:42:52.658000+03:00",
+  "branch": "prototype/das-engineering-studio",
+  "head": "bec18e3d0b0ea7c7475eae05fec4a8ec51fa9735",
+  "decision": "docs/checks/01-08-das-information-interface-2026-12-11.md",
+  "checks": {
+    "dependency_integrity": "PASS",
+    "loopback_http": "PASS",
+    "es_modules": "PASS",
+    "three_r180": "PASS",
+    "orbitcontrols_import_construct_update": "PASS",
+    "webgl2_draw_and_readback": "PASS",
+    "secure_context_web_crypto_sha256_abc": "PASS"
+  },
+  "hardware_cim": {
+    "os": {
+      "Caption": "Майкрософт Windows 10 Pro",
+      "Version": "10.0.19045",
+      "BuildNumber": "19045"
+    },
+    "cpu": {
+      "Name": "Intel(R) Core(TM) i7-3770 CPU @ 3.40GHz",
+      "NumberOfCores": 4,
+      "NumberOfLogicalProcessors": 8
+    },
+    "gpu": [
+      {
+        "Name": "NVIDIA Quadro 600",
+        "DriverVersion": "21.21.13.6909"
+      },
+      {
+        "Name": "Intel(R) HD Graphics 4000",
+        "DriverVersion": "10.18.10.4252"
+      }
+    ]
+  },
+  "tools": {
+    "git": "git version 2.56.1.windows.2",
+    "powershell": "7.7.0",
+    "http_server_python": "3.10.1",
+    "node_on_path": "v20.9.0",
+    "node_for_capture": "v24.22.3",
+    "edge": "Edg/158.0.4370.61",
+    "cdp": "1.3"
+  },
+  "procedure": {
+    "working_directory": "demonstrators/das-engineering-studio",
+    "server": "python -u -m http.server 8080 --bind 127.0.0.1 --directory studio",
+    "page": "http://127.0.0.1:8080/preflight.html",
+    "preflight_git_blob": "6dae88075d0ba3c8d01e246acb1d3ac75d7bdab5",
+    "capture": "Edge с новым временным профилем и штатным выбором GPU. Чтение window.preflightResult и Page.captureScreenshot из одной вкладки."
+  },
+  "dependencies": {
+    "source": "THIRD-PARTY-LICENSES.md",
+    "method": "git hash-object и git hash-object --no-filters на checkout",
+    "core_autocrlf": "true",
+    "files": [
+      {
+        "file": "three.module.min.js",
+        "expected_blob": "20d3c112761a519c7780a5ccc9f72a40937fa83b",
+        "actual_blob": "20d3c112761a519c7780a5ccc9f72a40937fa83b",
+        "raw_blob": "0ffbf3e4e910e76827b448e8e814a3a220fa9e8e",
+        "line_endings": "i/lf    w/crlf  attr/                 \tdemonstrators/das-engineering-studio/studio/vendor/three-r180/three.module.min.js",
+        "status": "PASS"
+      },
+      {
+        "file": "three.core.min.js",
+        "expected_blob": "70c40977daa0f6e1e312c6b58e9bfe49cb5a87a4",
+        "actual_blob": "70c40977daa0f6e1e312c6b58e9bfe49cb5a87a4",
+        "raw_blob": "85d6514a9d1527af8c592f7bc58ea77ab7c12efe",
+        "line_endings": "i/lf    w/crlf  attr/                 \tdemonstrators/das-engineering-studio/studio/vendor/three-r180/three.core.min.js",
+        "status": "PASS"
+      },
+      {
+        "file": "OrbitControls.js",
+        "expected_blob": "eea26706dae735dade19367026185f6e68f5cf55",
+        "actual_blob": "eea26706dae735dade19367026185f6e68f5cf55",
+        "raw_blob": "9d6ecae6c5071e586eb8c0b3bf672c0dd9c97c30",
+        "line_endings": "i/lf    w/crlf  attr/                 \tdemonstrators/das-engineering-studio/studio/vendor/three-r180/OrbitControls.js",
+        "status": "PASS"
+      },
+      {
+        "file": "LICENSE",
+        "expected_blob": "cf781430404b0ae0ba7d8dea3457a3515dd7c9b9",
+        "actual_blob": "cf781430404b0ae0ba7d8dea3457a3515dd7c9b9",
+        "raw_blob": "18e86e61008cd974dd55e19f27185a66c64455ab",
+        "line_endings": "i/lf    w/crlf  attr/                 \tdemonstrators/das-engineering-studio/studio/vendor/three-r180/LICENSE",
+        "status": "PASS"
+      }
+    ]
+  },
+  "observations": [
+    "Локальный favicon.ico вернул 404. Все четыре запрошенных ресурса preflight получены по HTTP 200.",
+    "Edge также зарегистрировал HTTP 200 для скрипта Kaspersky. В журнале URL сохранены без параметров запроса."
+  ],
+  "browser_capture": {
+    "started_utc": "2026-12-11T21:42:50.063Z",
+    "finished_utc": "2026-12-11T21:42:52.658Z",
+    "url": "http://127.0.0.1:8080/preflight.html",
+    "browser": "Edg/158.0.4370.61",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "devtools_protocol": "1.3",
+    "capture_node": "v24.22.3",
+    "navigation_error": null,
+    "responses": [
+      {
+        "url": "http://127.0.0.1:8080/preflight.html",
+        "status": 200,
+        "mime": "text/html",
+        "protocol": "http/1.0"
+      },
+      {
+        "url": "http://me.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js",
+        "status": 200,
+        "mime": "application/x-javascript",
+        "protocol": "http/1.1"
+      },
+      {
+        "url": "http://127.0.0.1:8080/favicon.ico",
+        "status": 404,
+        "mime": "text/html",
+        "protocol": "http/1.0"
+      },
+      {
+        "url": "http://127.0.0.1:8080/vendor/three-r180/three.module.min.js",
+        "status": 200,
+        "mime": "application/javascript",
+        "protocol": "http/1.0"
+      },
+      {
+        "url": "http://127.0.0.1:8080/vendor/three-r180/three.core.min.js",
+        "status": 200,
+        "mime": "application/javascript",
+        "protocol": "http/1.0"
+      },
+      {
+        "url": "http://127.0.0.1:8080/vendor/three-r180/OrbitControls.js",
+        "status": 200,
+        "mime": "application/javascript",
+        "protocol": "http/1.0"
+      }
+    ],
+    "loading_errors": [],
+    "page_result": {
+      "scope": "preflight only; not DAS-NAV-01",
+      "status": "PASS",
+      "secure_context": true,
+      "revision": "180",
+      "local_modules": true,
+      "webgl2": true,
+      "renderer": "ANGLE (NVIDIA, NVIDIA Quadro 600 (0x00000DF8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "center_pixel": [
+        255,
+        64,
+        128,
+        255
+      ],
+      "gl_error": 0,
+      "drawn": true,
+      "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    },
+    "page_text": "RESEARCH DEMONSTRATOR / SYNTHETIC TEST / NOT FOR AIRWORTHINESS APPROVAL\nEnvironment preflight — not DAS-NAV-01\n\nThis is a dependency and rendering probe, not the aircraft model or a navigation test.\n\n{\n  \"scope\": \"preflight only; not DAS-NAV-01\",\n  \"status\": \"PASS\",\n  \"secure_context\": true,\n  \"revision\": \"180\",\n  \"local_modules\": true,\n  \"webgl2\": true,\n  \"renderer\": \"ANGLE (NVIDIA, NVIDIA Quadro 600 (0x00000DF8) Direct3D11 vs_5_0 ps_5_0, D3D11)\",\n  \"center_pixel\": [\n    255,\n    64,\n    128,\n    255\n  ],\n  \"gl_error\": 0,\n  \"drawn\": true,\n  \"sha256\": \"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\"\n}",
+    "gpu_devices": [
+      {
+        "vendorId": 4318,
+        "deviceId": 3576,
+        "subSysId": 137695454,
+        "revision": 161,
+        "vendorString": "",
+        "deviceString": "NVIDIA Quadro 600",
+        "driverVendor": "NVIDIA",
+        "driverVersion": "21.21.13.6909"
+      },
+      {
+        "vendorId": 32902,
+        "deviceId": 354,
+        "subSysId": 554767458,
+        "revision": 9,
+        "vendorString": "",
+        "deviceString": "Intel(R) HD Graphics 4000",
+        "driverVendor": "",
+        "driverVersion": "10.18.10.4252"
+      },
+      {
+        "vendorId": 5140,
+        "deviceId": 140,
+        "subSysId": 0,
+        "revision": 0,
+        "vendorString": "",
+        "deviceString": "Microsoft Basic Render Driver",
+        "driverVendor": "",
+        "driverVersion": "10.0.19041.5794"
+      }
+    ],
+    "gpu_feature_status": {
+      "2d_canvas": "enabled",
+      "direct_rendering_display_compositor": "disabled_off_ok",
+      "gpu_compositing": "enabled",
+      "multiple_raster_threads": "enabled_on",
+      "opengl": "enabled_on",
+      "rasterization": "unavailable_off",
+      "skia_graphite": "unavailable_off",
+      "trees_in_viz": "disabled_off",
+      "video_decode": "enabled",
+      "video_encode": "unavailable_off",
+      "webgl": "enabled",
+      "webgpu": "enabled",
+      "webnn": "disabled_off"
+    },
+    "screenshot": {
+      "file": "preflight-windows-2026-12-12-run2.png",
+      "width": 1100,
+      "height": 950,
+      "sha256": "37e08caeca58ea3b957f7bcb2190c7f20c7a5c23aef4d949bd84450f9dbc5aae"
+    }
+  },
+  "application_tests": {
+    "DAS-NAV-01": "NOT_RUN",
+    "ACCEPTANCE-20": "NOT_RUN"
+  }
+}
