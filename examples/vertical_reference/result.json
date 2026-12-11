@@ -1,0 +1,447 @@
+{
+  "scope": "synthetic architectural reference only; no physical validation, no operational requirement or task change",
+  "context": {
+    "configuration": "SYNTH-TYPE-v1",
+    "factor": "F1",
+    "exposure": 1,
+    "tState": 10,
+    "tKnown": 10
+  },
+  "roster": [
+    {
+      "id": "A",
+      "configuration": "SYNTH-TYPE-v1",
+      "factor": "F1",
+      "exposure": 1,
+      "complete": true
+    },
+    {
+      "id": "B",
+      "configuration": "SYNTH-TYPE-v1",
+      "factor": "F1",
+      "exposure": 1,
+      "complete": true
+    },
+    {
+      "id": "C",
+      "configuration": "SYNTH-TYPE-v1",
+      "factor": "F1",
+      "exposure": 1,
+      "complete": true
+    },
+    {
+      "id": "U",
+      "configuration": "SYNTH-TYPE-v1",
+      "factor": "F1",
+      "exposure": 1,
+      "complete": false
+    },
+    {
+      "id": "E",
+      "configuration": "SYNTH-TYPE-v1",
+      "factor": "F2",
+      "exposure": 1,
+      "complete": true
+    },
+    {
+      "id": "F",
+      "configuration": "SYNTH-TYPE-v1",
+      "factor": "F2",
+      "exposure": 1,
+      "complete": true
+    }
+  ],
+  "records": [
+    {
+      "board": "A",
+      "finding": "A1",
+      "source": "A-A1-obs",
+      "tState": 10,
+      "tKnown": 10,
+      "status": "confirmed",
+      "footprint": [
+        1,
+        2
+      ]
+    },
+    {
+      "board": "B",
+      "finding": "B1",
+      "source": "B-B1-obs",
+      "tState": 10,
+      "tKnown": 10,
+      "status": "confirmed",
+      "footprint": [
+        2,
+        3
+      ]
+    },
+    {
+      "board": "C",
+      "finding": "C1",
+      "source": "C-C1-obs",
+      "tState": 10,
+      "tKnown": 10,
+      "status": "confirmed",
+      "footprint": [
+        3,
+        4
+      ]
+    },
+    {
+      "board": "E",
+      "finding": "E1",
+      "source": "E-E1-obs",
+      "tState": 10,
+      "tKnown": 10,
+      "status": "confirmed",
+      "footprint": [
+        0,
+        1
+      ]
+    },
+    {
+      "board": "F",
+      "finding": "F1",
+      "source": "F-F1-obs",
+      "tState": 10,
+      "tKnown": 10,
+      "status": "confirmed",
+      "footprint": [
+        0,
+        1
+      ]
+    },
+    {
+      "board": "A",
+      "finding": "A1",
+      "source": "A-A1-repeat-observation",
+      "tState": 10,
+      "tKnown": 10,
+      "status": "confirmed",
+      "footprint": [
+        1,
+        2
+      ]
+    },
+    {
+      "board": "A",
+      "finding": "A-old",
+      "source": "A-A-old-obs",
+      "tState": 4,
+      "tKnown": 5,
+      "status": "historical_after_intervention",
+      "footprint": [
+        6
+      ]
+    },
+    {
+      "board": "U",
+      "finding": "U-late",
+      "source": "U-U-late-obs",
+      "tState": 10,
+      "tKnown": 11,
+      "status": "confirmed",
+      "footprint": [
+        7
+      ]
+    }
+  ],
+  "baseline": [
+    0,
+    1
+  ],
+  "heldOut": {
+    "board": "D",
+    "truth": [
+      2,
+      3
+    ]
+  },
+  "adverse": {
+    "board": "D-alt",
+    "truth": [
+      0,
+      1
+    ]
+  },
+  "model": {
+    "ids": [
+      "A",
+      "B",
+      "C",
+      "U"
+    ],
+    "byBoard": [
+      {
+        "id": "A",
+        "complete": true,
+        "footprint": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "B",
+        "complete": true,
+        "footprint": [
+          2,
+          3
+        ]
+      },
+      {
+        "id": "C",
+        "complete": true,
+        "footprint": [
+          3,
+          4
+        ]
+      },
+      {
+        "id": "U",
+        "complete": false,
+        "footprint": []
+      }
+    ],
+    "intersections": [
+      {
+        "pair": [
+          "A",
+          "B"
+        ],
+        "cells": [
+          2
+        ]
+      },
+      {
+        "pair": [
+          "B",
+          "C"
+        ],
+        "cells": [
+          3
+        ]
+      }
+    ],
+    "zone": [
+      2,
+      3
+    ],
+    "scores": [
+      {
+        "cell": 0,
+        "positive": 0,
+        "negative": 3,
+        "unknown": 1,
+        "denominator": 4,
+        "lower": 0,
+        "upper": 0.25
+      },
+      {
+        "cell": 1,
+        "positive": 1,
+        "negative": 2,
+        "unknown": 1,
+        "denominator": 4,
+        "lower": 0.25,
+        "upper": 0.5
+      },
+      {
+        "cell": 2,
+        "positive": 2,
+        "negative": 1,
+        "unknown": 1,
+        "denominator": 4,
+        "lower": 0.5,
+        "upper": 0.75
+      },
+      {
+        "cell": 3,
+        "positive": 2,
+        "negative": 1,
+        "unknown": 1,
+        "denominator": 4,
+        "lower": 0.5,
+        "upper": 0.75
+      },
+      {
+        "cell": 4,
+        "positive": 1,
+        "negative": 2,
+        "unknown": 1,
+        "denominator": 4,
+        "lower": 0.25,
+        "upper": 0.5
+      },
+      {
+        "cell": 5,
+        "positive": 0,
+        "negative": 3,
+        "unknown": 1,
+        "denominator": 4,
+        "lower": 0,
+        "upper": 0.25
+      },
+      {
+        "cell": 6,
+        "positive": 0,
+        "negative": 3,
+        "unknown": 1,
+        "denominator": 4,
+        "lower": 0,
+        "upper": 0.25
+      },
+      {
+        "cell": 7,
+        "positive": 0,
+        "negative": 3,
+        "unknown": 1,
+        "denominator": 4,
+        "lower": 0,
+        "upper": 0.25
+      }
+    ],
+    "priority": [
+      2,
+      3
+    ],
+    "sources": [
+      "A-A1-obs",
+      "B-B1-obs",
+      "C-C1-obs",
+      "A-A1-repeat-observation"
+    ]
+  },
+  "directA": [
+    2
+  ],
+  "ignoredFactors": {
+    "ids": [
+      "A",
+      "B",
+      "C",
+      "U",
+      "E",
+      "F"
+    ],
+    "priority": [
+      1,
+      0
+    ]
+  },
+  "comparison": {
+    "local": {
+      "inspected_area": 2,
+      "confirmed_damaged_area": 0,
+      "unknown_uninspected": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "individual_authorization": false
+    },
+    "withMaster": {
+      "inspected_area": 2,
+      "confirmed_damaged_area": 2,
+      "unknown_uninspected": [
+        0,
+        1,
+        4,
+        5,
+        6,
+        7
+      ],
+      "individual_authorization": false
+    },
+    "withoutFactorMatching": {
+      "inspected_area": 2,
+      "confirmed_damaged_area": 0,
+      "unknown_uninspected": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "individual_authorization": false
+    },
+    "adverseLocal": {
+      "inspected_area": 2,
+      "confirmed_damaged_area": 2,
+      "unknown_uninspected": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "individual_authorization": false
+    },
+    "adverseWithMaster": {
+      "inspected_area": 2,
+      "confirmed_damaged_area": 0,
+      "unknown_uninspected": [
+        0,
+        1,
+        4,
+        5,
+        6,
+        7
+      ],
+      "individual_authorization": false
+    }
+  },
+  "checks": [
+    {
+      "name": "direct A-B overlap not transitive A-B-C",
+      "pass": true
+    },
+    {
+      "name": "zone is union of intersections, not union of damage footprints",
+      "pass": true
+    },
+    {
+      "name": "exact surface subdivision preserves represented overlap area",
+      "pass": true
+    },
+    {
+      "name": "exclude different external factor class from matched cohort",
+      "pass": true
+    },
+    {
+      "name": "unknown unit remains in denominator and is not a negative",
+      "pass": true
+    },
+    {
+      "name": "repeat observation does not increase score",
+      "pass": true
+    },
+    {
+      "name": "past and late evidence not used as current known evidence",
+      "pass": true
+    },
+    {
+      "name": "held-out board cannot feed its own master result",
+      "pass": true
+    },
+    {
+      "name": "priority comparison uses equal inspection area and gives constructed positive result",
+      "pass": true
+    },
+    {
+      "name": "contrary synthetic outcome retained",
+      "pass": true
+    },
+    {
+      "name": "no authorization or inferred absence on uninspected cells",
+      "pass": true
+    }
+  ],
+  "passed": 11,
+  "total": 11
+}
