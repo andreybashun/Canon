@@ -1,0 +1,2356 @@
+{
+  "scope": "fixed synthetic coverage correction; manifest availability and negative exclusion are explicit assumptions, not D3 consensus or qualified NDT",
+  "source_ref": "0ae40d8526181450545071afbb8dfc72f871a12a",
+  "negativePremises": [
+    {
+      "id": "NA",
+      "board": "A",
+      "cells": [
+        0,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "tState": 10,
+      "tKnown": 10,
+      "qualifiedExclusion": true,
+      "resultsComplete": true,
+      "dependencies": [
+        "A-A1-obs",
+        "A-A1-repeat-observation"
+      ]
+    },
+    {
+      "id": "NB",
+      "board": "B",
+      "cells": [
+        0,
+        1,
+        4,
+        5,
+        6,
+        7
+      ],
+      "tState": 10,
+      "tKnown": 10,
+      "qualifiedExclusion": true,
+      "resultsComplete": true,
+      "dependencies": [
+        "B-B1-obs"
+      ]
+    },
+    {
+      "id": "NC",
+      "board": "C",
+      "cells": [
+        0,
+        1,
+        2,
+        5,
+        6,
+        7
+      ],
+      "tState": 10,
+      "tKnown": 10,
+      "qualifiedExclusion": true,
+      "resultsComplete": true,
+      "dependencies": [
+        "C-C1-obs"
+      ]
+    }
+  ],
+  "original": {
+    "manifest": {
+      "id": "original-K10",
+      "k": 10,
+      "positiveSources": [
+        "A-A1-obs",
+        "B-B1-obs",
+        "C-C1-obs",
+        "A-A1-repeat-observation"
+      ],
+      "negativeIds": [
+        "NA",
+        "NB",
+        "NC"
+      ]
+    },
+    "tState": 10,
+    "cohort": [
+      "A",
+      "B",
+      "C",
+      "U"
+    ],
+    "positiveSources": [
+      "A-A1-obs",
+      "B-B1-obs",
+      "C-C1-obs",
+      "A-A1-repeat-observation"
+    ],
+    "negativeClaims": [
+      {
+        "id": "NA",
+        "board": "A",
+        "cells": [
+          0,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "tState": 10,
+        "tKnown": 10,
+        "qualifiedExclusion": true,
+        "resultsComplete": true,
+        "dependencies": [
+          "A-A1-obs",
+          "A-A1-repeat-observation"
+        ]
+      },
+      {
+        "id": "NB",
+        "board": "B",
+        "cells": [
+          0,
+          1,
+          4,
+          5,
+          6,
+          7
+        ],
+        "tState": 10,
+        "tKnown": 10,
+        "qualifiedExclusion": true,
+        "resultsComplete": true,
+        "dependencies": [
+          "B-B1-obs"
+        ]
+      },
+      {
+        "id": "NC",
+        "board": "C",
+        "cells": [
+          0,
+          1,
+          2,
+          5,
+          6,
+          7
+        ],
+        "tState": 10,
+        "tKnown": 10,
+        "qualifiedExclusion": true,
+        "resultsComplete": true,
+        "dependencies": [
+          "C-C1-obs"
+        ]
+      }
+    ],
+    "scores": [
+      {
+        "cell": 0,
+        "positive": 0,
+        "negative": 3,
+        "unknown": 1,
+        "conflicts": 0,
+        "denominator": 4,
+        "lower": 0,
+        "upper": 0.25,
+        "statuses": [
+          {
+            "board": "A",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NA"
+            ]
+          },
+          {
+            "board": "B",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NB"
+            ]
+          },
+          {
+            "board": "C",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NC"
+            ]
+          },
+          {
+            "board": "U",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          }
+        ]
+      },
+      {
+        "cell": 1,
+        "positive": 1,
+        "negative": 2,
+        "unknown": 1,
+        "conflicts": 0,
+        "denominator": 4,
+        "lower": 0.25,
+        "upper": 0.5,
+        "statuses": [
+          {
+            "board": "A",
+            "status": "POSITIVE",
+            "positive": [
+              "A-A1-obs",
+              "A-A1-repeat-observation"
+            ],
+            "negative": []
+          },
+          {
+            "board": "B",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NB"
+            ]
+          },
+          {
+            "board": "C",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NC"
+            ]
+          },
+          {
+            "board": "U",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          }
+        ]
+      },
+      {
+        "cell": 2,
+        "positive": 2,
+        "negative": 1,
+        "unknown": 1,
+        "conflicts": 0,
+        "denominator": 4,
+        "lower": 0.5,
+        "upper": 0.75,
+        "statuses": [
+          {
+            "board": "A",
+            "status": "POSITIVE",
+            "positive": [
+              "A-A1-obs",
+              "A-A1-repeat-observation"
+            ],
+            "negative": []
+          },
+          {
+            "board": "B",
+            "status": "POSITIVE",
+            "positive": [
+              "B-B1-obs"
+            ],
+            "negative": []
+          },
+          {
+            "board": "C",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NC"
+            ]
+          },
+          {
+            "board": "U",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          }
+        ]
+      },
+      {
+        "cell": 3,
+        "positive": 2,
+        "negative": 1,
+        "unknown": 1,
+        "conflicts": 0,
+        "denominator": 4,
+        "lower": 0.5,
+        "upper": 0.75,
+        "statuses": [
+          {
+            "board": "A",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NA"
+            ]
+          },
+          {
+            "board": "B",
+            "status": "POSITIVE",
+            "positive": [
+              "B-B1-obs"
+            ],
+            "negative": []
+          },
+          {
+            "board": "C",
+            "status": "POSITIVE",
+            "positive": [
+              "C-C1-obs"
+            ],
+            "negative": []
+          },
+          {
+            "board": "U",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          }
+        ]
+      },
+      {
+        "cell": 4,
+        "positive": 1,
+        "negative": 2,
+        "unknown": 1,
+        "conflicts": 0,
+        "denominator": 4,
+        "lower": 0.25,
+        "upper": 0.5,
+        "statuses": [
+          {
+            "board": "A",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NA"
+            ]
+          },
+          {
+            "board": "B",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NB"
+            ]
+          },
+          {
+            "board": "C",
+            "status": "POSITIVE",
+            "positive": [
+              "C-C1-obs"
+            ],
+            "negative": []
+          },
+          {
+            "board": "U",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          }
+        ]
+      },
+      {
+        "cell": 5,
+        "positive": 0,
+        "negative": 3,
+        "unknown": 1,
+        "conflicts": 0,
+        "denominator": 4,
+        "lower": 0,
+        "upper": 0.25,
+        "statuses": [
+          {
+            "board": "A",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NA"
+            ]
+          },
+          {
+            "board": "B",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NB"
+            ]
+          },
+          {
+            "board": "C",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NC"
+            ]
+          },
+          {
+            "board": "U",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          }
+        ]
+      },
+      {
+        "cell": 6,
+        "positive": 0,
+        "negative": 3,
+        "unknown": 1,
+        "conflicts": 0,
+        "denominator": 4,
+        "lower": 0,
+        "upper": 0.25,
+        "statuses": [
+          {
+            "board": "A",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NA"
+            ]
+          },
+          {
+            "board": "B",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NB"
+            ]
+          },
+          {
+            "board": "C",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NC"
+            ]
+          },
+          {
+            "board": "U",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          }
+        ]
+      },
+      {
+        "cell": 7,
+        "positive": 0,
+        "negative": 3,
+        "unknown": 1,
+        "conflicts": 0,
+        "denominator": 4,
+        "lower": 0,
+        "upper": 0.25,
+        "statuses": [
+          {
+            "board": "A",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NA"
+            ]
+          },
+          {
+            "board": "B",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NB"
+            ]
+          },
+          {
+            "board": "C",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NC"
+            ]
+          },
+          {
+            "board": "U",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          }
+        ]
+      }
+    ],
+    "intersections": [
+      {
+        "pair": [
+          "A",
+          "B"
+        ],
+        "cells": [
+          2
+        ]
+      },
+      {
+        "pair": [
+          "B",
+          "C"
+        ],
+        "cells": [
+          3
+        ]
+      }
+    ],
+    "zone": [
+      2,
+      3
+    ],
+    "priority": [
+      2,
+      3
+    ],
+    "authorization": false
+  },
+  "early": {
+    "manifest": {
+      "id": "late-B-K10",
+      "k": 10,
+      "positiveSources": [
+        "A-A1-obs",
+        "C-C1-obs",
+        "A-A1-repeat-observation"
+      ],
+      "negativeIds": [
+        "NA",
+        "NC"
+      ]
+    },
+    "tState": 10,
+    "cohort": [
+      "A",
+      "B",
+      "C",
+      "U"
+    ],
+    "positiveSources": [
+      "A-A1-obs",
+      "C-C1-obs",
+      "A-A1-repeat-observation"
+    ],
+    "negativeClaims": [
+      {
+        "id": "NA",
+        "board": "A",
+        "cells": [
+          0,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "tState": 10,
+        "tKnown": 10,
+        "qualifiedExclusion": true,
+        "resultsComplete": true,
+        "dependencies": [
+          "A-A1-obs",
+          "A-A1-repeat-observation"
+        ]
+      },
+      {
+        "id": "NC",
+        "board": "C",
+        "cells": [
+          0,
+          1,
+          2,
+          5,
+          6,
+          7
+        ],
+        "tState": 10,
+        "tKnown": 10,
+        "qualifiedExclusion": true,
+        "resultsComplete": true,
+        "dependencies": [
+          "C-C1-obs"
+        ]
+      }
+    ],
+    "scores": [
+      {
+        "cell": 0,
+        "positive": 0,
+        "negative": 2,
+        "unknown": 2,
+        "conflicts": 0,
+        "denominator": 4,
+        "lower": 0,
+        "upper": 0.5,
+        "statuses": [
+          {
+            "board": "A",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NA"
+            ]
+          },
+          {
+            "board": "B",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          },
+          {
+            "board": "C",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NC"
+            ]
+          },
+          {
+            "board": "U",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          }
+        ]
+      },
+      {
+        "cell": 1,
+        "positive": 1,
+        "negative": 1,
+        "unknown": 2,
+        "conflicts": 0,
+        "denominator": 4,
+        "lower": 0.25,
+        "upper": 0.75,
+        "statuses": [
+          {
+            "board": "A",
+            "status": "POSITIVE",
+            "positive": [
+              "A-A1-obs",
+              "A-A1-repeat-observation"
+            ],
+            "negative": []
+          },
+          {
+            "board": "B",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          },
+          {
+            "board": "C",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NC"
+            ]
+          },
+          {
+            "board": "U",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          }
+        ]
+      },
+      {
+        "cell": 2,
+        "positive": 1,
+        "negative": 1,
+        "unknown": 2,
+        "conflicts": 0,
+        "denominator": 4,
+        "lower": 0.25,
+        "upper": 0.75,
+        "statuses": [
+          {
+            "board": "A",
+            "status": "POSITIVE",
+            "positive": [
+              "A-A1-obs",
+              "A-A1-repeat-observation"
+            ],
+            "negative": []
+          },
+          {
+            "board": "B",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          },
+          {
+            "board": "C",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NC"
+            ]
+          },
+          {
+            "board": "U",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          }
+        ]
+      },
+      {
+        "cell": 3,
+        "positive": 1,
+        "negative": 1,
+        "unknown": 2,
+        "conflicts": 0,
+        "denominator": 4,
+        "lower": 0.25,
+        "upper": 0.75,
+        "statuses": [
+          {
+            "board": "A",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NA"
+            ]
+          },
+          {
+            "board": "B",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          },
+          {
+            "board": "C",
+            "status": "POSITIVE",
+            "positive": [
+              "C-C1-obs"
+            ],
+            "negative": []
+          },
+          {
+            "board": "U",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          }
+        ]
+      },
+      {
+        "cell": 4,
+        "positive": 1,
+        "negative": 1,
+        "unknown": 2,
+        "conflicts": 0,
+        "denominator": 4,
+        "lower": 0.25,
+        "upper": 0.75,
+        "statuses": [
+          {
+            "board": "A",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NA"
+            ]
+          },
+          {
+            "board": "B",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          },
+          {
+            "board": "C",
+            "status": "POSITIVE",
+            "positive": [
+              "C-C1-obs"
+            ],
+            "negative": []
+          },
+          {
+            "board": "U",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          }
+        ]
+      },
+      {
+        "cell": 5,
+        "positive": 0,
+        "negative": 2,
+        "unknown": 2,
+        "conflicts": 0,
+        "denominator": 4,
+        "lower": 0,
+        "upper": 0.5,
+        "statuses": [
+          {
+            "board": "A",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NA"
+            ]
+          },
+          {
+            "board": "B",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          },
+          {
+            "board": "C",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NC"
+            ]
+          },
+          {
+            "board": "U",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          }
+        ]
+      },
+      {
+        "cell": 6,
+        "positive": 0,
+        "negative": 2,
+        "unknown": 2,
+        "conflicts": 0,
+        "denominator": 4,
+        "lower": 0,
+        "upper": 0.5,
+        "statuses": [
+          {
+            "board": "A",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NA"
+            ]
+          },
+          {
+            "board": "B",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          },
+          {
+            "board": "C",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NC"
+            ]
+          },
+          {
+            "board": "U",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          }
+        ]
+      },
+      {
+        "cell": 7,
+        "positive": 0,
+        "negative": 2,
+        "unknown": 2,
+        "conflicts": 0,
+        "denominator": 4,
+        "lower": 0,
+        "upper": 0.5,
+        "statuses": [
+          {
+            "board": "A",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NA"
+            ]
+          },
+          {
+            "board": "B",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          },
+          {
+            "board": "C",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NC"
+            ]
+          },
+          {
+            "board": "U",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          }
+        ]
+      }
+    ],
+    "intersections": [],
+    "zone": [],
+    "priority": [
+      1,
+      2
+    ],
+    "authorization": false
+  },
+  "later": {
+    "manifest": {
+      "id": "late-B-K11",
+      "k": 11,
+      "positiveSources": [
+        "A-A1-obs",
+        "C-C1-obs",
+        "A-A1-repeat-observation",
+        "B-B1-obs",
+        "U-U-late-obs"
+      ],
+      "negativeIds": [
+        "NA",
+        "NC"
+      ]
+    },
+    "tState": 10,
+    "cohort": [
+      "A",
+      "B",
+      "C",
+      "U"
+    ],
+    "positiveSources": [
+      "A-A1-obs",
+      "B-B1-obs",
+      "C-C1-obs",
+      "A-A1-repeat-observation",
+      "U-U-late-obs"
+    ],
+    "negativeClaims": [
+      {
+        "id": "NA",
+        "board": "A",
+        "cells": [
+          0,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "tState": 10,
+        "tKnown": 10,
+        "qualifiedExclusion": true,
+        "resultsComplete": true,
+        "dependencies": [
+          "A-A1-obs",
+          "A-A1-repeat-observation"
+        ]
+      },
+      {
+        "id": "NC",
+        "board": "C",
+        "cells": [
+          0,
+          1,
+          2,
+          5,
+          6,
+          7
+        ],
+        "tState": 10,
+        "tKnown": 10,
+        "qualifiedExclusion": true,
+        "resultsComplete": true,
+        "dependencies": [
+          "C-C1-obs"
+        ]
+      }
+    ],
+    "scores": [
+      {
+        "cell": 0,
+        "positive": 0,
+        "negative": 2,
+        "unknown": 2,
+        "conflicts": 0,
+        "denominator": 4,
+        "lower": 0,
+        "upper": 0.5,
+        "statuses": [
+          {
+            "board": "A",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NA"
+            ]
+          },
+          {
+            "board": "B",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          },
+          {
+            "board": "C",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NC"
+            ]
+          },
+          {
+            "board": "U",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          }
+        ]
+      },
+      {
+        "cell": 1,
+        "positive": 1,
+        "negative": 1,
+        "unknown": 2,
+        "conflicts": 0,
+        "denominator": 4,
+        "lower": 0.25,
+        "upper": 0.75,
+        "statuses": [
+          {
+            "board": "A",
+            "status": "POSITIVE",
+            "positive": [
+              "A-A1-obs",
+              "A-A1-repeat-observation"
+            ],
+            "negative": []
+          },
+          {
+            "board": "B",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          },
+          {
+            "board": "C",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NC"
+            ]
+          },
+          {
+            "board": "U",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          }
+        ]
+      },
+      {
+        "cell": 2,
+        "positive": 2,
+        "negative": 1,
+        "unknown": 1,
+        "conflicts": 0,
+        "denominator": 4,
+        "lower": 0.5,
+        "upper": 0.75,
+        "statuses": [
+          {
+            "board": "A",
+            "status": "POSITIVE",
+            "positive": [
+              "A-A1-obs",
+              "A-A1-repeat-observation"
+            ],
+            "negative": []
+          },
+          {
+            "board": "B",
+            "status": "POSITIVE",
+            "positive": [
+              "B-B1-obs"
+            ],
+            "negative": []
+          },
+          {
+            "board": "C",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NC"
+            ]
+          },
+          {
+            "board": "U",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          }
+        ]
+      },
+      {
+        "cell": 3,
+        "positive": 2,
+        "negative": 1,
+        "unknown": 1,
+        "conflicts": 0,
+        "denominator": 4,
+        "lower": 0.5,
+        "upper": 0.75,
+        "statuses": [
+          {
+            "board": "A",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NA"
+            ]
+          },
+          {
+            "board": "B",
+            "status": "POSITIVE",
+            "positive": [
+              "B-B1-obs"
+            ],
+            "negative": []
+          },
+          {
+            "board": "C",
+            "status": "POSITIVE",
+            "positive": [
+              "C-C1-obs"
+            ],
+            "negative": []
+          },
+          {
+            "board": "U",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          }
+        ]
+      },
+      {
+        "cell": 4,
+        "positive": 1,
+        "negative": 1,
+        "unknown": 2,
+        "conflicts": 0,
+        "denominator": 4,
+        "lower": 0.25,
+        "upper": 0.75,
+        "statuses": [
+          {
+            "board": "A",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NA"
+            ]
+          },
+          {
+            "board": "B",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          },
+          {
+            "board": "C",
+            "status": "POSITIVE",
+            "positive": [
+              "C-C1-obs"
+            ],
+            "negative": []
+          },
+          {
+            "board": "U",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          }
+        ]
+      },
+      {
+        "cell": 5,
+        "positive": 0,
+        "negative": 2,
+        "unknown": 2,
+        "conflicts": 0,
+        "denominator": 4,
+        "lower": 0,
+        "upper": 0.5,
+        "statuses": [
+          {
+            "board": "A",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NA"
+            ]
+          },
+          {
+            "board": "B",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          },
+          {
+            "board": "C",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NC"
+            ]
+          },
+          {
+            "board": "U",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          }
+        ]
+      },
+      {
+        "cell": 6,
+        "positive": 0,
+        "negative": 2,
+        "unknown": 2,
+        "conflicts": 0,
+        "denominator": 4,
+        "lower": 0,
+        "upper": 0.5,
+        "statuses": [
+          {
+            "board": "A",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NA"
+            ]
+          },
+          {
+            "board": "B",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          },
+          {
+            "board": "C",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NC"
+            ]
+          },
+          {
+            "board": "U",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          }
+        ]
+      },
+      {
+        "cell": 7,
+        "positive": 1,
+        "negative": 2,
+        "unknown": 1,
+        "conflicts": 0,
+        "denominator": 4,
+        "lower": 0.25,
+        "upper": 0.5,
+        "statuses": [
+          {
+            "board": "A",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NA"
+            ]
+          },
+          {
+            "board": "B",
+            "status": "UNKNOWN",
+            "positive": [],
+            "negative": []
+          },
+          {
+            "board": "C",
+            "status": "NEGATIVE",
+            "positive": [],
+            "negative": [
+              "NC"
+            ]
+          },
+          {
+            "board": "U",
+            "status": "POSITIVE",
+            "positive": [
+              "U-U-late-obs"
+            ],
+            "negative": []
+          }
+        ]
+      }
+    ],
+    "intersections": [
+      {
+        "pair": [
+          "A",
+          "B"
+        ],
+        "cells": [
+          2
+        ]
+      },
+      {
+        "pair": [
+          "B",
+          "C"
+        ],
+        "cells": [
+          3
+        ]
+      }
+    ],
+    "zone": [
+      2,
+      3
+    ],
+    "priority": [
+      2,
+      3
+    ],
+    "authorization": false
+  },
+  "oldRule": [
+    {
+      "cell": 0,
+      "lower": 0,
+      "upper": 0.25
+    },
+    {
+      "cell": 1,
+      "lower": 0.25,
+      "upper": 0.5
+    },
+    {
+      "cell": 2,
+      "lower": 0.25,
+      "upper": 0.5
+    },
+    {
+      "cell": 3,
+      "lower": 0.25,
+      "upper": 0.5
+    },
+    {
+      "cell": 4,
+      "lower": 0.25,
+      "upper": 0.5
+    },
+    {
+      "cell": 5,
+      "lower": 0,
+      "upper": 0.25
+    },
+    {
+      "cell": 6,
+      "lower": 0,
+      "upper": 0.25
+    },
+    {
+      "cell": 7,
+      "lower": 0,
+      "upper": 0.25
+    }
+  ],
+  "diagnostic": {
+    "negativeRecord": {
+      "board": "B",
+      "finding": "NEG-DIAGNOSTIC",
+      "source": "B-negative-basis",
+      "tState": 10,
+      "tKnown": 10,
+      "status": "confirmed",
+      "footprint": []
+    },
+    "negativeClaim": {
+      "id": "NB2-diagnostic",
+      "board": "B",
+      "cells": [
+        2
+      ],
+      "tState": 10,
+      "tKnown": 10,
+      "qualifiedExclusion": true,
+      "resultsComplete": true,
+      "dependencies": [
+        "B-negative-basis"
+      ]
+    },
+    "early": {
+      "manifest": {
+        "id": "diagnostic-K10",
+        "k": 10,
+        "positiveSources": [
+          "A-A1-obs",
+          "C-C1-obs",
+          "A-A1-repeat-observation",
+          "B-negative-basis"
+        ],
+        "negativeIds": [
+          "NA",
+          "NC",
+          "NB2-diagnostic"
+        ]
+      },
+      "tState": 10,
+      "cohort": [
+        "A",
+        "B",
+        "C",
+        "U"
+      ],
+      "positiveSources": [
+        "A-A1-obs",
+        "C-C1-obs",
+        "A-A1-repeat-observation",
+        "B-negative-basis"
+      ],
+      "negativeClaims": [
+        {
+          "id": "NA",
+          "board": "A",
+          "cells": [
+            0,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "tState": 10,
+          "tKnown": 10,
+          "qualifiedExclusion": true,
+          "resultsComplete": true,
+          "dependencies": [
+            "A-A1-obs",
+            "A-A1-repeat-observation"
+          ]
+        },
+        {
+          "id": "NC",
+          "board": "C",
+          "cells": [
+            0,
+            1,
+            2,
+            5,
+            6,
+            7
+          ],
+          "tState": 10,
+          "tKnown": 10,
+          "qualifiedExclusion": true,
+          "resultsComplete": true,
+          "dependencies": [
+            "C-C1-obs"
+          ]
+        },
+        {
+          "id": "NB2-diagnostic",
+          "board": "B",
+          "cells": [
+            2
+          ],
+          "tState": 10,
+          "tKnown": 10,
+          "qualifiedExclusion": true,
+          "resultsComplete": true,
+          "dependencies": [
+            "B-negative-basis"
+          ]
+        }
+      ],
+      "scores": [
+        {
+          "cell": 0,
+          "positive": 0,
+          "negative": 2,
+          "unknown": 2,
+          "conflicts": 0,
+          "denominator": 4,
+          "lower": 0,
+          "upper": 0.5,
+          "statuses": [
+            {
+              "board": "A",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NA"
+              ]
+            },
+            {
+              "board": "B",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            },
+            {
+              "board": "C",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NC"
+              ]
+            },
+            {
+              "board": "U",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            }
+          ]
+        },
+        {
+          "cell": 1,
+          "positive": 1,
+          "negative": 1,
+          "unknown": 2,
+          "conflicts": 0,
+          "denominator": 4,
+          "lower": 0.25,
+          "upper": 0.75,
+          "statuses": [
+            {
+              "board": "A",
+              "status": "POSITIVE",
+              "positive": [
+                "A-A1-obs",
+                "A-A1-repeat-observation"
+              ],
+              "negative": []
+            },
+            {
+              "board": "B",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            },
+            {
+              "board": "C",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NC"
+              ]
+            },
+            {
+              "board": "U",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            }
+          ]
+        },
+        {
+          "cell": 2,
+          "positive": 1,
+          "negative": 2,
+          "unknown": 1,
+          "conflicts": 0,
+          "denominator": 4,
+          "lower": 0.25,
+          "upper": 0.5,
+          "statuses": [
+            {
+              "board": "A",
+              "status": "POSITIVE",
+              "positive": [
+                "A-A1-obs",
+                "A-A1-repeat-observation"
+              ],
+              "negative": []
+            },
+            {
+              "board": "B",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NB2-diagnostic"
+              ]
+            },
+            {
+              "board": "C",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NC"
+              ]
+            },
+            {
+              "board": "U",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            }
+          ]
+        },
+        {
+          "cell": 3,
+          "positive": 1,
+          "negative": 1,
+          "unknown": 2,
+          "conflicts": 0,
+          "denominator": 4,
+          "lower": 0.25,
+          "upper": 0.75,
+          "statuses": [
+            {
+              "board": "A",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NA"
+              ]
+            },
+            {
+              "board": "B",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            },
+            {
+              "board": "C",
+              "status": "POSITIVE",
+              "positive": [
+                "C-C1-obs"
+              ],
+              "negative": []
+            },
+            {
+              "board": "U",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            }
+          ]
+        },
+        {
+          "cell": 4,
+          "positive": 1,
+          "negative": 1,
+          "unknown": 2,
+          "conflicts": 0,
+          "denominator": 4,
+          "lower": 0.25,
+          "upper": 0.75,
+          "statuses": [
+            {
+              "board": "A",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NA"
+              ]
+            },
+            {
+              "board": "B",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            },
+            {
+              "board": "C",
+              "status": "POSITIVE",
+              "positive": [
+                "C-C1-obs"
+              ],
+              "negative": []
+            },
+            {
+              "board": "U",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            }
+          ]
+        },
+        {
+          "cell": 5,
+          "positive": 0,
+          "negative": 2,
+          "unknown": 2,
+          "conflicts": 0,
+          "denominator": 4,
+          "lower": 0,
+          "upper": 0.5,
+          "statuses": [
+            {
+              "board": "A",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NA"
+              ]
+            },
+            {
+              "board": "B",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            },
+            {
+              "board": "C",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NC"
+              ]
+            },
+            {
+              "board": "U",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            }
+          ]
+        },
+        {
+          "cell": 6,
+          "positive": 0,
+          "negative": 2,
+          "unknown": 2,
+          "conflicts": 0,
+          "denominator": 4,
+          "lower": 0,
+          "upper": 0.5,
+          "statuses": [
+            {
+              "board": "A",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NA"
+              ]
+            },
+            {
+              "board": "B",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            },
+            {
+              "board": "C",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NC"
+              ]
+            },
+            {
+              "board": "U",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            }
+          ]
+        },
+        {
+          "cell": 7,
+          "positive": 0,
+          "negative": 2,
+          "unknown": 2,
+          "conflicts": 0,
+          "denominator": 4,
+          "lower": 0,
+          "upper": 0.5,
+          "statuses": [
+            {
+              "board": "A",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NA"
+              ]
+            },
+            {
+              "board": "B",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            },
+            {
+              "board": "C",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NC"
+              ]
+            },
+            {
+              "board": "U",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            }
+          ]
+        }
+      ],
+      "intersections": [],
+      "zone": [],
+      "priority": [
+        1,
+        2
+      ],
+      "authorization": false
+    },
+    "later": {
+      "manifest": {
+        "id": "diagnostic-K11",
+        "k": 11,
+        "positiveSources": [
+          "A-A1-obs",
+          "C-C1-obs",
+          "A-A1-repeat-observation",
+          "B-B1-obs",
+          "U-U-late-obs",
+          "B-negative-basis"
+        ],
+        "negativeIds": [
+          "NA",
+          "NC",
+          "NB2-diagnostic"
+        ]
+      },
+      "tState": 10,
+      "cohort": [
+        "A",
+        "B",
+        "C",
+        "U"
+      ],
+      "positiveSources": [
+        "A-A1-obs",
+        "B-B1-obs",
+        "C-C1-obs",
+        "A-A1-repeat-observation",
+        "U-U-late-obs",
+        "B-negative-basis"
+      ],
+      "negativeClaims": [
+        {
+          "id": "NA",
+          "board": "A",
+          "cells": [
+            0,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "tState": 10,
+          "tKnown": 10,
+          "qualifiedExclusion": true,
+          "resultsComplete": true,
+          "dependencies": [
+            "A-A1-obs",
+            "A-A1-repeat-observation"
+          ]
+        },
+        {
+          "id": "NC",
+          "board": "C",
+          "cells": [
+            0,
+            1,
+            2,
+            5,
+            6,
+            7
+          ],
+          "tState": 10,
+          "tKnown": 10,
+          "qualifiedExclusion": true,
+          "resultsComplete": true,
+          "dependencies": [
+            "C-C1-obs"
+          ]
+        },
+        {
+          "id": "NB2-diagnostic",
+          "board": "B",
+          "cells": [
+            2
+          ],
+          "tState": 10,
+          "tKnown": 10,
+          "qualifiedExclusion": true,
+          "resultsComplete": true,
+          "dependencies": [
+            "B-negative-basis"
+          ]
+        }
+      ],
+      "scores": [
+        {
+          "cell": 0,
+          "positive": 0,
+          "negative": 2,
+          "unknown": 2,
+          "conflicts": 0,
+          "denominator": 4,
+          "lower": 0,
+          "upper": 0.5,
+          "statuses": [
+            {
+              "board": "A",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NA"
+              ]
+            },
+            {
+              "board": "B",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            },
+            {
+              "board": "C",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NC"
+              ]
+            },
+            {
+              "board": "U",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            }
+          ]
+        },
+        {
+          "cell": 1,
+          "positive": 1,
+          "negative": 1,
+          "unknown": 2,
+          "conflicts": 0,
+          "denominator": 4,
+          "lower": 0.25,
+          "upper": 0.75,
+          "statuses": [
+            {
+              "board": "A",
+              "status": "POSITIVE",
+              "positive": [
+                "A-A1-obs",
+                "A-A1-repeat-observation"
+              ],
+              "negative": []
+            },
+            {
+              "board": "B",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            },
+            {
+              "board": "C",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NC"
+              ]
+            },
+            {
+              "board": "U",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            }
+          ]
+        },
+        {
+          "cell": 2,
+          "positive": 1,
+          "negative": 1,
+          "unknown": 1,
+          "conflicts": 1,
+          "denominator": 4,
+          "lower": null,
+          "upper": null,
+          "statuses": [
+            {
+              "board": "A",
+              "status": "POSITIVE",
+              "positive": [
+                "A-A1-obs",
+                "A-A1-repeat-observation"
+              ],
+              "negative": []
+            },
+            {
+              "board": "B",
+              "status": "CONFLICT",
+              "positive": [
+                "B-B1-obs"
+              ],
+              "negative": [
+                "NB2-diagnostic"
+              ]
+            },
+            {
+              "board": "C",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NC"
+              ]
+            },
+            {
+              "board": "U",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            }
+          ]
+        },
+        {
+          "cell": 3,
+          "positive": 2,
+          "negative": 1,
+          "unknown": 1,
+          "conflicts": 0,
+          "denominator": 4,
+          "lower": 0.5,
+          "upper": 0.75,
+          "statuses": [
+            {
+              "board": "A",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NA"
+              ]
+            },
+            {
+              "board": "B",
+              "status": "POSITIVE",
+              "positive": [
+                "B-B1-obs"
+              ],
+              "negative": []
+            },
+            {
+              "board": "C",
+              "status": "POSITIVE",
+              "positive": [
+                "C-C1-obs"
+              ],
+              "negative": []
+            },
+            {
+              "board": "U",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            }
+          ]
+        },
+        {
+          "cell": 4,
+          "positive": 1,
+          "negative": 1,
+          "unknown": 2,
+          "conflicts": 0,
+          "denominator": 4,
+          "lower": 0.25,
+          "upper": 0.75,
+          "statuses": [
+            {
+              "board": "A",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NA"
+              ]
+            },
+            {
+              "board": "B",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            },
+            {
+              "board": "C",
+              "status": "POSITIVE",
+              "positive": [
+                "C-C1-obs"
+              ],
+              "negative": []
+            },
+            {
+              "board": "U",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            }
+          ]
+        },
+        {
+          "cell": 5,
+          "positive": 0,
+          "negative": 2,
+          "unknown": 2,
+          "conflicts": 0,
+          "denominator": 4,
+          "lower": 0,
+          "upper": 0.5,
+          "statuses": [
+            {
+              "board": "A",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NA"
+              ]
+            },
+            {
+              "board": "B",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            },
+            {
+              "board": "C",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NC"
+              ]
+            },
+            {
+              "board": "U",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            }
+          ]
+        },
+        {
+          "cell": 6,
+          "positive": 0,
+          "negative": 2,
+          "unknown": 2,
+          "conflicts": 0,
+          "denominator": 4,
+          "lower": 0,
+          "upper": 0.5,
+          "statuses": [
+            {
+              "board": "A",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NA"
+              ]
+            },
+            {
+              "board": "B",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            },
+            {
+              "board": "C",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NC"
+              ]
+            },
+            {
+              "board": "U",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            }
+          ]
+        },
+        {
+          "cell": 7,
+          "positive": 1,
+          "negative": 2,
+          "unknown": 1,
+          "conflicts": 0,
+          "denominator": 4,
+          "lower": 0.25,
+          "upper": 0.5,
+          "statuses": [
+            {
+              "board": "A",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NA"
+              ]
+            },
+            {
+              "board": "B",
+              "status": "UNKNOWN",
+              "positive": [],
+              "negative": []
+            },
+            {
+              "board": "C",
+              "status": "NEGATIVE",
+              "positive": [],
+              "negative": [
+                "NC"
+              ]
+            },
+            {
+              "board": "U",
+              "status": "POSITIVE",
+              "positive": [
+                "U-U-late-obs"
+              ],
+              "negative": []
+            }
+          ]
+        }
+      ],
+      "intersections": [
+        {
+          "pair": [
+            "A",
+            "B"
+          ],
+          "cells": [
+            2
+          ]
+        },
+        {
+          "pair": [
+            "B",
+            "C"
+          ],
+          "cells": [
+            3
+          ]
+        }
+      ],
+      "zone": [
+        2,
+        3
+      ],
+      "priority": null,
+      "authorization": false
+    }
+  },
+  "comparison": {
+    "positive": {
+      "local": 0,
+      "master": 2
+    },
+    "adverse": {
+      "local": 2,
+      "master": 0
+    },
+    "budget": 2
+  },
+  "checks": [
+    {
+      "name": "original eight scores and geometric support preserved",
+      "pass": true
+    },
+    {
+      "name": "late B old incorrect upper bound reproduced",
+      "pass": true
+    },
+    {
+      "name": "early B remains UNKNOWN, complete flag cannot establish absence",
+      "pass": true
+    },
+    {
+      "name": "finite completions cover 3/4, excluded by old rule",
+      "pass": true
+    },
+    {
+      "name": "no early use of future records or overlaps",
+      "pass": true
+    },
+    {
+      "name": "early basis independent of later archive",
+      "pass": true
+    },
+    {
+      "name": "conditional K11 positive B narrows same epoch bounds",
+      "pass": true
+    },
+    {
+      "name": "U late at 7 does not exclude damage on 2 or 3",
+      "pass": true
+    },
+    {
+      "name": "positive B alone does not restore its negative claims",
+      "pass": true
+    },
+    {
+      "name": "local tKnown 11 alone is not master availability",
+      "pass": true
+    },
+    {
+      "name": "missing package dependency blocks negative A",
+      "pass": true
+    },
+    {
+      "name": "late contradiction retains old negative basis; new conflict yields no bound or priority",
+      "pass": true
+    },
+    {
+      "name": "same original equal-area positive and adverse comparisons",
+      "pass": true
+    },
+    {
+      "name": "old baseline and early master snapshot retained; no authorization",
+      "pass": true
+    }
+  ],
+  "passed": 14,
+  "total": 14
+}
