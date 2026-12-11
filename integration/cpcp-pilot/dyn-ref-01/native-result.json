@@ -1,0 +1,876 @@
+{
+  "scope": "finite synthetic DYN-REF-01; fixed basis per change; no actual certificates, real D3, learning convergence, atomic scheduler or timing",
+  "nodes": [
+    "method",
+    "obs-A",
+    "obs-B",
+    "obs-C",
+    "M0",
+    "L-A0",
+    "L-B0",
+    "Cert-A0",
+    "Cert-B0",
+    "Cert-C0"
+  ],
+  "edges": [
+    [
+      "method",
+      "M0"
+    ],
+    [
+      "obs-A",
+      "M0"
+    ],
+    [
+      "obs-B",
+      "M0"
+    ],
+    [
+      "obs-A",
+      "L-A0"
+    ],
+    [
+      "obs-B",
+      "L-B0"
+    ],
+    [
+      "M0",
+      "L-A0"
+    ],
+    [
+      "M0",
+      "L-B0"
+    ],
+    [
+      "L-A0",
+      "Cert-A0"
+    ],
+    [
+      "L-B0",
+      "Cert-B0"
+    ],
+    [
+      "method",
+      "Cert-C0"
+    ],
+    [
+      "obs-C",
+      "Cert-C0"
+    ]
+  ],
+  "enumeration": {
+    "dependencySeeds": 1024,
+    "dependencyCoverPairs": 5120,
+    "dependencyFixedSets": 47,
+    "maxStrictExtensions": 4,
+    "productStates": 512,
+    "productCoverPairs": 2304,
+    "productFixedStates": 8,
+    "maxStrictExchangeRounds": 2
+  },
+  "exchange": {
+    "actors": [
+      "A",
+      "M",
+      "B"
+    ],
+    "tokens": [
+      "obs-A@0",
+      "obs-B@0",
+      "refute-A@1"
+    ],
+    "routes": [
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "initial": {
+      "rounds": [
+        {
+          "A": [
+            "obs-A@0"
+          ],
+          "M": [],
+          "B": [
+            "obs-B@0"
+          ]
+        },
+        {
+          "A": [
+            "obs-A@0"
+          ],
+          "M": [
+            "obs-A@0",
+            "obs-B@0"
+          ],
+          "B": [
+            "obs-B@0"
+          ]
+        },
+        {
+          "A": [
+            "obs-A@0",
+            "obs-B@0"
+          ],
+          "M": [
+            "obs-A@0",
+            "obs-B@0"
+          ],
+          "B": [
+            "obs-A@0",
+            "obs-B@0"
+          ]
+        }
+      ],
+      "fixed": {
+        "A": [
+          "obs-A@0",
+          "obs-B@0"
+        ],
+        "M": [
+          "obs-A@0",
+          "obs-B@0"
+        ],
+        "B": [
+          "obs-A@0",
+          "obs-B@0"
+        ]
+      },
+      "strictRounds": 2
+    },
+    "afterRefutation": {
+      "rounds": [
+        {
+          "A": [
+            "obs-A@0",
+            "obs-B@0",
+            "refute-A@1"
+          ],
+          "M": [
+            "obs-A@0",
+            "obs-B@0"
+          ],
+          "B": [
+            "obs-A@0",
+            "obs-B@0"
+          ]
+        },
+        {
+          "A": [
+            "obs-A@0",
+            "obs-B@0",
+            "refute-A@1"
+          ],
+          "M": [
+            "obs-A@0",
+            "obs-B@0",
+            "refute-A@1"
+          ],
+          "B": [
+            "obs-A@0",
+            "obs-B@0"
+          ]
+        },
+        {
+          "A": [
+            "obs-A@0",
+            "obs-B@0",
+            "refute-A@1"
+          ],
+          "M": [
+            "obs-A@0",
+            "obs-B@0",
+            "refute-A@1"
+          ],
+          "B": [
+            "obs-A@0",
+            "obs-B@0",
+            "refute-A@1"
+          ]
+        }
+      ],
+      "fixed": {
+        "A": [
+          "obs-A@0",
+          "obs-B@0",
+          "refute-A@1"
+        ],
+        "M": [
+          "obs-A@0",
+          "obs-B@0",
+          "refute-A@1"
+        ],
+        "B": [
+          "obs-A@0",
+          "obs-B@0",
+          "refute-A@1"
+        ]
+      },
+      "strictRounds": 2
+    }
+  },
+  "initial": {
+    "history": [
+      {
+        "kind": "original-record",
+        "id": "method",
+        "basis": "B0",
+        "synthetic": true
+      },
+      {
+        "kind": "original-record",
+        "id": "obs-A",
+        "basis": "B0",
+        "synthetic": true
+      },
+      {
+        "kind": "original-record",
+        "id": "obs-B",
+        "basis": "B0",
+        "synthetic": true
+      },
+      {
+        "kind": "original-record",
+        "id": "obs-C",
+        "basis": "B0",
+        "synthetic": true
+      },
+      {
+        "kind": "original-record",
+        "id": "M0",
+        "basis": "B0",
+        "synthetic": true
+      },
+      {
+        "kind": "original-record",
+        "id": "L-A0",
+        "basis": "B0",
+        "synthetic": true
+      },
+      {
+        "kind": "original-record",
+        "id": "L-B0",
+        "basis": "B0",
+        "synthetic": true
+      },
+      {
+        "kind": "original-record",
+        "id": "Cert-A0",
+        "basis": "B0",
+        "synthetic": true
+      },
+      {
+        "kind": "original-record",
+        "id": "Cert-B0",
+        "basis": "B0",
+        "synthetic": true
+      },
+      {
+        "kind": "original-record",
+        "id": "Cert-C0",
+        "basis": "B0",
+        "synthetic": true
+      }
+    ],
+    "statuses": {
+      "Cert-A0": {
+        "status": "TEST_BASE_VALID",
+        "basis": "B0"
+      },
+      "Cert-B0": {
+        "status": "TEST_BASE_VALID",
+        "basis": "B0"
+      },
+      "Cert-C0": {
+        "status": "TEST_BASE_VALID",
+        "basis": "B0"
+      }
+    },
+    "waves": []
+  },
+  "local": {
+    "state": {
+      "history": [
+        {
+          "kind": "original-record",
+          "id": "method",
+          "basis": "B0",
+          "synthetic": true
+        },
+        {
+          "kind": "original-record",
+          "id": "obs-A",
+          "basis": "B0",
+          "synthetic": true
+        },
+        {
+          "kind": "original-record",
+          "id": "obs-B",
+          "basis": "B0",
+          "synthetic": true
+        },
+        {
+          "kind": "original-record",
+          "id": "obs-C",
+          "basis": "B0",
+          "synthetic": true
+        },
+        {
+          "kind": "original-record",
+          "id": "M0",
+          "basis": "B0",
+          "synthetic": true
+        },
+        {
+          "kind": "original-record",
+          "id": "L-A0",
+          "basis": "B0",
+          "synthetic": true
+        },
+        {
+          "kind": "original-record",
+          "id": "L-B0",
+          "basis": "B0",
+          "synthetic": true
+        },
+        {
+          "kind": "original-record",
+          "id": "Cert-A0",
+          "basis": "B0",
+          "synthetic": true
+        },
+        {
+          "kind": "original-record",
+          "id": "Cert-B0",
+          "basis": "B0",
+          "synthetic": true
+        },
+        {
+          "kind": "original-record",
+          "id": "Cert-C0",
+          "basis": "B0",
+          "synthetic": true
+        },
+        {
+          "kind": "change",
+          "key": "[\"B0\",\"refute-A@1\"]",
+          "canonical": {
+            "basis": "B0",
+            "evidenceKey": "refute-A@1",
+            "targets": [
+              "obs-A"
+            ]
+          }
+        },
+        {
+          "kind": "review-result",
+          "key": "[\"B0\",\"refute-A@1\"]",
+          "wave": {
+            "key": "[\"B0\",\"refute-A@1\"]",
+            "canonical": {
+              "basis": "B0",
+              "evidenceKey": "refute-A@1",
+              "targets": [
+                "obs-A"
+              ]
+            },
+            "closureRounds": [
+              [],
+              [
+                "obs-A"
+              ],
+              [
+                "obs-A",
+                "M0",
+                "L-A0"
+              ],
+              [
+                "obs-A",
+                "M0",
+                "L-A0",
+                "L-B0",
+                "Cert-A0"
+              ],
+              [
+                "obs-A",
+                "M0",
+                "L-A0",
+                "L-B0",
+                "Cert-A0",
+                "Cert-B0"
+              ]
+            ],
+            "strictExtensions": 4,
+            "affected": [
+              "obs-A",
+              "M0",
+              "L-A0",
+              "L-B0",
+              "Cert-A0",
+              "Cert-B0"
+            ],
+            "candidates": [
+              "Cert-A0",
+              "Cert-B0"
+            ],
+            "reviewed": [
+              "Cert-A0"
+            ],
+            "deferred": [
+              "Cert-B0"
+            ],
+            "budget": 1,
+            "remaining": 0,
+            "authorization": false
+          },
+          "statuses": {
+            "Cert-A0": {
+              "status": "ENGINEER_CONTEXT",
+              "basis": "B0",
+              "reason": "NO_REVALIDATION_EVIDENCE",
+              "obligation": "sorry_obs(Delta)",
+              "candidateOnly": true
+            },
+            "Cert-B0": {
+              "status": "ENGINEER_CONTEXT",
+              "basis": "B0",
+              "reason": "BUDGET_EXHAUSTED",
+              "obligation": "sorry_obs(Delta)",
+              "candidateOnly": true
+            },
+            "Cert-C0": {
+              "status": "TEST_BASE_VALID",
+              "basis": "B0"
+            }
+          }
+        }
+      ],
+      "statuses": {
+        "Cert-A0": {
+          "status": "ENGINEER_CONTEXT",
+          "basis": "B0",
+          "reason": "NO_REVALIDATION_EVIDENCE",
+          "obligation": "sorry_obs(Delta)",
+          "candidateOnly": true
+        },
+        "Cert-B0": {
+          "status": "ENGINEER_CONTEXT",
+          "basis": "B0",
+          "reason": "BUDGET_EXHAUSTED",
+          "obligation": "sorry_obs(Delta)",
+          "candidateOnly": true
+        },
+        "Cert-C0": {
+          "status": "TEST_BASE_VALID",
+          "basis": "B0"
+        }
+      },
+      "waves": [
+        {
+          "key": "[\"B0\",\"refute-A@1\"]",
+          "canonical": {
+            "basis": "B0",
+            "evidenceKey": "refute-A@1",
+            "targets": [
+              "obs-A"
+            ]
+          },
+          "closureRounds": [
+            [],
+            [
+              "obs-A"
+            ],
+            [
+              "obs-A",
+              "M0",
+              "L-A0"
+            ],
+            [
+              "obs-A",
+              "M0",
+              "L-A0",
+              "L-B0",
+              "Cert-A0"
+            ],
+            [
+              "obs-A",
+              "M0",
+              "L-A0",
+              "L-B0",
+              "Cert-A0",
+              "Cert-B0"
+            ]
+          ],
+          "strictExtensions": 4,
+          "affected": [
+            "obs-A",
+            "M0",
+            "L-A0",
+            "L-B0",
+            "Cert-A0",
+            "Cert-B0"
+          ],
+          "candidates": [
+            "Cert-A0",
+            "Cert-B0"
+          ],
+          "reviewed": [
+            "Cert-A0"
+          ],
+          "deferred": [
+            "Cert-B0"
+          ],
+          "budget": 1,
+          "remaining": 0,
+          "authorization": false
+        }
+      ]
+    },
+    "newWave": true,
+    "conflict": false
+  },
+  "common": {
+    "state": {
+      "history": [
+        {
+          "kind": "original-record",
+          "id": "method",
+          "basis": "B0",
+          "synthetic": true
+        },
+        {
+          "kind": "original-record",
+          "id": "obs-A",
+          "basis": "B0",
+          "synthetic": true
+        },
+        {
+          "kind": "original-record",
+          "id": "obs-B",
+          "basis": "B0",
+          "synthetic": true
+        },
+        {
+          "kind": "original-record",
+          "id": "obs-C",
+          "basis": "B0",
+          "synthetic": true
+        },
+        {
+          "kind": "original-record",
+          "id": "M0",
+          "basis": "B0",
+          "synthetic": true
+        },
+        {
+          "kind": "original-record",
+          "id": "L-A0",
+          "basis": "B0",
+          "synthetic": true
+        },
+        {
+          "kind": "original-record",
+          "id": "L-B0",
+          "basis": "B0",
+          "synthetic": true
+        },
+        {
+          "kind": "original-record",
+          "id": "Cert-A0",
+          "basis": "B0",
+          "synthetic": true
+        },
+        {
+          "kind": "original-record",
+          "id": "Cert-B0",
+          "basis": "B0",
+          "synthetic": true
+        },
+        {
+          "kind": "original-record",
+          "id": "Cert-C0",
+          "basis": "B0",
+          "synthetic": true
+        },
+        {
+          "kind": "change",
+          "key": "[\"B0\",\"refute-method@1\"]",
+          "canonical": {
+            "basis": "B0",
+            "evidenceKey": "refute-method@1",
+            "targets": [
+              "method"
+            ]
+          }
+        },
+        {
+          "kind": "review-result",
+          "key": "[\"B0\",\"refute-method@1\"]",
+          "wave": {
+            "key": "[\"B0\",\"refute-method@1\"]",
+            "canonical": {
+              "basis": "B0",
+              "evidenceKey": "refute-method@1",
+              "targets": [
+                "method"
+              ]
+            },
+            "closureRounds": [
+              [],
+              [
+                "method"
+              ],
+              [
+                "method",
+                "M0",
+                "Cert-C0"
+              ],
+              [
+                "method",
+                "M0",
+                "L-A0",
+                "L-B0",
+                "Cert-C0"
+              ],
+              [
+                "method",
+                "M0",
+                "L-A0",
+                "L-B0",
+                "Cert-A0",
+                "Cert-B0",
+                "Cert-C0"
+              ]
+            ],
+            "strictExtensions": 4,
+            "affected": [
+              "method",
+              "M0",
+              "L-A0",
+              "L-B0",
+              "Cert-A0",
+              "Cert-B0",
+              "Cert-C0"
+            ],
+            "candidates": [
+              "Cert-A0",
+              "Cert-B0",
+              "Cert-C0"
+            ],
+            "reviewed": [
+              "Cert-A0",
+              "Cert-B0"
+            ],
+            "deferred": [
+              "Cert-C0"
+            ],
+            "budget": 2,
+            "remaining": 0,
+            "authorization": false
+          },
+          "statuses": {
+            "Cert-A0": {
+              "status": "ENGINEER_CONTEXT",
+              "basis": "B0",
+              "reason": "NO_REVALIDATION_EVIDENCE",
+              "obligation": "sorry_obs(Delta)",
+              "candidateOnly": true
+            },
+            "Cert-B0": {
+              "status": "ENGINEER_CONTEXT",
+              "basis": "B0",
+              "reason": "NO_REVALIDATION_EVIDENCE",
+              "obligation": "sorry_obs(Delta)",
+              "candidateOnly": true
+            },
+            "Cert-C0": {
+              "status": "ENGINEER_CONTEXT",
+              "basis": "B0",
+              "reason": "BUDGET_EXHAUSTED",
+              "obligation": "sorry_obs(Delta)",
+              "candidateOnly": true
+            }
+          }
+        }
+      ],
+      "statuses": {
+        "Cert-A0": {
+          "status": "ENGINEER_CONTEXT",
+          "basis": "B0",
+          "reason": "NO_REVALIDATION_EVIDENCE",
+          "obligation": "sorry_obs(Delta)",
+          "candidateOnly": true
+        },
+        "Cert-B0": {
+          "status": "ENGINEER_CONTEXT",
+          "basis": "B0",
+          "reason": "NO_REVALIDATION_EVIDENCE",
+          "obligation": "sorry_obs(Delta)",
+          "candidateOnly": true
+        },
+        "Cert-C0": {
+          "status": "ENGINEER_CONTEXT",
+          "basis": "B0",
+          "reason": "BUDGET_EXHAUSTED",
+          "obligation": "sorry_obs(Delta)",
+          "candidateOnly": true
+        }
+      },
+      "waves": [
+        {
+          "key": "[\"B0\",\"refute-method@1\"]",
+          "canonical": {
+            "basis": "B0",
+            "evidenceKey": "refute-method@1",
+            "targets": [
+              "method"
+            ]
+          },
+          "closureRounds": [
+            [],
+            [
+              "method"
+            ],
+            [
+              "method",
+              "M0",
+              "Cert-C0"
+            ],
+            [
+              "method",
+              "M0",
+              "L-A0",
+              "L-B0",
+              "Cert-C0"
+            ],
+            [
+              "method",
+              "M0",
+              "L-A0",
+              "L-B0",
+              "Cert-A0",
+              "Cert-B0",
+              "Cert-C0"
+            ]
+          ],
+          "strictExtensions": 4,
+          "affected": [
+            "method",
+            "M0",
+            "L-A0",
+            "L-B0",
+            "Cert-A0",
+            "Cert-B0",
+            "Cert-C0"
+          ],
+          "candidates": [
+            "Cert-A0",
+            "Cert-B0",
+            "Cert-C0"
+          ],
+          "reviewed": [
+            "Cert-A0",
+            "Cert-B0"
+          ],
+          "deferred": [
+            "Cert-C0"
+          ],
+          "budget": 2,
+          "remaining": 0,
+          "authorization": false
+        }
+      ]
+    },
+    "newWave": true,
+    "conflict": false
+  },
+  "replay": {
+    "newWave": false,
+    "conflict": false
+  },
+  "collision": {
+    "newWave": false,
+    "conflict": true
+  },
+  "checks": [
+    {
+      "name": "monotone Phi on all Boolean lattice cover pairs",
+      "pass": true
+    },
+    {
+      "name": "all seed closures reach fixed point within finite height and match independent BFS",
+      "pass": true
+    },
+    {
+      "name": "all seed closures are least among closed supersets",
+      "pass": true
+    },
+    {
+      "name": "closure is idempotent for all seed subsets",
+      "pass": true
+    },
+    {
+      "name": "product-lattice exchange monotonicity and finite convergence for all 512 initial states",
+      "pass": true
+    },
+    {
+      "name": "stable exchange has no new propagation round for all states",
+      "pass": true
+    },
+    {
+      "name": "A-M-B feedback retains both primary sources without multiplication",
+      "pass": true
+    },
+    {
+      "name": "new refutation propagates once per actor and old source identities remain",
+      "pass": true
+    },
+    {
+      "name": "counterexample: monotone swap can alternate from incomparable initial states",
+      "pass": true
+    },
+    {
+      "name": "local change reaches exactly A/B certificate candidates",
+      "pass": true
+    },
+    {
+      "name": "common premise refutation reaches all three certificates",
+      "pass": true
+    },
+    {
+      "name": "bounded review cannot leave a deferred affected certificate valid",
+      "pass": true
+    },
+    {
+      "name": "history prefix and original certificate records survive even common refutation",
+      "pass": true
+    },
+    {
+      "name": "same canonical change returning with another version creates no new review wave",
+      "pass": true
+    },
+    {
+      "name": "same key with conflicting content not silently treated as valid replay",
+      "pass": true
+    },
+    {
+      "name": "no operational authorization and no mutation of initial state",
+      "pass": true
+    }
+  ],
+  "passed": 16,
+  "total": 16
+}
