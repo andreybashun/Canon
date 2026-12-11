@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "method": "Two exports from the same master; compare package bytes, release IDs, absence of withheld IDs and sources, manifest source refs.",
+  "python": "3.10.1",
+  "master_before": "72b4062810164e942a718ca814e8942c8b2065e9ed4fd8fa3bff3011744e9e57",
+  "master_after": "72b4062810164e942a718ca814e8942c8b2065e9ed4fd8fa3bff3011744e9e57",
+  "package_sha256": [
+    "b30f17bc42df955a433cfa9841568fcc3d45a2edcc7515fe5fc66143041e8e22",
+    "b30f17bc42df955a433cfa9841568fcc3d45a2edcc7515fe5fc66143041e8e22"
+  ],
+  "released": 17,
+  "withheld": 1,
+  "primitive_count": 72
+}

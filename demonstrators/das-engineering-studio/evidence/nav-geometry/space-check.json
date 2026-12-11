@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "anchor": "344541",
+  "roots": [
+    "16",
+    "34454"
+  ],
+  "front": 9,
+  "added_nodes": 72,
+  "retained_nodes": 105,
+  "retained_neighbor_leaves": 38,
+  "core_volume_m3": 4104,
+  "tree_version": 2
+}

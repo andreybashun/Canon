@@ -1,0 +1,152 @@
+{
+  "scope": "DAS-NAV-01 preliminary browser functionality; stages 2 and 3",
+  "started_utc": "2026-12-11T22:08:50.230Z",
+  "source_base": "0b6e9f5a9e785d3ea23719d047d8b868789bcf01",
+  "url": "http://127.0.0.1:8080/",
+  "measurement_acceptance": "NOT_RUN",
+  "application_acceptance_20": "NOT_RUN",
+  "DAS_01_to_05": "NOT_RUN",
+  "node": "v24.22.3",
+  "playwright": "1.57.0",
+  "viewport": {
+    "width": 1536,
+    "height": 960
+  },
+  "steps": [
+    {
+      "action": "Открыть рабочее место",
+      "expected": "Полная сцена, фиксированный корень, две внешние зоны",
+      "actual": "Геометрия\nG1 / CFG-01\nДерево\nAIR-T1\nКорень\n64 × 64 × 64 м\nОси\n+X вправо · +Y вверх · +Z нос\nИсточник\nDAS-AIR-01 / M1",
+      "status": "PASS"
+    },
+    {
+      "action": "Орбита, сдвиг, масштаб и выбор мышью",
+      "expected": "Наведение и щелчок по геометрии открывают ту же сущность в инспекторе",
+      "actual": {
+        "hover": "FUS-01 · Конструкция · G1",
+        "selected": "FUS-01"
+      },
+      "status": "PASS"
+    },
+    {
+      "action": "ATA 57 и геометрическая роль",
+      "expected": "Крыло совпадает напрямую; внешняя среда включается только как контекст",
+      "actual": [
+        "PANEL-R",
+        "PANEL-IN"
+      ],
+      "status": "PASS"
+    },
+    {
+      "action": "Панель, фокус, изоляция и слой истории",
+      "expected": "Локальный объект и стороны различимы по ID; видны версия, источник и история",
+      "actual": {
+        "facts": "Геометрия\nG1 / CFG-01\nРоль\nГраница\nATA\n57 / 06\nОпорный адрес\nAIR-T1/344541\nВыбранная ячейка\nAIR-T1/344541\nВидимость\nПрямое совпадение\nЭкземпляр\nSKIN-R-001\nПоверхность\nSURF-R-OUT\nМесто\nBAY-R\nСвязь\nPANEL-IN\nИсточник\nDESIGN/PANEL-R @ M1",
+        "history": "REL-01 · M1 → G1 / CFG-01. Наблюдений: 0. Физическое состояние: UNKNOWN.",
+        "address": "AIR-T1/344541 / м"
+      },
+      "status": "PASS"
+    },
+    {
+      "action": "Сечение Y, пространственный выбор",
+      "expected": "Щелчок по плоскости сечения выбирает адрес AIR-T1",
+      "actual": "AIR-T1/344541",
+      "status": "PASS"
+    },
+    {
+      "action": "Смешанное ядро и структурное refine +1",
+      "expected": "Предпросмотр показывает фактический фронт, скрытые опоры и пояс. Отмена сохраняет дерево, подтверждение добавляет восьмёрки",
+      "actual": {
+        "before": "AIR-T1 · v1 · 92 лист.",
+        "roots": [
+          "AIR-T1/16",
+          "AIR-T1/34454"
+        ],
+        "plan": "Дерево AIR-T1 v1 · геометрия G1\nЯдро: AIR-T1/16, AIR-T1/34454\nФронт (9): AIR-T1/16, AIR-T1/344540, AIR-T1/344541, AIR-T1/344542, AIR-T1/344543, AIR-T1/344544, AIR-T1/344545, AIR-T1/344546, AIR-T1/344547\nСкрытые фильтром листья: AIR-T1/16, AIR-T1/344542, AIR-T1/344543, AIR-T1/344544, AIR-T1/344545, AIR-T1/344546, AIR-T1/344547\nОпоры вне прямого фильтра: FUS-01, WING-R, NAC-R, FRAME-R, AIR-ENV, PANEL-R, PANEL-IN, FIX-R, AIR-PATCH, UNIT-R\nСоседний пояс вне операции: 38\nДобавится узлов: 72",
+        "after": "AIR-T1 · v2 · 155 лист."
+      },
+      "status": "PASS"
+    },
+    {
+      "action": "Переход в пояс и возврат к панели",
+      "expected": "Сосед доступен из ядра; общий вид и повторный выбор сохраняют адрес панели, G1 и историю",
+      "actual": {
+        "neighbor": "01",
+        "restored": "Геометрия\nG1 / CFG-01\nРоль\nГраница\nATA\n57 / 06\nОпорный адрес\nAIR-T1/344541\nВыбранная ячейка\nAIR-T1/344541\nВидимость\nПрямое совпадение\nЭкземпляр\nSKIN-R-001\nПоверхность\nSURF-R-OUT\nМесто\nBAY-R\nСвязь\nPANEL-IN\nИсточник\nDESIGN/PANEL-R @ M1",
+        "history": "REL-01 · M1 → G1 / CFG-01. Наблюдений: 0. Физическое состояние: UNKNOWN."
+      },
+      "status": "PASS"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "overview.png",
+      "sha256": "1d3fd0c4f72dfc667272e6cd3b1f9c73e7127049adbd23f0fc7bcf2e5c57a907"
+    },
+    {
+      "file": "panel.png",
+      "sha256": "cb2707e7da944c775350ce836662366ec008264b5d369e2bd0461b49c22f58f7"
+    },
+    {
+      "file": "section.png",
+      "sha256": "70c7732f65fba11efc28c2ccfd76177cfa69c5dc003cbf5a82525bc860a5bc3f"
+    },
+    {
+      "file": "refine.png",
+      "sha256": "3e517009e58caafdd125d1748f22d26cb77c5ad680f1a15be882ada9a57e1455"
+    }
+  ],
+  "responses": [
+    {
+      "url": "http://127.0.0.1:8080/",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8080/studio.css",
+      "status": 200
+    },
+    {
+      "url": "http://me.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8080/app.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8080/space.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8080/view.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8080/vendor/three-r180/OrbitControls.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8080/vendor/three-r180/three.module.min.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8080/geometry.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8080/vendor/three-r180/three.core.min.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8080/data/aircraft.json",
+      "status": 200
+    }
+  ],
+  "page_errors": [],
+  "browser": "158.0.4370.61",
+  "platform": "win32 10.0.19045",
+  "cpu": "Intel(R) Core(TM) i7-3770 CPU @ 3.40GHz",
+  "renderer": "ANGLE (NVIDIA, NVIDIA Quadro 600 (0x00000DF8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "status": "PASS",
+  "finished_utc": "2026-12-11T22:08:58.442Z"
+}
