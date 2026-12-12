@@ -12,6 +12,15 @@ summary{cursor:pointer;font-weight:600}details[open] summary{margin-bottom:10px}
 dialog{width:min(530px,90vw);border:1px solid var(--border);border-radius:9px;color:var(--ink);padding:22px;max-height:85vh}dialog::backdrop{background:#0d22348c}dialog h2{margin:5px 0 12px}dialog .meta{white-space:pre-wrap;max-height:45vh;overflow:auto}#notice{position:fixed;bottom:36px;left:50%;transform:translateX(-50%);padding:8px 14px;background:#142c36;color:white;border-radius:5px;font-size:13px}[hidden]{display:none!important}
 @media(max-width:850px){main{grid-template-columns:170px minmax(210px,1fr) 195px}main.folded{grid-template-columns:170px minmax(210px,1fr)}.panel-head,.right-scroll section,.filters{padding:10px}.route{display:none}.view-hint{font-size:10px}.tools{padding:5px}.stage-bar{padding:6px}.item small{display:none}}
 
+#sectionCanvas{position:absolute;inset:0;cursor:crosshair}
+#workspace.in-section :is(#scene,#axes){visibility:hidden}
+#workspace.in-section :is(#representation,#axisCut,#sliceRow){display:none}
+#workspace.in-section #viewName{letter-spacing:.06em}
+#sectionKey{display:inline-flex;align-items:center;width:auto;height:auto;gap:6px;margin-right:9px}
+#sectionKey::before{content:"";width:14px;border-top:2px solid #f2f8fa}
+#back3d{color:white;background:#195e5e;border-color:#195e5e}
+#notice{pointer-events:none}
+#workspace.in-section ~ #notice{bottom:108px}
 #axes{position:absolute;right:8px;bottom:2px;width:86px;height:86px;pointer-events:none}
 #pivot{position:absolute;pointer-events:none;width:11px;height:11px;border:2px solid #ffc46f;border-radius:50%;box-shadow:0 0 0 1px #19313d;transform:translate(-50%,-50%)}
 #marquee{position:absolute;pointer-events:none;border:1px solid #9eeaf1;background:#82ddeb18}

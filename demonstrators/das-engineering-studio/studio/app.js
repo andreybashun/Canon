@@ -1,6 +1,7 @@
 import {fitsDisplay} from "./surface-cut.js";
 import {MAX_DEPTH, MAX_FRONT, Space, prepareConstruction, children, center, contains, overlaps} from "./space.js";
 import {View} from "./view.js";
+import {SectionView} from "./section-view.js";
 
 const $=id=>document.getElementById(id);
 const roles={material:"Конструкция",interior:"Внутренняя полость",exterior:"Внешняя область",
@@ -41,7 +42,7 @@ async function start(){
     notice("Предел разметки. Сверните раскрытые ветви через общий вид или сократите выбор.");
     return false;
   }
-  const opened=new Set([""]); let region,preview,view;
+  const opened=new Set([""]); let region,preview,view,drawing,contact;
   const cache=new Map();
   const {geometry_version:version, configuration:cfg}=data;
   $("productVersion").textContent="Синтетический самолёт · "+version;
@@ -96,6 +97,7 @@ async function start(){
   function pick(hit){
     if(state.mode==="hide"){toggleVisibility(hit.path);return;}
     if(hit.object){state.aggregate=$("aggregate").value=hit.id;inspectEntity(hit.id,hit.path);return;}
+    if(!drawing.active)contact=view.geometryHit();
     select(hit.path);
   }
   function applyFrame(paths,add){
@@ -116,9 +118,31 @@ async function start(){
     tip.style.top=Math.max(4,Math.min(rect.height-tip.offsetHeight-4,event.clientY-rect.top+12))+"px";
   }
   view=new View($("scene"),records,space,pick,applyFrame,hover,local=>{
-    $("viewName").textContent=local?"ЛОКАЛЬНЫЙ ВИД":"ОБЩИЙ ВИД";
+    if(!drawing?.active)$("viewName").textContent=local?"ЛОКАЛЬНЫЙ ВИД":"ОБЩИЙ ВИД";
     if(view && region)view.setState({...state,region});
   });
+  drawing=new SectionView($("sectionCanvas"),view,{onClick:pick,onFrame:applyFrame,onHover:hover});
+  function changeDrawing(enabled){
+    if(enabled){
+      if(state.active===null)return;
+      if(!drawing.open(state.active,contact)){
+        notice("Нет видимой поверхности G7 в ячейке. Выберите участок на конструкции.");return;
+      }
+      if(state.mode==="object")state.mode=$("mode").value="cell";
+      state.lattice=$("lattice").checked=true;
+    }else drawing.close();
+    $("workspace").classList.toggle("in-section",enabled);
+    $("back3d").hidden=$("sectionKey").hidden=!enabled;
+    $("normalSection").hidden=enabled;
+    $("mode").querySelector('[value="object"]').disabled=enabled;
+    $("voxels").disabled=enabled;
+    $("wheelHint").textContent=enabled?"Колесо · масштаб":"Колесо · масштаб, удерживать для поворота";
+    $("viewName").textContent=enabled?"НОРМАЛЬНОЕ СЕЧЕНИЕ · "+drawing.entity:
+      view.local?"ЛОКАЛЬНЫЙ ВИД":"ОБЩИЙ ВИД";
+    refresh();
+  }
+  $("normalSection").onclick=()=>changeDrawing(true);
+  $("back3d").onclick=()=>changeDrawing(false);
   for(const code of [...new Set(records.flatMap(e=>e.ata))].sort())option($("ata"),code,code+" · "+ataNames[code]);
   for(const e of records)option($("aggregate"),e.id,e.label);
   for(const [key,label] of Object.entries(roles))option($("role"),key,label);
@@ -188,7 +212,8 @@ async function start(){
         " · вне фильтра: "+region.front.filter(p=>!state.visibleCell(p)).length,"meta"));
     }else $("zones").append(node("div","Щёлкните по конструкции или адресу в дереве.","meta"));
     for(const id of ["clear","refine","isolate"])$(id).disabled=!state.roots.length;
-    expandable=view.shell.cells.filter(c=>!c.hidden && !c.omitted &&
+    const shown=drawing.active?drawing.cells:view.shell.cells;
+    expandable=shown.filter(c=>!c.hidden && !c.omitted &&
       !space.leaves.has(c.path) && state.roots.some(r=>c.path.startsWith(r))).map(c=>c.path);
     $("expand").disabled=!state.lattice || !expandable.length;
     $("expand").textContent=expandable.length?"Раскрыть узлы · "+expandable.length:"Раскрыть узлы";
@@ -197,12 +222,14 @@ async function start(){
       state.mode==="object"?"ЛКМ · осмотреть объект":"ЛКМ · добавить или снять";
     $("showAll").disabled=!state.hidden.length && !state.hideInactive;
     $("hideInactive").disabled=!state.filtered || state.hideInactive;
+    $("normalSection").disabled=p===null || !state.roots.some(r=>p.startsWith(r));
     $("focus").disabled=p===null;$("isolate").setAttribute("aria-pressed",state.isolate);
     $("neighborsSection").hidden=!region.belt.length;
     const old=$("neighbor").value;$("neighbor").replaceChildren();
     for(const path of region.belt)option($("neighbor"),path,addr(path));
     if(region.belt.includes(old))$("neighbor").value=old;
-    $("selectionTag").textContent=(p===null?"AIR-F1":addr(p))+" / м";
+    $("selectionTag").textContent=drawing.active?"↑ нормаль · "+addr(drawing.path):
+      (p===null?"AIR-F1":addr(p))+" / м";
     $("treeVersion").textContent="AIR-T1 · v"+space.version+" · "+space.leaves.size+" лист.";
   }
   function refresh(){
@@ -210,10 +237,17 @@ async function start(){
     if(lastRoots!==state.roots || lastVersion!==space.version){
       region=space.region(state.roots);lastRoots=state.roots;lastVersion=space.version;
     }
-    view.setState({...state,region});catalog();inspect();
+    const snapshot={...state,region};
+    view.setState(snapshot);
+    if(drawing.active)drawing.setState(snapshot);
+    catalog();inspect();
   }
   function focus(){
     if(state.active===null || !allowed({},[state.active]))return;
+    if(drawing.active){
+      if(!drawing.fit(state.active)){notice("Ячейка вне плоскости сечения");return;}
+      expandTo(state.active);reveal(state.active);refresh();return;
+    }
     expandTo(state.active);reveal(state.active);refresh();
     if(state.selected)view.focusEntity(state.selected);
     else view.focusBounds(space.bounds(state.active));
@@ -245,13 +279,13 @@ async function start(){
   for(const [id,tab] of [["objectsTab","objects"],["cellsTab","cells"]])$(id).onclick=()=>{state.tab=tab;catalog();};
   $("inspectorToggle").onclick=()=>{const hidden=$("inspector").hidden=!$("inspector").hidden;
     $("workspace").classList.toggle("folded",hidden);$("inspectorToggle").setAttribute("aria-expanded",!hidden);};
-  $("local").onclick=()=>{const path=anchors.get("PANEL-R");
+  $("local").onclick=()=>{if(drawing.active)changeDrawing(false);const path=anchors.get("PANEL-R");
     if(!allowed({},[path]))return;
     expandTo(path);reveal(path);inspectEntity("PANEL-R",path);view.look(byId.get("PANEL-R").anchor,5.6,[.55,1.1,1]);};
-  $("home").onclick=()=>{state.isolate=false;state.expanded.clear();state.level=1;$("level").value="1";section("",0);view.overview();refresh();};
+  $("home").onclick=()=>{if(drawing.active)changeDrawing(false);state.isolate=false;state.expanded.clear();state.level=1;$("level").value="1";section("",0);view.overview();refresh();};
   $("focus").onclick=focus;
   $("isolate").onclick=()=>{state.isolate=!state.isolate;refresh();};
-  $("clear").onclick=()=>{state.roots=[];state.selected=null;state.coreEntity=null;state.active=null;state.isolate=false;refresh();};
+  $("clear").onclick=()=>{contact=null;state.roots=[];state.selected=null;state.coreEntity=null;state.active=null;state.isolate=false;refresh();};
   $("section").onchange=()=>{const axis=$("section").value,i="xyz".indexOf(axis);
     const at=state.selected?byId.get(state.selected).anchor:state.active===null?[0,0,0]:center(space.bounds(state.active));
     section(axis,axis?Number(at[i].toFixed(2)):0);refresh();};
@@ -272,6 +306,13 @@ async function start(){
     const lines=["AIR-T1 v"+preview.version+" · "+version+" · пояс вне операции: "+region.belt.length,
       "Ядро: "+preview.roots.map(addr).join(", "),...steps,
       "Фронт ("+preview.front.length+"): "+preview.front.map(addr).join(", ")];
+    let outside=0;
+    if(drawing.active){
+      const onPlane=preview.front.filter(p=>drawing.frame.polygon(space.bounds(p))).length;
+      outside=preview.front.length-onPlane;
+      lines.push("В плоскости: "+onPlane+" · вне плоскости: "+outside+
+        ". Refine изменит объёмные ячейки целиком.");
+    }
     if(hidden.length)lines.push("Вне фильтра: "+hidden.map(addr).join(", "));
     if(manuallyHidden.length)lines.push("Скрыты вручную: "+manuallyHidden.map(addr).join(", "));
     if(hiddenRecords.length)lines.push("Опоры вне фильтра: "+hiddenRecords.join(", "));
@@ -279,7 +320,10 @@ async function start(){
     else if(overflow)lines.push("Предел видимой разметки. Сверните раскрытые ветви или сократите выбор.");
     else lines.push("Добавится узлов: "+preview.front.length*8+" · версия после операции v"+(preview.version+1));
     $("plan").replaceChildren(node("div",lines.join("\n"),"meta"));
-    const guard=preview.nested || manuallyHidden.length>0 || (state.hideInactive && hidden.length>0);
+    const guard=preview.nested || manuallyHidden.length>0 || (state.hideInactive && hidden.length>0) ||
+      outside>0;
+    $("guardText").textContent=outside?"Включить весь фронт, в том числе листья вне сечения":
+      "Включить весь фронт, в том числе вложенные и скрытые листья";
     $("guard").hidden=!guard || preview.blocked || overflow;
     $("includeAll").checked=false;
     $("apply").disabled=preview.blocked || overflow || guard;
