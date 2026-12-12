@@ -1,0 +1,413 @@
+{
+  "profile": "intervention/v0.1",
+  "dataset_kind": "synthetic",
+  "clock": {
+    "unit": "tick",
+    "origin": "arbitrary fixture origin; not UTC or operational time"
+  },
+  "source": [
+    {
+      "commit": "a439841362659f67c5b5c9ed9a5fc7bb73dca599",
+      "path": "docs/03-PIT-HISTORY.md",
+      "blob_sha": "9686b6886d582e9ea7e592f9ddd46de8512913fc"
+    },
+    {
+      "commit": "e8fa0ca8180dbe28bcecc68e6ab43bbd3d282313",
+      "path": "docs/checks/01-03-pit-history-acceptance-2026-12-10.md",
+      "blob_sha": "97b56b5b697a3ae4bb3fbcdeb55ab4a383efb275"
+    }
+  ],
+  "identity": {
+    "aircraft_id": "TEST-A",
+    "configuration_id": "TEST-CFG",
+    "component_instance_id": "TEST-PANEL",
+    "surface_id": "TEST-SURFACE",
+    "finding_id": "TEST-PIT"
+  },
+  "spatial": {
+    "tree_id": "TEST-TREE",
+    "tree_version": "T1",
+    "frame_id": "TEST-MATERIAL-FRAME",
+    "geometry_version": "G0",
+    "transform_id": "TEST-IDENTITY",
+    "paths": [
+      "0",
+      "1"
+    ],
+    "registration_error_um": 0
+  },
+  "requirements": {
+    "H-R1": {
+      "requirement": "Самостоятельная идентичность и версия модели повреждения: тип/механизм, область и система отсчёта, связь с экземпляром детали/поверхностью/устойчивым адресом octree, текущее множество состояний и скрытые параметры, исходные измерения, неопределённость и область применимости, открытые причины. Необнаруженные трещины не приравнивать нулю. Повторное наблюдение, реактивация старого очага и новая находка различены; неопределённая связь — UNKNOWN.",
+      "owner": "03 и внешний НК; 02 — типизация"
+    },
+    "H-R2": {
+      "requirement": "История участка с номиналом и фактическими состояниями до/после каждого воздействия; локальное распределение толщины/потери или консервативные границы с датумом, единицами, областью и совместной погрешностью. Хранить различимые потери коррозией и инженерным снятием, не дублировать уже включённую утрату.",
+      "owner": "Конструктор/прочность, эксплуатант, ремонт и НК; 03 — значимые функционалы"
+    },
+    "H-R3": {
+      "requirement": "До необратимого изменения, когда безопасно и разрешено, сохранить наблюдение исходного очага, время, пространственный охват, метод, исходные данные/фото и квалификацию измерения, измеримые глубину/форму/остаточную толщину с погрешностями или явно UNKNOWN. Не требовать конкретного НК, не задерживать обязательную зачистку/ремонт/меры безопасности ради данных. Утрата наблюдаемости фиксируется как ограничение.",
+      "owner": "ЦД формирует требования; ответственный инженер и внешний НК исполняют по применимой процедуре"
+    },
+    "H-R4": {
+      "requirement": "Событие воздействия: предыдущее состояние и версия, область и тип операции (диагностика/снятие/защита/ремонт/замена), время, фактическое выполнение и источник, количество/распределение снятого материала либо границы/UNKNOWN, подтверждённая геометрия и состояние после операции, остаточные ограничения и применимость. Закрытие находки не стирает историю. При замене — новый экземпляр детали, связь предшественника/преемника; исходные свидетельства сохраняются, не переносятся автоматически как свойства новой детали. Ретроспективная поправка — отдельная версия с основанием.",
+      "owner": "Ответственный инженер/эксплуатант и 02/06"
+    },
+    "H-R5": {
+      "requirement": "Оператор перехода по каждому временному интервалу и событию с подтверждённым охватом, моделью роста/затухания/реактивации, значимой механической и электрохимической памятью; без вмешательства потеря необратима; диффузионные часы S1 не сбрасывать при разбиении одного эпизода, перенос при смене среды/ремонте требует основания. Возраст нового пита, состояние после ремонта и накопленная потеря — раздельные величины.",
+      "owner": "03 и предметные владельцы; 04/05 — гарантия/семантический шов"
+    },
+    "H-R6": {
+      "requirement": "Пространственно-временное согласование, совместная неопределённость, неизменяемые свидетельства и происхождение (measured/inferred/assumed/unknown, версии модели/весов/истории, ссылки на данные). Событие/свидетельство учитывается однократно, общий источник не объявляется независимым; refine не создаёт измерений. В CPCP передавать repeat_flag с основанием, экспозицию, ограничения НК, вмешательства и условия сопоставимости; локальный и глобальный контексты раздельны.",
+      "owner": "02/06, эксплуатант/CPCP; 04/05 — перенос; 01 — архитектурная приёмка"
+    }
+  },
+  "obligations": {
+    "HIST-ANCHOR": "OPEN",
+    "HIST-TRANSFER": "OPEN",
+    "HIST-JOINT": "OPEN",
+    "HIST-RECORD": "OPEN"
+  },
+  "hist_definition": "Открытые предметные обязательства: HIST-ANCHOR — квалифицированные опорные измерения/границы и охват скрытого поражения (НК/конструктор/эксплуатант); HIST-TRANSFER — связность датумов, неопределённости, охват событий и всех значимых утрат между опорой и текущим состоянием (03/предметные владельцы, 04/05); HIST-JOINT — совместная применимость свидетельств в одной конфигурации, непустота и физический охват, без двойного учёта (03, 01/04/05); HIST-RECORD — сохранение и проверка истории и событий в ЦД (02/06 после решения 01). Они уточняют существующие PO-OBS/TRAJ/JOINT/RETURN, не закрывают их. Не установлена совместная достижимость требований; отсутствие свидетельств не доказывает невозможности.",
+  "hist_gate": "Gate для нового прохода именно Q_hist: новый пакет существенно дополняет историю, проверены идентичности и датум/область, совместно применимые опорные свидетельства и переходы с известными границами (либо доказанный альтернативный исторический функционал), корректно включено текущее O*, X_hist≠∅ и истинное состояние покрыто, предъявлена проверяемая вложенная оболочка s_min на прежнем базисе. При смене базиса — явная версия запроса, повторное обоснование сравнения. Строгое сужение не является условием входа: оно проверяемый выход, возможно отсутствие улучшения. Если доказательств недостаточно, конфликт или неизвестность остаются ENGINEER_CONTEXT, повтор без новых оснований не запускается. Тестовые контроли для 02/06 (не исполнены): дата без квалификации НК, одинаковые устья, пропущенная операция, двойное вычитание, замена под старым ID, ошибочный датум, пустое X, неподтверждённый перенос S1 на свежий пит. Эти случаи не должны выдавать необоснованную границу.",
+  "repeat": {
+    "status": "not_established",
+    "flag": null,
+    "previous_finding_id": null,
+    "evidence_ids": [],
+    "reason": "fixture; no operational repeat proof"
+  },
+  "versions": {
+    "nominal": "N0",
+    "history": "H1",
+    "model_contract": "intervention/v0.1",
+    "global_model": null,
+    "global_weights": null,
+    "local_model": null,
+    "local_weights": null
+  },
+  "nominal_um": [
+    1000,
+    1000
+  ],
+  "evidence": [
+    {
+      "id": "O0",
+      "t_state": 0,
+      "t_known": 0,
+      "method": "synthetic initial observation; not qualified NDT",
+      "source": "fixture/O0",
+      "uncertainty": "depth unknown",
+      "qualification": null
+    },
+    {
+      "id": "E-pre",
+      "t_state": 0,
+      "t_known": 2,
+      "method": "assumed exact synthetic vector",
+      "source": "fixture/pre",
+      "uncertainty": "zero in arithmetic fixture only",
+      "qualification": null
+    },
+    {
+      "id": "E-op",
+      "t_state": 1,
+      "t_known": 1,
+      "method": "synthetic operation record",
+      "source": "fixture/op",
+      "uncertainty": "zero in arithmetic fixture only",
+      "qualification": null
+    },
+    {
+      "id": "E-post",
+      "t_state": 1,
+      "t_known": 1,
+      "method": "assumed exact synthetic vector",
+      "source": "fixture/post",
+      "uncertainty": "zero in arithmetic fixture only",
+      "qualification": null
+    }
+  ],
+  "damage_history": [
+    {
+      "id": "D",
+      "revision": 1,
+      "identity": {
+        "aircraft_id": "TEST-A",
+        "configuration_id": "TEST-CFG",
+        "component_instance_id": "TEST-PANEL",
+        "surface_id": "TEST-SURFACE",
+        "finding_id": "TEST-PIT"
+      },
+      "spatial": {
+        "tree_id": "TEST-TREE",
+        "tree_version": "T1",
+        "frame_id": "TEST-MATERIAL-FRAME",
+        "geometry_version": "G0",
+        "transform_id": "TEST-IDENTITY",
+        "paths": [
+          "0",
+          "1"
+        ],
+        "registration_error_um": 0
+      },
+      "t_state": 0,
+      "t_known": 0,
+      "quantity": {
+        "status": "unknown",
+        "representation": {
+          "kind": "unknown",
+          "reason": "not established"
+        },
+        "guarantee": "none"
+      },
+      "assessment": {
+        "query": "Q-damage-test",
+        "area": "0,1",
+        "functional": "spatial corrosion loss in two cells",
+        "criterion": "exact synthetic two-cell vector; no structural threshold",
+        "required_accuracy_um": 0,
+        "guarantee": "synthetic arithmetic only",
+        "sufficient": null,
+        "evidence_ids": [
+          "O0"
+        ],
+        "open_obligations": [
+          "HIST-ANCHOR",
+          "HIST-TRANSFER",
+          "HIST-JOINT",
+          "HIST-RECORD"
+        ]
+      }
+    },
+    {
+      "id": "D",
+      "revision": 2,
+      "identity": {
+        "aircraft_id": "TEST-A",
+        "configuration_id": "TEST-CFG",
+        "component_instance_id": "TEST-PANEL",
+        "surface_id": "TEST-SURFACE",
+        "finding_id": "TEST-PIT"
+      },
+      "spatial": {
+        "tree_id": "TEST-TREE",
+        "tree_version": "T1",
+        "frame_id": "TEST-MATERIAL-FRAME",
+        "geometry_version": "G0",
+        "transform_id": "TEST-IDENTITY",
+        "paths": [
+          "0",
+          "1"
+        ],
+        "registration_error_um": 0
+      },
+      "t_state": 0,
+      "t_known": 2,
+      "quantity": {
+        "status": "assumed",
+        "representation": {
+          "kind": "exact_fixture",
+          "values": [
+            200,
+            0
+          ]
+        },
+        "guarantee": "none"
+      },
+      "assessment": {
+        "query": "Q-damage-test",
+        "area": "0,1",
+        "functional": "spatial corrosion loss in two cells",
+        "criterion": "exact synthetic two-cell vector; no structural threshold",
+        "required_accuracy_um": 0,
+        "guarantee": "synthetic arithmetic only",
+        "sufficient": true,
+        "evidence_ids": [
+          "O0",
+          "E-pre"
+        ],
+        "open_obligations": [
+          "HIST-ANCHOR",
+          "HIST-TRANSFER",
+          "HIST-JOINT",
+          "HIST-RECORD"
+        ]
+      }
+    }
+  ],
+  "current_model": {
+    "id": "C",
+    "revision": 1,
+    "identity": {
+      "aircraft_id": "TEST-A",
+      "configuration_id": "TEST-CFG",
+      "component_instance_id": "TEST-PANEL",
+      "surface_id": "TEST-SURFACE",
+      "finding_id": "TEST-PIT"
+    },
+    "spatial": {
+      "tree_id": "TEST-TREE",
+      "tree_version": "T1",
+      "frame_id": "TEST-MATERIAL-FRAME",
+      "geometry_version": "G0",
+      "transform_id": "TEST-IDENTITY",
+      "paths": [
+        "0",
+        "1"
+      ],
+      "registration_error_um": 0
+    },
+    "t_state": 1,
+    "t_known": 1,
+    "quantity": {
+      "status": "assumed",
+      "representation": {
+        "kind": "exact_fixture",
+        "values": [
+          700,
+          1000
+        ]
+      },
+      "guarantee": "none"
+    },
+    "assessment": {
+      "query": "Q-state-test",
+      "area": "0,1",
+      "functional": "minimum remaining thickness in two cells",
+      "criterion": "exact synthetic two-cell vector; no structural threshold",
+      "required_accuracy_um": 0,
+      "guarantee": "synthetic arithmetic only",
+      "sufficient": true,
+      "evidence_ids": [
+        "E-post"
+      ],
+      "open_obligations": [
+        "HIST-ANCHOR",
+        "HIST-TRANSFER",
+        "HIST-JOINT",
+        "HIST-RECORD"
+      ]
+    }
+  },
+  "event": {
+    "id": "I1",
+    "identity": {
+      "aircraft_id": "TEST-A",
+      "configuration_id": "TEST-CFG",
+      "component_instance_id": "TEST-PANEL",
+      "surface_id": "TEST-SURFACE",
+      "finding_id": "TEST-PIT"
+    },
+    "spatial": {
+      "tree_id": "TEST-TREE",
+      "tree_version": "T1",
+      "frame_id": "TEST-MATERIAL-FRAME",
+      "geometry_version": "G0",
+      "transform_id": "TEST-IDENTITY",
+      "paths": [
+        "0",
+        "1"
+      ],
+      "registration_error_um": 0
+    },
+    "t_state": 1,
+    "t_known": 1,
+    "operation": "synthetic removal, no addition or replacement",
+    "source": "E-op",
+    "before": {
+      "id": "G-minus",
+      "version": "G0",
+      "t_state": 0,
+      "t_known": 2,
+      "thickness": {
+        "status": "assumed",
+        "representation": {
+          "kind": "exact_fixture",
+          "values": [
+            800,
+            1000
+          ]
+        },
+        "guarantee": "none"
+      },
+      "source": "E-pre"
+    },
+    "after": {
+      "id": "G-plus",
+      "version": "G1",
+      "t_state": 1,
+      "t_known": 1,
+      "thickness": {
+        "status": "assumed",
+        "representation": {
+          "kind": "exact_fixture",
+          "values": [
+            700,
+            1000
+          ]
+        },
+        "guarantee": "none"
+      },
+      "source": "E-post"
+    },
+    "corrosion": {
+      "loss_id": "L-corrosion",
+      "quantity": {
+        "status": "assumed",
+        "representation": {
+          "kind": "exact_fixture",
+          "values": [
+            200,
+            0
+          ]
+        },
+        "guarantee": "none"
+      },
+      "source": "E-pre"
+    },
+    "removed_remaining_metal": {
+      "loss_id": "L-removal",
+      "quantity": {
+        "status": "assumed",
+        "representation": {
+          "kind": "exact_fixture",
+          "values": [
+            100,
+            0
+          ]
+        },
+        "guarantee": "none"
+      },
+      "source": "E-op"
+    },
+    "residual_damage": {
+      "status": "unknown",
+      "representation": {
+        "kind": "unknown",
+        "reason": "not established"
+      },
+      "guarantee": "none"
+    },
+    "historical_model_id": "D",
+    "current_model_id": "C"
+  },
+  "history": [
+    {
+      "id": "O0",
+      "type": "observation"
+    },
+    {
+      "id": "I1",
+      "type": "intervention"
+    },
+    {
+      "id": "D@2",
+      "type": "retrospective_revision"
+    }
+  ],
+  "joint_sufficient": null,
+  "operational_outcome": "ENGINEER_CONTEXT",
+  "RETURN_READY": false,
+  "authorization": false
+}

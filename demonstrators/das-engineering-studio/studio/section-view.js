@@ -1,5 +1,6 @@
 import {bindSelection} from "./gestures.js";
-import {surfaceContact,normalFrame} from "./section-geometry.js";
+import {Vector3} from "three";
+import {SectionFrame,surfaceContact,normalFrame} from "./section-geometry.js";
 
 // Convex section polygons. Test both the window axes and the polygon edge normals.
 function crosses(poly,x0,y0,x1,y1){
@@ -24,14 +25,26 @@ export class SectionView {
   open(path,hit){
     const contact=surfaceContact(this.view,path,hit);
     if(!contact)return false;
-    this.frame=normalFrame(contact,this.view.camera);
-    this.path=path;this.entity=contact.entity;
+    this.axial=false;
+    return this.begin(normalFrame(contact,this.view.camera),path,contact.entity);
+  }
+  openAxis(axis,offset,active){
+    const i="xyz".indexOf(axis);
+    const vec=k=>new Vector3().setComponent(k,1);
+    const frame=new SectionFrame(vec(i).multiplyScalar(offset),vec(i===0?1:0),vec(i===2?1:2));
+    this.axial=true;
+    const path=active && frame.polygon(this.view.space.bounds(active))?active:"";
+    this.begin(frame,path,["YZ","XZ","XY"][i]+" · "+axis.toUpperCase()+" = "+offset+" м");
+  }
+  begin(frame,path,entity){
+    this.frame=frame;this.path=path;this.entity=entity;
     this.contours=this.view.meshes.filter(m=>!m.userData.volume)
       .map(mesh=>({mesh,segments:this.frame.segments(mesh)})).filter(c=>c.segments.length);
     this.canvas.hidden=false;
     if(!this.fit(path)){this.close();return false;}
     // Start at the picked point, even for a large cell touching the skin at one corner.
-    this.x=0;this.y=0;
+    if(!this.axial){this.x=0;this.y=0;}
+    else if(!path)this.span=42;
     return true;
   }
   close(){
@@ -155,6 +168,13 @@ export class SectionView {
     c.fillStyle="#132733";c.fill();c.lineWidth=1.5;c.strokeStyle="#f2f8fa";c.stroke();
     c.restore();
     this.drawScale(c,w,h);
+    const fmt=v=>v.toArray().map(x=>Number(x.toPrecision(8))).join(" ");
+    const f=this.frame;
+    document.getElementById("sketchInfo").textContent=[
+      "G7 · AIR-F1 · AIR-T1 v"+s.space.version+" · м · начало "+fmt(f.origin),
+      "u ("+fmt(f.u)+")   v ("+fmt(f.v)+")",
+      "1 px ≈ "+Number((1000/this.scale).toPrecision(4))+" мм · шаг сетки не задаёт точность"
+    ].join("\n");
   }
   drawScale(c,w,h){
     const factor=10**Math.floor(Math.log10(100/this.scale));

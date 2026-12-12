@@ -27,3 +27,38 @@ dialog{width:min(530px,90vw);border:1px solid var(--border);border-radius:9px;co
 #marquee.crossing{border-style:dashed;border-color:#93e4b4;background:#78dca318}
 #marquee span{position:absolute;top:0;left:0;white-space:nowrap;background:#102936ed;color:#e1f1f2;padding:2px 6px;font:11px Consolas,monospace}
 .filters .actions button{font-size:11px;padding:4px 7px}.filters{flex-shrink:0}
+/* XREF inspector and sketch metadata */
+main:not(.folded){grid-template-columns:clamp(215px,18vw,280px) minmax(320px,1fr) clamp(310px,24vw,390px)}
+.right,.left,.right-scroll{min-width:0}
+.left{overflow:auto}.catalog{min-height:115px;flex:1}.filters{padding-block:9px}
+#search,#precise,textarea{font:inherit;min-width:0;max-width:100%;background:white;border:1px solid #adbec6;border-radius:5px;padding:6px;color:var(--ink)}
+#search{width:100%;margin-top:3px}#precise{width:130px}
+#sliceRow{display:flex;align-items:center;gap:5px}
+#sliceRow input[type=range]{width:78px}
+#sliceRow button{padding-inline:7px}
+#workspace.in-section #sliceRow{display:none}
+#geometryPanel .panel-head{padding-top:12px}
+.right-scroll{flex:1}
+.x-panel{overflow-wrap:anywhere;font-size:13px;line-height:1.5}
+.x-panel p{margin:6px 0;color:#375362}
+.x-options{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin:10px 0}
+.x-options:has(>button:nth-child(4)){grid-auto-flow:row;grid-template-columns:1fr 1fr}
+.x-panel button{font-size:12px;padding:7px}
+.x-panel h3{font-size:14px;font-weight:600;color:#134e52}
+.x-panel strong{color:#125b56;font-size:16px}
+.x-card{background:white;border:1px solid #c6d6d9;border-radius:8px;padding:12px;margin:10px 0}
+.x-panel details{margin:8px 0}
+.x-panel summary{font-size:12px;cursor:pointer;color:#1d5c63}
+.x-panel pre,.x-origin{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 Consolas,monospace}
+.x-panel pre{max-height:260px;overflow:auto;background:#edf3f4;padding:8px}
+.x-source summary{font:11px/1.6 Consolas,monospace;color:#436169}
+.x-alert{font-size:12px;padding:8px 10px;border-left:3px solid #ce873d;background:#fff4dc;color:#69400f}
+.x-alert:empty{display:none}
+.x-sketch{display:flex;margin:10px 0}
+.x-sketch span{flex:1;text-align:center;font:12px Consolas,monospace;padding:16px 0;background:#e6f4f1;border:1px solid #639f9c}
+textarea{width:100%;min-height:75px;resize:vertical}
+#saveI,#annotate{background:#166461;color:white;margin-right:4px}
+#sketchInfo{max-width:80%;white-space:pre-line;letter-spacing:0;font:11px/1.5 Consolas,monospace;background:#102733db;padding:6px}
+#sketchInfo:empty{display:none}
+.stage-bar,.stage-bar>div{flex-wrap:wrap}
+@media(max-width:1150px){.stage-bar>div:first-child{display:none}.stage-bar select{max-width:145px}.tools{padding:5px}}
