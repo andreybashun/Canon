@@ -46,12 +46,12 @@ export function bindSelection(view,{onClick,onFrame,onHover}){
       const paths=drag.shell.inFrame(drag.start,drag.end);
       const click=Math.hypot(e.clientX-drag.start[0],e.clientY-drag.start[1])<4;
       finish();
-      if(click){const hit=view.pick(e);if(hit)onClick(hit,true,e.altKey);}
+      if(click){const hit=view.pick(e);if(hit)onClick(hit);}
       else if(paths.length)onFrame(paths,e.ctrlKey||e.metaKey);
       return;
     }
     if(e.button===0 && down && Math.hypot(e.clientX-down[0],e.clientY-down[1])<4){
-      const hit=view.pick(e);if(hit)onClick(hit,e.ctrlKey||e.metaKey||e.shiftKey,e.altKey);
+      const hit=view.pick(e);if(hit)onClick(hit);
     }
     down=null;
   },true);

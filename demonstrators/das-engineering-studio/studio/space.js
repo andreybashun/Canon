@@ -1,4 +1,5 @@
 // Paths are octant strings; the empty path names the fixed root.
+export const MAX_DEPTH=20, MAX_FRONT=512;
 export const digits = Array.from({length:8}, (_, i) => String(i));
 // In each global octant the child towards the origin reverses all three bits.
 export const constructionOctants = digits.map(d => d + String(7 - Number(d)));
@@ -35,14 +36,16 @@ export class Space {
   locate(point) {
     const root = this.bounds("");
     if (point.some((v,i)=>!Number.isFinite(v) || v<root.min[i] || v>root.max[i])) return null;
-    let p="";
+    const min=[...root.min];let side=this.frame.side,p="";
     while (!this.leaves.has(p)) {
-      const mid=center(this.bounds(p));
-      p += point.reduce((code,v,i)=>code + (v>=mid[i] ? 1<<i : 0),0);
+      side/=2;let digit=0;
+      for(let i=0;i<3;i++)if(point[i]>=min[i]+side){min[i]+=side;digit|=1<<i;}
+      p+=digit;
     }
     return p;
   }
   split(front) {
+    if(front.some(p=>p.length>=MAX_DEPTH || !this.leaves.has(p)))throw Error("Недопустимый фронт");
     for (const p of front) {
       this.leaves.delete(p);
       for (const child of children(p)) { this.nodes.add(child); this.leaves.add(child); }
@@ -60,9 +63,9 @@ export class Space {
     const parent = selection.find(p=>path.startsWith(p));
     if (parent === undefined) {
       const descendants=selection.filter(p=>p.startsWith(path));
-      // Disjoint dyadic addresses have exact binary volume fractions.
-      const coverage=descendants.reduce((v,p)=>v+8**(path.length-p.length),0);
-      if(coverage===1)return selection.filter(p=>!p.startsWith(path));
+      // Count depth-20 slots exactly, even when a single slot is missing from the root.
+      const slots=p=>8n**BigInt(MAX_DEPTH-p.length);
+      if(descendants.reduce((n,p)=>n+slots(p),0n)===slots(path))return selection.filter(p=>!p.startsWith(path));
       return this.normalize([...selection,path]);
     }
     const remaining = selection.filter(p=>p!==parent);
@@ -71,19 +74,42 @@ export class Space {
     }
     return this.normalize(remaining);
   }
+  frontier(paths) {
+    const roots=this.normalize(paths),front=[];
+    let visited=0;
+    const visit=p=>{
+      visited++;
+      if(this.leaves.has(p))front.push(p);
+      else children(p).forEach(visit);
+    };
+    roots.forEach(visit);
+    return {roots,front,visited};
+  }
+  neighbors(roots) {
+    const core=new Set(roots),belt=[];
+    let visited=0;
+    // Closed boxes include face, edge and corner contacts. Never enter the core.
+    const visit=(p,candidates)=>{
+      visited++;
+      if(core.has(p))return;
+      const box=this.bounds(p),near=candidates.filter(b=>overlaps(b,box));
+      if(!near.length)return;
+      if(this.leaves.has(p))belt.push(p);
+      else for(const child of children(p))visit(child,near);
+    };
+    if(roots.length)visit("",roots.map(p=>this.bounds(p)));
+    return {belt,visited};
+  }
   region(paths) {
-    const roots=this.normalize(paths), boxes=roots.map(p=>this.bounds(p));
-    const front=[], belt=[];
-    for (const p of this.leaves) {
-      if (roots.some(r=>p.startsWith(r))) front.push(p);
-      else if (boxes.some(b=>overlaps(b,this.bounds(p)))) belt.push(p);
-    }
-    return {roots,front,belt};
+    const {roots,front,visited}=this.frontier(paths);
+    const neighbors=this.neighbors(roots);
+    return {roots,front,belt:neighbors.belt,visited:{front:visited,neighbors:neighbors.visited}};
   }
   prepare(paths) {
-    const {roots,front}=this.region(paths);
-    const blocked=!front.length || front.some(p=>p.length>=12) || this.nodes.size+front.length*8>4097;
-    return {roots,front,version:this.version,blocked};
+    const {roots,front,visited}=this.frontier(paths);
+    const blocked=!front.length || front.length>MAX_FRONT || front.some(p=>p.length>=MAX_DEPTH);
+    const nested=roots.some(p=>!this.leaves.has(p));
+    return {roots,front,version:this.version,blocked,nested,visited};
   }
   refine(plan) {
     const current=this.prepare(plan.roots);
@@ -91,5 +117,6 @@ export class Space {
         JSON.stringify(current.front)!==JSON.stringify(plan.front)) throw Error("Требуется новый предпросмотр");
     this.split(current.front);
     this.version++;
+    return {visited:current.visited,added:current.front.length*8,version:this.version};
   }
 }

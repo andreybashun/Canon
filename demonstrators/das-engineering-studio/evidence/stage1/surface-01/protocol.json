@@ -1,0 +1,366 @@
+{
+  "scope": "DAS-NAV-01 compact construction and cumulative selection",
+  "owner_comparison": "OPEN",
+  "measurement": "NOT_RUN",
+  "base": "6e57b52eb52ce6a417565a54377720733058c62e",
+  "source_checkout": "91ac320cf6b1c3f23f5550ce98388e4709fc6758",
+  "utc": "2026-12-12T13:49:46.805Z",
+  "urlA": "http://127.0.0.1:8080/",
+  "urlB": "http://127.0.0.1:8081/",
+  "node": "v24.22.3",
+  "platform": "win32",
+  "steps": [
+    {
+      "name": "A и B: G7, единый ракурс, L1 и L2",
+      "status": "PASS",
+      "actual": {
+        "release_sha256": "c5555af12013e3d746e6a84519c790c9f72221bfe79affac853dbdaf150073c7",
+        "pose": {
+          "eye": [
+            25.246247773656613,
+            24.78048563283571,
+            35.36420416761178
+          ],
+          "target": [
+            0,
+            0.15,
+            -0.35
+          ],
+          "quaternion": [
+            -0.24173201885656087,
+            0.29293522608984374,
+            0.07681278652489704,
+            0.9218754689227303
+          ]
+        },
+        "referencePose": {
+          "eye": [
+            25.246247773656613,
+            24.78048563283571,
+            35.36420416761178
+          ],
+          "target": [
+            0,
+            0.15,
+            -0.35
+          ],
+          "quaternion": [
+            -0.24173201885656087,
+            0.29293522608984374,
+            0.07681278652489704,
+            0.9218754689227303
+          ]
+        },
+        "level1": {
+          "global": {
+            "min": [
+              -32,
+              -32,
+              -32
+            ],
+            "max": [
+              32,
+              32,
+              32
+            ]
+          },
+          "count": 8,
+          "min": [
+            -16,
+            -16,
+            -16
+          ],
+          "max": [
+            16,
+            16,
+            16
+          ],
+          "sides": [
+            16
+          ],
+          "paths": [
+            "07",
+            "16",
+            "25",
+            "34",
+            "43",
+            "52",
+            "61",
+            "70"
+          ],
+          "valid": true
+        },
+        "level2": {
+          "global": {
+            "min": [
+              -32,
+              -32,
+              -32
+            ],
+            "max": [
+              32,
+              32,
+              32
+            ]
+          },
+          "count": 64,
+          "min": [
+            -16,
+            -16,
+            -16
+          ],
+          "max": [
+            16,
+            16,
+            16
+          ],
+          "sides": [
+            8
+          ],
+          "paths": [
+            "070",
+            "071",
+            "072",
+            "073",
+            "074",
+            "075",
+            "076",
+            "077",
+            "160",
+            "161",
+            "162",
+            "163",
+            "164",
+            "165",
+            "166",
+            "167",
+            "250",
+            "251",
+            "252",
+            "253",
+            "254",
+            "255",
+            "256",
+            "257",
+            "340",
+            "341",
+            "342",
+            "343",
+            "344",
+            "345",
+            "346",
+            "347",
+            "430",
+            "431",
+            "432",
+            "433",
+            "434",
+            "435",
+            "436",
+            "437",
+            "520",
+            "521",
+            "522",
+            "523",
+            "524",
+            "525",
+            "526",
+            "527",
+            "610",
+            "611",
+            "612",
+            "613",
+            "614",
+            "615",
+            "616",
+            "617",
+            "700",
+            "701",
+            "702",
+            "703",
+            "704",
+            "705",
+            "706",
+            "707"
+          ],
+          "valid": true
+        },
+        "l1": [
+          "52",
+          "43",
+          "70",
+          "61",
+          "16",
+          "34",
+          "25"
+        ],
+        "l2": [
+          "526",
+          "437",
+          "522",
+          "704",
+          "615",
+          "700",
+          "611",
+          "166",
+          "345",
+          "433",
+          "344",
+          "255",
+          "254",
+          "340",
+          "251"
+        ],
+        "raySamples": 529,
+        "partitionPixels": 3709
+      }
+    },
+    {
+      "name": "Скрытие части одного фюзеляжа и адресное восстановление",
+      "status": "PASS",
+      "actual": {
+        "target": {
+          "p": "166",
+          "only": true,
+          "leaf": true,
+          "id": "FUS-01",
+          "xy": [
+            805.1595818014706,
+            481.6085034860558
+          ]
+        },
+        "neighbor": {
+          "p": "255",
+          "only": true,
+          "leaf": true,
+          "id": "FUS-01",
+          "xy": [
+            820.1649980304621,
+            411.58816816069054
+          ]
+        },
+        "before": {
+          "actual": [
+            96,
+            57,
+            19,
+            255
+          ],
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "after": {
+          "actual": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "unchangedNeighbor": {
+          "actual": [
+            255,
+            181,
+            61,
+            255
+          ],
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "restored": {
+          "actual": [
+            96,
+            57,
+            19,
+            255
+          ],
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "Скрытие рамкой и восстановление одного адреса среди нескольких",
+      "status": "PASS",
+      "actual": {
+        "hiddenByWindow": [
+          "166",
+          "251",
+          "255",
+          "340",
+          "344",
+          "437",
+          "522",
+          "526",
+          "611",
+          "615",
+          "700",
+          "704"
+        ],
+        "restored": "166",
+        "stillHidden": [
+          "251",
+          "255",
+          "340",
+          "344",
+          "437",
+          "522",
+          "526",
+          "611",
+          "615",
+          "700",
+          "704"
+        ]
+      }
+    }
+  ],
+  "screens": [
+    {
+      "file": "A-same-camera.png",
+      "sha256": "cc7c9f54fcc66b27b2b4b886e04dce6234ce75edb2373b538dbe212fd1a2415d"
+    },
+    {
+      "file": "B-same-camera.png",
+      "sha256": "734e2c960f7ff9796fb575588fe157d3407aaa72873026133d858e9b456606f3"
+    },
+    {
+      "file": "compact-L2.png",
+      "sha256": "dce426ab8d632ca7d4f6b5286a9053da77acd54672576191e18379ed5ad142db"
+    },
+    {
+      "file": "B-surface-hover.png",
+      "sha256": "1047d52a49e9d1bba0bf5fd9c3dfc0633c74e2d0e95e47c565053a7d97af2edc"
+    },
+    {
+      "file": "B-hidden.png",
+      "sha256": "a3d2aeae82b88a59e56a01904a6c64b8a5b73bc6a7806eb9776ba0fb584e505e"
+    },
+    {
+      "file": "B-restore-contour.png",
+      "sha256": "5eea21d11af30ec833d09d1158189fe37a229a71f33e596d9e744dd7ea713966"
+    }
+  ],
+  "errors": [],
+  "browser": "159.0.4402.55",
+  "current": "Накопительный выбор, снятие повторным кликом и refine оставшегося ядра",
+  "status": "FAIL",
+  "failure": "locator.click: Timeout 9000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#showAll')\u001b[22m\n\u001b[2m    - locator resolved to <button disabled id=\"showAll\">Показать всё</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    17 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not enabled\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at click (C:\\Users\\root\\.codex\\worktrees\\das-nav-01-surface-b\\Canon-DAS\\demonstrators\\das-engineering-studio\\tests\\surface_regions.cjs:92:102)\n    at C:\\Users\\root\\.codex\\worktrees\\das-nav-01-surface-b\\Canon-DAS\\demonstrators\\das-engineering-studio\\tests\\surface_regions.cjs:157:34\n    at async step (C:\\Users\\root\\.codex\\worktrees\\das-nav-01-surface-b\\Canon-DAS\\demonstrators\\das-engineering-studio\\tests\\surface_regions.cjs:100:67)\n    at async run (C:\\Users\\root\\.codex\\worktrees\\das-nav-01-surface-b\\Canon-DAS\\demonstrators\\das-engineering-studio\\tests\\surface_regions.cjs:156:5)"
+}

@@ -1,4 +1,5 @@
-import {Space, prepareConstruction, children, center, contains, overlaps} from "./space.js";
+import {fitsDisplay} from "./surface-cut.js";
+import {MAX_DEPTH, MAX_FRONT, Space, prepareConstruction, children, center, contains, overlaps} from "./space.js";
 import {View} from "./view.js";
 
 const $=id=>document.getElementById(id);
@@ -30,7 +31,16 @@ async function start(){
   const state={space,selected:null,coreEntity:null,active:null,roots:[],isolate:false,tab:"objects",mode:"cell",
     domain:"surface",voxels:false,level:1,expanded:new Set(),hidden:[],hideInactive:false,aggregate:"",
     representation:$("representation").value,lattice:true,showBelt:true,section:"",offset:0};
-  const visibilityHistory=[];
+  const step=d=>{
+    const metres=data.frame.side/2**d;
+    return metres>=1?metres+" м":metres*1000+" мм";
+  };
+  let lastRoots, lastVersion, expandable=[];
+  function allowed(changes={},extra=[]){
+    if(fitsDisplay({...state,...changes},extra))return true;
+    notice("Предел разметки. Сверните раскрытые ветви через общий вид или сократите выбор.");
+    return false;
+  }
   const opened=new Set([""]); let region,preview,view;
   const cache=new Map();
   const {geometry_version:version, configuration:cfg}=data;
@@ -59,47 +69,48 @@ async function start(){
     return hits.some(state.matches) || (!ata()&&!state.aggregate&&role()===classification);
   };
   function expandTo(p){for(let i=0;i<p.length;i++)state.expanded.add(p.slice(0,i));}
-  function saveVisibility(){visibilityHistory.push({hidden:[...state.hidden],hideInactive:state.hideInactive});}
   function hide(paths){
-    const next=space.normalize([...state.hidden,...paths]);
-    if(next.length===state.hidden.length && next.every((p,i)=>p===state.hidden[i]))return;
-    saveVisibility();state.hidden=next;refresh();
+    const hidden=space.normalize([...state.hidden,...paths]);
+    if(!allowed({hidden}))return;
+    state.hidden=hidden;refresh();
+  }
+  function toggleVisibility(path){
+    const root=state.hidden.find(r=>path.startsWith(r));
+    if(root===undefined)return hide([path]);
+    state.hidden=state.hidden.filter(p=>p!==root);refresh();
   }
   function reveal(p){for(let i=0;i<p.length;i++)opened.add(p.slice(0,i));}
-  function select(path,id=null,add=false) {
+  function select(path) {
     if(path===null){notice("Вне корневой области AIR-T1");return;}
-    state.roots=add?space.toggle(state.roots,path):[path];
+    const roots=space.toggle(state.roots,path);
+    if(!allowed({roots},[path]))return;
+    state.roots=roots;
     state.active=state.roots.some(r=>path.startsWith(r))?path:state.roots.at(-1)??null;
-    state.selected=id;state.coreEntity=add?null:id;expandTo(path);
+    state.selected=null;expandTo(path);
     if(!state.roots.length)state.isolate=false;
     reveal(path);refresh();
   }
   function inspectEntity(id,path){
     state.selected=id;state.active=path;refresh();
   }
-  function pick(hit,_add,restore){
-    if(hit.restore){
-      const hiddenRoot=state.hidden.find(p=>hit.path.startsWith(p));
-      if(restore && hiddenRoot!==undefined){
-        saveVisibility();state.hidden=state.hidden.filter(p=>p!==hiddenRoot);refresh();
-      }
-      return;
-    }
+  function pick(hit){
+    if(state.mode==="hide"){toggleVisibility(hit.path);return;}
     if(hit.object){state.aggregate=$("aggregate").value=hit.id;inspectEntity(hit.id,hit.path);return;}
-    if(state.mode==="hide"){hide([hit.path]);return;}
-    select(hit.path,null,true);
+    select(hit.path);
   }
   function applyFrame(paths,add){
     if(state.mode==="hide"){hide(paths);return;}
-    state.roots=space.normalize(add?[...state.roots,...paths]:paths);
+    const roots=space.normalize(add?[...state.roots,...paths]:paths);
+    if(!allowed({roots}))return;
+    state.roots=roots;
     state.active=paths[0];state.selected=null;state.coreEntity=null;reveal(paths[0]);refresh();
   }
   function hover(hit,event) {
     const tip=$("tooltip");tip.hidden=!hit;
     if(!hit)return;
-    const e=byId.get(hit.id),address=addr(hit.path)+" · L"+hit.path.length;
-    tip.textContent=hit.restore?address+" · скрытая область · Alt + щелчок: восстановить":hit.object?e.id+" · "+roles[e.role]+" · "+version+" · "+address:
-      address+" · "+roles[cell(hit.path).classification]+(e?" · "+e.id:"");
+    const e=byId.get(hit.id),address=addr(hit.path)+" · глубина "+hit.path.length+" · "+step(hit.path.length);
+    tip.textContent=hit.restore?address+" · ЛКМ восстановит участок":hit.object?e.id+" · "+roles[e.role]+" · "+version+" · "+address:
+      address+(state.mode==="hide"?" · ЛКМ скроет участок":"");
     const rect=$("viewport").getBoundingClientRect();
     tip.style.left=Math.max(4,Math.min(rect.width-tip.offsetWidth-4,event.clientX-rect.left+12))+"px";
     tip.style.top=Math.max(4,Math.min(rect.height-tip.offsetHeight-4,event.clientY-rect.top+12))+"px";
@@ -134,12 +145,12 @@ async function start(){
       if(!list.children.length)list.append(node("p","Нет видимых объектов","meta"));
     }else{
       function row(p){
-        const el=node("div",undefined,"tree-row");el.style.paddingLeft=(p.length*9)+"px";
+        const el=node("div",undefined,"tree-row");el.style.paddingLeft=(Math.min(p.length,7)*9)+"px";
         el.classList.toggle("active",state.roots.includes(p));
         const leaf=space.leaves.has(p);
         const exp=makeButton(leaf?"·":opened.has(p)?"▾":"▸",()=>{opened.has(p)?opened.delete(p):opened.add(p);catalog();},"exp");
         exp.disabled=leaf;exp.setAttribute("aria-label","Развернуть или свернуть "+addr(p));
-        const btn=makeButton((p||"Корень")+"  ·  "+(leaf?"лист":"узел"),()=>state.mode==="hide"?hide([p]):select(p,null,true));
+        const btn=makeButton((p||"Корень")+"  ·  "+(leaf?"лист":"узел"),()=>state.mode==="hide"?toggleVisibility(p):select(p));
         btn.dataset.path=p;btn.title=addr(p);
         if(state.hidden.some(r=>p.startsWith(r)) || (state.hideInactive && !state.visibleCell(p)))btn.append(node("small"," · скрыт"));
         el.append(exp,btn);list.append(el);
@@ -162,7 +173,7 @@ async function start(){
       rows.push(["Источник",e.source+" @ "+data.master_version]);
     }else if(p!==null){
       const c=cell(p),b=space.bounds(p);
-      rows.push(["Класс",roles[c.classification]],["Глубина",p.length],["Шаг, м",b.max[0]-b.min[0]],
+      rows.push(["Класс",roles[c.classification]],["Глубина",p.length],["Шаг",step(p.length)],
         ["От, м",b.min.join(" / ")],["До, м",b.max.join(" / ")],["Опоры геометрии",c.hits.map(e=>e.id).join(", ")||"UNKNOWN"]);
     }else rows.push(["Дерево",data.frame.tree_id],["Глобальный корень","64 × 64 × 64 м"],["Куб конструкции","−16…+16 м по каждой оси"],["Оси","+X вправо · +Y вверх · +Z нос"],["Источник",data.product+" / "+data.master_version]);
     facts($("facts"),rows);
@@ -175,10 +186,15 @@ async function start(){
       for(const r of state.roots)paths.append(node("span",addr(r),"chip"));
       $("zones").append(paths,node("div","Листьев: "+region.front.length+" · пояс: "+region.belt.length+
         " · вне фильтра: "+region.front.filter(p=>!state.visibleCell(p)).length,"meta"));
-    }else $("zones").append(node("div","Выберите объект или октант в сцене либо дереве.","meta"));
+    }else $("zones").append(node("div","Щёлкните по конструкции или адресу в дереве.","meta"));
     for(const id of ["clear","refine","isolate"])$(id).disabled=!state.roots.length;
-    $("expand").disabled=!state.lattice || !state.roots.some(r=>!space.leaves.has(r));
-    $("undoHide").disabled=!visibilityHistory.length;
+    expandable=view.shell.cells.filter(c=>!c.hidden && !c.omitted &&
+      !space.leaves.has(c.path) && state.roots.some(r=>c.path.startsWith(r))).map(c=>c.path);
+    $("expand").disabled=!state.lattice || !expandable.length;
+    $("expand").textContent=expandable.length?"Раскрыть узлы · "+expandable.length:"Раскрыть узлы";
+    $("expand").title=expandable.length?"Показать существующих детей без изменения дерева":"В выбранном срезе нет свёрнутых узлов";
+    $("clickHint").textContent=state.mode==="hide"?"ЛКМ · скрыть или восстановить":
+      state.mode==="object"?"ЛКМ · осмотреть объект":"ЛКМ · добавить или снять";
     $("showAll").disabled=!state.hidden.length && !state.hideInactive;
     $("hideInactive").disabled=!state.filtered || state.hideInactive;
     $("focus").disabled=p===null;$("isolate").setAttribute("aria-pressed",state.isolate);
@@ -191,9 +207,17 @@ async function start(){
   }
   function refresh(){
     state.filtered=Boolean(ata()||role()||state.aggregate);state.aircontext=$("aircontext").checked;
-    region=space.region(state.roots);catalog();inspect();view.setState({...state,region});
+    if(lastRoots!==state.roots || lastVersion!==space.version){
+      region=space.region(state.roots);lastRoots=state.roots;lastVersion=space.version;
+    }
+    view.setState({...state,region});catalog();inspect();
   }
-  function focus(){if(state.active!==null){expandTo(state.active);refresh();}if(state.selected)view.focusEntity(state.selected);else if(state.active!==null)view.focusBounds(space.bounds(state.active));}
+  function focus(){
+    if(state.active===null || !allowed({},[state.active]))return;
+    expandTo(state.active);reveal(state.active);refresh();
+    if(state.selected)view.focusEntity(state.selected);
+    else view.focusBounds(space.bounds(state.active));
+  }
   function section(axis,offset){state.section=axis;state.offset=offset;$("section").value=axis;
     $("offset").value=offset;$("sliceRow").hidden=!axis;$("offsetLabel").textContent=axis.toUpperCase()+" = "+Number(offset.toFixed(2))+" м";}
   for(const id of ["ata","aircontext","provenance"])$(id).onchange=refresh;
@@ -206,16 +230,13 @@ async function start(){
   $("aggregate").onchange=()=>{state.aggregate=$("aggregate").value;refresh();};
   $("voxels").onchange=()=>{state.voxels=$("voxels").checked;refresh();};
   $("level").onchange=()=>{state.level=Number($("level").value);state.expanded.clear();refresh();};
-  $("hideInactive").onclick=()=>{saveVisibility();state.hideInactive=true;refresh();};
-  $("undoHide").onclick=()=>{Object.assign(state,visibilityHistory.pop());refresh();};
-  $("showAll").onclick=()=>{saveVisibility();state.hidden=[];state.hideInactive=false;refresh();};
+  $("hideInactive").onclick=()=>{state.hideInactive=true;refresh();};
+  $("showAll").onclick=()=>{state.hidden=[];state.hideInactive=false;refresh();};
   $("expand").onclick=()=>{
-    const current=view.shell.cells;
-    for(const root of state.roots){expandTo(root);if(!space.leaves.has(root))state.expanded.add(root);}
-    for(const {path} of current){
-      if(state.roots.some(r=>path.startsWith(r)) && !space.leaves.has(path))state.expanded.add(path);
-    }
-    refresh();
+    if(!allowed({},expandable))return;
+    const count=expandable.length;
+    for(const path of expandable){expandTo(path);state.expanded.add(path);reveal(path);opened.add(path);}
+    refresh();notice("Раскрыто узлов: "+count+" · дерево без изменений, v"+space.version);
   };
   $("lattice").onchange=()=>{state.lattice=$("lattice").checked;refresh();};
   $("representation").onchange=()=>{state.representation=$("representation").value;refresh();};
@@ -224,7 +245,9 @@ async function start(){
   for(const [id,tab] of [["objectsTab","objects"],["cellsTab","cells"]])$(id).onclick=()=>{state.tab=tab;catalog();};
   $("inspectorToggle").onclick=()=>{const hidden=$("inspector").hidden=!$("inspector").hidden;
     $("workspace").classList.toggle("folded",hidden);$("inspectorToggle").setAttribute("aria-expanded",!hidden);};
-  $("local").onclick=()=>{select(anchors.get("PANEL-R"),"PANEL-R");view.look(byId.get("PANEL-R").anchor,5.6,[.55,1.1,1]);};
+  $("local").onclick=()=>{const path=anchors.get("PANEL-R");
+    if(!allowed({},[path]))return;
+    expandTo(path);reveal(path);inspectEntity("PANEL-R",path);view.look(byId.get("PANEL-R").anchor,5.6,[.55,1.1,1]);};
   $("home").onclick=()=>{state.isolate=false;state.expanded.clear();state.level=1;$("level").value="1";section("",0);view.overview();refresh();};
   $("focus").onclick=focus;
   $("isolate").onclick=()=>{state.isolate=!state.isolate;refresh();};
@@ -233,29 +256,41 @@ async function start(){
     const at=state.selected?byId.get(state.selected).anchor:state.active===null?[0,0,0]:center(space.bounds(state.active));
     section(axis,axis?Number(at[i].toFixed(2)):0);refresh();};
   $("offset").oninput=()=>{section(state.section,Number($("offset").value));view.setState({...state,region});};
-  $("toNeighbor").onclick=()=>{select($("neighbor").value);focus();};
-  $("addNeighbor").onclick=()=>select($("neighbor").value,null,true);
+  $("toNeighbor").onclick=()=>{state.active=$("neighbor").value;state.selected=null;focus();};
+  $("addNeighbor").onclick=()=>select($("neighbor").value);
   $("refine").onclick=()=>{
     preview=space.prepare(state.roots);
+    const depths=new Map();
+    for(const p of preview.front)depths.set(p.length,(depths.get(p.length)||0)+1);
+    const steps=[...depths].sort(([a],[b])=>a-b).map(([d,n])=>
+      n+" × глубина "+d+" · "+step(d)+(d<MAX_DEPTH?" → "+step(d+1):" · предел"));
+    const overflow=!preview.blocked && !fitsDisplay(state,preview.front);
     const hidden=preview.front.filter(p=>!state.visibleCell(p));
     const manuallyHidden=preview.front.filter(p=>state.hidden.some(r=>p.startsWith(r)));
     const support=new Set(preview.front.flatMap(p=>cell(p).hits));
     const hiddenRecords=[...support].filter(e=>!state.matches(e)).map(e=>e.id);
-    const lines=["Дерево AIR-T1 v"+preview.version+" · геометрия "+version,
-      "Ядро: "+preview.roots.map(addr).join(", "),"Фронт ("+preview.front.length+"): "+preview.front.map(addr).join(", "),
-      "Вне фильтра ("+(state.hideInactive?"скрыты":"фоновый контекст")+"): "+(hidden.map(addr).join(", ")||"нет"),
-      "Скрытые вручную листья: "+(manuallyHidden.map(addr).join(", ")||"нет"),
-      "Опоры вне прямого фильтра: "+(hiddenRecords.join(", ")||"нет"),"Соседний пояс вне операции: "+region.belt.length,
-      "Добавится узлов: "+preview.front.length*8];
-    if(preview.blocked)lines.push("Предел рабочего места: глубина 12, до 4097 узлов. Уменьшите область.");
-    $("plan").replaceChildren(node("div",lines.join("\n"),"meta"));$("apply").disabled=preview.blocked;
+    const lines=["AIR-T1 v"+preview.version+" · "+version+" · пояс вне операции: "+region.belt.length,
+      "Ядро: "+preview.roots.map(addr).join(", "),...steps,
+      "Фронт ("+preview.front.length+"): "+preview.front.map(addr).join(", ")];
+    if(hidden.length)lines.push("Вне фильтра: "+hidden.map(addr).join(", "));
+    if(manuallyHidden.length)lines.push("Скрыты вручную: "+manuallyHidden.map(addr).join(", "));
+    if(hiddenRecords.length)lines.push("Опоры вне фильтра: "+hiddenRecords.join(", "));
+    if(preview.blocked)lines.push("Операция недоступна. Предел глубины "+MAX_DEPTH+", за раз до "+MAX_FRONT+" листьев. Выберите меньший фронт.");
+    else if(overflow)lines.push("Предел видимой разметки. Сверните раскрытые ветви или сократите выбор.");
+    else lines.push("Добавится узлов: "+preview.front.length*8+" · версия после операции v"+(preview.version+1));
+    $("plan").replaceChildren(node("div",lines.join("\n"),"meta"));
+    const guard=preview.nested || manuallyHidden.length>0 || (state.hideInactive && hidden.length>0);
+    $("guard").hidden=!guard || preview.blocked || overflow;
+    $("includeAll").checked=false;
+    $("apply").disabled=preview.blocked || overflow || guard;
+    $("includeAll").onchange=()=>$("apply").disabled=preview.blocked || overflow || !$("includeAll").checked;
     $("confirm").returnValue="";$("confirm").showModal();
   };
   $("confirm").onclose=()=>{
-    if($("confirm").returnValue==="apply" && preview){
-      try{space.refine(preview);
+    if($("confirm").returnValue==="apply" && preview && !$("apply").disabled){
+      try{const result=space.refine(preview);
         for(const p of preview.front){expandTo(p);state.expanded.add(p);opened.add(p);}
-        state.lattice=$("lattice").checked=true;refresh();notice("Добавлено узлов: "+preview.front.length*8);}
+        state.lattice=$("lattice").checked=true;refresh();notice("Добавлено узлов: "+result.added+" · AIR-T1 v"+result.version);}
       catch(error){notice(error.message);}
     }
     preview=null;

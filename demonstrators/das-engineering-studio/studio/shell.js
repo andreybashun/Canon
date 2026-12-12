@@ -46,10 +46,10 @@ const idMaterial=new T.ShaderMaterial({
     }`
 });
 const styleColors=[
-  [0,0,0,0], [116,161,180,9], [72,194,179,15], [255,189,98,37],
-  [135,232,248,47], [251,137,107,58], [96,119,131,4]
+  [0,0,0,0], [116,161,180,9], [72,194,179,15], [255,189,98,67],
+  [126,172,255,86], [255,115,102,75], [96,119,131,4], [255,189,98,103]
 ];
-const styleSize=128; // More entries than the 4097-node structural limit.
+const styleSize=128; // Display IDs only, independent of the size of AIR-T1.
 export class Shell {
   constructor(renderer,camera){
     this.renderer=renderer;this.camera=camera;
@@ -105,7 +105,7 @@ export class Shell {
       if(s.filtered && !s.visibleCell(path))style=6;
       if(belt.has(path))style=2;
       if(s.roots.some(r=>path.startsWith(r)))style=3;
-      if(this.hover===path || this.preview.has(path))style=s.mode==="hide"?5:4;
+      if(this.hover===path || this.preview.has(path))style=s.mode==="hide"?5:style===3?7:4;
       this.styles.image.data.set(styleColors[style],(i+1)*4);
     }
     this.styles.needsUpdate=true;

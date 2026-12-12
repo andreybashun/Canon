@@ -1,7 +1,16 @@
 import * as T from "three";
-import {children,constructionOctants} from "./space.js";
+import {children,constructionOctants,digits,MAX_DEPTH} from "./space.js";
 
 const SIDE=128, BRANCH=3, HIDDEN=1, OMIT=2;
+// Reserve the full compact baseline, including both possible L settings.
+// Each open branch consumes one eight-entry block, plus one slot for the root.
+export function fitsDisplay(s,extra=[]) {
+  const branches=new Set(["",...digits,...constructionOctants,...s.expanded,...extra]);
+  for(const path of [...s.roots,...s.hidden,...extra]){
+    for(let i=0;i<path.length;i++)branches.add(path.slice(0,i));
+  }
+  return 1+8*branches.size<=SIDE*SIDE;
+}
 // RG is a child-block offset for a branch, or a surface region ID for a leaf.
 // B encodes visible, explicitly hidden, excluded by isolation, or branch.
 export class SurfaceCut {
@@ -9,8 +18,12 @@ export class SurfaceCut {
     this.frame=frame;
     this.bytes=new Uint8Array(SIDE*SIDE*4);
     this.texture=new T.DataTexture(this.bytes,SIDE,SIDE);
-    this.uniforms={cutNodes:{value:this.texture},cutMin:{value:new T.Vector3(...frame.min)},
+    this.uniforms={cutOrigin:{value:new T.Vector3()},cutNodes:{value:this.texture},cutMin:{value:new T.Vector3(...frame.min)},
       cutSide:{value:frame.side},maskConstruction:{value:false}};
+  }
+  // Dyadic translation keeps the region interpolation local at close zoom.
+  setOrigin(camera){
+    this.uniforms.cutOrigin.value.copy(camera.position).round();
   }
   update(s){
     const split=new Set(s.expanded),hidden=s.hidden;
@@ -39,7 +52,7 @@ export class SurfaceCut {
       }
       this.bytes.set([code%256,code>>8,kind,255],index*4);
     };
-    visit("",0);this.texture.needsUpdate=true;return cells;
+    visit("",0);this.usedSlots=next;this.texture.needsUpdate=true;return cells;
   }
   at(point){
     const p=point.toArray(),min=[...this.frame.min];
@@ -56,8 +69,8 @@ export class SurfaceCut {
   bind(material){
     material.onBeforeCompile=shader=>{
       Object.assign(shader.uniforms,this.uniforms);
-      shader.vertexShader="varying vec3 regionWorld;\n"+shader.vertexShader.replace("#include <project_vertex>",
-        "#include <project_vertex>\nregionWorld=(modelMatrix*vec4(transformed,1.)).xyz;");
+      shader.vertexShader="uniform vec3 cutOrigin; varying vec3 regionWorld;\n"+shader.vertexShader.replace("#include <project_vertex>",
+        "#include <project_vertex>\nregionWorld=mat3(modelMatrix)*transformed+(modelMatrix[3].xyz-cutOrigin);");
       shader.fragmentShader=lookupGLSL+"\n"+shader.fragmentShader.replace("#include <clipping_planes_fragment>",
         "#include <clipping_planes_fragment>\nif(maskConstruction){vec3 lo,hi;if(regionAt(regionWorld,lo,hi).y!=0)discard;}");
     };
@@ -69,14 +82,14 @@ export class SurfaceCut {
 export const lookupGLSL=`
 varying vec3 regionWorld;
 uniform sampler2D cutNodes;
-uniform vec3 cutMin;
+uniform vec3 cutMin,cutOrigin;
 uniform float cutSide;
 uniform bool maskConstruction;
 ivec2 regionAt(vec3 world,out vec3 lo,out vec3 hi){
-  lo=cutMin;hi=lo+cutSide;
+  lo=cutMin-cutOrigin;hi=lo+cutSide;
   if(any(lessThan(world,lo)) || any(greaterThan(world,hi)))return ivec2(0,2);
   int index=0;
-  for(int d=0;d<=12;d++){
+  for(int d=0;d<=${MAX_DEPTH};d++){
     ivec3 item=ivec3(texelFetch(cutNodes,ivec2(index%128,index/128),0).rgb*255.+.5);
     int code=item.r+256*item.g;
     if(item.b!=3)return ivec2(code,item.b);

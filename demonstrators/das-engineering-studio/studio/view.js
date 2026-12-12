@@ -15,7 +15,7 @@ export class View {
     this.renderer.localClippingEnabled=true;
     this.scene=new T.Scene(); this.camera=new T.PerspectiveCamera(36,1,.015,600);
     this.controls=new OrbitControls(this.camera,canvas);
-    this.controls.minDistance=.15; this.controls.maxDistance=160;
+    this.controls.minDistance=.00012; this.controls.maxDistance=160;
     this.controls.enableDamping=false; this.controls.zoomToCursor=true;
     this.scene.add(new T.HemisphereLight(0xf0faff,0x71838c,2.25));
     const sun=new T.DirectionalLight(0xffffff,2.55);sun.position.set(-9,17,14);this.scene.add(sun);
@@ -42,11 +42,18 @@ export class View {
     this.ray=new T.Raycaster();
     this.clearHover=bindSelection(this,{onClick:onPick,onFrame,onHover});
     this.bindPivotOrbit(this.clearHover);
-    this.controls.addEventListener("change",()=>{
+    this.cameraChanged=()=>{
+      this.camera.near=Math.min(.015,this.controls.getDistance()*.02);
+      this.camera.updateProjectionMatrix();
       this.shell.invalidate();this.volumeShell.invalidate();this.clearHover();
       const local=this.controls.getDistance()<13;
       if(local!==this.local){this.local=local;onZoom(local);}
       this.schedule();
+    };
+    this.controls.addEventListener("change",this.cameraChanged);
+    // OrbitControls may suppress sub-millimetre translations below its event epsilon.
+    for(const type of ["wheel","pointermove"])canvas.addEventListener(type,e=>{
+      if((e.buttons || type==="wheel") && this.controls.getDistance()<.05)this.cameraChanged();
     });
     new ResizeObserver(()=>{
       const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -103,7 +110,7 @@ export class View {
   schedule() {
     if(this.frame) return;
     this.frame=requestAnimationFrame(()=>{
-      this.frame=0;this.renderer.render(this.scene,this.camera);
+      this.frame=0;this.surfaceShell.cut.setOrigin(this.camera);this.renderer.render(this.scene,this.camera);
       if(this.state?.voxels)this.volumeShell.draw();
       this.shell.draw();
       const ctx=document.getElementById("axes").getContext("2d");
@@ -140,10 +147,10 @@ export class View {
     const d=dir?v3(dir):this.camera.position.clone().sub(this.controls.target);
     this.controls.target.fromArray(at);
     this.camera.position.copy(d.normalize().multiplyScalar(distance).add(this.controls.target));
-    this.controls.update();this.schedule();
+    this.controls.update();this.cameraChanged();
   }
   focusBounds(b) {
-    this.look(center(b),Math.max(.7,Math.hypot(...b.max.map((v,i)=>v-b.min[i]))*1.7));
+    this.look(center(b),Math.max(.0002,Math.hypot(...b.max.map((v,i)=>v-b.min[i]))*1.7));
   }
   focusEntity(id) {
     const box=new T.Box3();
@@ -235,13 +242,14 @@ export class View {
   pick(event){
     if(!this.state)return null;
     this.aim(event);
-    const geo=this.geometryHit(),id=geo?.object.userData.entity.id;
     const cell=this.shell.at(event.clientX,event.clientY);
-    if(this.surfaceMode){
-      if(cell)return {path:cell.path,id,point:geo?.point,object:this.state.mode==="object" && Boolean(id)};
-      const ghost=this.shell.nearestHidden(event.clientX,event.clientY);
-      return ghost?{path:ghost.path,restore:true}:null;
+    if(this.surfaceMode && this.state.mode==="hide"){
+      const ghost=this.shell.nearestHidden(event.clientX,event.clientY,!!cell);
+      if(ghost)return {path:ghost.path,restore:true};
     }
+    if(this.surfaceMode && (!cell || this.state.mode!=="object"))return cell?{path:cell.path}:null;
+    const geo=this.geometryHit(),id=geo?.object.userData.entity.id;
+    if(this.surfaceMode)return {path:cell.path,id,point:geo?.point,object:Boolean(id)};
     if(this.state.mode==="object" && geo){
       return {id,path:this.space.locate(geo.point.toArray()),point:geo.point,object:true};
     }

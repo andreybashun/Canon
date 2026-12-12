@@ -7,7 +7,7 @@ const out=process.argv[2],urlA=process.argv[3]||"http://127.0.0.1:8080/",urlB=pr
 if(!out || fs.existsSync(out))throw Error("Supply a fresh evidence folder");
 fs.mkdirSync(out,{recursive:true});
 const report={scope:"DAS-NAV-01 compact construction and cumulative selection",owner_comparison:"OPEN",measurement:"NOT_RUN",
-  base:"6e57b52eb52ce6a417565a54377720733058c62e",source_checkout:execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim(),
+  base:"91ac320cf6b1c3f23f5550ce98388e4709fc6758",source_checkout:execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim(),
   utc:new Date().toISOString(),urlA,urlB,node:process.version,platform:process.platform,steps:[],screens:[],errors:[]};
 async function observe(page){
   const probe=await page.evaluateHandle(async()=>{
@@ -133,10 +133,9 @@ async function run(){
       assert.deepEqual(after.actual,after.background);assert.deepEqual(other.actual,remaining.actual);
       assert.deepEqual((await state()).roots,[target.p]);assert.deepEqual((await state()).hidden,[target.p]);
       await p.mouse.move(4,4);await shot(p,"B-hidden.png");
-      await p.mouse.move(...target.xy);assert.match(await get("tooltip").innerText(),/скрытая область/);
+      await p.mouse.move(...target.xy);assert.match(await get("tooltip").innerText(),/ЛКМ восстановит/);
       const ghost=(await state()).ghost;assert(ghost>0);await shot(p,"B-restore-contour.png");
-      await p.mouse.click(...target.xy);assert.deepEqual((await state()).hidden,[target.p]);
-      await p.keyboard.down("Alt");await p.mouse.click(...target.xy);await p.keyboard.up("Alt");await frame(p);
+      await p.mouse.click(...target.xy);await frame(p);
       assert.deepEqual((await state()).hidden,[]);assert.deepEqual((await color(target.xy)).actual,start.actual);
       await choose("mode","cell");return {target,neighbor,before:start,after,unchangedNeighbor:remaining,restored:await color(target.xy)};
     });
@@ -148,15 +147,14 @@ async function run(){
       const framed=(await state()).preview.sort();assert(framed.includes(target.p) && framed.includes(neighbor.p));
       await p.mouse.up();await p.keyboard.up("Shift");assert.deepEqual((await state()).hidden.sort(),framed);
       await p.mouse.move(...target.xy);assert((await get("tooltip").innerText()).includes("AIR-T1/"+target.p+" ·"));
-      await p.keyboard.down("Alt");await p.mouse.click(...target.xy);await p.keyboard.up("Alt");
+      await p.mouse.click(...target.xy);
       const restored=await state();assert.deepEqual(restored.hidden.sort(),framed.filter(q=>q!==target.p));
       assert.deepEqual(restored.roots,before.roots);assert.equal(restored.version,before.version);
-      await click("undoHide");assert.deepEqual((await state()).hidden.sort(),framed);
-      await click("undoHide");assert.deepEqual((await state()).hidden,[]);
+      await click("showAll");assert.deepEqual((await state()).hidden,[]);
       await choose("mode","cell");return {hiddenByWindow:framed,restored:target.p,stillHidden:restored.hidden};
     });
     await step("Накопительный выбор, снятие повторным кликом и refine оставшегося ядра",async()=>{
-      await click("clear");await click("showAll");await choose("aggregate","");
+      await click("clear");assert(await get("showAll").isDisabled());await choose("aggregate","");
       await choose("representation","wire");
       const cam=await camera(),r=await get("scene").boundingBox(),s=await survey();
       const candidates=Object.values(s.paths).filter(v=>v.leaf);
@@ -197,7 +195,7 @@ async function run(){
       return {clickTrace:trace,removed:three[1].p,remaining,plan,children,visibleChildren:displayed,nodes:[before.nodes,refined.nodes]};
     });
     await step("Показ и скрытие вспомогательных вокселей с сохранением камеры и ядра",async()=>{
-      const before=await state(),pose=await camera(),pixels=await survey();await get("voxels").check();await frame(p);const volume=await state();
+      const before=await state(),pose=await camera(),pixels=await survey();await p.locator("details:has(#voxels) summary").click();await get("voxels").check();await frame(p);const volume=await state();
       assert.deepEqual(volume.roots,before.roots);assert.equal(volume.version,before.version);
       assert.deepEqual(await camera(),pose);assert.deepEqual((await survey()).addresses,pixels.addresses);
       await get("voxels").uncheck();assert.deepEqual(await camera(),pose);

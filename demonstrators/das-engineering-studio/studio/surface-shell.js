@@ -5,10 +5,11 @@ import {SurfaceCut,lookupGLSL} from "./surface-cut.js";
 const copyTarget=()=>new T.WebGLRenderTarget(1,1,{minFilter:T.NearestFilter,magFilter:T.NearestFilter});
 const vertex=`
 #include <clipping_planes_pars_vertex>
+uniform vec3 cutOrigin;
 varying vec3 regionWorld;
 void main(){
   vec4 mvPosition=modelViewMatrix*vec4(position,1.);
-  regionWorld=(modelMatrix*vec4(position,1.)).xyz;
+  regionWorld=mat3(modelMatrix)*position+(modelMatrix[3].xyz-cutOrigin);
   gl_Position=projectionMatrix*mvPosition;
   #include <clipping_planes_vertex>
 }`;
@@ -19,11 +20,13 @@ void main(){
   #include <clipping_planes_fragment>
   vec3 px=fwidth(regionWorld),lo,hi;
   ivec2 region=regionAt(regionWorld,lo,hi);
+  // For recovery, visible foreground fragments must occlude deeper hidden ones.
+  if(passKind==1 && region.y==0){gl_FragColor=vec4(0.);return;}
   if(region.y!=passKind)discard;
   // Distance to an actual spatial split on this triangle, in screen pixels.
   // A triangle coplanar with a split must not be painted as one wide line.
   vec3 dist=min(abs(regionWorld-lo),abs(hi-regionWorld));
-  vec3 edge=(1.-smoothstep(vec3(.25),vec3(1.4),dist/max(px,vec3(1e-7))))*step(vec3(1e-7),px);
+  vec3 edge=(1.-smoothstep(vec3(.25),vec3(1.4),dist/max(px,vec3(1e-10))))*step(vec3(1e-10),px);
   gl_FragColor=vec4(float(region.x%256)/255.,float(region.x/256)/255.,max(edge.x,max(edge.y,edge.z)),1.);
 }`;
 const overlay=`
@@ -48,6 +51,7 @@ void main(){
   vec4 style=texelFetch(styles,ivec2(key%128,key/128),0);
   float line=lines?sampleValue.b:0.;
   vec3 ink=style.a>.06?style.rgb:vec3(.23,.78,.83);
+  if(style.a>.39)ink=vec3(.38,.76,1.);
   if(style.a>.1 && (keyAt(ids,p+d)!=key || keyAt(ids,p-d)!=key ||
        keyAt(ids,p+d.yx)!=key || keyAt(ids,p-d.yx)!=key))line=1.;
   gl_FragColor=vec4(mix(style.rgb,ink,line),max(style.a*1.8,.94*line));
@@ -87,7 +91,7 @@ export class SurfaceShell extends Shell {
     const r=this.renderer,c=r.domElement;
     const changed=this.dirty || this.ids.width!==c.width || this.ids.height!==c.height;
     if(!changed)return;
-    super.ensure();
+    this.cut.setOrigin(this.camera);super.ensure();
     if(!this.hasHidden)return;
     this.ghosts.setSize(c.width,c.height);
     const old=r.getRenderTarget(),color=r.getClearColor(new T.Color()),alpha=r.getClearAlpha();
@@ -95,14 +99,12 @@ export class SurfaceShell extends Shell {
     r.setRenderTarget(this.ghosts);r.setClearColor(0,0);r.clear();r.render(this.scene,this.camera);
     r.setRenderTarget(old);r.setClearColor(color,alpha);this.idMaterial.uniforms.passKind.value=0;
   }
-  // A snapshot is only needed for frame selection or searching the empty background.
+  // Only box selection needs the entire visible buffer.
   screenMap(){
     this.ensure();if(this.map)return this.map;
     const w=this.ids.width,h=this.ids.height,visible=new Uint8Array(w*h*4);
     this.renderer.readRenderTargetPixels(this.ids,0,0,w,h,visible);
-    const ghost=this.hasHidden?new Uint8Array(w*h*4):null;
-    if(ghost)this.renderer.readRenderTargetPixels(this.ghosts,0,0,w,h,ghost);
-    const extents=new Map(),tiles=new Map(),tileSide=32;
+    const extents=new Map();
     for(let y=0;y<h;y++)for(let x=0,k=y*w*4;x<w;x++,k+=4){
       const id=visible[k]+visible[k+1]*256;
       if(id){
@@ -110,12 +112,8 @@ export class SurfaceShell extends Shell {
         if(!e)extents.set(id,[x,y,x,y]);
         else{e[0]=Math.min(e[0],x);e[2]=Math.max(e[2],x);e[3]=y;}
       }
-      if(ghost && (ghost[k] || ghost[k+1])){
-        const tx=x-x%tileSide,ty=y-y%tileSide,key=ty*w+tx;
-        if(!tiles.has(key))tiles.set(key,[tx,ty]);
-      }
     }
-    this.map={w,h,visible,ghost,extents,tiles:[...tiles.values()],tileSide};return this.map;
+    this.map={w,h,visible,extents};return this.map;
   }
   inFrame(start,end){
     const {w,h,visible,extents}=this.screenMap(),a=this.pixel(...start),b=this.pixel(...end);
@@ -131,24 +129,21 @@ export class SurfaceShell extends Shell {
     }
     return [...found].map(id=>this.cells[id-1].path);
   }
-  nearestHidden(clientX,clientY){
+  nearestHidden(clientX,clientY,onSurface){
     if(!this.hasHidden)return null;
-    const {w,h,ghost,tiles,tileSide}=this.screenMap(),[x,y]=this.pixel(clientX,clientY);
-    let best=Infinity,id=0;
-    const ranked=tiles.map(([tx,ty])=>{
-      const dx=Math.max(tx-x,x-tx-tileSide+1,0),dy=Math.max(ty-y,y-ty-tileSide+1,0);
-      return {tx,ty,lower:dx*dx+dy*dy};
-    }).sort((a,b)=>a.lower-b.lower);
-    for(const {tx,ty,lower} of ranked){
-      if(lower>best)break;
-      for(let j=ty;j<Math.min(h,ty+tileSide);j++)for(let i=tx;i<Math.min(w,tx+tileSide);i++){
-        const k=(j*w+i)*4;
-        const candidate=ghost[k]+256*ghost[k+1];if(!candidate)continue;
-        const d=(x-i)**2+(y-j)**2;
-        if(d<best){best=d;id=candidate;}
-      }
-      if(best===0)break;
+    this.ensure();
+    const [x,y]=this.pixel(clientX,clientY);
+    const radius=onSurface?0:Math.ceil(12*this.renderer.getPixelRatio());
+    const left=Math.max(0,x-radius),bottom=Math.max(0,y-radius);
+    const w=Math.min(this.ids.width,x+radius+1)-left,h=Math.min(this.ids.height,y+radius+1)-bottom;
+    if(w<=0 || h<=0)return null;
+    const pixels=new Uint8Array(w*h*4);
+    this.renderer.readRenderTargetPixels(this.ghosts,left,bottom,w,h,pixels);
+    let best=radius**2+1,id=0;
+    for(let j=0,k=0;j<h;j++)for(let i=0;i<w;i++,k+=4){
+      const d=(left+i-x)**2+(bottom+j-y)**2;
+      if(d<best && (pixels[k] || pixels[k+1])){best=d;id=pixels[k]+256*pixels[k+1];}
     }
-    return id?this.cells[id-1]:null;
+    return this.cells[id-1]??null;
   }
 }
