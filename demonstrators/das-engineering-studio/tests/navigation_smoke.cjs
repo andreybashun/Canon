@@ -61,16 +61,24 @@ async function run(){
       }
       assert.equal(new Set(Object.values(images)).size,4);
       await tool("representation").selectOption("surface");
+      await tool("mode").selectOption("object");
       const b=await tool("scene").boundingBox(),found=new Set();
-      // Project sample points on the exported port and starboard wing skins in the home pose.
-      const THREE=await import("../studio/vendor/three-r180/three.module.min.js");
-      const home=new THREE.PerspectiveCamera(36,b.width/b.height,.015,600);
-      const target=new THREE.Vector3(0,.15,-.35);
-      home.position.set(.82,.80,1.16).normalize().multiplyScalar(Math.max(47,64/home.aspect)).add(target);
-      home.lookAt(target);home.updateMatrixWorld();
+      // Use the current camera so the check also works with the full root in view.
+      const pixels=await page.evaluate(async()=>{
+        const {View}=await import("./view.js"),T=await import("three");
+        const prior=View.prototype.pick;let points;
+        try{
+          View.prototype.pick=function(event){
+            points=[-1,1].map(sign=>new T.Vector3(sign*8,.15+.045*8,-2.05).project(this.camera).toArray());
+            return prior.call(this,event);
+          };
+          document.getElementById("scene").dispatchEvent(new PointerEvent("pointermove"));
+        }finally{View.prototype.pick=prior;}
+        return points;
+      });
       for(const sign of [-1,1]){
-        const pt=new THREE.Vector3(sign*8,.15+.045*8,-2.05).project(home);
-        await page.mouse.move(b.x+(1+pt.x)*b.width/2,b.y+(1-pt.y)*b.height/2);
+        const [x,y]=pixels[sign<0?0:1];
+        await page.mouse.move(b.x+(1+x)*b.width/2,b.y+(1-y)*b.height/2);
         await page.waitForFunction(id=>document.getElementById("tooltip").textContent.startsWith(id+" ·"),
           sign<0?"WING-L":"WING-R");
         found.add((await read("tooltip")).split(" · ")[0]);
@@ -94,6 +102,7 @@ async function run(){
       }throw Error("Aircraft pick missing");
     });
     await step("ATA 57 и геометрическая роль","Крыло совпадает напрямую; внешняя среда включается только как контекст",async()=>{
+      await tool("aggregate").selectOption("");
       await tool("ata").selectOption("57");assert.equal(await page.locator('[data-entity="FUS-01"]').count(),0);
       assert.match(await page.locator('[data-entity="AIR-PATCH"]').innerText(),/контекст/);
       await tool("aircontext").uncheck();assert.equal(await page.locator('[data-entity="AIR-PATCH"]').count(),0);
@@ -133,7 +142,7 @@ async function run(){
       const roots=await tool("zones").locator(".chip").allTextContents();assert.equal(roots.length,2);
       await tool("role").selectOption("interior");await tool("refine").click();
       const plan=await read("plan"),front=Number(plan.match(/Фронт \((\d+)\)/)[1]);
-      assert(front>1);assert(!plan.includes("Скрытые фильтром листья: нет"));
+      assert(front>1);assert.match(plan,/Вне фильтра \(фоновый контекст\): AIR-T1\//);
       const before=await read("treeVersion");await page.getByRole("button",{name:"Отмена",exact:true}).click();
       assert.equal(await read("treeVersion"),before);
       await tool("refine").click();await shot("refine.png");await tool("apply").click();
@@ -150,6 +159,7 @@ async function run(){
       await tool("objectsTab").click();await page.locator('[data-entity="AIR-PATCH"]').click();
       assert.match(await read("facts"),/Без ATA/);
       await tool("focus").click();await shot("exterior.png");
+      await tool("aggregate").selectOption("");
       await page.locator('[data-entity="PANEL-R"]').click();assert.equal(await read("selectionTag"),panelAddress);
       assert.match(await read("treeVersion"),/v2/);assert.match(await read("history"),/Наблюдений: 0/);
       assert((await read("facts")).includes(report.package.geometry+" / CFG-01"));

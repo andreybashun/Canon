@@ -9,3 +9,7 @@ dialog{width:min(530px,90vw);border:1px solid var(--border);border-radius:9px;co
 
 #axes{position:absolute;right:8px;bottom:2px;width:86px;height:86px;pointer-events:none}
 #pivot{position:absolute;pointer-events:none;width:11px;height:11px;border:2px solid #ffc46f;border-radius:50%;box-shadow:0 0 0 1px #19313d;transform:translate(-50%,-50%)}
+#marquee{position:absolute;pointer-events:none;border:1px solid #9eeaf1;background:#82ddeb18}
+#marquee.crossing{border-style:dashed;border-color:#93e4b4;background:#78dca318}
+#marquee span{position:absolute;top:0;left:0;white-space:nowrap;background:#102936ed;color:#e1f1f2;padding:2px 6px;font:11px Consolas,monospace}
+.filters .actions button{font-size:11px;padding:4px 7px}.filters{flex-shrink:0}

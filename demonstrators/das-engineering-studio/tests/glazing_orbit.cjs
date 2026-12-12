@@ -13,6 +13,7 @@ async function run(){
     const errors=[];page.on("pageerror",e=>errors.push(e.message));
     await page.goto(process.argv[3]||"http://127.0.0.1:8080/");
     await page.waitForSelector("#workspace[data-ready=true]");
+    await page.locator("#mode").selectOption("object");
     const probe=await page.evaluateHandle(async()=>{
       const {View}=await import("./view.js"), T=await import("three");
       let view,anchor;

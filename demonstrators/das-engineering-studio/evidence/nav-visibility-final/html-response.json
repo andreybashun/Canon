@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-12T00:22:54.496Z",
+  "browser": "158.0.4370.61",
+  "local_sha256": "0c6968af8b2069e1fd3c1996e9c2805f248d45f810666834091f49b199763985",
+  "browser_response_sha256": "76fc62b294bcbb99d495cc541b674a2b837d06b0257f60e1ff2844caf5f117d8",
+  "equal": false,
+  "removed_bytes": 0,
+  "inserted_bytes": 217,
+  "inserted_tags": [
+    "script"
+  ],
+  "inserted_resource_origins": [
+    "http://me.kis.v2.scr.kaspersky-labs.com"
+  ]
+}
