@@ -26,7 +26,7 @@ async function start(){
   const anchors=new Map(records.map(e=>[e.id,space.locate(e.anchor)]));
   const addr=p=>data.frame.tree_id+"/"+(p||"ε");
   const state={space,selected:null,coreEntity:null,active:null,roots:[],isolate:false,tab:"objects",mode:"cell",
-    level:1,expanded:new Set(),hidden:[],hideInactive:false,aggregate:"",
+    domain:"surface",level:1,expanded:new Set(),hidden:[],hideInactive:false,aggregate:"",
     representation:$("representation").value,lattice:true,showBelt:true,section:"",offset:0};
   const visibilityHistory=[];
   const opened=new Set([""]); let region,preview,view;
@@ -74,7 +74,13 @@ async function start(){
   function inspectEntity(id,path){
     state.selected=id;state.active=path;refresh();
   }
-  function pick(hit,add){
+  function pick(hit,add,restore){
+    if(hit.restore){
+      if(restore && state.hidden.includes(hit.path)){
+        saveVisibility();state.hidden=state.hidden.filter(p=>p!==hit.path);refresh();
+      }
+      return;
+    }
     if(hit.object){state.aggregate=$("aggregate").value=hit.id;inspectEntity(hit.id,hit.path);return;}
     if(state.mode==="hide"){hide([hit.path]);return;}
     select(hit.path,null,add);
@@ -88,7 +94,7 @@ async function start(){
     const tip=$("tooltip");tip.hidden=!hit;
     if(!hit)return;
     const e=byId.get(hit.id),address=addr(hit.path)+" · L"+hit.path.length;
-    tip.textContent=hit.object?e.id+" · "+roles[e.role]+" · "+version+" · "+address:
+    tip.textContent=hit.restore?address+" · скрытая область · Alt + щелчок: восстановить":hit.object?e.id+" · "+roles[e.role]+" · "+version+" · "+address:
       address+" · "+roles[cell(hit.path).classification]+(e?" · "+e.id:"");
     const rect=$("viewport").getBoundingClientRect();
     tip.style.left=Math.max(4,Math.min(rect.width-tip.offsetWidth-4,event.clientX-rect.left+12))+"px";
@@ -194,6 +200,11 @@ async function start(){
     refresh();
   };
   $("aggregate").onchange=()=>{state.aggregate=$("aggregate").value;refresh();};
+  $("domain").onchange=()=>{
+    state.domain=$("domain").value;
+    $("layerLabel").textContent=state.domain==="surface"?"Линии разбиения":"Оболочка октодерева";
+    refresh();
+  };
   $("level").onchange=()=>{state.level=Number($("level").value);state.expanded.clear();refresh();};
   $("hideInactive").onclick=()=>{saveVisibility();state.hideInactive=true;refresh();};
   $("undoHide").onclick=()=>{Object.assign(state,visibilityHistory.pop());refresh();};

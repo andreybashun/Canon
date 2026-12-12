@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DAS Engineering Studio · Пространство</title><link rel="stylesheet" href="studio.css">
+<title>DAS Engineering Studio · Вариант B</title><link rel="stylesheet" href="studio.css">
 <script type="importmap">{"imports":{"three":"./vendor/three-r180/three.module.min.js"}}</script></head>
 <body>
-<header><div class="mark" aria-hidden="true">◈</div><strong>DAS <span>Engineering Studio</span></strong><i></i><span class="route">Геометрическое рабочее место</span><div class="head-id">DAS-NAV-01</div></header>
+<header><div class="mark" aria-hidden="true">◈</div><strong>DAS <span>Engineering Studio</span></strong><i></i><span class="route">Геометрическое рабочее место</span><div class="head-id">DAS-NAV-01 · B</div></header>
 <main id="workspace">
 <aside class="left"><div class="panel-head"><span class="eyebrow">НАВИГАТОР</span><h1>DAS-AIR-01</h1><small id="productVersion">Синтетический самолёт</small></div>
 <section class="filters"><h2>Фильтры</h2>
@@ -18,16 +18,16 @@
 <div class="viewport" id="viewport"><canvas id="scene" aria-label="Трёхмерное пространство DAS-AIR-01"></canvas>
 <div class="hud"><span id="viewName">ОБЩИЙ ВИД</span><small id="selectionTag">AIR-F1 / м</small></div><div id="tooltip" hidden></div><span id="pivot" hidden aria-hidden="true"></span><div id="marquee" hidden><span></span></div>
 <div class="legend"><span class="core-dot"></span> Ядро <span class="belt-dot"></span> Пояс</div><canvas id="axes" width="86" height="86" aria-label="Ориентация осей AIR-F1"></canvas></div>
-<div class="tools"><label>Режим<select id="mode"><option value="cell">Выделение</option><option value="hide">Скрытие</option><option value="object">Осмотр объекта</option></select></label>
+<div class="tools"><label>Пространство<select id="domain"><option value="surface">Конструкция B</option><option value="volume">Внешний объём</option></select></label><label>Режим<select id="mode"><option value="cell">Выделение</option><option value="hide">Скрытие</option><option value="object">Осмотр объекта</option></select></label>
 <label>Обзор<select id="level"><option value="1">L1 · 8 октантов</option><option value="2">L2 · 64 октанта</option></select></label>
 <button id="undoHide">Отменить скрытие</button>
 <label>Сечение<select id="section"><option value="">Выкл.</option><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></label>
 <label id="sliceRow" hidden><span id="offsetLabel">Смещение, м</span><input id="offset" type="range" min="-32" max="32" step=".01" value="0"></label>
 <button id="isolate" aria-pressed="false">Изоляция</button><button id="focus">Фокус</button><button id="inspectorToggle" aria-expanded="true" aria-controls="inspector">Инспектор</button></div>
-<div class="view-hint">Колесо · масштаб и поворот при удержании &nbsp; / &nbsp; ПКМ · сдвиг &nbsp; / &nbsp; Ctrl + щелчок · изменить ядро &nbsp; / &nbsp; Shift + ЛКМ · рамка &nbsp; / &nbsp; Esc · отмена</div></section>
+<div class="view-hint">Колесо · масштаб и поворот при удержании &nbsp; / &nbsp; ПКМ · сдвиг &nbsp; / &nbsp; Ctrl + щелчок · изменить ядро &nbsp; / &nbsp; Shift + ЛКМ · рамка &nbsp; / &nbsp; Esc · отмена &nbsp; / &nbsp; Alt + щелчок по контуру · восстановить</div></section>
 <aside class="right" id="inspector"><div class="panel-head"><span class="eyebrow">ИНСПЕКТОР</span><h2 id="inspectName">Пространство самолёта</h2><small id="inspectId">AIR-T1</small></div>
 <div class="right-scroll"><section><h2>Контекст выбора</h2><div id="facts"></div></section>
-<section><h2>Слои представления</h2><label class="check"><input type="checkbox" id="lattice" checked> Оболочка октодерева</label><label class="check"><input type="checkbox" checked id="belt"> Соседний пояс</label><label class="check"><input type="checkbox" id="provenance"> Конфигурация и история</label><div id="history" hidden></div></section>
+<section><h2>Слои представления</h2><label class="check"><input type="checkbox" id="lattice" checked> <span id="layerLabel">Линии разбиения</span></label><label class="check"><input type="checkbox" checked id="belt"> Соседний пояс</label><label class="check"><input type="checkbox" id="provenance"> Конфигурация и история</label><div id="history" hidden></div></section>
 <section><h2>Рабочее ядро</h2><div id="zones"></div><div class="actions"><button id="expand">Раскрыть уровень</button><button id="refine">Refine +1</button><button id="clear">Очистить</button></div></section>
 <section id="neighborsSection" hidden><h2>Соседние октанты</h2><label>Адрес в поясе<select id="neighbor"></select></label><div class="actions"><button id="toNeighbor">Перейти</button><button id="addNeighbor">Добавить</button></div></section></div></aside></main>
 <footer><span>Исследовательский демонстратор · Синтетические данные · Не для инженерного допуска</span><span id="treeVersion"></span></footer>

@@ -1,0 +1,229 @@
+{
+  "scope": "DAS-NAV-01 isolated B / preliminary browser comparison",
+  "owner_comparison": "OPEN",
+  "measurement": "NOT_RUN",
+  "base": "bd0bc47ccb18797c308f946c3e655b684c6d43a9",
+  "source_checkout": "bd0bc47ccb18797c308f946c3e655b684c6d43a9",
+  "utc": "2026-12-12T00:59:00.412Z",
+  "urlA": "http://127.0.0.1:8080/",
+  "urlB": "http://127.0.0.1:8081/",
+  "node": "v24.22.3",
+  "platform": "win32",
+  "steps": [
+    {
+      "name": "A и B: G7, единый ракурс, L1 и L2",
+      "status": "PASS",
+      "actual": {
+        "release_sha256": "c5555af12013e3d746e6a84519c790c9f72221bfe79affac853dbdaf150073c7",
+        "pose": {
+          "eye": [
+            24.127445310461002,
+            23.688971034596094,
+            33.78150800016434
+          ],
+          "target": [
+            0,
+            0.15,
+            -0.35
+          ],
+          "quaternion": [
+            -0.24173201885656087,
+            0.29293522608984374,
+            0.07681278652489704,
+            0.9218754689227303
+          ]
+        },
+        "referencePose": {
+          "eye": [
+            24.127445310461006,
+            23.688971034596094,
+            33.78150800016434
+          ],
+          "target": [
+            0,
+            0.15,
+            -0.35
+          ],
+          "quaternion": [
+            -0.24173201885656087,
+            0.29293522608984374,
+            0.07681278652489704,
+            0.9218754689227303
+          ]
+        },
+        "l1": [
+          "5",
+          "4",
+          "7",
+          "6",
+          "1",
+          "3",
+          "2"
+        ],
+        "l2": [
+          "52",
+          "43",
+          "70",
+          "61",
+          "16",
+          "34",
+          "25"
+        ],
+        "raySamples": 405,
+        "partitionPixels": 2867
+      }
+    },
+    {
+      "name": "Скрытие части одного фюзеляжа и адресное восстановление",
+      "status": "PASS",
+      "actual": {
+        "target": {
+          "p": "16",
+          "only": true,
+          "id": "FUS-01",
+          "xy": [
+            815.1631926207983,
+            456.7047680188022
+          ]
+        },
+        "neighbor": {
+          "p": "25",
+          "only": true,
+          "id": "FUS-01",
+          "xy": [
+            825.166803440126,
+            391.66657599233986
+          ]
+        },
+        "before": {
+          "actual": [
+            96,
+            57,
+            19,
+            255
+          ],
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "after": {
+          "actual": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "unchangedNeighbor": {
+          "actual": [
+            255,
+            181,
+            61,
+            255
+          ],
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "restored": {
+          "actual": [
+            96,
+            57,
+            19,
+            255
+          ],
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "Групповая рамка, показ дочерних областей и выбор после refine",
+      "status": "PASS",
+      "actual": {
+        "preview": [
+          "16",
+          "25",
+          "34",
+          "43",
+          "52",
+          "61",
+          "70"
+        ],
+        "parent": "70",
+        "plan": "Дерево AIR-T1 v1 · геометрия G7\nЯдро: AIR-T1/70\nФронт (1): AIR-T1/70\nВне фильтра (скрыты): нет\nСкрытые вручную листья: нет\nОпоры вне прямого фильтра: WING-R, PYL-R, AIR-ENV\nСоседний пояс вне операции: 38\nДобавится узлов: 8",
+        "kids": [
+          "700",
+          "704"
+        ],
+        "chosen": "700",
+        "beforeLines": 2148,
+        "afterLines": 2260,
+        "nodes": [
+          105,
+          113
+        ]
+      }
+    },
+    {
+      "name": "Внешний объём, обратно к конструкции, камера и рабочая область",
+      "status": "PASS",
+      "actual": {
+        "address": [
+          "700"
+        ],
+        "treeVersion": 2,
+        "eye": [
+          24.127445310461002,
+          23.688971034596094,
+          33.78150800016434
+        ]
+      }
+    }
+  ],
+  "screens": [
+    {
+      "file": "A-same-camera.png",
+      "sha256": "cad20c6771a35efb2e6eab60b4aa5c2ad4dbc657a2cb5dde1220d8623d2e8507"
+    },
+    {
+      "file": "B-same-camera.png",
+      "sha256": "f1034c23ddabf05323af3378d5026a3112d8463ff7ed8c5801690b67907907f7"
+    },
+    {
+      "file": "B-hidden.png",
+      "sha256": "0d297f8837f4d5c7575b23a4513ce24bab2fe0f90586937ab3bfa00c53c62afe"
+    },
+    {
+      "file": "B-restore-contour.png",
+      "sha256": "d6bbb6094879abb002526ba129d3731d5720ed1fed17c9c4a52bb442abafc10b"
+    },
+    {
+      "file": "B-frame.png",
+      "sha256": "0e0d63310defd4ad2086dd1d681a6ff622b8b2478236bad24a190c3fadc260e0"
+    },
+    {
+      "file": "B-local-refine.png",
+      "sha256": "417f9bfbed5f360f2e403abfda3ac6b0f9a439733b115dc1c20a9ad1e2daf5cd"
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.4370.61",
+  "status": "PASS"
+}

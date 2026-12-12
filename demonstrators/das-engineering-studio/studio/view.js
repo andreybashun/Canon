@@ -3,6 +3,7 @@ import {OrbitControls} from "./vendor/three-r180/OrbitControls.js";
 import {makePart} from "./geometry.js";
 import {center,overlaps} from "./space.js";
 import {Shell} from "./shell.js";
+import {SurfaceShell} from "./surface-shell.js";
 import {bindSelection} from "./gestures.js";
 
 const v3=a=>new T.Vector3(...a);
@@ -20,7 +21,8 @@ export class View {
     const sun=new T.DirectionalLight(0xffffff,2.55);sun.position.set(-9,17,14);this.scene.add(sun);
     this.grid=new T.GridHelper(84,42,0x375365,0x273b4a);this.grid.position.y=-4.12;
     this.grid.material.transparent=true;this.grid.material.opacity=.48;this.scene.add(this.grid);
-    this.shell=new Shell(this.renderer,this.camera);
+    this.volumeShell=new Shell(this.renderer,this.camera);
+    this.shell=this.volumeShell;
     this.meshes=[]; this.support=new Map();
     const skinPart=records.find(e=>e.id==="FUS-01").parts.find(p=>p.kind==="loft");
     const skin=makePart(skinPart);
@@ -36,6 +38,7 @@ export class View {
       }
       this.support.set(e.id,boxes);
     }
+    this.surfaceShell=new SurfaceShell(this.renderer,this.camera,space,this.meshes);
     this.ray=new T.Raycaster();
     this.clearHover=bindSelection(this,{onClick:onPick,onFrame,onHover});
     this.bindPivotOrbit(this.clearHover);
@@ -117,7 +120,7 @@ export class View {
     const right=new T.Vector3().crossVectors(this.camera.up,dir).normalize();
     const up=new T.Vector3().crossVectors(dir,right);
     const tan=Math.tan(T.MathUtils.degToRad(this.camera.fov/2)),aspect=this.canvas.clientWidth/Math.max(1,this.canvas.clientHeight);
-    const {min,max}=this.space.bounds("");
+    const {min,max}=this.surfaceMode ? this.constructionBounds() : this.space.bounds("");
     let distance=0;
     for(let i=0;i<8;i++){
       const v=v3([i&1?max[0]:min[0],i&2?max[1]:min[1],i&4?max[2]:min[2]]).sub(target);
@@ -125,6 +128,11 @@ export class View {
     }
     this.controls.maxDistance=Math.max(160,distance*1.1);
     this.look(target.toArray(),distance,dir.toArray());
+  }
+  constructionBounds(){
+    const total=new T.Box3();
+    for(const mesh of this.meshes)if(!mesh.userData.volume)total.union(new T.Box3().setFromObject(mesh));
+    return {min:total.min.toArray(),max:total.max.toArray()};
   }
   look(at,distance,dir) {
     const d=dir?v3(dir):this.camera.position.clone().sub(this.controls.target);
@@ -141,7 +149,9 @@ export class View {
     this.focusBounds({min:box.min.toArray(),max:box.max.toArray()});
   }
   setState(s) {
-    this.state=s;
+    this.state=s;this.surfaceMode=s.domain==="surface";
+    this.shell=this.surfaceMode?this.surfaceShell:this.volumeShell;
+    this.surfaceShell.cut.uniforms.maskConstruction.value=this.surfaceMode;
     const {region,space}=s, roots=region.roots.map(p=>space.bounds(p));
     const axis=s.section ? "xyz".indexOf(s.section) : -1;
     this.clip=axis<0?null:new T.Plane(v3([0,1,2].map(i=>i===axis?-1:0)),s.offset);
@@ -151,7 +161,7 @@ export class View {
       const isolated=!s.isolate || (s.coreEntity ? e.id===s.coreEntity :
         this.support.get(e.id).some(b=>roots.some(r=>overlaps(r,b))));
       const active=s.matches(e),ghost=s.filtered && !active;
-      mesh.visible=isolated && (!ghost || !s.hideInactive) &&
+      mesh.visible=(!this.surfaceMode || !mesh.userData.volume) && isolated && (!ghost || !s.hideInactive) &&
         (!e.detail || this.local || e.id===s.selected || e.id===s.aggregate) &&
         !(e.role==="exterior" && s.filtered && !active && !context && !s.aircontext);
       const accent=s.filtered ? active : e.id===s.selected;
@@ -178,10 +188,14 @@ export class View {
         }
       }
     }
-    this.hoverId=null;this.shell.setState(s);this.clearHover();this.schedule();
+    this.hoverId=null;this.shell.setState(s,planes);this.clearHover();this.schedule();
   }
   highlight(hit){
-    const path=hit?.path ?? null,id=hit?.id ?? null;
+    const path=hit?.restore?null:hit?.path ?? null;
+    const id=this.surfaceMode && !hit?.object?null:hit?.id ?? null;
+    if(this.surfaceMode){
+      this.shell.setRestore(hit?.restore?hit.path:null);this.schedule();
+    }
     if(this.shell.hover!==path){
       this.shell.hover=path;if(this.state)this.shell.restyle();this.schedule();
     }
@@ -206,7 +220,12 @@ export class View {
   }
   geometryHit(){
     const hits=this.ray.intersectObjects(this.meshes.filter(m=>m.visible),false)
-      .filter(h=>!this.clip || this.clip.distanceToPoint(h.point)>=-1e-6);
+      .filter(h=>{
+        if(this.clip && this.clip.distanceToPoint(h.point)<-1e-6)return false;
+        if(!this.surfaceMode)return true;
+        const cell=this.surfaceShell.cut.at(h.point);
+        return cell && !cell.hidden && !cell.omitted;
+      });
     const first=hits.find(h=>!h.object.userData.volume) ?? hits[0];
     return hits.find(h=>h.object.userData.flush && first && h.distance<=first.distance+1e-5) ?? first;
   }
@@ -215,6 +234,11 @@ export class View {
     this.aim(event);
     const geo=this.geometryHit(),id=geo?.object.userData.entity.id;
     const cell=this.shell.at(event.clientX,event.clientY);
+    if(this.surfaceMode){
+      if(cell)return {path:cell.path,id,point:geo?.point,object:this.state.mode==="object" && Boolean(id)};
+      const ghost=this.shell.nearestHidden(event.clientX,event.clientY);
+      return ghost?{path:ghost.path,restore:true}:null;
+    }
     if(this.state.mode==="object" && geo){
       return {id,path:this.space.locate(geo.point.toArray()),point:geo.point,object:true};
     }

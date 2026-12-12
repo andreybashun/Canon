@@ -1,0 +1,19 @@
+{
+  "scope": "DAS-NAV-01 isolated B / preliminary browser comparison",
+  "owner_comparison": "OPEN",
+  "measurement": "NOT_RUN",
+  "base": "bd0bc47ccb18797c308f946c3e655b684c6d43a9",
+  "source_checkout": "bd0bc47ccb18797c308f946c3e655b684c6d43a9",
+  "utc": "2026-12-12T00:58:32.420Z",
+  "urlA": "http://127.0.0.1:8080/",
+  "urlB": "http://127.0.0.1:8081/",
+  "node": "v24.22.3",
+  "platform": "win32",
+  "steps": [],
+  "screens": [],
+  "errors": [],
+  "browser": "158.0.4370.61",
+  "current": "A и B: G7, единый ракурс, L1 и L2",
+  "status": "FAIL",
+  "failure": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   24.127445310461006,\n-   24.127445310461002,\n    23.688971034596094,\n    33.78150800016434\n  ]\n\n    at C:\\Users\\root\\.codex\\worktrees\\das-nav-01-surface-b\\Canon-DAS\\demonstrators\\das-engineering-studio\\tests\\surface_regions.cjs:87:14\n    at async step (C:\\Users\\root\\.codex\\worktrees\\das-nav-01-surface-b\\Canon-DAS\\demonstrators\\das-engineering-studio\\tests\\surface_regions.cjs:82:67)\n    at async run (C:\\Users\\root\\.codex\\worktrees\\das-nav-01-surface-b\\Canon-DAS\\demonstrators\\das-engineering-studio\\tests\\surface_regions.cjs:83:5)"
+}

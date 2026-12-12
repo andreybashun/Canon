@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "browser": "158.0.4370.61",
+  "surface": {
+    "engines": [
+      {
+        "side": "L",
+        "wingParts": 1,
+        "inletAhead": 2.494444448270917,
+        "pylonHeight": 0.51,
+        "verticalGap": 0.375665838741432,
+        "wingJoint": 0.03400000353836585,
+        "engineJoint": 0.10033414026721665
+      },
+      {
+        "side": "R",
+        "wingParts": 1,
+        "inletAhead": 2.494444448270917,
+        "pylonHeight": 0.51,
+        "verticalGap": 0.3756658457299422,
+        "wingJoint": 0.03399999654985564,
+        "engineJoint": 0.10033414026721665
+      }
+    ],
+    "panes": 0
+  },
+  "target": "NAC-R",
+  "anchor_drift_px": 0.000002889777400976599,
+  "radius_before": 7.225229107946691,
+  "radius_after": 7.225229093917485,
+  "wheel_radius": 6.810229154317772,
+  "page_errors": []
+}
