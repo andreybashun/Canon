@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {Space, children, center} from "../studio/space.js";
+import {Space, children, center, constructionOctants, prepareConstruction} from "../studio/space.js";
 
 const pkg=JSON.parse(readFileSync(new URL("../studio/data/aircraft.json",import.meta.url)));
 const tree=new Space(pkg.frame,pkg.initial);
@@ -27,6 +27,24 @@ assert.throws(()=>tree.refine(plan));
 assert.equal(tree.locate([-32,32,33]),null);
 assert(tree.locate([32,32,32]).startsWith("77"));
 assert(tree.locate([0,0,0]).startsWith("7"));
-console.log(JSON.stringify({status:"PASS",anchor,roots:plan.roots,front:plan.front.length,
+const compact=new Space(pkg.frame,pkg.initial);
+const initialNodes=[...compact.nodes];
+const missing=constructionOctants.filter(p=>compact.leaves.has(p));
+prepareConstruction(compact);
+assert(initialNodes.every(p=>compact.nodes.has(p)));
+assert.equal(compact.nodes.size,initialNodes.length+8*missing.length);
+const level2=constructionOctants.flatMap(children);
+assert(level2.every(p=>compact.nodes.has(p)));
+assert.equal(volume(constructionOctants),32**3);assert.equal(volume(level2),32**3);
+const baselineVersion=compact.version;
+prepareConstruction(compact);assert.equal(compact.version,baselineVersion);
+const [first,second]=constructionOctants,child=children(first)[0];
+const partial=compact.toggle([first,second],child);
+assert.equal(volume(partial),volume([first,second])-volume([child]));
+assert.deepEqual(compact.toggle([...children(first),second],first),[second]);
+assert.deepEqual(compact.toggle([child,second],first),[first,second]);
+assert.deepEqual(compact.normalize([first,child,second]),[first,second]);
+console.log(JSON.stringify({status:"PASS",compact_L1:constructionOctants.length,compact_L2:level2.length,
+  compact_baseline_added:compact.nodes.size-initialNodes.length,anchor,roots:plan.roots,front:plan.front.length,
   added_nodes:tree.nodes.size-oldBounds.size,retained_nodes:oldBounds.size,retained_neighbor_leaves:oldBelt.length,
   core_volume_m3:volume(plan.roots),tree_version:tree.version}));

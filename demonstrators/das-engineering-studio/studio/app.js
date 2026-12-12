@@ -1,4 +1,4 @@
-import {Space, children, center, contains, overlaps} from "./space.js";
+import {Space, prepareConstruction, children, center, contains, overlaps} from "./space.js";
 import {View} from "./view.js";
 
 const $=id=>document.getElementById(id);
@@ -24,9 +24,11 @@ async function start(){
   const data=await response.json(), records=data.entities;
   const byId=new Map(records.map(e=>[e.id,e])), space=new Space(data.frame,data.initial);
   const anchors=new Map(records.map(e=>[e.id,space.locate(e.anchor)]));
+  // Keep the released anchor addresses before preparing the compact L2 baseline.
+  prepareConstruction(space);
   const addr=p=>data.frame.tree_id+"/"+(p||"ε");
   const state={space,selected:null,coreEntity:null,active:null,roots:[],isolate:false,tab:"objects",mode:"cell",
-    domain:"surface",level:1,expanded:new Set(),hidden:[],hideInactive:false,aggregate:"",
+    domain:"surface",voxels:false,level:1,expanded:new Set(),hidden:[],hideInactive:false,aggregate:"",
     representation:$("representation").value,lattice:true,showBelt:true,section:"",offset:0};
   const visibilityHistory=[];
   const opened=new Set([""]); let region,preview,view;
@@ -67,23 +69,25 @@ async function start(){
   function select(path,id=null,add=false) {
     if(path===null){notice("Вне корневой области AIR-T1");return;}
     state.roots=add?space.toggle(state.roots,path):[path];
-    state.active=path;state.selected=id;state.coreEntity=add?null:id;expandTo(path);
+    state.active=state.roots.some(r=>path.startsWith(r))?path:state.roots.at(-1)??null;
+    state.selected=id;state.coreEntity=add?null:id;expandTo(path);
     if(!state.roots.length)state.isolate=false;
     reveal(path);refresh();
   }
   function inspectEntity(id,path){
     state.selected=id;state.active=path;refresh();
   }
-  function pick(hit,add,restore){
+  function pick(hit,_add,restore){
     if(hit.restore){
-      if(restore && state.hidden.includes(hit.path)){
-        saveVisibility();state.hidden=state.hidden.filter(p=>p!==hit.path);refresh();
+      const hiddenRoot=state.hidden.find(p=>hit.path.startsWith(p));
+      if(restore && hiddenRoot!==undefined){
+        saveVisibility();state.hidden=state.hidden.filter(p=>p!==hiddenRoot);refresh();
       }
       return;
     }
     if(hit.object){state.aggregate=$("aggregate").value=hit.id;inspectEntity(hit.id,hit.path);return;}
     if(state.mode==="hide"){hide([hit.path]);return;}
-    select(hit.path,null,add);
+    select(hit.path,null,true);
   }
   function applyFrame(paths,add){
     if(state.mode==="hide"){hide(paths);return;}
@@ -135,7 +139,7 @@ async function start(){
         const leaf=space.leaves.has(p);
         const exp=makeButton(leaf?"·":opened.has(p)?"▾":"▸",()=>{opened.has(p)?opened.delete(p):opened.add(p);catalog();},"exp");
         exp.disabled=leaf;exp.setAttribute("aria-label","Развернуть или свернуть "+addr(p));
-        const btn=makeButton((p||"Корень")+"  ·  "+(leaf?"лист":"узел"),ev=>state.mode==="hide"?hide([p]):select(p,null,ev.shiftKey||ev.ctrlKey));
+        const btn=makeButton((p||"Корень")+"  ·  "+(leaf?"лист":"узел"),()=>state.mode==="hide"?hide([p]):select(p,null,true));
         btn.dataset.path=p;btn.title=addr(p);
         if(state.hidden.some(r=>p.startsWith(r)) || (state.hideInactive && !state.visibleCell(p)))btn.append(node("small"," · скрыт"));
         el.append(exp,btn);list.append(el);
@@ -160,7 +164,7 @@ async function start(){
       const c=cell(p),b=space.bounds(p);
       rows.push(["Класс",roles[c.classification]],["Глубина",p.length],["Шаг, м",b.max[0]-b.min[0]],
         ["От, м",b.min.join(" / ")],["До, м",b.max.join(" / ")],["Опоры геометрии",c.hits.map(e=>e.id).join(", ")||"UNKNOWN"]);
-    }else rows.push(["Дерево",data.frame.tree_id],["Корень","64 × 64 × 64 м"],["Оси","+X вправо · +Y вверх · +Z нос"],["Источник",data.product+" / "+data.master_version]);
+    }else rows.push(["Дерево",data.frame.tree_id],["Глобальный корень","64 × 64 × 64 м"],["Куб конструкции","−16…+16 м по каждой оси"],["Оси","+X вправо · +Y вверх · +Z нос"],["Источник",data.product+" / "+data.master_version]);
     facts($("facts"),rows);
     $("history").hidden=!$("provenance").checked;
     $("history").textContent=data.manifest.history.map(h=>h.id+" · "+h.source_version+" → "+h.geometry_version).join(" / ")+" / "+cfg+
@@ -200,11 +204,7 @@ async function start(){
     refresh();
   };
   $("aggregate").onchange=()=>{state.aggregate=$("aggregate").value;refresh();};
-  $("domain").onchange=()=>{
-    state.domain=$("domain").value;
-    $("layerLabel").textContent=state.domain==="surface"?"Линии разбиения":"Оболочка октодерева";
-    refresh();
-  };
+  $("voxels").onchange=()=>{state.voxels=$("voxels").checked;refresh();};
   $("level").onchange=()=>{state.level=Number($("level").value);state.expanded.clear();refresh();};
   $("hideInactive").onclick=()=>{saveVisibility();state.hideInactive=true;refresh();};
   $("undoHide").onclick=()=>{Object.assign(state,visibilityHistory.pop());refresh();};

@@ -1,5 +1,12 @@
 // Paths are octant strings; the empty path names the fixed root.
 export const digits = Array.from({length:8}, (_, i) => String(i));
+// In each global octant the child towards the origin reverses all three bits.
+export const constructionOctants = digits.map(d => d + String(7 - Number(d)));
+export function prepareConstruction(space) {
+  const missing = constructionOctants.filter(path => space.leaves.has(path));
+  if (missing.length) space.refine(space.prepare(missing));
+}
+
 export const children = path => digits.map(digit => path + digit);
 export const overlaps = (a,b) => a.min.every((v,i) => v <= b.max[i] && a.max[i] >= b.min[i]);
 export const contains = (a,b) => a.min.every((v,i) => v <= b.min[i] && a.max[i] >= b.max[i]);
@@ -51,7 +58,13 @@ export class Space {
   }
   toggle(selection, path) {
     const parent = selection.find(p=>path.startsWith(p));
-    if (parent === undefined) return this.normalize([...selection,path]);
+    if (parent === undefined) {
+      const descendants=selection.filter(p=>p.startsWith(path));
+      // Disjoint dyadic addresses have exact binary volume fractions.
+      const coverage=descendants.reduce((v,p)=>v+8**(path.length-p.length),0);
+      if(coverage===1)return selection.filter(p=>!p.startsWith(path));
+      return this.normalize([...selection,path]);
+    }
     const remaining = selection.filter(p=>p!==parent);
     for (let depth=parent.length; depth<path.length; depth++) {
       remaining.push(...children(path.slice(0,depth)).filter(p=>!path.startsWith(p)));

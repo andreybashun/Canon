@@ -1,5 +1,5 @@
 import * as T from "three";
-import {children} from "./space.js";
+import {children,constructionOctants} from "./space.js";
 
 const SIDE=128, BRANCH=3, HIDDEN=1, OMIT=2;
 // RG is a child-block offset for a branch, or a surface region ID for a leaf.
@@ -13,16 +13,23 @@ export class SurfaceCut {
       cutSide:{value:frame.side},maskConstruction:{value:false}};
   }
   update(s){
-    const split=new Set(s.expanded),hidden=new Set(s.hidden);
+    const split=new Set(s.expanded),hidden=s.hidden;
     function openPath(p){for(let i=0;i<p.length;i++)split.add(p.slice(0,i));}
     for(const p of hidden)openPath(p);
-    if(s.isolate)for(const p of s.roots)openPath(p);
+    for(const p of s.roots)openPath(p);
     const cells=[];this.leaves=new Map();let next=1;
     const visit=(path,index)=>{
-      const masked=hidden.has(path);
+      // Keep the AIR-T1 lookup and split-plane ownership. Only the eight inner
+      // depth-two cells contribute area IDs to the construction display.
+      if(path.length===2 && !constructionOctants.includes(path)){
+        this.bytes.set([0,0,OMIT,255],index*4);
+        this.leaves.set(path,{path,omitted:true});return;
+      }
+      const masked=hidden.some(r=>path.startsWith(r));
       const omitted=s.isolate && !s.roots.some(r=>r.startsWith(path)||path.startsWith(r));
       let code,kind;
-      if(!masked && !omitted && !s.space.leaves.has(path) && (path.length<s.level || split.has(path))){
+      if(path.length<2 || (!masked && !omitted && !s.space.leaves.has(path) &&
+          (path.length<s.level+1 || split.has(path)))){
         code=next;next+=8;kind=BRANCH;
         children(path).forEach((child,i)=>visit(child,code+i));
       }else{

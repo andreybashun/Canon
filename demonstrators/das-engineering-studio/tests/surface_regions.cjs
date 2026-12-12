@@ -6,8 +6,8 @@ const sha=b=>createHash("sha256").update(b).digest("hex");
 const out=process.argv[2],urlA=process.argv[3]||"http://127.0.0.1:8080/",urlB=process.argv[4]||"http://127.0.0.1:8081/";
 if(!out || fs.existsSync(out))throw Error("Supply a fresh evidence folder");
 fs.mkdirSync(out,{recursive:true});
-const report={scope:"DAS-NAV-01 isolated B / preliminary browser comparison",owner_comparison:"OPEN",measurement:"NOT_RUN",
-  base:"bd0bc47ccb18797c308f946c3e655b684c6d43a9",source_checkout:execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim(),
+const report={scope:"DAS-NAV-01 compact construction and cumulative selection",owner_comparison:"OPEN",measurement:"NOT_RUN",
+  base:"6e57b52eb52ce6a417565a54377720733058c62e",source_checkout:execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim(),
   utc:new Date().toISOString(),urlA,urlB,node:process.version,platform:process.platform,steps:[],screens:[],errors:[]};
 async function observe(page){
   const probe=await page.evaluateHandle(async()=>{
@@ -20,6 +20,24 @@ async function observe(page){
       state(){return {domain:v.state.domain,roots:v.state.roots,hidden:v.state.hidden,level:v.state.level,
         nodes:v.space.nodes.size,version:v.space.version,hover:v.shell.hover,preview:[...v.shell.preview],
         count:v.shell.cells.length,ghost:v.shell.quad.material.uniforms.restoreId?.value};},
+      coverage(){
+        const cells=v.shell.cells,space=v.space;
+        return {global:space.bounds(""),count:cells.length,
+          min:[0,1,2].map(i=>Math.min(...cells.map(c=>c.box.min[i]))),
+          max:[0,1,2].map(i=>Math.max(...cells.map(c=>c.box.max[i]))),
+          sides:[...new Set(cells.flatMap(c=>c.box.max.map((n,i)=>n-c.box.min[i])))],
+          paths:cells.map(c=>c.path),valid:cells.every(c=>space.nodes.has(c.path) &&
+            JSON.stringify(space.bounds(c.path))===JSON.stringify(c.box) &&
+            space.locate(c.box.max.map((n,i)=>(n+c.box.min[i])/2)).startsWith(c.path))};
+      },
+      selection(){
+        const highlighted=v.shell.cells.filter((c,i)=>{
+          const rgba=v.shell.styles.image.data,k=(i+1)*4;
+          return rgba[k]===255 && rgba[k+1]===189 && rgba[k+2]===98;
+        }).map(c=>c.path);
+        return {roots:[...v.state.roots],highlighted};
+      },
+      childrenOf(paths){return paths.map(p=>Array.from({length:8},(_,i)=>p+i).filter(c=>v.space.nodes.has(c)));},
       survey(){
         const shell=v.shell,{visible,extents,w,h}=shell.screenMap(),rect=v.canvas.getBoundingClientRect();
         const paths={},addresses=[...extents.keys()].map(i=>shell.cells[i-1].path);
@@ -38,7 +56,7 @@ async function observe(page){
           intersections++;
           if(!first?.startsWith(p)){mismatches.push({p,first});continue;}
           const only=rawPaths.every(q=>q?.startsWith(p));
-          if(!paths[p] || (!paths[p].only && only))paths[p]={p,only,id:hits[0].object.userData.entity.id,
+          if(!paths[p] || (!paths[p].only && only))paths[p]={p,only,leaf:v.space.leaves.has(p),id:hits[0].object.userData.entity.id,
             xy:[rect.left+(x+.5)*rect.width/w,rect.top+(y+.5)*rect.height/h]};
         }
         return {pixels,linePixels,intersections,mismatches,paths,addresses};
@@ -87,15 +105,24 @@ async function run(){
       const aPose=await a.probe.evaluate(o=>o.camera());
       for(const key of ["eye","target","quaternion"])assert(aPose[key].every((n,i)=>Math.abs(n-pose[key][i])<1e-10));
       await a.page.mouse.move(4,4);await shot(a.page,"A-same-camera.png");await p.mouse.move(4,4);await shot(p,"B-same-camera.png");
-      const l1=await survey();await choose("level","2");assert.equal((await state()).count,64);
+      const checkCover=async(count,side,depth)=>{
+        const cover=await b.probe.evaluate(o=>o.coverage());
+        assert.deepEqual(cover.global,{min:[-32,-32,-32],max:[32,32,32]});
+        assert.deepEqual(cover.min,[-16,-16,-16]);assert.deepEqual(cover.max,[16,16,16]);
+        assert.deepEqual(cover.sides,[side]);assert.equal(new Set(cover.paths).size,count);
+        assert(cover.valid && cover.paths.every(q=>q.length===depth));return cover;
+      };
+      const level1=await checkCover(8,16,2),version=(await state()).version,l1=await survey();
+      await choose("level","2");const level2=await checkCover(64,8,3);
+      assert.equal((await state()).version,version);await shot(p,"compact-L2.png");
       const l2=await survey();assert(l2.linePixels>0 && l2.intersections>0);
-      return {release_sha256:b.hash,pose,referencePose:aPose,l1:l1.addresses,l2:l2.addresses,raySamples:l2.intersections,partitionPixels:l2.linePixels};
+      assert(l2.linePixels>l1.linePixels);return {release_sha256:b.hash,pose,referencePose:aPose,level1,level2,l1:l1.addresses,l2:l2.addresses,raySamples:l2.intersections,partitionPixels:l2.linePixels};
     });
     let target,neighbor;
     await step("Скрытие части одного фюзеляжа и адресное восстановление",async()=>{
       await choose("representation","surface");await choose("aggregate","FUS-01");await click("hideInactive");
       const s=await survey(),points=Object.values(s.paths);
-      target=points.find(v=>v.only && v.p!=="34");assert(target,"No single-region fuselage ray");
+      target=points.find(v=>v.only);assert(target,"No single-region fuselage ray");
       neighbor=points.find(v=>v.p!==target.p);assert(neighbor);
       const start=await color(target.xy),other=await color(neighbor.xy);
       assert.notDeepEqual(start.actual,start.background);assert.notDeepEqual(other.actual,other.background);
@@ -128,31 +155,52 @@ async function run(){
       await click("undoHide");assert.deepEqual((await state()).hidden,[]);
       await choose("mode","cell");return {hiddenByWindow:framed,restored:target.p,stillHidden:restored.hidden};
     });
-    await step("Групповая рамка, показ дочерних областей и выбор после refine",async()=>{
-      const r=await get("scene").boundingBox(),cam=await camera();
-      await p.keyboard.down("Shift");await p.mouse.move(r.x+r.width-3,r.y+3);await p.mouse.down();
-      await p.mouse.move(r.x+3,r.y+r.height-3,{steps:5});await frame(p);
-      const preview=(await state()).preview.sort();assert(preview.length>=2);await shot(p,"B-frame.png");
-      await p.mouse.up();await p.keyboard.up("Shift");assert.deepEqual((await state()).roots.sort(),preview);
+    await step("Накопительный выбор, снятие повторным кликом и refine оставшегося ядра",async()=>{
+      await click("clear");await click("showAll");await choose("aggregate","");
+      await choose("representation","wire");
+      const cam=await camera(),r=await get("scene").boundingBox(),s=await survey();
+      const candidates=Object.values(s.paths).filter(v=>v.leaf);
+      const points=[];
+      for(const v of candidates)if(!points.some(o=>o.p.slice(0,2)===v.p.slice(0,2)))points.push(v);
+      assert(points.length>=3);const three=points.slice(0,3),trace=[];
+      async function assertCore(paths){
+        const expected=paths.slice().sort();
+        const marked=await b.probe.evaluate(o=>o.selection());
+        assert.deepEqual(marked.roots.slice().sort(),expected);
+        assert.deepEqual(marked.highlighted.slice().sort(),expected);
+        const chips=await get("zones").locator(".chip").allTextContents();
+        assert.deepEqual(chips.slice().sort(),expected.map(q=>"AIR-T1/"+q));
+        trace.push(expected);return expected;
+      }
+      for(const [i,v] of three.entries()){
+        await p.mouse.move(...v.xy);assert.equal((await state()).hover,v.p);
+        await p.mouse.click(...v.xy);await p.mouse.move(4,4);await assertCore(three.slice(0,i+1).map(o=>o.p));
+      }
+      await shot(p,"three-selected.png");
+      await p.mouse.click(...three[1].xy);await p.mouse.move(4,4);
+      const remaining=await assertCore([three[0].p,three[2].p]);await shot(p,"two-remaining.png");
+      await p.mouse.move(r.x+5,r.y+6);assert.equal((await state()).hover,null);
+      await p.mouse.click(r.x+5,r.y+6);await assertCore(remaining);
       assert.deepEqual(await camera(),cam);
-      const s=await survey();
-      // L2 region with a real fuselage crossing of the next Z plane at +/-8 m.
-      const parent=["70","25","61","34"].find(q=>s.paths[q]);
-      assert(parent);await p.mouse.click(...s.paths[parent].xy);const before=await state();
-      await click("refine");const plan=await get("plan").innerText();await click("apply");await frame(p);
-      const refined=await state();assert.equal(refined.version,before.version+1);
-      const after=await survey(),kids=Object.keys(after.paths).filter(q=>q.startsWith(parent)&&q.length===parent.length+1);
-      assert(kids.length>=2,"No intersecting children for "+parent);
-      assert(after.linePixels>s.linePixels);const kid=after.paths[kids[0]];
-      await p.mouse.move(...kid.xy);assert.equal((await state()).hover,kid.p);
-      await p.mouse.click(...kid.xy);assert.equal(await get("inspectId").innerText(),"AIR-T1/"+kid.p);
-      await p.mouse.move(4,4);await shot(p,"B-local-refine.png");
-      return {preview,parent,plan,kids,chosen:kid.p,beforeLines:s.linePixels,afterLines:after.linePixels,nodes:[before.nodes,refined.nodes]};
+      const before=await state();await click("refine");const plan=await get("plan").innerText();
+      const coreLine=plan.split("\n").find(line=>line.startsWith("Ядро:"));
+      assert.equal(coreLine,"Ядро: "+remaining.map(q=>"AIR-T1/"+q).join(", "));
+      assert.match(plan,/Фронт \(2\)/);await shot(p,"confirmed-core.png");
+      await click("apply");await frame(p);
+      const refined=await state();assert.equal(refined.version,before.version+1);assert.equal(refined.nodes-before.nodes,16);
+      assert.deepEqual(refined.roots,remaining);
+      const children=await b.probe.evaluate((o,paths)=>o.childrenOf(paths),three.map(v=>v.p));
+      assert.deepEqual(children.map(a=>a.length),[8,0,8]);
+      const after=await survey();const displayed=after.addresses.filter(q=>remaining.some(p=>q.startsWith(p)));
+      assert(remaining.every(p=>displayed.some(q=>q.startsWith(p) && q.length===p.length+1)));
+      await p.mouse.move(4,4);await shot(p,"refined-core.png");
+      return {clickTrace:trace,removed:three[1].p,remaining,plan,children,visibleChildren:displayed,nodes:[before.nodes,refined.nodes]};
     });
-    await step("Внешний объём, обратно к конструкции, камера и рабочая область",async()=>{
-      const before=await state(),pose=await camera();await choose("domain","volume");const volume=await state();
+    await step("Показ и скрытие вспомогательных вокселей с сохранением камеры и ядра",async()=>{
+      const before=await state(),pose=await camera(),pixels=await survey();await get("voxels").check();await frame(p);const volume=await state();
       assert.deepEqual(volume.roots,before.roots);assert.equal(volume.version,before.version);
-      assert.deepEqual(await camera(),pose);await choose("domain","surface");assert.deepEqual(await camera(),pose);
+      assert.deepEqual(await camera(),pose);assert.deepEqual((await survey()).addresses,pixels.addresses);
+      await get("voxels").uncheck();assert.deepEqual(await camera(),pose);
       const back=await state();assert.deepEqual(back.hidden,before.hidden);
       await click("home");assert.equal((await state()).version,before.version);
       return {address:back.roots,treeVersion:back.version,eye:pose.eye};

@@ -43,7 +43,7 @@ export class View {
     this.clearHover=bindSelection(this,{onClick:onPick,onFrame,onHover});
     this.bindPivotOrbit(this.clearHover);
     this.controls.addEventListener("change",()=>{
-      this.shell.invalidate();this.clearHover();
+      this.shell.invalidate();this.volumeShell.invalidate();this.clearHover();
       const local=this.controls.getDistance()<13;
       if(local!==this.local){this.local=local;onZoom(local);}
       this.schedule();
@@ -51,7 +51,7 @@ export class View {
     new ResizeObserver(()=>{
       const w=canvas.clientWidth,h=canvas.clientHeight;
       this.camera.aspect=w/Math.max(1,h);this.camera.updateProjectionMatrix();
-      this.renderer.setSize(w,h,false);this.shell.invalidate();this.clearHover();this.schedule();
+      this.renderer.setSize(w,h,false);this.volumeShell.invalidate();this.shell.invalidate();this.clearHover();this.schedule();
     }).observe(canvas);
   }
   bindPivotOrbit(clearHover) {
@@ -103,7 +103,9 @@ export class View {
   schedule() {
     if(this.frame) return;
     this.frame=requestAnimationFrame(()=>{
-      this.frame=0;this.renderer.render(this.scene,this.camera);this.shell.draw();
+      this.frame=0;this.renderer.render(this.scene,this.camera);
+      if(this.state?.voxels)this.volumeShell.draw();
+      this.shell.draw();
       const ctx=document.getElementById("axes").getContext("2d");
       ctx.clearRect(0,0,86,86);ctx.font="11px Consolas";
       const inv=this.camera.quaternion.clone().invert();
@@ -188,6 +190,7 @@ export class View {
         }
       }
     }
+    if(s.voxels)this.volumeShell.setState({...s,lattice:true});
     this.hoverId=null;this.shell.setState(s,planes);this.clearHover();this.schedule();
   }
   highlight(hit){
