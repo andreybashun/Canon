@@ -62,3 +62,34 @@ textarea{width:100%;min-height:75px;resize:vertical}
 #sketchInfo:empty{display:none}
 .stage-bar,.stage-bar>div{flex-wrap:wrap}
 @media(max-width:1150px){.stage-bar>div:first-child{display:none}.stage-bar select{max-width:145px}.tools{padding:5px}}
+
+header .switch{display:flex;gap:3px;margin-left:auto;background:#061923;padding:4px;border-radius:7px}
+.switch button{color:#bfced6;border:0;background:none;font-size:13px;padding:5px 14px}
+.switch button[aria-pressed=true]{background:#96dfcf;color:#0e3c42;font-weight:600}
+body{display:grid;grid-template-rows:58px minmax(0,1fr) auto}
+main,#fleet{grid-area:2/1}
+main.parked{visibility:hidden;pointer-events:none}
+#fleet{flex:1;min-height:0;display:grid;grid-template-columns:minmax(206px,18%) 1fr minmax(300px,25%);background:#edf3f4;overflow:auto}
+#fleet>div{overflow:auto;padding:24px;min-width:0}
+#fleet #fleetNav{border-right:1px solid var(--border);background:white;padding:24px 16px}
+#fleet #basis{padding:12px;background:#f7f9fa;border-left:1px solid var(--border)}
+#fleetNav h2{margin:5px 0 22px;font-weight:600;font-size:25px}
+#fleetNav .x-options{display:flex;flex-direction:column;gap:6px;margin-bottom:24px}
+#fleetNav button{text-align:left;font-size:13px;padding:9px 12px}
+#fleetNav .x-alert{margin-top:24px}
+#atlas h1{margin-top:6px}
+#atlas .x-card{padding:16px;margin:14px 0}
+#atlas h3{font-size:17px}
+#atlas .facts{max-width:360px}
+#atlas table{border-collapse:collapse;width:100%;margin:12px 0;text-align:left;table-layout:fixed}
+#atlas tr{border-bottom:1px solid #dce5e9}
+#atlas th,#atlas td{padding:8px}
+#atlas th{color:var(--dim);font-weight:500;font-size:12px;background:#eff5f6}
+#atlas th:first-child{width:20%}
+#atlas th:nth-child(2){width:28%}
+.fleet-cells{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:18px 0 10px}
+.fleet-cells button{padding:12px 2px;border-bottom:4px solid #b6c9cf}
+.fleet-cells .zone{border-bottom-color:#28b49e}
+.fleet-cells span{display:block;font-size:16px;font-weight:600}
+#masterInfo{padding-top:0}
+@media(max-width:1080px){#fleet{grid-template-columns:205px 1fr}#fleet #basis{grid-column:2}#fleet>div{overflow:visible}.head-id{display:none}}

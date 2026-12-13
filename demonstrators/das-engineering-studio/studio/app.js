@@ -1,3 +1,4 @@
+import {mountFleet} from "./xref-fleet.js";
 import {mountLocal} from "./xref-local.js";
 import {fitsDisplay} from "./surface-cut.js";
 import {MAX_DEPTH, MAX_FRONT, Space, prepareConstruction, children, center, contains, overlaps} from "./space.js";
@@ -55,6 +56,7 @@ async function start(){
   }
   $("geoTab").onclick=()=>showInfo(false);
   $("infoTab").onclick=()=>showInfo(true);
+  mountFleet(data).catch(e=>{$("masterInfo").textContent="Флот недоступен. "+e.message;});
   mountLocal().catch(e=>{$("iPanel").textContent="Данные I/EC недоступны. "+e.message;});
   state.matches=e=>(!state.aggregate||e.id===state.aggregate)&&(!ata()||e.ata.includes(ata()))&&(!role()||(role()==="frame"?e.id==="FRAME-R":e.role===role()));
   state.contextOnly=e=>e.role==="exterior" && $("aircontext").checked && !!ata() &&

@@ -29,7 +29,8 @@ function verify(refs){
     assert.equal(blob,x.sha);assert.equal(sha(b),x.sha256);receipt.sources[key]=x;
   }
 }
-verify(local);
+import fleet from "../studio/fleet-sources.js";
+verify(local);verify(fleet);
 const browser=await chromium.launch({executablePath:process.env.EDGE_PATH||"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",headless:false});
 const ctx=await browser.newContext({viewport:receipt.viewport,deviceScaleFactor:1,locale:"ru-RU",serviceWorkers:"block"});
 receipt.edge=browser.version();
@@ -85,10 +86,22 @@ try{
   receipt.scene=await p.evaluate(()=>{
     const gl=v.renderer.getContext(),ext=gl.getExtension("WEBGL_debug_renderer_info");
     return {renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),
-      meshes:v.meshes.length,triangles:v.renderer.info.render.triangles,memory:performance.memory?.usedJSHeapSize??"NOT_AVAILABLE",
+      meshes:v.meshes.length,meshTriangles:v.meshes.reduce((sum,m)=>sum+(m.geometry.index?.count??m.geometry.attributes.position.count)/3,0),memory:performance.memory?.usedJSHeapSize??"NOT_AVAILABLE",
       nodes:v.space.nodes.size};
   });
   await shot("overview");
+  // Frame intervals during a fixed sequence of real pointer events. No threshold.
+  await p.evaluate(()=>{window.samples=[];window.collect=true;
+    requestAnimationFrame(function tick(t){samples.push(t);if(collect)requestAnimationFrame(tick);});});
+  const rect=await p.locator("#scene").boundingBox();
+  await p.mouse.move(rect.x+rect.width*.28,rect.y+rect.height*.52);
+  await p.mouse.move(rect.x+rect.width*.72,rect.y+rect.height*.52,{steps:40});
+  await frame();
+  receipt.nav=await p.evaluate(()=>{window.collect=false;const dt=samples.slice(1).map((x,i)=>x-samples[i]);
+    return {dt,meanFps:1000*dt.length/(samples.at(-1)-samples[0])};});
+  await p.evaluate(()=>document.addEventListener("pointerdown",e=>{
+    if(e.target.closest("[data-path]"))window.selectionStart=performance.now();
+  },true));
   await select("ata","57");await select("role","frame");
   assert.deepEqual(await p.locator("[data-entity]").evaluateAll(es=>es.map(e=>e.dataset.entity)),["FRAME-R"]);
   await select("role","");await search("PANEL");
@@ -101,7 +114,9 @@ try{
   const exterior=await p.locator("[data-entity]").evaluateAll(es=>es.map(e=>e.dataset.entity));
   assert(exterior.includes("AIR-PATCH")&&exterior.includes("AIR-ENV"));add("Exterior","both no ATA",exterior);
   await select("role","");await click("local");await click("cellsTab");
-  await path("344541");await path("61");await search("");
+  await path("344541");await frame();
+  receipt.nav.selectionTwoFramesMs=await p.evaluate(()=>performance.now()-selectionStart);
+  await path("61");await search("");
   const before=await state();assert.equal(before.roots.length,2);
   await click("isolate");await click("isolate");await click("toNeighbor");await click("local");
   assert.deepEqual((await state()).roots,before.roots);
@@ -153,7 +168,58 @@ try{
   await p.click("#scene");assert.match(await value("notice"),/Неоднозначная/);
   await p.evaluate(()=>v.pick=window.originalPick);assert.deepEqual(await state(),baseline);
   add("Injected D20 raster mismatch","refusal and no mutation",await value("notice"));
-  // Fleet stage
+  await click("infoTab");await click("layer0");await click("annotate");
+  await p.fill("#annotation","Сохранить при возврате");await click("geoTab");
+  const saved=await state();
+  await click("fleetMode");
+  const fleetText=()=>value("fleet");
+  const earlyV=await fleetText();
+  assert(!/B-B1|U-late|NB2-diagnostic/.test(earlyV));assert(earlyV.includes("[1/4, 3/4]"));
+  await shot("late-K10");
+  for(const i of [0,1,2,3,0]){
+    await click("release"+i);
+    const key=["early","later","original","diagnostic/later"][i];
+    const s=key.split("/").reduce((v,k)=>v[k],JSON.parse(bytes("studio/data/xref/coverage-result.json")));
+    const raw=await fleetText();
+    assert.equal(await p.locator("#atlas .fleet-cells button").count(),8);
+    assert(raw.includes(s.manifest.id));
+    assert.equal(await p.locator("#atlas .fleet-cells .zone").count(),s.zone.length);
+    for(const row of s.scores[2].statuses)
+      assert(raw.includes(row.board+row.status));
+    assert.equal(await value("cell2"),"Ячейка 2"+["[1/4, 3/4]","[1/2, 3/4]","[1/2, 3/4]","CONFLICT · null"][i]);
+    if(i===0)assert.equal(raw,earlyV);
+    else await shot("case-"+i);
+    add("V "+s.manifest.id,"matching coverage field, cell 2, no transfer",{manifest:s.manifest,score:s.scores[2],zone:s.zone,priority:s.priority});
+  }
+  await click("cell7");await click("release1");assert((await fleetText()).includes("UPOSITIVE"));
+  await click("cell2");await click("atlasTab1");
+  assert.match(await fleetText(),/AIR-PATCH/);assert.match(await fleetText(),/F2/);
+  await shot("factors");
+  await click("atlasTab2");
+  for(const [i,key] of ["local","common"].entries()){
+    await click("wave"+i);
+    const w=JSON.parse(bytes("studio/data/xref/dyn-receipt.json")).waves[key];
+    const n=JSON.parse(bytes("studio/data/xref/native-result.json"));
+    assert.deepEqual(n[key].state.history.slice(0,10),n.initial.history);
+    const t=await fleetText();
+    for(const k of ["Затронуто "+w.nodes,"Кандидатов"+w.candidates.length,"Reviewed"+w.reviewed.length,"Deferred"+w.deferred.length,
+      "Открытый долг"+w.open_debt,"10 → 12","conflict=true","новая волна false","BUDGET_EXHAUSTED","NO_REVALIDATION_EVIDENCE"])assert(t.includes(k),k);
+    add("DYN "+key,"independent B0 prefix, statuses and debt",w);await shot("dyn-"+key);
+  }
+  await click("instanceMode");await frame();assert.deepEqual(await state(),saved);
+  await click("infoTab");assert.equal(await p.inputValue("#annotation"),"Сохранить при возврате");
+  assert.match(await value("candidate"),/late-B-K11/);assert.match(await value("candidate"),/Получение версии ЦДUNKNOWN/);
+  await p.locator("#candidate").scrollIntoViewIfNeeded();await shot("return");
+  add("Instance return","saved roots, camera, draft; candidate only",await state());
+  await click("geoTab");
+  // Corrupt only a response in a separate test page, leaving the files intact.
+  const testPage=await ctx.newPage();
+  await testPage.route("**/data/xref/fixture.json",route=>route.fulfill({body:"{}",contentType:"application/json"}));
+  await testPage.goto(url);
+  await testPage.waitForFunction(()=>document.querySelector("#iPanel").textContent.includes("SHA-256"));
+  assert.equal(await testPage.locator("#tick0").count(),0);
+  add("Altered fixture response","panel fails closed, not T17",await testPage.locator("#iPanel").textContent());
+  await testPage.close();
   receipt.after=hashInputs();assert.deepEqual(receipt.before,receipt.after);
   assert.deepEqual(receipt.errors,[]);
   receipt.status="PASS";

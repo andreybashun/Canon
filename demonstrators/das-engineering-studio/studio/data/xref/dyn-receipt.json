@@ -1,0 +1,204 @@
+{
+  "python": "3.13.5",
+  "input_blob": "49b2e7cc815e692767eecd4cb249ae92818e8092",
+  "checker_blob": "86e0e36a6d582abcf5186c086f0d40c7838faa45",
+  "passed": 14,
+  "total": 14,
+  "tests": [
+    {
+      "name": "local scope/rounds/edge counters",
+      "pass": true
+    },
+    {
+      "name": "local candidates/budget/deferred",
+      "pass": true
+    },
+    {
+      "name": "local history/B0/status/authority",
+      "pass": true
+    },
+    {
+      "name": "common scope/rounds/edge counters",
+      "pass": true
+    },
+    {
+      "name": "common candidates/budget/deferred",
+      "pass": true
+    },
+    {
+      "name": "common history/B0/status/authority",
+      "pass": true
+    },
+    {
+      "name": "initial synchronous transitions/fixed point",
+      "pass": true
+    },
+    {
+      "name": "initial strict rounds/new canonical pairs",
+      "pass": true
+    },
+    {
+      "name": "initial calls/unions/full-set occurrences",
+      "pass": true
+    },
+    {
+      "name": "afterRefutation synchronous transitions/fixed point",
+      "pass": true
+    },
+    {
+      "name": "afterRefutation strict rounds/new canonical pairs",
+      "pass": true
+    },
+    {
+      "name": "afterRefutation calls/unions/full-set occurrences",
+      "pass": true
+    },
+    {
+      "name": "original B0, unaffected C, replay and collision",
+      "pass": true
+    },
+    {
+      "name": "finite class and summary counters",
+      "pass": true
+    }
+  ],
+  "waves": {
+    "local": {
+      "seed": "obs-A",
+      "affected": [
+        "obs-A",
+        "M0",
+        "L-A0",
+        "L-B0",
+        "Cert-A0",
+        "Cert-B0"
+      ],
+      "nodes": 6,
+      "max_distance": 3,
+      "out_edges": 6,
+      "round_sizes": [
+        0,
+        1,
+        3,
+        5,
+        6
+      ],
+      "strict_extensions": 4,
+      "phi_calls": 5,
+      "close_edge_visits": 55,
+      "bfs_edge_visits": 66,
+      "candidates": [
+        "Cert-A0",
+        "Cert-B0"
+      ],
+      "budget": 1,
+      "reviewed": [
+        "Cert-A0"
+      ],
+      "deferred": [
+        "Cert-B0"
+      ],
+      "remaining": 0,
+      "open_debt": 2,
+      "history_before": 10,
+      "history_after": 12
+    },
+    "common": {
+      "seed": "method",
+      "affected": [
+        "method",
+        "M0",
+        "L-A0",
+        "L-B0",
+        "Cert-A0",
+        "Cert-B0",
+        "Cert-C0"
+      ],
+      "nodes": 7,
+      "max_distance": 3,
+      "out_edges": 6,
+      "round_sizes": [
+        0,
+        1,
+        3,
+        5,
+        7
+      ],
+      "strict_extensions": 4,
+      "phi_calls": 5,
+      "close_edge_visits": 55,
+      "bfs_edge_visits": 77,
+      "candidates": [
+        "Cert-A0",
+        "Cert-B0",
+        "Cert-C0"
+      ],
+      "budget": 2,
+      "reviewed": [
+        "Cert-A0",
+        "Cert-B0"
+      ],
+      "deferred": [
+        "Cert-C0"
+      ],
+      "remaining": 0,
+      "open_debt": 3,
+      "history_before": 10,
+      "history_after": 12
+    }
+  },
+  "exchange": {
+    "initial": {
+      "known_pairs": [
+        2,
+        4,
+        6
+      ],
+      "new_pairs": 4,
+      "strict_rounds": 2,
+      "F_calls": 3,
+      "route_unions": 12,
+      "sender_identity_occurrences": [
+        2,
+        6,
+        8
+      ],
+      "sender_identity_occurrences_total": 16
+    },
+    "afterRefutation": {
+      "known_pairs": [
+        7,
+        8,
+        9
+      ],
+      "new_pairs": 2,
+      "strict_rounds": 2,
+      "F_calls": 3,
+      "route_unions": 12,
+      "sender_identity_occurrences": [
+        9,
+        11,
+        12
+      ],
+      "sender_identity_occurrences_total": 32
+    }
+  },
+  "enumeration": {
+    "dependencySeeds": 1024,
+    "dependencyCoverPairs": 5120,
+    "dependencyFixedSets": 47,
+    "maxStrictExtensions": 4,
+    "productStates": 512,
+    "productCoverPairs": 2304,
+    "productFixedStates": 8,
+    "maxStrictExchangeRounds": 2
+  },
+  "replay": {
+    "newWave": false,
+    "conflict": false
+  },
+  "collision": {
+    "newWave": false,
+    "conflict": true
+  }
+}
