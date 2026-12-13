@@ -1,4 +1,5 @@
 import * as T from "three";
+import {constructionOctants} from "./space.js";
 import {Shell} from "./shell.js";
 import {SurfaceCut,lookupGLSL} from "./surface-cut.js";
 
@@ -32,7 +33,8 @@ void main(){
 const overlay=`
 uniform sampler2D ids,ghosts,styles;
 uniform int restoreId,stroke;
-uniform bool lines;
+uniform bool lines,showAtlas;
+uniform vec4 ratings[8];
 int keyAt(sampler2D map,ivec2 p){
   if(any(lessThan(p,ivec2(0))) || any(greaterThanEqual(p,textureSize(map,0))))return 0;
   ivec2 id=ivec2(texelFetch(map,p,0).rg*255.+.5);
@@ -49,6 +51,25 @@ void main(){
   }
   if(key==0)discard;
   vec4 style=texelFetch(styles,ivec2(key%128,key/128),0);
+  if(showAtlas && key<=8){
+    // The eight L1 addresses are looked up by path when the ID pass is built.
+    vec4 r=ratings[key-1]; // lower, width, zone, selection
+    bool edge=keyAt(ids,p+d)!=key || keyAt(ids,p-d)!=key ||
+              keyAt(ids,p+d.yx)!=key || keyAt(ids,p-d.yx)!=key;
+    vec3 ink=r.x==0.?vec3(.33,.47,.68):r.x<.5?vec3(.086,.733,.647):vec3(.875,.345,.443);
+    float k=gl_FragCoord.x+gl_FragCoord.y;
+    if(r.x<0.){
+      // Conflict is categorical; never use a scalar colour.
+      bool crosshatch=mod(k,14.)<2. || mod(gl_FragCoord.x-gl_FragCoord.y,14.)<2.;
+      ink=crosshatch?vec3(.9,.77,1.):vec3(.27,.17,.33);
+    }else if(r.y>0. && mod(k,8./r.y)<1.6)ink=mix(ink,vec3(1.),.37);
+    if(edge || sampleValue.b>.6)ink=vec3(.07,.16,.23);
+    if(r.z>0. && mod(k,13.)<7. && (edge || sampleValue.b>.1))ink=vec3(1.);
+    if(r.w>0. && (keyAt(ids,p+3*d)!=key || keyAt(ids,p-3*d)!=key ||
+         keyAt(ids,p+3*d.yx)!=key || keyAt(ids,p-3*d.yx)!=key))ink=vec3(1.,.81,.25);
+    if(style.a>.30 && edge)ink=vec3(.75,.92,1.);
+    gl_FragColor=vec4(ink,edge?1.:.80);return;
+  }
   float line=lines?sampleValue.b:0.;
   vec3 ink=style.a>.06?style.rgb:vec3(.23,.78,.83);
   if(style.a>.39)ink=vec3(.38,.76,1.);
@@ -74,11 +95,21 @@ export class SurfaceShell extends Shell {
     }
     const m=this.quad.material;
     m.uniforms.ghosts={value:this.ghosts.texture};m.uniforms.restoreId={value:0};
+    m.uniforms.showAtlas={value:false};
+    m.uniforms.ratings={value:Array.from({length:8},()=>new T.Vector4())};
     m.uniforms.lines={value:true};m.fragmentShader=overlay;
   }
   setState(s,planes){
     this.state=s;this.cells=this.cut.update(s);
     this.cellsByPath=new Map(this.cells.map((c,i)=>[c.path,i+1]));
+    const u=this.quad.material.uniforms;
+    u.showAtlas.value=!!s.atlas;
+    if(s.atlas)this.cells.forEach(({path},i)=>{
+      const index=constructionOctants.indexOf(path),score=s.atlas.scores[index];
+      if(!score || i>=8)throw Error("Нет соответствия V / L1");
+      u.ratings.value[i].set(score.lower??-1,score.lower===null?0:score.upper-score.lower,
+        +s.atlas.zone.includes(index),+(index===s.atlas.index));
+    });
     this.idMaterial.clippingPlanes=planes;
     for(const {source,proxy} of this.pairs)proxy.visible=source.visible;
     this.hasHidden=this.cells.some(c=>c.hidden && !c.omitted);

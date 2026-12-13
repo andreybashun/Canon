@@ -14,12 +14,17 @@
 <div class="actions"><button id="hideInactive">Скрыть неактивное</button><button id="showAll">Показать всё</button></div></section>
 <div class="tabs"><button id="objectsTab" aria-pressed="true">Объекты</button><button id="cellsTab" aria-pressed="false">Октанты</button></div>
 <div id="catalog" class="catalog"></div></aside>
-<section class="stage"><div class="stage-bar"><div><span class="live"></span><b>Пространство</b></div><div><button id="back3d" hidden>← Вернуться в 3D</button><select id="representation" aria-label="Представление самолёта"><option value="wire" selected>Каркас</option><option value="wire-inner">Каркас с внутренними рёбрами</option><option value="surface">Тело</option><option value="surface-edges">Тело с рёбрами</option></select><button id="home">Общий вид</button><button id="local">К панели ↗</button></div></div>
+<section class="stage"><div class="fleet-only fleet-top"><b id="fleetLayer"></b><button id="fleetHome">Общий вид</button></div>
+<div class="fleet-only fleet-warning">Условная накладка V-REF-01 на G7. Физическое соответствие не установлено</div><div class="stage-bar"><div><span class="live"></span><b>Пространство</b></div><div><button id="back3d" hidden>← Вернуться в 3D</button><select id="representation" aria-label="Представление самолёта"><option value="wire" selected>Каркас</option><option value="wire-inner">Каркас с внутренними рёбрами</option><option value="surface">Тело</option><option value="surface-edges">Тело с рёбрами</option></select><button id="home">Общий вид</button><button id="local">К панели ↗</button></div></div>
 <div class="viewport" id="viewport"><canvas id="scene" aria-label="Трёхмерное пространство DAS-AIR-01"></canvas>
 <canvas id="sectionCanvas" hidden aria-label="Нормальное сечение G7 и сетка AIR-T1"></canvas>
 <div class="hud"><span id="viewName">ОБЩИЙ ВИД</span><small id="selectionTag">AIR-F1 / м</small><small id="sketchInfo"></small></div><div id="tooltip" hidden></div><span id="pivot" hidden aria-hidden="true"></span><div id="marquee" hidden><span></span></div>
 <div class="legend"><span id="sectionKey" hidden>Контур G7</span><span class="hover-dot"></span> Наведение <span class="core-dot"></span> Ядро <span class="belt-dot"></span> Пояс</div><canvas id="axes" width="86" height="86" aria-label="Ориентация осей AIR-F1"></canvas></div>
-<div class="tools"><label>Режим<select id="mode"><option value="cell">Выделение</option><option value="hide">Видимость</option><option value="object">Осмотр объекта</option></select></label>
+<div class="fleet-only fleet-key">
+<div id="fleetLegend"><b>Нижняя граница</b> <i></i> 0 <i></i> ¼ <i></i> ½ <i></i> Конфликт
+<span>Штриховка · ширина интервала</span><span>Пунктир · зона</span><span>Жёлтый контур · выбор</span></div>
+<span id="fleetHint"></span> · Колесо · масштаб и поворот · ПКМ · сдвиг
+<div>Карта 08 / UX-FLEET v1 · e29808a · V 0…7 → компактные L1 · без переноса данных экземпляра</div></div><div class="tools"><label>Режим<select id="mode"><option value="cell">Выделение</option><option value="hide">Видимость</option><option value="object">Осмотр объекта</option></select></label>
 <label>Куб 32 м<select id="level"><option value="1">L1 · 8 × 16 м</option><option value="2">L2 · 64 × 8 м</option></select></label>
 <label id="axisCut">Сечение<select id="section"><option value="">Выкл.</option><option value="x">YZ · X</option><option value="y">XZ · Y</option><option value="z">XY · Z</option></select></label>
 <div id="sliceRow" hidden><span id="offsetLabel">Смещение, м</span><input id="offset" type="range" min="-32" max="32" step="any" value="0" aria-label="Грубое смещение"><button id="minus" aria-label="Уменьшить смещение">−</button><input type="number" id="precise" step="any" min="-32" max="32" aria-label="Смещение в метрах"><button id="plus" aria-label="Увеличить смещение">+</button><button id="axial">Эскиз</button></div>
@@ -29,8 +34,13 @@
 <section class="core"><h2>Рабочее ядро</h2><div id="zones"></div><div class="actions"><button id="refine">Refine +1</button><button id="expand">Раскрыть узлы</button><button id="clear" title="Снять выделение всех областей, сохранив измельчение">Сбросить выбор</button><button id="normalSection" title="Разрез через активную область и нормаль к поверхности G7">Нормальное сечение</button></div></section>
 <section><details open><summary>Сведения</summary><div id="facts"></div></details></section>
 <section><details><summary>Слои и история</summary><label class="check"><input type="checkbox" id="lattice" checked> Линии разбиения</label><label class="check"><input type="checkbox" id="voxels"> Воксели внешней области</label><label class="check"><input type="checkbox" checked id="belt"> Соседний пояс</label><label class="check"><input type="checkbox" id="provenance"> Конфигурация и история</label><div id="history" hidden></div></details></section>
-<section id="neighborsSection" hidden><h2>Соседние октанты</h2><label>Адрес в поясе<select id="neighbor"></select></label><div class="actions"><button id="toNeighbor">Перейти</button><button id="addNeighbor">Добавить</button></div></section></div></aside></main>
-<section id="fleet" hidden class="x-panel" aria-label="Мастер-срезы"><div id="fleetNav"></div><div id="atlas"></div><div id="basis"></div></section>
+<section id="neighborsSection" hidden><h2>Соседние октанты</h2><label>Адрес в поясе<select id="neighbor"></select></label><div class="actions"><button id="toNeighbor">Перейти</button><button id="addNeighbor">Добавить</button></div></section></div></aside><section id="fleet" hidden class="x-panel" aria-label="Мастер-срезы">
+<div id="fleetTree"><div id="fleetNav"></div>
+<div id="fleetSearchRow"><label>Поиск в дереве<input id="fleetSearch" type="search" placeholder="V-2 или AIR-T1/25"></label>
+<p id="fleetEmpty" hidden>UNKNOWN · нет сопоставления</p></div><div id="atlas"></div></div>
+<div id="fleetInspector"><div id="scorePanel"></div><div id="basis"></div></div>
+</section></main>
+
 <footer><span>Исследовательский демонстратор · Синтетические данные · Не для инженерного допуска</span><span id="treeVersion"></span></footer>
 <dialog id="confirm"><form method="dialog"><span class="eyebrow">СТРУКТУРНОЕ ИЗМЕЛЬЧЕНИЕ</span><h2>Подтвердить refine +1</h2><div id="plan"></div><label class="check" id="guard" hidden><input type="checkbox" id="includeAll"><span id="guardText"></span></label><div class="actions"><button value="cancel">Отмена</button><button id="apply" value="apply">Добавить потомков</button></div></form></dialog>
 <p id="notice" role="status" hidden></p><noscript>Для рабочего места требуется JavaScript.</noscript>

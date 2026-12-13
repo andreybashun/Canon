@@ -160,7 +160,7 @@ export class View {
   setState(s) {
     this.state=s;this.surfaceMode=s.domain==="surface";
     this.shell=this.surfaceMode?this.surfaceShell:this.volumeShell;
-    this.surfaceShell.cut.uniforms.maskConstruction.value=this.surfaceMode;
+    this.surfaceShell.cut.uniforms.maskConstruction.value=this.surfaceMode&&!s.exterior;
     const {region,space}=s, roots=region.roots.map(p=>space.bounds(p));
     const axis=s.section ? "xyz".indexOf(s.section) : -1;
     this.clip=axis<0?null:new T.Plane(v3([0,1,2].map(i=>i===axis?-1:0)),s.offset);
@@ -173,6 +173,7 @@ export class View {
       mesh.visible=(!this.surfaceMode || !mesh.userData.volume) && isolated && (!ghost || !s.hideInactive) &&
         (!e.detail || this.local || e.id===s.selected || e.id===s.aggregate) &&
         !(e.role==="exterior" && s.filtered && !active && !context && !s.aircontext);
+      if(s.exterior && mesh.userData.volume)mesh.visible=e.role==="exterior";
       const accent=s.filtered ? active : e.id===s.selected;
       const wire=s.representation.startsWith("wire"),volume=mesh.userData.volume;
       mesh.material.colorWrite=volume || !wire;
@@ -182,6 +183,10 @@ export class View {
       mesh.material.depthWrite=!volume && !ghost && !mesh.userData.flush;
       mesh.material.opacity=volume?(ghost?.009:accent?.11:.022):(ghost?.09:1);
       mesh.material.clippingPlanes=planes;
+      if(s.exterior && volume){
+        mesh.material.color.set(e.id==="AIR-PATCH"?"#68efdb":"#99bffc");
+        mesh.material.opacity=e.id===s.exterior ? .14:.035;
+      }
       for (const child of mesh.children) {
         const mat=child.material;
         mat.clippingPlanes=planes;mat.transparent=true;
@@ -192,6 +197,10 @@ export class View {
           child.userData.baseColor=accent?"#ffbe67":volume?"#529294":!wire?"#365568":
             e.role==="boundary"?"#8cd7cc":"#c2dce3";
           child.userData.baseOpacity=ghost?(volume?.09:.18):volume?.24:accent?1:.78;
+          if(s.exterior && volume){
+            child.userData.baseColor=e.id==="AIR-PATCH"?"#68efdb":"#99bffc";
+            child.userData.baseOpacity=e.id===s.exterior?1:.4;
+          }
           child.visible=child.userData.baseVisible;mat.color.set(child.userData.baseColor);
           mat.opacity=child.userData.baseOpacity;
         }
@@ -242,6 +251,12 @@ export class View {
   pick(event){
     if(!this.state)return null;
     this.aim(event);
+    if(this.state.exterior){
+      const hits=this.ray.intersectObjects(this.meshes.filter(m=>m.visible&&m.userData.volume),false);
+      const obj=(hits.find(h=>h.object.userData.entity.id==="AIR-PATCH")??hits[0])?.object;
+      return obj?{id:obj.userData.entity.id,object:true}:null;
+    }
+    if(this.state.fleet&&!this.state.atlas)return null;
     const cell=this.shell.at(event.clientX,event.clientY);
     if(this.surfaceMode && this.state.mode==="hide"){
       const ghost=this.shell.nearestHidden(event.clientX,event.clientY,!!cell);

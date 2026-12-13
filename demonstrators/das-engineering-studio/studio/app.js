@@ -1,3 +1,4 @@
+import {fleetBridge} from "./fleet-bridge.js";
 import {mountFleet} from "./xref-fleet.js";
 import {mountLocal} from "./xref-local.js";
 import {fitsDisplay} from "./surface-cut.js";
@@ -56,7 +57,8 @@ async function start(){
   }
   $("geoTab").onclick=()=>showInfo(false);
   $("infoTab").onclick=()=>showInfo(true);
-  mountFleet(data).catch(e=>{$("masterInfo").textContent="Флот недоступен. "+e.message;});
+  let fleet;
+  const loadFleet=()=>mountFleet(data,fleet).catch(e=>{$("masterInfo").textContent="Флот недоступен. "+e.message;});
   mountLocal().catch(e=>{$("iPanel").textContent="Данные I/EC недоступны. "+e.message;});
   state.matches=e=>(!state.aggregate||e.id===state.aggregate)&&(!ata()||e.ata.includes(ata()))&&(!role()||(role()==="frame"?e.id==="FRAME-R":e.role===role()));
   state.contextOnly=e=>e.role==="exterior" && $("aircontext").checked && !!ata() &&
@@ -106,6 +108,7 @@ async function start(){
     state.selected=id;state.active=path;showInfo(false);refresh();
   }
   function pick(hit){
+    if(fleet.active){fleet.pick(hit);return;}
     // Do not silently trust a raster ID at the numerical limit.
     if(!drawing.active && view.surfaceMode && !hit.restore){
       const face=view.geometryHit();
@@ -120,6 +123,7 @@ async function start(){
     select(hit.path);
   }
   function applyFrame(paths,add){
+    if(fleet.active)return;
     if(!drawing.active && paths.some(p=>p.length===MAX_DEPTH)){
       notice("Рамка содержит D20. Уточните адреса в дереве или на сечении.");return;
     }
@@ -132,6 +136,13 @@ async function start(){
   function hover(hit,event) {
     const tip=$("tooltip");tip.hidden=!hit;
     if(!hit)return;
+    if(fleet.active){
+      tip.textContent=hit.id??("AIR-T1/"+hit.path+" · V-"+Number(hit.path[0]));
+      const r=$("viewport").getBoundingClientRect();
+      tip.style.left=Math.max(0,Math.min(r.width-tip.offsetWidth,event.clientX-r.left+10))+"px";
+      tip.style.top=Math.max(0,Math.min(r.height-tip.offsetHeight,event.clientY-r.top+10))+"px";
+      return;
+    }
     const e=byId.get(hit.id),address=addr(hit.path)+" · глубина "+hit.path.length+" · "+step(hit.path.length);
     tip.textContent=hit.restore?address+" · ЛКМ восстановит участок":hit.object?e.id+" · "+roles[e.role]+" · "+version+" · "+address:
       address+(state.mode==="hide"?" · ЛКМ скроет участок":"");
@@ -140,9 +151,12 @@ async function start(){
     tip.style.top=Math.max(4,Math.min(rect.height-tip.offsetHeight-4,event.clientY-rect.top+12))+"px";
   }
   view=new View($("scene"),records,space,pick,applyFrame,hover,local=>{
+    if(fleet?.active){view.setState(view.state);return;}
     if(!drawing?.active)$("viewName").textContent=local?"ЛОКАЛЬНЫЙ ВИД":"ОБЩИЙ ВИД";
     if(view && region)view.setState({...state,region});
   });
+  fleet=fleetBridge(view,space,refresh);loadFleet();
+  $("fleetHome").onclick=()=>view.overview();
   drawing=new SectionView($("sectionCanvas"),view,{onClick:pick,onFrame:applyFrame,onHover:hover});
   function changeDrawing(enabled,axial=false){
     if(enabled){

@@ -67,29 +67,40 @@ header .switch{display:flex;gap:3px;margin-left:auto;background:#061923;padding:
 .switch button{color:#bfced6;border:0;background:none;font-size:13px;padding:5px 14px}
 .switch button[aria-pressed=true]{background:#96dfcf;color:#0e3c42;font-weight:600}
 body{display:grid;grid-template-rows:58px minmax(0,1fr) auto}
-main,#fleet{grid-area:2/1}
-main.parked{visibility:hidden;pointer-events:none}
-#fleet{flex:1;min-height:0;display:grid;grid-template-columns:minmax(206px,18%) 1fr minmax(300px,25%);background:#edf3f4;overflow:auto}
-#fleet>div{overflow:auto;padding:24px;min-width:0}
-#fleet #fleetNav{border-right:1px solid var(--border);background:white;padding:24px 16px}
-#fleet #basis{padding:12px;background:#f7f9fa;border-left:1px solid var(--border)}
-#fleetNav h2{margin:5px 0 22px;font-weight:600;font-size:25px}
-#fleetNav .x-options{display:flex;flex-direction:column;gap:6px;margin-bottom:24px}
-#fleetNav button{text-align:left;font-size:13px;padding:9px 12px}
-#fleetNav .x-alert{margin-top:24px}
-#atlas h1{margin-top:6px}
-#atlas .x-card{padding:16px;margin:14px 0}
-#atlas h3{font-size:17px}
-#atlas .facts{max-width:360px}
-#atlas table{border-collapse:collapse;width:100%;margin:12px 0;text-align:left;table-layout:fixed}
-#atlas tr{border-bottom:1px solid #dce5e9}
-#atlas th,#atlas td{padding:8px}
-#atlas th{color:var(--dim);font-weight:500;font-size:12px;background:#eff5f6}
-#atlas th:first-child{width:20%}
-#atlas th:nth-child(2){width:28%}
-.fleet-cells{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:18px 0 10px}
-.fleet-cells button{padding:12px 2px;border-bottom:4px solid #b6c9cf}
-.fleet-cells .zone{border-bottom-color:#28b49e}
-.fleet-cells span{display:block;font-size:16px;font-weight:600}
+main{grid-area:2/1}
+#fleet{display:contents}
+.fleet-only,.fleet-open :is(.left,.right,.tools,.view-hint,.hud,.legend,.stage-bar,#sectionCanvas){display:none}
+main.fleet-open{grid-template-columns:clamp(212px,17vw,266px) minmax(310px,1fr) clamp(340px,26vw,444px)}
+.fleet-open .stage{grid-area:1/2}
+#workspace.fleet-open.in-section :is(#scene,#axes){visibility:visible}
+.fleet-open .fleet-only{display:block}
+.fleet-open .fleet-top{display:flex;justify-content:space-between;align-items:center;background:#edf3f3;padding:7px 14px}
+.fleet-top b{font:600 13px Consolas,monospace}
+.fleet-top button{font-size:12px}
+.fleet-warning{background:#fff1cf;padding:7px 14px;font-size:13px;color:#724918}
+.fleet-key{padding:10px 14px;color:#536c79;font-size:12px;line-height:1.7}
+#fleetLegend{display:flex;flex-wrap:wrap;align-items:center;gap:5px;color:#18313e}
+#fleetLegend span{margin-left:9px}
+#fleetLegend i{width:14px;height:14px;background:#5478ad;border-radius:3px}
+#fleetLegend i:nth-of-type(2){background:#16bba5}
+#fleetLegend i:nth-of-type(3){background:#df5871}
+#fleetLegend i:nth-of-type(4){background:repeating-linear-gradient(45deg,#462b54 0 3px,#e5c3ff 3px 5px)}
+#fleetTree,#fleetInspector{min-height:0;overflow:auto;padding:15px;scrollbar-width:thin}
+#fleetTree{grid-area:1/1;border-right:1px solid #cedadd;background:#f9fbfb}
+#fleetInspector{grid-area:1/3;border-left:1px solid #cedadd;background:#edf3f4}
+#fleetNav .x-options{display:flex;flex-direction:column;gap:4px;margin-bottom:16px}
+#fleetNav button,#atlas button{text-align:left;font-size:13px;padding:7px 10px}
+#fleetSearch{width:100%;margin-top:4px;padding:6px;border:1px solid #b9c9ce;border-radius:4px}
+#atlas button{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:4px;font-size:12px}
+#atlas button::before{content:attr(data-path);font:11px Consolas,monospace}
+#atlas .zone{border-left:4px dashed #21b6ac}
+#scorePanel h1{font-size:22px}
+#scorePanel .x-card{padding:10px}
+#scorePanel table{border-collapse:collapse;width:100%;margin:12px 0;text-align:left;table-layout:fixed;font-size:12px}
+#scorePanel tr{border-bottom:1px solid #dce5e9}
+#scorePanel th,#scorePanel td{padding:5px}
+#scorePanel th{font-weight:500;background:#eff5f6}
+#scorePanel th:first-child{width:20%}
+#scorePanel th:nth-child(2){width:32%}
 #masterInfo{padding-top:0}
-@media(max-width:1080px){#fleet{grid-template-columns:205px 1fr}#fleet #basis{grid-column:2}#fleet>div{overflow:visible}.head-id{display:none}}
+@media(max-width:1080px){.head-id{display:none}}

@@ -1,3 +1,4 @@
+import {constructionOctants as paths} from "./space.js";
 import refs from "./fleet-sources.js";
 import {$,readPackage,element,paragraph,button,choices,fields,card,details,source} from "./xref-ui.js";
 
@@ -38,6 +39,9 @@ function damage(data,cut,ref,index,choose){
   const cells=element("div",null,"fleet-cells");
   for(const score of cut.scores){
     const b=button("cell"+score.cell,"Ячейка "+score.cell,()=>choose(score.cell));
+    b.dataset.path=paths[score.cell];
+    b.dataset.find=[score.cell,"v-"+score.cell,"cell "+score.cell,"cell"+score.cell,"ячейка "+score.cell,
+      paths[score.cell],"air-t1/"+paths[score.cell]].join("|");
     b.setAttribute("aria-pressed",score.cell===index);
     b.classList.toggle("zone",cut.zone.includes(score.cell));
     b.append(element("span",interval(score)));cells.append(b);
@@ -64,9 +68,10 @@ function damage(data,cut,ref,index,choose){
         source(vr,"/reference/ignoredFactors",data["fleet-receipt"].reference.ignoredFactors),
         source(coverage,"/comparison",comparison)));
   }
-  $("atlas").replaceChildren(element("div","V-REF-01  /  "+m.id,"eyebrow"),element("h1","Атлас повреждаемости"),
+  $("atlas").replaceChildren(element("h3","AIR-T1 / L1 · V 0…7"),cells);
+  $("scorePanel").replaceChildren(element("div","V-REF-01  /  "+m.id,"eyebrow"),element("h1","Атлас повреждаемости"),
     paragraph("F1 · SYNTH-TYPE-v1 · exposure 1 · t_state "+cut.tState+" · "+cut.cohort.join("/")+" · знаменатель "+s.denominator),
-    cells,paragraph("Восемь условных ячеек  ·  бирюзовая линия обозначает зону"),result,rationale);
+    paragraph("Опора V-"+index+" → AIR-T1/"+paths[index]+" · условно"),result,rationale);
   $("basis").replaceChildren(card("Основания · K"+m.k,
     paragraph(m.id+" · условный мастер-манифест. Время знания локального источника и доступность мастеру раздельны."),
     paragraph("E/F относятся к F2. D и D-alt отложены. Все четверо исключены из fit."),
@@ -85,14 +90,14 @@ function damage(data,cut,ref,index,choose){
 
 function factors(reference,geometry){
   const air=geometry.entities.filter(e=>e.role==="exterior");
-  $("atlas").replaceChildren(element("div","V-REF-01  /  УСЛОВНЫЕ КЛАССЫ","eyebrow"),element("h1","Атлас внешних факторов"),
+  $("scorePanel").replaceChildren(element("div","V-REF-01  /  УСЛОВНЫЕ КЛАССЫ","eyebrow"),element("h1","Атлас внешних факторов"),
     card("Эпоха V · t_state "+reference.context.tState,
       table(["Класс","Борта","Экспозиция"],["F1","F2"].map(f=>[f,reference.roster.filter(r=>r.factor===f).map(r=>r.id).join(" · "),reference.context.exposure])),
       paragraph("Классы из roster. Охват и значения физических воздействий UNKNOWN. Совпадение областей не доказывает причинность."),
       source(vr,"/reference/context",reference.context),source(vr,"/reference/roster",reference.roster)),
     card("G7 · отдельная схема внешней области",
       table(["ID","Область","Адрес опоры AIR-F1, м"],air.map(e=>[e.id,e.label,e.anchor.join(" / ")])),
-      paragraph("Встречная привязка F1/F2 к G7 не установлена. Для просмотра в 3D выберите «Экземпляр» и роль «Внешняя область». ")));
+      paragraph("Встречная привязка F1/F2 к G7 не установлена. Выберите внешний объём в дереве или на виде. ")));
   $("basis").replaceChildren(card("Внешняя роль · exterior",
     ...air.map(e=>details(e.id+" · /entities/"+geometry.entities.indexOf(e),
       element("pre",JSON.stringify(e,null,2)))),
@@ -102,7 +107,7 @@ function factors(reference,geometry){
 function dynamics(data,choice,choose){
   const k=choice?"common":"local",a=data["native-result"],r=data["dyn-receipt"],w=r.waves[k];
   const state=a[k].state,c=state.waves[0].canonical;
-  $("atlas").replaceChildren(element("div","DYN-REF-01  /  НЕЗАВИСИМЫЕ АЛЬТЕРНАТИВЫ","eyebrow"),
+  $("scorePanel").replaceChildren(element("div","DYN-REF-01  /  НЕЗАВИСИМЫЕ АЛЬТЕРНАТИВЫ","eyebrow"),
     element("h1","Изменение основания"),choices("wave",["B0 → obs-A","B0 → method"],choice,choose),
     card(c.basis+" · "+c.evidenceKey,
       paragraph("Источник изменения · "+w.seed+"   /   Затронуто "+w.nodes+" из "+a.nodes.length+" узлов"),
@@ -126,33 +131,78 @@ function dynamics(data,choice,choose){
     element("p","Реальный барьер, доставка, атомарность и сроки OPEN. Новых сертификатов нет. authorization=false.","x-alert")));
 }
 
-export async function mountFleet(geometry){
+export async function mountFleet(geometry,bridge){
   const data=await readPackage(refs),v=data["coverage-result"];
   if(JSON.stringify(v)!==JSON.stringify(data["fleet-receipt"].coverage))throw Error("Расхождение V");
   const cuts=[v.early,v.later,v.original,v.diagnostic.later];
-  let tab=0,index=2,wave=0,version=0;
+  let tab=0,index=2,wave=0,version=0,external="AIR-PATCH";
+  const queries=["","",""];
+  function search(){
+    const q=$("fleetSearch").value.trim().toLowerCase();
+    queries[tab]=$("fleetSearch").value;
+    const buttons=[...$("atlas").querySelectorAll("[data-find]")];
+    let count=0;
+    for(const b of buttons){
+      b.hidden=!!q&&!b.dataset.find.split("|").some(k=>k.startsWith(q));
+      if(!b.hidden)count++;
+    }
+    $("fleetEmpty").hidden=count>0;
+  }
+  $("fleetSearch").oninput=search;
+  $("fleetSearch").onkeydown=e=>{
+    const matches=$("atlas").querySelectorAll("[data-find]:not([hidden])");
+    if(e.key==="Enter"&&matches.length===1)matches[0].click();
+  };
+  function choose(i){
+    if(i<0){$("fleetEmpty").hidden=false;return;}
+    index=i;queries[0]="";render();
+  }
+  function selectExternal(id){
+    if(!["AIR-PATCH","AIR-ENV"].includes(id))return;
+    external=id;queries[1]="";render();
+  }
   function render(){
     const ref=cases[version],cut=cuts[version];
-    $("fleetNav").replaceChildren(element("div","МЦД  /  ПРОСМОТР","eyebrow"),element("h2","Флот"),
+    $("fleetNav").replaceChildren(element("div","МЦД  /  G7","eyebrow"),
       choices("atlasTab",["Повреждаемость","Внешние факторы","Изменение основания"],tab,i=>{tab=i;render();}));
+    $("fleetSearchRow").hidden=tab===2;
+    $("fleetSearch").value=queries[tab];
+    $("atlas").replaceChildren();
     if(tab===0){
-      $("fleetNav").append(element("h3","Срез V · t_state 10"),choices("release",cuts.map(x=>x.manifest.id),version,i=>{version=i;render();}),
-        paragraph("Original и diagnostic открываются отдельно от истории позднего B."));
-      damage(data,cut,ref,index,i=>{index=i;render();});
-    }else if(tab===1)factors(data["fleet-receipt"].reference,geometry);
-    else dynamics(data,wave,i=>{wave=i;render();});
-    $("fleetNav").append(element("p","Показ существующего результата. Физический адрес и фокус экземпляра не переносятся.","x-alert"));
+      $("fleetNav").append(element("h3","Срез V · t_state 10"),choices("release",cuts.map(x=>x.manifest.id),version,i=>{version=i;render();}));
+      damage(data,cut,ref,index,choose);
+      $("fleetLayer").textContent=cut.manifest.id+"   /   V-"+index+" → AIR-T1/"+paths[index];
+    }else if(tab===1){
+      factors(data["fleet-receipt"].reference,geometry);
+      for(const id of ["AIR-PATCH","AIR-ENV"]){
+        const b=button("air"+id,id,()=>selectExternal(id));b.dataset.find=id.toLowerCase();
+        b.setAttribute("aria-pressed",external===id);$("atlas").append(b);
+      }
+      $("fleetLayer").textContent=external+" · область и интенсивность UNKNOWN";
+      $("scorePanel").prepend(card(external,paragraph("Внешний контекст G7. Фактор UNKNOWN, физической привязки к F1/F2 нет.")));
+    }else{
+      dynamics(data,wave,i=>{wave=i;render();});
+      $("fleetLayer").textContent="DYN · B0 · геометрическая привязка UNKNOWN";
+    }
+    $("fleetLegend").hidden=tab!==0;
+    $("fleetHint").textContent=tab===0?"ЛКМ · выбрать ячейку V":tab===1?"ЛКМ · внешний объём G7. F1/F2 не привязаны.":"DYN · самостоятельная карточка, G7 для ориентира";
+    $("fleetInspector").scrollTop=0;
     $("masterInfo").replaceChildren(masterCandidate(ref,cut));
+    if(tab!==2)search();
+    bridge.draw(tab,cut,index,external,hit=>{
+      if(tab===0)choose(paths.indexOf(hit.path));
+      if(tab===1)selectExternal(hit.id);
+    });
   }
   function mode(fleet){
+    if(fleet===bridge.active)return;
     $("fleet").hidden=!fleet;
-    $("workspace").inert=fleet;
-    $("workspace").classList.toggle("parked",fleet);
     $("fleetMode").setAttribute("aria-pressed",fleet);
     $("instanceMode").setAttribute("aria-pressed",!fleet);
     $("treeVersion").hidden=fleet;
     $("notice").hidden=true;
-    if(fleet)render();
+    if(fleet){bridge.enter();render();}
+    else bridge.leave();
   }
   $("instanceMode").onclick=()=>mode(false);
   $("fleetMode").onclick=()=>mode(true);
