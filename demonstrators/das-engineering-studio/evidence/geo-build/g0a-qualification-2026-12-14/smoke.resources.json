@@ -1,0 +1,26 @@
+{
+  "child_and_inherited_AS_limit_bytes": 1006632960,
+  "child_maxrss_bytes": 343121920,
+  "command": [
+    "python",
+    "-B",
+    "-I",
+    "smoke.py"
+  ],
+  "env_overrides": {
+    "MKL_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONHASHSEED": "0"
+  },
+  "exit_code": 0,
+  "max_scratch_file_bytes_sampled": 27148,
+  "max_tree_processes_including_monitor": 1,
+  "monitor_maxrss_bytes": 97927168,
+  "reason": null,
+  "sampled_tree_peak_RSS_bytes": 98152448,
+  "sampling_period_seconds": 0.025,
+  "structural_nodes": 0,
+  "wall_seconds": 2.655161
+}

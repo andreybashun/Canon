@@ -1,0 +1,27 @@
+{
+  "child_and_inherited_AS_limit_bytes": 1006632960,
+  "child_maxrss_bytes": 102785024,
+  "command": [
+    "python",
+    "-B",
+    "-I",
+    "native_freeze.py"
+  ],
+  "env_overrides": {
+    "MKL_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONHASHSEED": "0"
+  },
+  "exit_code": 0,
+  "max_scratch_file_bytes_sampled": 2377061,
+  "max_tree_processes_including_monitor": 2,
+  "monitor_maxrss_bytes": 97923072,
+  "reason": null,
+  "sampled_tree_peak_RSS_bytes": 201162752,
+  "sampling_period_seconds": 0.025,
+  "single_worker_peak_RSS_upper_bytes": 200708096,
+  "structural_nodes": 0,
+  "wall_seconds": 1.65607
+}
