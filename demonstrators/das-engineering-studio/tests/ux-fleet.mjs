@@ -55,7 +55,7 @@ try{
   const expected=await card();
   assert(expected.includes("[1/4, 3/4]"));assert(!expected.includes("B-B1"));
   await click("cell4");await click("cell2");assert.equal(await card(),expected);
-  log.tree=hash(Buffer.from(await card()));await shot("tree");
+  log.treeCard=hash(Buffer.from(await card()));await shot("tree");
   await click("cell0");await p.fill("#fleetSearch","AIR-T1/25");
   await shot("search");await p.press("#fleetSearch","Enter");assert.equal(await card(),expected);
   await click("cell3");await p.fill("#fleetSearch","V-2");await p.press("#fleetSearch","Enter");
@@ -89,7 +89,15 @@ try{
   await click("release0");assert.equal(await card(),expected);
   await click("atlasTab1");assert((await card()).includes("UNKNOWN"));await click("airAIR-ENV");
   await click("fleetHome");await shot("exterior");
-  await click("airAIR-PATCH");assert((await text("fleetLayer")).includes("AIR-PATCH"));
+  await p.fill("#fleetSearch","AIR-PATCH");await p.press("#fleetSearch","Enter");
+  assert((await text("fleetLayer")).includes("AIR-PATCH"));await shot("patch");
+  await click("airAIR-ENV");await frame();
+  const xy=await p.evaluate(()=>{
+    const patch=v.meshes.find(m=>m.userData.entity.id==="AIR-PATCH");
+    const pos=patch.position.clone().project(v.camera),r=v.canvas.getBoundingClientRect();
+    return [r.x+r.width*(pos.x+1)/2,r.y+r.height*(1-pos.y)/2];
+  });
+  await p.mouse.click(...xy);assert((await text("fleetLayer")).includes("AIR-PATCH"));
   await click("atlasTab2");await click("wave1");await shot("dyn");
   assert(!await p.evaluate(()=>v.state.atlas));await click("atlasTab0");
   await click("instanceMode");await frame();log.returned=await state();
