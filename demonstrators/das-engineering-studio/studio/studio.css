@@ -92,7 +92,7 @@ main.fleet-open{grid-template-columns:clamp(212px,17vw,266px) minmax(310px,1fr) 
 #fleetNav button,#atlas button{text-align:left;font-size:13px;padding:7px 10px}
 #fleetSearch{width:100%;margin-top:4px;padding:6px;border:1px solid #b9c9ce;border-radius:4px}
 #atlas button{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:4px;font-size:12px}
-#atlas button::before{content:attr(data-path);font:11px Consolas,monospace}
+#atlas button::before{content:attr(data-octant);font:11px Consolas,monospace}
 #atlas .zone{border-left:4px dashed #21b6ac}
 #scorePanel h1{font-size:22px}
 #scorePanel .x-card{padding:10px}

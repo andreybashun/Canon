@@ -64,9 +64,11 @@ void main(){
       ink=crosshatch?vec3(.9,.77,1.):vec3(.27,.17,.33);
     }else if(r.y>0. && mod(k,8./r.y)<1.6)ink=mix(ink,vec3(1.),.37);
     if(edge || sampleValue.b>.6)ink=vec3(.07,.16,.23);
-    if(r.z>0. && mod(k,13.)<7. && (edge || sampleValue.b>.1))ink=vec3(1.);
     if(r.w>0. && (keyAt(ids,p+3*d)!=key || keyAt(ids,p-3*d)!=key ||
          keyAt(ids,p+3*d.yx)!=key || keyAt(ids,p-3*d.yx)!=key))ink=vec3(1.,.81,.25);
+    if(r.z>0. && mod(k,14.)<8. && (edge || sampleValue.b>.1 ||
+       keyAt(ids,p+2*d)!=key || keyAt(ids,p-2*d)!=key ||
+       keyAt(ids,p+2*d.yx)!=key || keyAt(ids,p-2*d.yx)!=key))ink=vec3(1.);
     if(style.a>.30 && edge)ink=vec3(.75,.92,1.);
     gl_FragColor=vec4(ink,edge?1.:.80);return;
   }

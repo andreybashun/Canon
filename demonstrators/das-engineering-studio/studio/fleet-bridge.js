@@ -18,7 +18,7 @@ export function fleetBridge(view,space,refresh){
       $("workspace").classList.add("fleet-open");
       $("tooltip").hidden=true;
       if(fleet)restore(fleet);
-      else view.look([0,.15,-.35],39,[.56,1.25,1]);
+      else view.overview();
     },
     leave(){
       fleet=pose();$("workspace").classList.remove("fleet-open");

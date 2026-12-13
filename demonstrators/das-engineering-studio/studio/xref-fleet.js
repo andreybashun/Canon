@@ -39,7 +39,7 @@ function damage(data,cut,ref,index,choose){
   const cells=element("div",null,"fleet-cells");
   for(const score of cut.scores){
     const b=button("cell"+score.cell,"Ячейка "+score.cell,()=>choose(score.cell));
-    b.dataset.path=paths[score.cell];
+    b.dataset.octant=paths[score.cell];
     b.dataset.find=[score.cell,"v-"+score.cell,"cell "+score.cell,"cell"+score.cell,"ячейка "+score.cell,
       paths[score.cell],"air-t1/"+paths[score.cell]].join("|");
     b.setAttribute("aria-pressed",score.cell===index);
@@ -167,6 +167,7 @@ export async function mountFleet(geometry,bridge){
       choices("atlasTab",["Повреждаемость","Внешние факторы","Изменение основания"],tab,i=>{tab=i;render();}));
     $("fleetSearchRow").hidden=tab===2;
     $("fleetSearch").value=queries[tab];
+    $("fleetSearch").placeholder=tab===1?"AIR-ENV или AIR-PATCH":"V-2 или AIR-T1/25";
     $("atlas").replaceChildren();
     if(tab===0){
       $("fleetNav").append(element("h3","Срез V · t_state 10"),choices("release",cuts.map(x=>x.manifest.id),version,i=>{version=i;render();}));

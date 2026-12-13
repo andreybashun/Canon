@@ -140,7 +140,7 @@ export class View {
   }
   constructionBounds(){
     const total=new T.Box3();
-    for(const mesh of this.meshes)if(!mesh.userData.volume)total.union(new T.Box3().setFromObject(mesh));
+    for(const mesh of this.meshes)if(!mesh.userData.volume||this.state?.exterior)total.union(new T.Box3().setFromObject(mesh));
     return {min:total.min.toArray(),max:total.max.toArray()};
   }
   look(at,distance,dir) {

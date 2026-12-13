@@ -73,6 +73,11 @@ try{
     return {point,stats};
   });
   log.surface=point;
+  log.viewportFit=await p.evaluate(()=>{
+    const {extents,w,h}=v.shell.screenMap();
+    return [...extents.values()].every(([l,b,r,t])=>l>0&&b>0&&r<w-1&&t<h-1);
+  });
+  assert(log.viewportFit,"Entire airframe must fit the initial view");
   assert(point.point,"V-2 must be exposed in the default view");
   await p.mouse.click(point.point.x,point.point.y);
   assert.equal(await card(),expected);log.mouse=hash(Buffer.from(await card()));await shot("mouse");
