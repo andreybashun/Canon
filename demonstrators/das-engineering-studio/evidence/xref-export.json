@@ -1,0 +1,93 @@
+{
+  "status": "PASS",
+  "python": "3.10.1 (tags/v3.10.1:2cd268a, Dec  6 2021, 19:10:37) [MSC v.1929 64 bit (AMD64)]",
+  "sha256": [
+    "c5555af12013e3d746e6a84519c790c9f72221bfe79affac853dbdaf150073c7",
+    "c5555af12013e3d746e6a84519c790c9f72221bfe79affac853dbdaf150073c7"
+  ],
+  "releaseCount": 18,
+  "byteDifferences": 0,
+  "masterBeforeAfter": "d953c32bca1aa40631f078057c0b924c58ca348a8a1dacb958edac446f73c3f0",
+  "frame": {
+    "axes": [
+      "+X правая консоль",
+      "+Y вверх",
+      "+Z нос"
+    ],
+    "boundary": "Lower inclusive, upper exclusive; upper root faces included. Split planes belong to upper half.",
+    "frame_id": "AIR-F1",
+    "min": [
+      -32,
+      -32,
+      -32
+    ],
+    "octants": "x + 2*y + 4*z (upper half = 1)",
+    "side": 64,
+    "tree_id": "AIR-T1",
+    "units": "m"
+  },
+  "manifest": {
+    "ata": "Synthetic many-to-many mapping. External volumes have no ATA code.",
+    "history": [
+      {
+        "geometry_version": "G1",
+        "id": "REL-01",
+        "source_version": "M1"
+      },
+      {
+        "geometry_version": "G2",
+        "id": "REL-02",
+        "source_version": "M2"
+      },
+      {
+        "geometry_version": "G3",
+        "id": "REL-03",
+        "source_version": "M3"
+      },
+      {
+        "geometry_version": "G4",
+        "id": "REL-04",
+        "source_version": "M4"
+      },
+      {
+        "geometry_version": "G5",
+        "id": "REL-05",
+        "source_version": "M5"
+      },
+      {
+        "geometry_version": "G6",
+        "id": "REL-06",
+        "source_version": "M6"
+      },
+      {
+        "geometry_version": "G7",
+        "id": "REL-07",
+        "source_version": "M7"
+      }
+    ],
+    "observations": [],
+    "release": "REL-07",
+    "scope": "Explicitly released synthetic geometry; other source content is undisclosed.",
+    "source_refs": [
+      "DESIGN/FUS-01",
+      "DESIGN/WING-L",
+      "DESIGN/STAB-L",
+      "DESIGN/NAC-L",
+      "DESIGN/PYL-L",
+      "DESIGN/WING-R",
+      "DESIGN/STAB-R",
+      "DESIGN/NAC-R",
+      "DESIGN/PYL-R",
+      "DESIGN/FIN-01",
+      "DESIGN/PANEL-R",
+      "DESIGN/PANEL-IN",
+      "DESIGN/FIX-R",
+      "DESIGN/FRAME-R",
+      "DESIGN/UNIT-R",
+      "DESIGN/BAY-R",
+      "DESIGN/AIR-PATCH",
+      "DESIGN/AIR-ENV"
+    ],
+    "transform": "AIR-F1 identity, metres; analytic primitives and synthetic loft stations"
+  }
+}

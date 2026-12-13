@@ -1,0 +1,13 @@
+{
+  "status": "BLOCKED",
+  "base": "b36c4323fba9f266b80552fe1fb279f86e67eb17",
+  "command": "node tests/normal-section.mjs evidence/xref-final-normal http://127.0.0.1:60487/",
+  "error": "subprocess.TimeoutExpired after 240.0 seconds",
+  "artifacts": [
+    "commands.png",
+    "section.png",
+    "selection.png",
+    "refined.png"
+  ],
+  "retry": "../xref-final-normal-02/protocol.json"
+}
