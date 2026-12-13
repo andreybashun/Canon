@@ -1,0 +1,353 @@
+{
+  "base": "545c4aa29c9a497ab4278caa1ecbe6f786352488",
+  "tree": "b5b26d615ddd8cfcc03324d8b6a543ae3ae8cfcd",
+  "time": "2026-12-13T01:21:54.696Z",
+  "url": "http://127.0.0.1:60107/",
+  "viewport": {
+    "width": 1600,
+    "height": 1000
+  },
+  "m7": "d953c32bca1aa40631f078057c0b924c58ca348a8a1dacb958edac446f73c3f0",
+  "g7": "c5555af12013e3d746e6a84519c790c9f72221bfe79affac853dbdaf150073c7",
+  "errors": [],
+  "shots": {
+    "body": "bc5cdd9ed4f2eaa7153af54119a347d3f830c29d39c27794833f6c632dea38dd",
+    "context": "15f83ee492a6fbe405a068e7c183ed1c31c2774a91b4630dc4d93ee1efabfa5b",
+    "edges": "253d1d1cc7a69eafb047a2bc9dc533ff537311d93d6e97d2823cd50a3f5df3a4",
+    "context-0": "ce16a88066a1a86a288d71b5b407f63106ee1241a9569fa538ca7093c43ab97b",
+    "context-90": "6844b117a6aec0d0ceaa39dc88296c98c4d7b7cfd8c9c04ba628fc05b3244531",
+    "context-35": "35fa748630e86593465d243dbfdb34575bff6259542f567936c465e902811ecd",
+    "isolated": "dd09a9c9bdd33c7f354e997223528fb998a592f3ba4e48cefe9d09ea2521d079",
+    "axial-3d": "0c3c15e5aa5adecd5f9c79c2e2f864e8b2b25e437d36b448b1e195f14595836d",
+    "flat": "8bd2d4f63610b5339f8ba18a11fc713e65d4f7c0defbbb66f302838ce7d6a772",
+    "crown-flat": "1425d09ef4ecc7f02f56e55424072fdf370c56dd1e9bda665b2276da1e52bf6d",
+    "crown-3d": "c00692e46a3296a44fe6a88cd0cf08fd9c8e5a85c31771c6bb734c6034a40602",
+    "axial-3d-detail": "bcbf91574507bef89045df260f55af32e763304915b518d3d60c2a5cb6c1b807",
+    "flat-detail": "edccae47076171fd6f8d52d10c51f29b214219e341c23490f7a5aed685238e89",
+    "normal": "90fc69e2b7294d3897c0f08bda5b02d0e81446ac0f618227279c32331a42fe38"
+  },
+  "edge": "159.0.4402.55",
+  "full": {
+    "FUS-01": {
+      "visible": true,
+      "opacity": 1,
+      "transparent": false,
+      "depthWrite": true
+    },
+    "WING-R": {
+      "visible": true,
+      "opacity": 1,
+      "transparent": false,
+      "depthWrite": true
+    },
+    "PANEL-R": {
+      "visible": true,
+      "opacity": 1,
+      "transparent": false,
+      "depthWrite": true
+    }
+  },
+  "context": {
+    "FUS-01": {
+      "visible": true,
+      "opacity": 0.65,
+      "transparent": true,
+      "depthWrite": false
+    },
+    "WING-R": {
+      "visible": true,
+      "opacity": 1,
+      "transparent": false,
+      "depthWrite": true
+    },
+    "PANEL-R": {
+      "visible": true,
+      "opacity": 0.65,
+      "transparent": true,
+      "depthWrite": false
+    }
+  },
+  "view": {
+    "roots": [],
+    "hidden": [],
+    "version": 2,
+    "selected": null,
+    "camera": [
+      26.95819313003847,
+      26.45067622442777,
+      37.78598052542027,
+      0,
+      0.15,
+      -0.35,
+      -0.24173201885656093,
+      0.2929352260898437,
+      0.07681278652489704,
+      0.9218754689227303
+    ],
+    "nodes": 161
+  },
+  "slider": {
+    "surface-edges0": {
+      "FUS-01": {
+        "visible": true,
+        "opacity": 1,
+        "transparent": false,
+        "depthWrite": true
+      },
+      "WING-R": {
+        "visible": true,
+        "opacity": 1,
+        "transparent": false,
+        "depthWrite": true
+      },
+      "PANEL-R": {
+        "visible": true,
+        "opacity": 1,
+        "transparent": false,
+        "depthWrite": true
+      }
+    },
+    "surface-edges90": {
+      "FUS-01": {
+        "visible": true,
+        "opacity": 0.09999999999999998,
+        "transparent": true,
+        "depthWrite": false
+      },
+      "WING-R": {
+        "visible": true,
+        "opacity": 1,
+        "transparent": false,
+        "depthWrite": true
+      },
+      "PANEL-R": {
+        "visible": true,
+        "opacity": 0.09999999999999998,
+        "transparent": true,
+        "depthWrite": false
+      }
+    },
+    "surface-edges35": {
+      "FUS-01": {
+        "visible": true,
+        "opacity": 0.65,
+        "transparent": true,
+        "depthWrite": false
+      },
+      "WING-R": {
+        "visible": true,
+        "opacity": 1,
+        "transparent": false,
+        "depthWrite": true
+      },
+      "PANEL-R": {
+        "visible": true,
+        "opacity": 0.65,
+        "transparent": true,
+        "depthWrite": false
+      }
+    },
+    "surface0": {
+      "FUS-01": {
+        "visible": true,
+        "opacity": 1,
+        "transparent": false,
+        "depthWrite": true
+      },
+      "WING-R": {
+        "visible": true,
+        "opacity": 1,
+        "transparent": false,
+        "depthWrite": true
+      },
+      "PANEL-R": {
+        "visible": true,
+        "opacity": 1,
+        "transparent": false,
+        "depthWrite": true
+      }
+    },
+    "surface90": {
+      "FUS-01": {
+        "visible": true,
+        "opacity": 0.09999999999999998,
+        "transparent": true,
+        "depthWrite": false
+      },
+      "WING-R": {
+        "visible": true,
+        "opacity": 1,
+        "transparent": false,
+        "depthWrite": true
+      },
+      "PANEL-R": {
+        "visible": true,
+        "opacity": 0.09999999999999998,
+        "transparent": true,
+        "depthWrite": false
+      }
+    },
+    "surface35": {
+      "FUS-01": {
+        "visible": true,
+        "opacity": 0.65,
+        "transparent": true,
+        "depthWrite": false
+      },
+      "WING-R": {
+        "visible": true,
+        "opacity": 1,
+        "transparent": false,
+        "depthWrite": true
+      },
+      "PANEL-R": {
+        "visible": true,
+        "opacity": 0.65,
+        "transparent": true,
+        "depthWrite": false
+      }
+    }
+  },
+  "picked": {
+    "roots": [
+      "34"
+    ],
+    "hidden": [],
+    "version": 2,
+    "selected": null,
+    "camera": [
+      26.95819313003847,
+      26.45067622442777,
+      37.78598052542027,
+      0,
+      0.15,
+      -0.35,
+      -0.24173201885656093,
+      0.2929352260898437,
+      0.07681278652489704,
+      0.9218754689227303
+    ],
+    "nodes": 161
+  },
+  "geometry": {
+    "thickness": 0.002,
+    "parts": {
+      "FUS-01": 576,
+      "WING-L": 36,
+      "STAB-L": 24,
+      "NAC-L": 576,
+      "PYL-L": 30,
+      "WING-R": 30,
+      "STAB-R": 18,
+      "NAC-R": 576,
+      "PYL-R": 30,
+      "FIN-01": 18,
+      "PANEL-R": 6
+    },
+    "excluded": [],
+    "gap": 1.2124063666136666,
+    "pt": [
+      5.498538978536102,
+      0.4649671436421812,
+      -1.38
+    ],
+    "perp": 0.0020000000000000365,
+    "oblique": 0.0028284271247463848
+  },
+  "cuts": {
+    "x": {
+      "caps": [
+        "FUS-01",
+        "FIN-01"
+      ],
+      "flat": [
+        "FUS-01",
+        "FIN-01"
+      ]
+    },
+    "y": {
+      "caps": [
+        "FUS-01",
+        "WING-L",
+        "PYL-L",
+        "WING-R",
+        "PYL-R"
+      ],
+      "flat": [
+        "FUS-01",
+        "WING-L",
+        "PYL-L",
+        "WING-R",
+        "PYL-R"
+      ]
+    },
+    "z": {
+      "caps": [
+        "FUS-01",
+        "WING-L",
+        "NAC-L",
+        "PYL-L",
+        "WING-R",
+        "NAC-R",
+        "PYL-R"
+      ],
+      "flat": [
+        "FUS-01",
+        "WING-L",
+        "NAC-L",
+        "PYL-L",
+        "WING-R",
+        "NAC-R",
+        "PYL-R"
+      ]
+    }
+  },
+  "detail": [
+    [
+      "PANEL-R",
+      24
+    ]
+  ],
+  "target": {
+    "x": 748,
+    "y": 500.45281110779086,
+    "cap": true,
+    "address": "344541"
+  },
+  "flat-detail": {
+    "amber": 27052,
+    "entity": "XY · Z = -1.38 м",
+    "mmPerPx": 0.06273525721455459,
+    "roots": []
+  },
+  "panel": {
+    "roots": [
+      "344541"
+    ],
+    "hidden": [],
+    "version": 2,
+    "selected": null,
+    "camera": [
+      5.498538978536102,
+      0.7616480495026705,
+      -1.3354978641209265,
+      5.498538978536102,
+      0.4649671436421812,
+      -1.38,
+      -0.6525563374413567,
+      0,
+      0,
+      0.7577402104053356
+    ],
+    "nodes": 161
+  },
+  "normal": {
+    "amber": 27128,
+    "entity": "PANEL-R",
+    "mmPerPx": 0.06273525721455459,
+    "roots": [
+      "344541"
+    ]
+  },
+  "status": "PASS"
+}
