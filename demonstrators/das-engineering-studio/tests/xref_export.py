@@ -24,10 +24,11 @@ hashes = []
 for _ in range(2):
     with tempfile.TemporaryDirectory() as folder:
         tmp = Path(folder)
+        (tmp/"studio").mkdir()
         for path in (tool, master):
             (tmp/path).parent.mkdir()
             shutil.copyfile(root/path, tmp/path)
-        subprocess.run([sys.executable, "-B", str(tmp/tool)], check=True, capture_output=True)
+        subprocess.run([sys.executable, "-B", str(tmp/tool)], check=True, stdout=subprocess.PIPE)
         data = (tmp/released).read_bytes()
         assert public == data and (tmp/master).read_bytes() == original
         hashes.append(digest(data))
