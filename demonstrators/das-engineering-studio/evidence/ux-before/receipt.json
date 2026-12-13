@@ -1,0 +1,79 @@
+{
+  "base": "b5e11cbfe1c97711abfacc316440bedc0d91204e",
+  "tree": "e82101043bb9773ef34e2cd24aca205499af01f2",
+  "time": "2026-12-13T01:10:02.100Z",
+  "url": "http://127.0.0.1:58933/",
+  "viewport": {
+    "width": 1600,
+    "height": 1000
+  },
+  "m7": "d953c32bca1aa40631f078057c0b924c58ca348a8a1dacb958edac446f73c3f0",
+  "g7": "c5555af12013e3d746e6a84519c790c9f72221bfe79affac853dbdaf150073c7",
+  "errors": [],
+  "shots": {
+    "body": "bc5cdd9ed4f2eaa7153af54119a347d3f830c29d39c27794833f6c632dea38dd",
+    "context": "1818f1fe27d3709e8550c5bbcb44c7492c3144a90b650708b28442dbefcf0ce1",
+    "edges": "c0eb774e9ba3b4dfb7ef5688875ecf3127bbbe681b9aa0212e9f3b0416c7034d"
+  },
+  "edge": "159.0.4402.55",
+  "full": {
+    "FUS-01": {
+      "visible": true,
+      "opacity": 1,
+      "transparent": false,
+      "depthWrite": true
+    },
+    "WING-R": {
+      "visible": true,
+      "opacity": 1,
+      "transparent": false,
+      "depthWrite": true
+    },
+    "PANEL-R": {
+      "visible": true,
+      "opacity": 1,
+      "transparent": false,
+      "depthWrite": true
+    }
+  },
+  "context": {
+    "FUS-01": {
+      "visible": true,
+      "opacity": 0.09,
+      "transparent": true,
+      "depthWrite": false
+    },
+    "WING-R": {
+      "visible": true,
+      "opacity": 1,
+      "transparent": false,
+      "depthWrite": true
+    },
+    "PANEL-R": {
+      "visible": true,
+      "opacity": 0.09,
+      "transparent": true,
+      "depthWrite": false
+    }
+  },
+  "view": {
+    "roots": [],
+    "hidden": [],
+    "version": 2,
+    "selected": null,
+    "camera": [
+      26.95819313003847,
+      26.45067622442777,
+      37.78598052542027,
+      0,
+      0.15,
+      -0.35,
+      -0.24173201885656093,
+      0.2929352260898437,
+      0.07681278652489704,
+      0.9218754689227303
+    ],
+    "nodes": 161
+  },
+  "status": "PASS"
+}
