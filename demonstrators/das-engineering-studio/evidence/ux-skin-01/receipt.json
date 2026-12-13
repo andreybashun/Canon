@@ -1,0 +1,317 @@
+{
+  "base": "9eb036efa21224cf2bb5818b28509703d4c311aa",
+  "tree": "b5b26d615ddd8cfcc03324d8b6a543ae3ae8cfcd",
+  "time": "2026-12-13T01:20:01.857Z",
+  "url": "http://127.0.0.1:59892/",
+  "viewport": {
+    "width": 1600,
+    "height": 1000
+  },
+  "m7": "d953c32bca1aa40631f078057c0b924c58ca348a8a1dacb958edac446f73c3f0",
+  "g7": "c5555af12013e3d746e6a84519c790c9f72221bfe79affac853dbdaf150073c7",
+  "errors": [],
+  "shots": {
+    "body": "bc5cdd9ed4f2eaa7153af54119a347d3f830c29d39c27794833f6c632dea38dd",
+    "context": "39ccdad9281dead386a51c042f612080bcbfb72225425c733c603ff019cb1a36",
+    "edges": "11cb8a8e1a86948f8552f0ad34c9edd09684c0bc19330f0838352a23e7b102c1",
+    "context-0": "ce16a88066a1a86a288d71b5b407f63106ee1241a9569fa538ca7093c43ab97b",
+    "context-90": "ca2adaf58660d6000c4d72b800132f86b6b19e9ddd59b3576c8bc6a0faf34e17",
+    "context-35": "e3e886e36029a91526fa5be6ca1d8b5cc69fd3b1088b1274219be8cd42476a11",
+    "isolated": "dd09a9c9bdd33c7f354e997223528fb998a592f3ba4e48cefe9d09ea2521d079",
+    "axial-3d": "0c3c15e5aa5adecd5f9c79c2e2f864e8b2b25e437d36b448b1e195f14595836d",
+    "flat": "8bd2d4f63610b5339f8ba18a11fc713e65d4f7c0defbbb66f302838ce7d6a772",
+    "axial-3d-detail": "bcbf91574507bef89045df260f55af32e763304915b518d3d60c2a5cb6c1b807",
+    "flat-detail": "1fa376efddea1fbeafc8a53c2b90b1c8acf23bbade762589c20fbf0c48646d23",
+    "failure": "5d2084be1743ea8864848d7be2a93057d90f8e799d3787dedb0d56ef2cbae6fe"
+  },
+  "edge": "159.0.4402.55",
+  "full": {
+    "FUS-01": {
+      "visible": true,
+      "opacity": 1,
+      "transparent": false,
+      "depthWrite": true
+    },
+    "WING-R": {
+      "visible": true,
+      "opacity": 1,
+      "transparent": false,
+      "depthWrite": true
+    },
+    "PANEL-R": {
+      "visible": true,
+      "opacity": 1,
+      "transparent": false,
+      "depthWrite": true
+    }
+  },
+  "context": {
+    "FUS-01": {
+      "visible": true,
+      "opacity": 0.65,
+      "transparent": true,
+      "depthWrite": false
+    },
+    "WING-R": {
+      "visible": true,
+      "opacity": 1,
+      "transparent": false,
+      "depthWrite": true
+    },
+    "PANEL-R": {
+      "visible": true,
+      "opacity": 0.65,
+      "transparent": true,
+      "depthWrite": false
+    }
+  },
+  "view": {
+    "roots": [],
+    "hidden": [],
+    "version": 2,
+    "selected": null,
+    "camera": [
+      26.95819313003847,
+      26.45067622442777,
+      37.78598052542027,
+      0,
+      0.15,
+      -0.35,
+      -0.24173201885656093,
+      0.2929352260898437,
+      0.07681278652489704,
+      0.9218754689227303
+    ],
+    "nodes": 161
+  },
+  "slider": {
+    "surface-edges0": {
+      "FUS-01": {
+        "visible": true,
+        "opacity": 1,
+        "transparent": false,
+        "depthWrite": true
+      },
+      "WING-R": {
+        "visible": true,
+        "opacity": 1,
+        "transparent": false,
+        "depthWrite": true
+      },
+      "PANEL-R": {
+        "visible": true,
+        "opacity": 1,
+        "transparent": false,
+        "depthWrite": true
+      }
+    },
+    "surface-edges90": {
+      "FUS-01": {
+        "visible": true,
+        "opacity": 0.09999999999999998,
+        "transparent": true,
+        "depthWrite": false
+      },
+      "WING-R": {
+        "visible": true,
+        "opacity": 1,
+        "transparent": false,
+        "depthWrite": true
+      },
+      "PANEL-R": {
+        "visible": true,
+        "opacity": 0.09999999999999998,
+        "transparent": true,
+        "depthWrite": false
+      }
+    },
+    "surface-edges35": {
+      "FUS-01": {
+        "visible": true,
+        "opacity": 0.65,
+        "transparent": true,
+        "depthWrite": false
+      },
+      "WING-R": {
+        "visible": true,
+        "opacity": 1,
+        "transparent": false,
+        "depthWrite": true
+      },
+      "PANEL-R": {
+        "visible": true,
+        "opacity": 0.65,
+        "transparent": true,
+        "depthWrite": false
+      }
+    },
+    "surface0": {
+      "FUS-01": {
+        "visible": true,
+        "opacity": 1,
+        "transparent": false,
+        "depthWrite": true
+      },
+      "WING-R": {
+        "visible": true,
+        "opacity": 1,
+        "transparent": false,
+        "depthWrite": true
+      },
+      "PANEL-R": {
+        "visible": true,
+        "opacity": 1,
+        "transparent": false,
+        "depthWrite": true
+      }
+    },
+    "surface90": {
+      "FUS-01": {
+        "visible": true,
+        "opacity": 0.09999999999999998,
+        "transparent": true,
+        "depthWrite": false
+      },
+      "WING-R": {
+        "visible": true,
+        "opacity": 1,
+        "transparent": false,
+        "depthWrite": true
+      },
+      "PANEL-R": {
+        "visible": true,
+        "opacity": 0.09999999999999998,
+        "transparent": true,
+        "depthWrite": false
+      }
+    },
+    "surface35": {
+      "FUS-01": {
+        "visible": true,
+        "opacity": 0.65,
+        "transparent": true,
+        "depthWrite": false
+      },
+      "WING-R": {
+        "visible": true,
+        "opacity": 1,
+        "transparent": false,
+        "depthWrite": true
+      },
+      "PANEL-R": {
+        "visible": true,
+        "opacity": 0.65,
+        "transparent": true,
+        "depthWrite": false
+      }
+    }
+  },
+  "picked": {
+    "roots": [
+      "34"
+    ],
+    "hidden": [],
+    "version": 2,
+    "selected": null,
+    "camera": [
+      26.95819313003847,
+      26.45067622442777,
+      37.78598052542027,
+      0,
+      0.15,
+      -0.35,
+      -0.24173201885656093,
+      0.2929352260898437,
+      0.07681278652489704,
+      0.9218754689227303
+    ],
+    "nodes": 161
+  },
+  "geometry": {
+    "thickness": 0.002,
+    "parts": {
+      "FUS-01": 576,
+      "WING-L": 36,
+      "STAB-L": 24,
+      "NAC-L": 576,
+      "PYL-L": 30,
+      "WING-R": 30,
+      "STAB-R": 18,
+      "NAC-R": 576,
+      "PYL-R": 30,
+      "FIN-01": 18,
+      "PANEL-R": 6
+    },
+    "excluded": [],
+    "gap": 1.2124063666136666,
+    "pt": [
+      5.498538978536102,
+      0.4649671436421812,
+      -1.38
+    ],
+    "perp": 0.0020000000000000365,
+    "oblique": 0.0028284271247463848
+  },
+  "cuts": {
+    "x": {
+      "caps": [
+        "FUS-01",
+        "FIN-01"
+      ],
+      "flat": [
+        "FUS-01",
+        "FIN-01"
+      ]
+    },
+    "y": {
+      "caps": [
+        "FUS-01",
+        "WING-L",
+        "PYL-L",
+        "WING-R",
+        "PYL-R"
+      ],
+      "flat": [
+        "FUS-01",
+        "WING-L",
+        "PYL-L",
+        "WING-R",
+        "PYL-R"
+      ]
+    },
+    "z": {
+      "caps": [
+        "FUS-01",
+        "WING-L",
+        "NAC-L",
+        "PYL-L",
+        "WING-R",
+        "NAC-R",
+        "PYL-R"
+      ],
+      "flat": [
+        "FUS-01",
+        "WING-L",
+        "NAC-L",
+        "PYL-L",
+        "WING-R",
+        "NAC-R",
+        "PYL-R"
+      ]
+    }
+  },
+  "detail": [
+    [
+      "PANEL-R",
+      24
+    ]
+  ],
+  "flat-detail": {
+    "amber": 27052,
+    "entity": "XY · Z = -1.38 м",
+    "mmPerPx": 0.06273525721455459,
+    "roots": []
+  },
+  "status": "FAIL",
+  "error": "page.click: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#clear')\u001b[22m\n\u001b[2m    - locator resolved to <button disabled id=\"clear\" title=\"Снять выделение всех областей, сохранив измельчение\">Сбросить выбор</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    19 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not enabled\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at click (C:\\Users\\root\\.codex\\worktrees\\das-nav-01-surface-b\\Canon-DAS\\demonstrators\\das-engineering-studio\\tests\\ux-skin.mjs:20:19)\n    at C:\\Users\\root\\.codex\\worktrees\\das-nav-01-surface-b\\Canon-DAS\\demonstrators\\das-engineering-studio\\tests\\ux-skin.mjs:132:36"
+}
