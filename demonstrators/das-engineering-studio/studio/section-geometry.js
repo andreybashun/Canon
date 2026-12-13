@@ -85,7 +85,7 @@ export function surfaceContact(view,path,hit){
     const cell=view.surfaceShell.cut.at(p);
     return cell && !cell.hidden && !cell.omitted && (!view.clip || view.clip.distanceToPoint(p)>=-EPS);
   };
-  if(hit?.object.visible && includes(hit.point) && visible(hit.point)){
+  if(hit?.object.visible && !hit.object.userData.cap && includes(hit.point) && visible(hit.point)){
     const normal=hit.face.normal.clone().applyNormalMatrix(new T.Matrix3().getNormalMatrix(hit.object.matrixWorld));
     if(normal.lengthSq())return {point:hit.point,normal,entity:hit.object.userData.entity.id};
   }

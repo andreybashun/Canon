@@ -104,3 +104,11 @@ main.fleet-open{grid-template-columns:clamp(212px,17vw,266px) minmax(310px,1fr) 
 #scorePanel th:nth-child(2){width:32%}
 #masterInfo{padding-top:0}
 @media(max-width:1080px){.head-id{display:none}}
+
+#skinKey{display:inline-flex;align-items:center;width:auto;height:auto;gap:5px;color:#ffecd4;margin-right:6px}
+#skinKey:before{content:"";background:#c18b4c;width:13px;height:8px;border:1px solid #e6c293}
+.legend{flex-wrap:wrap;max-width:calc(100% - 155px)}
+.context-opacity{margin:10px 0 0}
+.context-opacity input{display:block;width:100%;margin:6px 0}
+#skinDetails{margin:10px 0;color:var(--dim);font-size:12px}
+#skinDetails p{margin-top:6px}

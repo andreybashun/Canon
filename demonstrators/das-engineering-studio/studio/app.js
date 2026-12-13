@@ -34,7 +34,7 @@ async function start(){
   const addr=p=>data.frame.tree_id+"/"+(p||"ε");
   const state={space,selected:null,coreEntity:null,active:null,roots:[],isolate:false,tab:"objects",mode:"cell",
     domain:"surface",voxels:false,level:1,expanded:new Set(),hidden:[],hideInactive:false,aggregate:"",
-    representation:$("representation").value,lattice:true,showBelt:true,section:"",offset:0};
+    contextTransparency:35,representation:$("representation").value,lattice:true,showBelt:true,section:"",offset:0};
   const step=d=>{
     const metres=data.frame.side/2**d;
     return metres>=1?metres+" м":metres*1000+" мм";
@@ -281,6 +281,7 @@ async function start(){
     $("selectionTag").textContent=drawing.active?(drawing.axial?"Опора · ":"↑ нормаль · ")+addr(drawing.path):
       (p===null?"AIR-F1":addr(p))+" / м";
     if(!drawing.active)$("sketchInfo").textContent="";
+    $("skinKey").hidden=!drawing.active&&!state.section;
     $("treeVersion").textContent="AIR-T1 · v"+space.version+" · "+space.leaves.size+" лист.";
   }
   function refresh(){
@@ -337,6 +338,10 @@ async function start(){
     refresh();notice("Раскрыто узлов: "+count+" · дерево без изменений, v"+space.version);
   };
   $("lattice").onchange=()=>{state.lattice=$("lattice").checked;refresh();};
+  $("transparency").oninput=()=>{
+    state.contextTransparency=Number($("transparency").value);
+    $("transparencyValue").textContent=state.contextTransparency+"%";refresh();
+  };
   $("representation").onchange=()=>{state.representation=$("representation").value;refresh();};
   $("belt").onchange=()=>{state.showBelt=$("belt").checked;refresh();};
   $("mode").onchange=()=>{state.mode=$("mode").value;refresh();};

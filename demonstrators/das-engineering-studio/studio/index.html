@@ -19,7 +19,7 @@
 <div class="viewport" id="viewport"><canvas id="scene" aria-label="Трёхмерное пространство DAS-AIR-01"></canvas>
 <canvas id="sectionCanvas" hidden aria-label="Нормальное сечение G7 и сетка AIR-T1"></canvas>
 <div class="hud"><span id="viewName">ОБЩИЙ ВИД</span><small id="selectionTag">AIR-F1 / м</small><small id="sketchInfo"></small></div><div id="tooltip" hidden></div><span id="pivot" hidden aria-hidden="true"></span><div id="marquee" hidden><span></span></div>
-<div class="legend"><span id="sectionKey" hidden>Контур G7</span><span class="hover-dot"></span> Наведение <span class="core-dot"></span> Ядро <span class="belt-dot"></span> Пояс</div><canvas id="axes" width="86" height="86" aria-label="Ориентация осей AIR-F1"></canvas></div>
+<div class="legend"><span id="sectionKey" hidden>Контур G7</span><span id="skinKey" hidden>2 мм — условное отображение</span><span class="hover-dot"></span> Наведение <span class="core-dot"></span> Ядро <span class="belt-dot"></span> Пояс</div><canvas id="axes" width="86" height="86" aria-label="Ориентация осей AIR-F1"></canvas></div>
 <div class="fleet-only fleet-key">
 <div id="fleetLegend"><b>Нижняя граница</b> <i></i> 0 <i></i> ¼ <i></i> ½ <i></i> Конфликт
 <span>Штриховка · ширина интервала</span><span>Пунктир · зона</span><span>Жёлтый контур · выбор</span></div>
@@ -33,7 +33,12 @@
 <aside class="right" id="inspector"><div class="tabs"><button id="geoTab" aria-pressed="true">Геометрия</button><button id="infoTab" aria-pressed="false">Запись I / EC</button></div><div class="right-scroll" id="information" hidden><section id="iPanel" class="x-panel">Проверка источников…</section><section class="x-panel" id="masterInfo"></section></div><div class="right-scroll" id="geometryPanel"><div class="panel-head"><span class="eyebrow">ИНСПЕКТОР</span><h2 id="inspectName">Пространство самолёта</h2><small id="inspectId">AIR-T1</small></div>
 <section class="core"><h2>Рабочее ядро</h2><div id="zones"></div><div class="actions"><button id="refine">Refine +1</button><button id="expand">Раскрыть узлы</button><button id="clear" title="Снять выделение всех областей, сохранив измельчение">Сбросить выбор</button><button id="normalSection" title="Разрез через активную область и нормаль к поверхности G7">Нормальное сечение</button></div></section>
 <section><details open><summary>Сведения</summary><div id="facts"></div></details></section>
-<section><details><summary>Слои и история</summary><label class="check"><input type="checkbox" id="lattice" checked> Линии разбиения</label><label class="check"><input type="checkbox" id="voxels"> Воксели внешней области</label><label class="check"><input type="checkbox" checked id="belt"> Соседний пояс</label><label class="check"><input type="checkbox" id="provenance"> Конфигурация и история</label><div id="history" hidden></div></details></section>
+<section><details><summary>Слои и история</summary>
+<label class="context-opacity">Прозрачность контекста · <output id="transparencyValue" for="transparency">35%</output><input type="range" id="transparency" min="0" max="90" value="35" step="5"></label>
+<small>Только фон при фильтрации в режимах тела. Активная конструкция непрозрачна.</small>
+<details id="skinDetails"><summary>Условная обшивка · 2 мм</summary>
+<p>От наружной поверхности внутрь. Показаны фюзеляж, крыло, оперение, пилоны и внешние оболочки мотогондол. У панели SKIN-R-001 отсчёт от внешней грани PANEL-R. PANEL-IN остаётся отдельной исходной поверхностью G7. Их расстояние не изменено.</p>
+<p>На общем виде полоса может быть тоньше пикселя. Масштабируйте сечение. Это иллюстрация, физическая толщина неизвестна.</p></details><label class="check"><input type="checkbox" id="lattice" checked> Линии разбиения</label><label class="check"><input type="checkbox" id="voxels"> Воксели внешней области</label><label class="check"><input type="checkbox" checked id="belt"> Соседний пояс</label><label class="check"><input type="checkbox" id="provenance"> Конфигурация и история</label><div id="history" hidden></div></details></section>
 <section id="neighborsSection" hidden><h2>Соседние октанты</h2><label>Адрес в поясе<select id="neighbor"></select></label><div class="actions"><button id="toNeighbor">Перейти</button><button id="addNeighbor">Добавить</button></div></section></div></aside><section id="fleet" hidden class="x-panel" aria-label="Мастер-срезы">
 <div id="fleetTree"><div id="fleetNav"></div>
 <div id="fleetSearchRow"><label>Поиск в дереве<input id="fleetSearch" type="search" placeholder="V-2 или AIR-T1/25"></label>

@@ -1,6 +1,6 @@
 import {bindSelection} from "./gestures.js";
-import {Vector3} from "three";
-import {SectionFrame,surfaceContact,normalFrame} from "./section-geometry.js";
+import {axisFrame,skinSection,cutColor} from "./skin.js";
+import {surfaceContact,normalFrame} from "./section-geometry.js";
 
 // Convex section polygons. Test both the window axes and the polygon edge normals.
 function crosses(poly,x0,y0,x1,y1){
@@ -30,8 +30,7 @@ export class SectionView {
   }
   openAxis(axis,offset,active){
     const i="xyz".indexOf(axis);
-    const vec=k=>new Vector3().setComponent(k,1);
-    const frame=new SectionFrame(vec(i).multiplyScalar(offset),vec(i===0?1:0),vec(i===2?1:2));
+    const frame=axisFrame(axis,offset);
     this.axial=true;
     const path=active && frame.polygon(this.view.space.bounds(active))?active:"";
     this.begin(frame,path,["YZ","XZ","XY"][i]+" · "+axis.toUpperCase()+" = "+offset+" м");
@@ -39,7 +38,8 @@ export class SectionView {
   begin(frame,path,entity){
     this.frame=frame;this.path=path;this.entity=entity;
     this.contours=this.view.meshes.filter(m=>!m.userData.volume)
-      .map(mesh=>({mesh,segments:this.frame.segments(mesh)})).filter(c=>c.segments.length);
+      .map(mesh=>({mesh,segments:this.frame.segments(mesh),skin:skinSection(mesh,frame)}))
+      .filter(c=>c.segments.length||c.skin.length);
     this.canvas.hidden=false;
     if(!this.fit(path)){this.close();return false;}
     // Start at the picked point, even for a large cell touching the skin at one corner.
@@ -163,6 +163,15 @@ export class SectionView {
       c.lineWidth=4;c.strokeStyle="#132733";c.stroke();
       c.lineWidth=2;c.strokeStyle="#f2f8fa";c.stroke();
     }
+    // True model-space polygons, clipped to the same visible AIR-T1 cells.
+    // Fill as one consistently wound path to avoid internal antialiasing seams.
+    const material=new Path2D();
+    for(const {mesh,skin} of this.contours)if(mesh.visible)for(const poly of skin){
+      poly.forEach((point,i)=>i?material.lineTo(...this.screen(point)):material.moveTo(...this.screen(point)));
+      material.closePath();
+    }
+    c.globalAlpha=1;c.fillStyle=cutColor;c.fill(material);
+    if(s.lattice){c.lineWidth=1.15;c.strokeStyle="#52c4ce";c.stroke(grid);}
     const [x,y]=this.screen([0,0]);
     c.globalAlpha=1;c.beginPath();c.arc(x,y,4,0,2*Math.PI);
     c.fillStyle="#132733";c.fill();c.lineWidth=1.5;c.strokeStyle="#f2f8fa";c.stroke();

@@ -1,5 +1,6 @@
 import * as T from "three";
 import {OrbitControls} from "./vendor/three-r180/OrbitControls.js";
+import {SkinCaps} from "./skin.js";
 import {makePart} from "./geometry.js";
 import {center,overlaps} from "./space.js";
 import {Shell} from "./shell.js";
@@ -30,7 +31,7 @@ export class View {
       const boxes=[];
       for (const part of e.parts) {
         const mesh=part===skinPart?skin:makePart(part,e.id==="GLZ-01"?skin.geometry:null);
-        mesh.userData.entity=e;
+        mesh.userData.entity=e;mesh.userData.partIndex=e.parts.indexOf(part);
         this.scene.add(mesh);this.meshes.push(mesh);
         mesh.updateMatrixWorld(true);
         const box=new T.Box3().setFromObject(mesh);
@@ -39,6 +40,7 @@ export class View {
       this.support.set(e.id,boxes);
     }
     this.surfaceShell=new SurfaceShell(this.renderer,this.camera,space,this.meshes);
+    this.caps=new SkinCaps(this);
     this.ray=new T.Raycaster();
     this.clearHover=bindSelection(this,{onClick:onPick,onFrame,onHover});
     this.bindPivotOrbit(this.clearHover);
@@ -179,9 +181,10 @@ export class View {
       mesh.material.colorWrite=volume || !wire;
       mesh.material.color.set(accent?"#ffc878":mesh.userData.color);
       mesh.material.emissive.set(accent?"#593819":"#000000");
-      mesh.material.transparent=volume || ghost;
-      mesh.material.depthWrite=!volume && !ghost && !mesh.userData.flush;
-      mesh.material.opacity=volume?(ghost?.009:accent?.11:.022):(ghost?.09:1);
+      const opacity=volume?(ghost?.009:accent?.11:.022):ghost?(wire?.09:1-s.contextTransparency/100):1;
+      mesh.material.transparent=volume || opacity<1;
+      mesh.material.depthWrite=!volume && opacity===1 && !mesh.userData.flush;
+      mesh.material.opacity=opacity;
       mesh.material.clippingPlanes=planes;
       if(s.exterior && volume){
         mesh.material.color.set(e.id==="AIR-PATCH"?"#68efdb":"#99bffc");
@@ -206,6 +209,7 @@ export class View {
         }
       }
     }
+    this.caps.update(s);
     if(s.voxels)this.volumeShell.setState({...s,lattice:true});
     this.hoverId=null;this.shell.setState(s,planes);this.clearHover();this.schedule();
   }
@@ -238,7 +242,7 @@ export class View {
       1-(event.clientY-rect.top)/rect.height*2),this.camera);
   }
   geometryHit(){
-    const hits=this.ray.intersectObjects(this.meshes.filter(m=>m.visible),false)
+    const hits=this.ray.intersectObjects([...this.meshes,...this.caps.caps.map(c=>c.mesh)].filter(m=>m.visible),false)
       .filter(h=>{
         if(this.clip && this.clip.distanceToPoint(h.point)<-1e-6)return false;
         if(!this.surfaceMode)return true;
