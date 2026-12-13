@@ -20,7 +20,9 @@ function table(columns,rows){
 }
 
 function masterCandidate(ref,cut){
-  const candidate=card("Отдельно · кандидат МЦД",
+  const diagnostic=ref==="diagnostic/later";
+  const candidate=card(diagnostic?"Диагностика МЦД · CONFLICT":"Отдельно · кандидат МЦД",
+    ...(diagnostic?[element("p","Не использовать как мастер-кандидата. Интервал ячейки 2 и приоритет null.","x-alert")]:[]),
     paragraph("V-REF-01 · "+cut.manifest.id+" · F1 / SYNTH-TYPE-v1 · t_state "+cut.tState+" · K="+cut.manifest.k),
     paragraph("Условный манифест. Локальное t_known источника само по себе не подтверждает его включение."),
     fields({"Получение версии ЦД":null,"Принятие":null,"Сопоставимость":null,"Применимость":null}),
@@ -69,6 +71,13 @@ function damage(data,cut,ref,index,choose){
     paragraph(m.id+" · условный мастер-манифест. Время знания локального источника и доступность мастеру раздельны."),
     paragraph("E/F относятся к F2. D и D-alt отложены. Все четверо исключены из fit."),
     paragraph("Доступны · "+m.positiveSources.join(", ")),
+    details("Локальные источники и эпохи",
+      paragraph("Время среза K относится к манифесту. Даты отдельного original не переносятся на поздний вариант."),
+      ...data["fleet-receipt"].reference.records.flatMap((record,i)=>{
+        if(!m.positiveSources.includes(record.source))return [];
+        if(record.board==="B"&&ref!=="original")return [paragraph("B1 · K11 · локальное t_known этой версии UNKNOWN")];
+        return [source(vr,"/reference/records/"+i,record)];
+      })),
     ...cut.negativeClaims.map((c,i)=>details(c.id+" ← "+c.dependencies.join(", "),source(coverage,"/"+ref+"/negativeClaims/"+i,c))),
     source(coverage,"/"+ref+"/manifest",m),source(vr,"/coverage/"+ref,cut),
     paragraph("Refine не создаёт свидетельств. Рейтинг не определяет глубину пита, вероятность отказа или допуск. authorization="+cut.authorization)));

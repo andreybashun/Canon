@@ -60,7 +60,7 @@ function models(s,data){
       paragraph("Полная I отдельно. C известна с tick 1, "+interval(m.full_fixture_C.baseline_um)+". Ширина 0, E неприменима, прирост от поздней D — 0 мкм."),
       source(receipt,"/metrics",m)));
   }
-  return [paragraph("Номинал N0 "+vector(data.fixture.nominal_um)+" · /nominal_um. Порядок ячеек 0, 1. Точность 0 относится только к условной арифметике."),...cards];
+  return [paragraph("Номинал N0 "+vector(data.fixture.nominal_um)+". Порядок ячеек 0, 1. Точность 0 относится только к условной арифметике."),source(refs.fixture,"/nominal_um",data.fixture.nominal_um),...cards];
 }
 
 function grounds(f,ec){
@@ -99,7 +99,7 @@ function observation(s,drafts,notes,render){
     const status=element("p",null,"x-alert");status.setAttribute("role","status");status.id="writeStatus";
     const save=button("saveI","Сохранить в I",()=>{
       if(!confirm.checked||!field.value.trim()){status.textContent="Введите текст и подтвердите область I.";return;}
-      notes.push({type:"demo_annotation",revision:notes.length+1,identity:s.identity,datum:s.reference_datum,
+      notes.push({type:"demo_annotation",revision:notes.filter(n=>n.cut===k).length+1,identity:s.identity,datum:s.reference_datum,
         source:"fixture/O0",observation:o,cut:k,text:field.value.trim(),qualification:null});
       drafts.delete(k);render();
     });
@@ -107,7 +107,7 @@ function observation(s,drafts,notes,render){
       save,button("rejectG7","Перенести на G7",()=>{status.textContent="Отказ. Нет физической привязки TEST-TREE/G0 к AIR-T1/G7. Черновик сохранён.";}),
       status);
   }
-  return [body,...notes.filter(n=>n.cut===k).map(n=>details("Аннотация I · v"+n.revision,paragraph(n.text),element("pre",JSON.stringify(n,null,2))))];
+  return [body,...notes.filter(n=>n.cut===k).map(n=>details("Аннотация I · v"+n.revision+" · tick "+n.cut,paragraph(n.text),element("pre",JSON.stringify(n,null,2))))];
 }
 
 export async function mountLocal(){

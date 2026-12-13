@@ -118,6 +118,8 @@ try{
   receipt.nav.selectionTwoFramesMs=await p.evaluate(()=>performance.now()-selectionStart);
   await path("61");await search("");
   const before=await state();assert.equal(before.roots.length,2);
+  const bounds=()=>p.evaluate(()=>Object.fromEntries([...v.space.nodes].map(q=>[q,v.space.bounds(q)])));
+  const prior=await bounds();
   await click("isolate");await click("isolate");await click("toNeighbor");await click("local");
   assert.deepEqual((await state()).roots,before.roots);
   await select("mode","hide");await path("61");await select("mode","cell");
@@ -128,14 +130,34 @@ try{
     children:Array.from({length:8},(_,i)=>parent+i).map(id=>({id,leaf:v.space.leaves.has(id),bounds:v.space.bounds(id)}))})),before.front);
   for(const r of tree)assert(r.present&&r.children.every(c=>c.leaf));
   assert.equal(after.front.length,before.front.length*8);
+  const current=await bounds();
+  assert.equal(Object.keys(current).length-Object.keys(prior).length,8*before.front.length);
+  for(const [id,box] of Object.entries(prior))assert.deepEqual(current[id],box);
+  for(const r of tree)for(const [i,c] of r.children.entries()){
+    for(let j=0;j<3;j++){
+      const lo=r.bounds.min[j],hi=r.bounds.max[j],mid=(lo+hi)/2,upper=i&(1<<j);
+      assert.equal(c.bounds.min[j],upper?mid:lo);assert.equal(c.bounds.max[j],upper?hi:mid);
+    }
+  }
+  add("All prior bounds and 8-way partitions","identical min/max, exact dyadic halves",{
+    old:Object.keys(prior).length,current:Object.keys(current).length,unchanged:Object.keys(prior).length,
+    beforeHash:sha(JSON.stringify(prior)),retainedHash:sha(JSON.stringify(Object.fromEntries(Object.keys(prior).map(q=>[q,current[q]]))))});
   add("Mixed D6+D2, hide 61, confirm","parents and 8 children per leaf",{before,plan,after,tree});
   await select("mode","hide");await path("61");assert.deepEqual((await state()).hidden,[]);
-  await select("mode","cell");await search("");await select("level","2");await select("level","1");
+  await select("mode","cell");await search("");
+  const lod=()=>p.evaluate(()=>v.surfaceShell.cells.map(c=>c.path));
+  await select("level","1");const coarse=await lod();
+  await select("level","2");const fine=await lod();await select("level","1");
+  assert.deepEqual(await lod(),coarse);assert.notDeepEqual(fine,coarse);
+  assert.deepEqual(await bounds(),current);
+  add("LOD 1→2→1","reversible projection, fixed bounds",{coarse,fine,version:after.version});
   const baseline=await state();
   await click("infoTab");await p.waitForSelector("#tick0");
   const early=await inspectCuts(0),one=await inspectCuts(1);await inspectCuts(2);
+  await click("layer0");await click("annotate");await p.fill("#annotation","Черновик позднего среза");
   assert.deepEqual(await inspectCuts(1),one);assert.deepEqual(await inspectCuts(0),early);
-  await click("layer0");await click("annotate");await p.fill("#annotation","Контур не задан");
+  await click("layer0");assert.equal(await p.locator("#annotation").count(),0);
+  await click("annotate");await p.fill("#annotation","Контур не задан");
   await click("rejectG7");assert.match(await value("writeStatus"),/Отказ/);await shot("refusal");
   await click("geoTab");await click("toNeighbor");await click("local");
   for(const axis of ["x","y","z"]){
@@ -148,7 +170,17 @@ try{
     assert.match(await value("sketchInfo"),/AIR-F1/);
     const plane=await value("viewName");assert(plane.includes({x:"YZ",y:"XZ",z:"XY"}[axis]));
     add("Axial sketch "+axis,"shared coordinates and version",{plane,meta:await value("sketchInfo")});
-    if(axis==="y")await shot("axis");
+    if(axis==="y"){
+      await shot("axis");
+      await p.hover("#sectionCanvas",{position:{x:420,y:350}});
+      const tooltip=await value("tooltip");
+      assert.match(tooltip,/AIR-T1/);
+      await p.click("#sectionCanvas",{position:{x:420,y:350}});
+      assert.notDeepEqual((await state()).roots,baseline.roots);
+      await p.click("#sectionCanvas",{position:{x:420,y:350}});
+      assert.deepEqual((await state()).roots,baseline.roots);
+      add("Axial pick and reverse","same tree and address",tooltip);
+    }
     await click("back3d");
   }
   await select("section","");await click("infoTab");
@@ -187,6 +219,10 @@ try{
     for(const row of s.scores[2].statuses)
       assert(raw.includes(row.board+row.status));
     assert.equal(await value("cell2"),"Ячейка 2"+["[1/4, 3/4]","[1/2, 3/4]","[1/2, 3/4]","CONFLICT · null"][i]);
+    if(i===3){
+      await click("instanceMode");assert.match(await value("candidate"),/Не использовать/);
+      await click("fleetMode");
+    }
     if(i===0)assert.equal(raw,earlyV);
     else await shot("case-"+i);
     add("V "+s.manifest.id,"matching coverage field, cell 2, no transfer",{manifest:s.manifest,score:s.scores[2],zone:s.zone,priority:s.priority});
