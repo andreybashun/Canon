@@ -112,3 +112,4 @@ main.fleet-open{grid-template-columns:clamp(212px,17vw,266px) minmax(310px,1fr) 
 .context-opacity input{display:block;width:100%;margin:6px 0}
 #skinDetails{margin:10px 0;color:var(--dim);font-size:12px}
 #skinDetails p{margin-top:6px}
+.legend:has(#skinKey:not([hidden])){background:#102938e8;border-radius:4px;padding:5px 8px}

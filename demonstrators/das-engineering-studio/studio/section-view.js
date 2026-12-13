@@ -149,6 +149,16 @@ export class SectionView {
       c.fill(outline);
       if(selected || hover)accents.push([outline,hover?(s.mode==="hide"?"#ff7366":"#86b9ff"):"#ffbd62"]);
     }
+    c.save();c.clip(mask);
+    // True model-space polygons, clipped to the same visible AIR-T1 cells.
+    // Fill as one consistently wound path to avoid internal antialiasing seams.
+    const material=new Path2D();
+    for(const {mesh,skin} of this.contours)if(mesh.visible)for(const poly of skin){
+      poly.forEach((point,i)=>i?material.lineTo(...this.screen(point)):material.moveTo(...this.screen(point)));
+      material.closePath();
+    }
+    c.globalAlpha=1;c.fillStyle=cutColor;c.fill(material);
+    c.restore();
     if(s.lattice){c.lineWidth=1.15;c.strokeStyle="#52c4ce";c.stroke(grid);}
     c.lineWidth=2;
     for(const [outline,color] of accents){c.strokeStyle=color;c.stroke(outline);}
@@ -163,15 +173,6 @@ export class SectionView {
       c.lineWidth=4;c.strokeStyle="#132733";c.stroke();
       c.lineWidth=2;c.strokeStyle="#f2f8fa";c.stroke();
     }
-    // True model-space polygons, clipped to the same visible AIR-T1 cells.
-    // Fill as one consistently wound path to avoid internal antialiasing seams.
-    const material=new Path2D();
-    for(const {mesh,skin} of this.contours)if(mesh.visible)for(const poly of skin){
-      poly.forEach((point,i)=>i?material.lineTo(...this.screen(point)):material.moveTo(...this.screen(point)));
-      material.closePath();
-    }
-    c.globalAlpha=1;c.fillStyle=cutColor;c.fill(material);
-    if(s.lattice){c.lineWidth=1.15;c.strokeStyle="#52c4ce";c.stroke(grid);}
     const [x,y]=this.screen([0,0]);
     c.globalAlpha=1;c.beginPath();c.arc(x,y,4,0,2*Math.PI);
     c.fillStyle="#132733";c.fill();c.lineWidth=1.5;c.strokeStyle="#f2f8fa";c.stroke();
