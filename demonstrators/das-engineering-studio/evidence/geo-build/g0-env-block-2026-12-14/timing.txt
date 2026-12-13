@@ -1,0 +1,3 @@
+wall_seconds=1.10
+peak_rss_KiB=96908
+exit_status=0

@@ -1,0 +1,84 @@
+{
+  "abi": "cpython-313-x86_64-linux-gnu",
+  "actual": {
+    "cadquery-ocp": "7.9.3.1.1",
+    "numpy": "2.3.5",
+    "python": "3.13.5"
+  },
+  "expected": {
+    "cadquery-ocp": "7.8.1.1",
+    "numpy": "1.26.4",
+    "python": "3.10.1"
+  },
+  "full_transitive_lock": null,
+  "mismatches": [
+    "python",
+    "cadquery-ocp",
+    "numpy"
+  ],
+  "occt_runtime_version": null,
+  "ocp_spec_present_not_imported": true,
+  "packages": {
+    "cadquery-ocp": {
+      "license_metadata_sha256": "2af71558e438db0b73a20beab92dc278a94e1bbe974c00c1a33e3ab62d53a608",
+      "metadata_license_first_line": "Apache-2.0",
+      "record_text_sha256": "e50efea16eedf7f1836864e0a0c2917b7f20758430616b18da47be1cdf4d644b",
+      "requires_dist": [
+        "cadquery-ocp-proxy==7.9.3.1.1",
+        "vtk==9.6.2"
+      ],
+      "version": "7.9.3.1.1",
+      "wheel_metadata_sha256": "15f4616525270fe3696092cf5e874ddda8f3af58eaf75972e748fd71d5c3a989"
+    },
+    "cadquery-ocp-proxy": {
+      "license_metadata_sha256": "2af71558e438db0b73a20beab92dc278a94e1bbe974c00c1a33e3ab62d53a608",
+      "metadata_license_first_line": "Apache-2.0",
+      "record_text_sha256": "3a753b8f6d11f0f204d0b8c78a90019c23e95d90b499a81a36974ca395655b0a",
+      "requires_dist": null,
+      "version": "7.9.3.1.1",
+      "wheel_metadata_sha256": "7f97d64af5ac8392a7ab91966bab759c922e8344eaa3af46a80583ffd2db04ac"
+    },
+    "numpy": {
+      "license_metadata_sha256": "51d7a8a64ff01ee106146134efc1d8211e1a5fde5049fb7602367327f42e08a0",
+      "metadata_license_first_line": "Copyright (c) 2005-2025, NumPy Developers.",
+      "record_text_sha256": "54d42d8b30f975a36b67c23ccc2856fb8829a81f62f70bdb92d8c5ff1e7710ec",
+      "requires_dist": null,
+      "version": "2.3.5",
+      "wheel_metadata_sha256": "09b1165bcbc456d022ae47f3c03d23e9df29eb2404569f760ab459361755bcaf"
+    },
+    "vtk": {
+      "license_metadata_sha256": "49d9777da612e1f4e9269fa9f93ea324a66f9dcc7722ad812de124ef3f266d93",
+      "metadata_license_first_line": "BSD",
+      "record_text_sha256": "f2a9197119fe8230d108d328a328b018f9e2d87763017e5cc0b87843b5428eff",
+      "requires_dist": [
+        "matplotlib>=2.0.0",
+        "numpy>=1.9; extra == \"numpy\"",
+        "wslink>=1.0.4; extra == \"web\""
+      ],
+      "version": "9.6.2",
+      "wheel_metadata_sha256": "75a1270651115956b49e3debeecad3b8bb7513f0f79a32668fdcc5185ed120a2"
+    }
+  },
+  "platform": "Linux x86_64",
+  "python3.10_on_path": false,
+  "resources": {
+    "cgroup_cpu_max": "400000 100000",
+    "cgroup_memory_max_bytes": "4294967296",
+    "child_processes_started": 0,
+    "disk_free_bytes": 32029933568,
+    "logical_cpus": 5,
+    "self_peak_rss_KiB": 96780,
+    "structural_nodes_created": 0,
+    "wall_seconds_before_emit": 0.010582
+  },
+  "scope": "availability metadata only; not a Codex worker; no G1",
+  "sqlite": "3.46.1",
+  "status": "BLOCKED_ENVIRONMENT",
+  "wheel_artifact_hashes": null,
+  "wheelhouse_paths_exist": {
+    "/mnt/data/wheelhouse": false,
+    "/opt/wheelhouse": false,
+    "/wheelhouse": false,
+    "/wheels": false
+  }
+}
