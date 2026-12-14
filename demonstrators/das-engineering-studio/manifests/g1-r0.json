@@ -1,0 +1,42 @@
+{
+  "basis": [
+    "433491917d6fc233156b681ea55bcbc2a081f09b",
+    "909123f78fe7471bbd381053befad744d02450e8",
+    "64d283547e3b69fa31b70583297dc793944667b2"
+  ],
+  "passport_blob": "6871880f27055eab66b343eddfdb4c3da92980e3",
+  "addendum_blob": "6a46c8740415823a4b772cf6698481781ca40a73",
+  "acceptance_blob": "f561100db2ff856ccb14b010575df34adf226c9b",
+  "plan_blob": "1b20ab9860b9ecdcd3eaf3a7d248ae0866a0cd8d",
+  "policy": "G1-R0-v1",
+  "codec": "G1-diagnostic-json-ascii-keysort-compact-v1",
+  "scope": "GEO-CAD-01/CAD-REF-R1",
+  "kernel": "cadquery-ocp 7.8.1.1 / OCCT 7.8.1.0",
+  "cad": "STEPCAF AsIs/AP214IS mm names only; BRep; BinXCAF",
+  "classifier": "R scaled-integer D0..15; C unqualified MAYBE",
+  "cad_queries": [
+    "",
+    "0",
+    "7",
+    "700",
+    "7000",
+    "70070",
+    "707000",
+    "777777",
+    "700000000000000"
+  ],
+  "pins": {
+    "lock/requirements.lock": "536d852fe0669429572f9cf847922241861b2809bb45bb5c68c6fb6174befdcb",
+    "delta-01-cebc11f8/host-v1.json": "f5a471acfda5dfff5f63ff5761519a0a2748d480f8858aca420ac697a6c44a79",
+    "delta-01-cebc11f8/license-map.json": "5d64054911fafb3b70ea0a30da1b82cab3a683c398c9c6a167bc88b652c694bb",
+    "evidence/venv-modules.json": "720101d2451448953f38b515e8754a2e656598a7bbc3f3be7945f29c422b89e6",
+    "venv/pyvenv.cfg": "13dbdde285a82096339fd0a49a620706b58e80ec56383e4fc3d46c771eb1df76",
+    "venv/Scripts/python.exe": "342983e2b26555fe6237b09c1b09141f335129b045c1dbfc8708ac59f70d181d"
+  },
+  "limits": {
+    "nodes": 100001,
+    "rss": 1073741824,
+    "wall_s": 600,
+    "scratch": 2147483648
+  }
+}

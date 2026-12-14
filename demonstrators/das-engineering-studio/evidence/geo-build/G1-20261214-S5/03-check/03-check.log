@@ -1,0 +1,3 @@
+compare 03-check baseline pins matched 173
+{'process': True, 'sources': True, 'reverse': True, 'native': True, 'frozen': True, 'contents': True, 'bytes': True, 'digest': True, 'queries': True} []
+PASS bf1b050ea13819a48f66d1867ebc98600a5d931ee64091db35f0b0d1547c7906

@@ -1,0 +1,26 @@
+import1 03-a baseline pins matched 173
+occurrence O01-S01 P01
+O01 6 6 []
+occurrence O02-S02 P02
+O02 6 6 []
+occurrence O03-S03 P03
+O03 6 6 []
+occurrence O04-S04 P04
+O04 6 6 []
+occurrence O05-S05 P05
+O05 6 6 []
+occurrence O06-S06 P06
+O06 6 6 []
+occurrence O07-S07 P07
+O07 16 16 []
+occurrence O08-S08 P08
+O08 6 6 []
+occurrence O09-S09 P-AGG
+O09 6 6 []
+occurrence O10-S10 P-AGG
+O10 6 6 []
+occurrence O11-S11 P11
+O11 3 3 []
+occurrence O12-S12 P12
+O12 4 4 []
+PASS 79d15f6cec88eba1231d031aa9b46079fd2a0fbb14a52dc291769e1d44504963

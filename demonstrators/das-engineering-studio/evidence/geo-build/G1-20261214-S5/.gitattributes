@@ -1,0 +1,5 @@
+* -text
+*.log -text -diff
+*.brep -text -diff
+*.step -text -diff
+*.xbf binary

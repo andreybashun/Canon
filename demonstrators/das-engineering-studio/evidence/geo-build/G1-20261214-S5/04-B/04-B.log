@@ -1,0 +1,22 @@
+controls 04-B baseline pins matched 173
+B01/order PASS
+B01/O01 PASS
+B01/O02 PASS
+B01/O03 PASS
+B01/O04 PASS
+B01/O05 PASS
+B01/O06 PASS
+B01/O07 PASS
+B01/O08 PASS
+B01/O09 PASS
+B01/O10 PASS
+B01/O11 PASS
+B01/O12 PASS
+B01/complete PASS
+B03/missing-O09 PASS
+B03/missing-disclosure PASS
+B03/unqualified PASS
+B03/singleton PASS
+B03/coincident PASS
+B03/indistinguishable PASS
+PASS 911a7d5a968489f428dfb4a883fc363a773ff4b2e16bea8e9e2b1d3cab858f58

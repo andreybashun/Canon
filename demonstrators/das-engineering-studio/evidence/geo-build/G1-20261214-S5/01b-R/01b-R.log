@@ -1,0 +1,3 @@
+R 01b-R baseline pins matched 173
+R 717 Counter({'OUT': 8236, 'MAYBE': 360, 'IN': 8}) {'volume': True, 'fill': True, 'patches': True, 'contact_area': True, 'feet': True, 'gaps': True, 'mount': True} []
+PASS 8c51fbff723ccd2ce5fbc468fdec31f9f29d239ede2d952e89756ef3bb349032

@@ -1,0 +1,706 @@
+[
+    {
+        "stage":  "01b-R",
+        "task":  "R",
+        "status":  "PASS",
+        "worker_verdict":  "PASS",
+        "confirmed_before_resume":  true,
+        "inputs":  [
+
+                   ],
+        "sources":  {
+                        "geo_core/basis.py":  "546e9240451846cf58a393ce54802913ed5ccd8038ffc89df0c09a4d7effc6c9",
+                        "geo_core/guard.py":  "056eaad473c76cb7b21bd94665ed0f71a095272cd348bfc842bad4faba93531d",
+                        "geo_core/metrics.py":  "5236a9b219956ac26df196b73c4972802bfa964316339f378d7062105de41d9e",
+                        "geo_core/predicates.py":  "60f19b7d04ca228f39fc3515d8728d4b5d357d924b15c25164945fee38183649",
+                        "geo_core/recipe/__init__.py":  "0e5b9fa314f55e042bd0efed1d37787af3d6f13ff2954cc9153ff2250162a4f1",
+                        "geo_core/worker.py":  "5cac284910c71d7c919a431bdc8ec9511864abefed221242e99b1a9382a781aa",
+                        "geo_tests/oracle.py":  "f178e2ef5485f79459d4c284eb4464808fe5742d2bc989f27630f7fd494fe702",
+                        "geo_tests/reference.py":  "bff58f5e63697f0ba36596784e80d5083210e4e5c73e047c0843c1a7b3daae25",
+                        "manifests/g1-r0.json":  "8e57b8800f0a556d9d2cb4aa7c590c58fe81f3497f6d9c415e1ff36932f3f834"
+                    },
+        "elapsed_s":  27.281,
+        "nodes":  0,
+        "pinned_modules":  173,
+        "supervisor_ws":  [
+                              100663296,
+                              6
+                          ],
+        "supervisor_peak_rss":  18038784,
+        "peak_rss_upper":  36577280,
+        "limits_actual":  {
+                              "active":  1,
+                              "commit":  905969664,
+                              "flags":  8712
+                          },
+        "worker_processes":  {
+                                 "23312":  {
+                                               "exit":  0,
+                                               "in_job":  true,
+                                               "peak_rss":  18538496,
+                                               "ws":  [
+                                                          805306368,
+                                                          6
+                                                      ]
+                                           }
+                             },
+        "job_before_resume":  {
+                                  "active":  1,
+                                  "io":  [
+                                             0,
+                                             0,
+                                             0,
+                                             0,
+                                             0,
+                                             0
+                                         ],
+                                  "terminated_by_limit":  0,
+                                  "total":  1
+                              },
+        "job_final":  {
+                          "active":  0,
+                          "io":  [
+                                     1545,
+                                     26,
+                                     8826,
+                                     405264583,
+                                     207919,
+                                     437912
+                                 ],
+                          "terminated_by_limit":  0,
+                          "total":  1
+                      },
+        "peak_job_commit":  11161600,
+        "worker_io":  [
+                          1545,
+                          26,
+                          8826,
+                          405264583,
+                          207919,
+                          437912
+                      ],
+        "controller_io":  [
+                              1575,
+                              7,
+                              9403,
+                              405653958,
+                              5643,
+                              486788
+                          ],
+        "scratch_before":  0,
+        "scratch_after":  0,
+        "scratch_events":  258,
+        "files_before_receipt":  213526,
+        "transfer_conservative_bytes":  5332566,
+        "session_bytes_before_receipt":  216951,
+        "outputs":  {
+                        "01b-R.log":  "16ee60b75f7cf15383d32b523634d95319c41c5064539198e061791c5a2975e0",
+                        "metrics.json":  "f14cb5b4a041c553f5352e81f10909d8afefe8050cbc9152735efc7a66ee35da",
+                        "pre.json":  "a54735fb30f657a928e8cc7e7d690cf110ca5ea5eaef8b6a7c7323277ed6ca71",
+                        "queries.json":  "94d5b8e72e4399af61acc6f1c8d4df707cbd87f7a8dee9cad782cb7c45362ecc",
+                        "recipe.json":  "8bdf414cc861443198122fe420c3637f4d7278d3409d36dc11b2fa3bee6a4545",
+                        "result.json":  "8c51fbff723ccd2ce5fbc468fdec31f9f29d239ede2d952e89756ef3bb349032"
+                    },
+        "raw_receipt_sha256":  "005f212787271e7660b40eb8de399629600bfee250cedabaa8032e318b66d505",
+        "started":  "2026-12-14T21:24:08+0300"
+    },
+    {
+        "stage":  "01-R",
+        "task":  "R",
+        "status":  "BLOCKED",
+        "worker_verdict":  null,
+        "confirmed_before_resume":  null,
+        "inputs":  [
+
+                   ],
+        "sources":  {
+                        "geo_core/basis.py":  "d7b9b3b8aaf6761806245f22bfe820228624b4435162d57c8c3d160513c81810",
+                        "geo_core/guard.py":  "056eaad473c76cb7b21bd94665ed0f71a095272cd348bfc842bad4faba93531d",
+                        "geo_core/metrics.py":  "5236a9b219956ac26df196b73c4972802bfa964316339f378d7062105de41d9e",
+                        "geo_core/predicates.py":  "60f19b7d04ca228f39fc3515d8728d4b5d357d924b15c25164945fee38183649",
+                        "geo_core/recipe/__init__.py":  "0e5b9fa314f55e042bd0efed1d37787af3d6f13ff2954cc9153ff2250162a4f1",
+                        "geo_core/worker.py":  "5cac284910c71d7c919a431bdc8ec9511864abefed221242e99b1a9382a781aa",
+                        "geo_tests/oracle.py":  "f178e2ef5485f79459d4c284eb4464808fe5742d2bc989f27630f7fd494fe702",
+                        "geo_tests/reference.py":  "bff58f5e63697f0ba36596784e80d5083210e4e5c73e047c0843c1a7b3daae25",
+                        "manifests/g1-r0.json":  "8e57b8800f0a556d9d2cb4aa7c590c58fe81f3497f6d9c415e1ff36932f3f834"
+                    },
+        "elapsed_s":  0.781,
+        "nodes":  0,
+        "pinned_modules":  null,
+        "supervisor_ws":  [
+                              100663296,
+                              6
+                          ],
+        "supervisor_peak_rss":  17448960,
+        "peak_rss_upper":  17448960,
+        "limits_actual":  null,
+        "worker_processes":  {
+
+                             },
+        "job_before_resume":  null,
+        "job_final":  null,
+        "peak_job_commit":  null,
+        "worker_io":  null,
+        "controller_io":  [
+                              171,
+                              0,
+                              5671,
+                              1278461,
+                              0,
+                              328442
+                          ],
+        "scratch_before":  0,
+        "scratch_after":  0,
+        "scratch_events":  null,
+        "files_before_receipt":  0,
+        "transfer_conservative_bytes":  null,
+        "session_bytes_before_receipt":  0,
+        "outputs":  null,
+        "raw_receipt_sha256":  "eff2d401230fd3480532b1189c81be4f098e12353184dbcc33890242ac403b92",
+        "started":  "2026-12-14T21:22:19+0300"
+    },
+    {
+        "stage":  "02-C",
+        "task":  "export",
+        "status":  "PASS",
+        "worker_verdict":  "PASS",
+        "confirmed_before_resume":  true,
+        "inputs":  [
+                       "01b-R"
+                   ],
+        "sources":  {
+                        "geo_core/basis.py":  "546e9240451846cf58a393ce54802913ed5ccd8038ffc89df0c09a4d7effc6c9",
+                        "geo_core/cad_adapter.py":  "e0aa9a27a04d4c9b8af73a5168f63e9c02ac3655b9a604f44fe55742fc2c85d4",
+                        "geo_core/cad_inspect.py":  "6fdd9a28b8cce67715c407601620280b4f2e9b3300111253c9fefc672ed1bfd4",
+                        "geo_core/guard.py":  "056eaad473c76cb7b21bd94665ed0f71a095272cd348bfc842bad4faba93531d",
+                        "geo_core/metrics.py":  "5236a9b219956ac26df196b73c4972802bfa964316339f378d7062105de41d9e",
+                        "geo_core/predicates.py":  "60f19b7d04ca228f39fc3515d8728d4b5d357d924b15c25164945fee38183649",
+                        "geo_core/recipe/__init__.py":  "0e5b9fa314f55e042bd0efed1d37787af3d6f13ff2954cc9153ff2250162a4f1",
+                        "geo_core/worker.py":  "5cac284910c71d7c919a431bdc8ec9511864abefed221242e99b1a9382a781aa",
+                        "geo_tests/oracle.py":  "f178e2ef5485f79459d4c284eb4464808fe5742d2bc989f27630f7fd494fe702",
+                        "geo_tests/reference.py":  "bff58f5e63697f0ba36596784e80d5083210e4e5c73e047c0843c1a7b3daae25",
+                        "manifests/g1-r0.json":  "8e57b8800f0a556d9d2cb4aa7c590c58fe81f3497f6d9c415e1ff36932f3f834"
+                    },
+        "elapsed_s":  15.422,
+        "nodes":  0,
+        "pinned_modules":  173,
+        "supervisor_ws":  [
+                              100663296,
+                              6
+                          ],
+        "supervisor_peak_rss":  18022400,
+        "peak_rss_upper":  259919872,
+        "limits_actual":  {
+                              "active":  1,
+                              "commit":  905969664,
+                              "flags":  8712
+                          },
+        "worker_processes":  {
+                                 "10192":  {
+                                               "exit":  0,
+                                               "in_job":  true,
+                                               "peak_rss":  241897472,
+                                               "ws":  [
+                                                          805306368,
+                                                          6
+                                                      ]
+                                           }
+                             },
+        "job_before_resume":  {
+                                  "active":  1,
+                                  "io":  [
+                                             0,
+                                             0,
+                                             0,
+                                             0,
+                                             0,
+                                             0
+                                         ],
+                                  "terminated_by_limit":  0,
+                                  "total":  1
+                              },
+        "job_final":  {
+                          "active":  0,
+                          "io":  [
+                                     1651,
+                                     321,
+                                     17281,
+                                     405763756,
+                                     307950,
+                                     838216
+                                 ],
+                          "terminated_by_limit":  0,
+                          "total":  1
+                      },
+        "peak_job_commit":  127201280,
+        "worker_io":  [
+                          1651,
+                          321,
+                          17281,
+                          405763756,
+                          307950,
+                          838216
+                      ],
+        "controller_io":  [
+                              1597,
+                              7,
+                              11137,
+                              405825301,
+                              5844,
+                              581284
+                          ],
+        "scratch_before":  0,
+        "scratch_after":  0,
+        "scratch_events":  258,
+        "files_before_receipt":  313290,
+        "transfer_conservative_bytes":  5927598,
+        "session_bytes_before_receipt":  536856,
+        "outputs":  {
+                        "02-C.log":  "f224a8b8ca9c45f33ebfc4973d3108383e881c70ec4cf2062e2f2324548efd3c",
+                        "assembly.brep":  "b783b4862a5c291db41a64751a32944c17ca2e03a21bfc7566151795e72fc505",
+                        "assembly.step":  "561b3b1a05c1b0ef1e85626c6a2f349ab725e0fa519a81bc67ffb08d481de024",
+                        "assembly.xbf":  "b3a15ac21e576036fe01d24351086a407206a537953da389e2117ea940ca9656",
+                        "constructed.json":  "2c7cf29685429d668d2cc4f685b16097b16703d39b6fd1fc9c6386a4d46416e6",
+                        "frozen.json":  "63c891a06be0a834c5cf8e65f9fd2931205d41161e0f4b46eaab9174315f6ed0",
+                        "pre.json":  "15a349c4a6f9637eb980727df934773247890477cb33adb7b39f1245196b88f0",
+                        "result.json":  "037cca7eacf19a9fd626b9e289f411f34910b987e3791cf23c496ebed5e1c5f6",
+                        "source.json":  "8bdf414cc861443198122fe420c3637f4d7278d3409d36dc11b2fa3bee6a4545"
+                    },
+        "raw_receipt_sha256":  "1e53ffbbbbefc7bf72a8aab829d70acb28684ae405b5413a7284c6d371e322e8",
+        "started":  "2026-12-14T21:28:46+0300"
+    },
+    {
+        "stage":  "03-a",
+        "task":  "import1",
+        "status":  "PASS",
+        "worker_verdict":  "PASS",
+        "confirmed_before_resume":  true,
+        "inputs":  [
+                       "02-C"
+                   ],
+        "sources":  {
+                        "geo_core/basis.py":  "546e9240451846cf58a393ce54802913ed5ccd8038ffc89df0c09a4d7effc6c9",
+                        "geo_core/cad_adapter.py":  "e0aa9a27a04d4c9b8af73a5168f63e9c02ac3655b9a604f44fe55742fc2c85d4",
+                        "geo_core/cad_inspect.py":  "6fdd9a28b8cce67715c407601620280b4f2e9b3300111253c9fefc672ed1bfd4",
+                        "geo_core/guard.py":  "056eaad473c76cb7b21bd94665ed0f71a095272cd348bfc842bad4faba93531d",
+                        "geo_core/inventory.py":  "a398d53636e98c98799117204fb5a82a00ab0889c043ae850ae97292805b2ea8",
+                        "geo_core/metrics.py":  "5236a9b219956ac26df196b73c4972802bfa964316339f378d7062105de41d9e",
+                        "geo_core/predicates.py":  "60f19b7d04ca228f39fc3515d8728d4b5d357d924b15c25164945fee38183649",
+                        "geo_core/recipe/__init__.py":  "0e5b9fa314f55e042bd0efed1d37787af3d6f13ff2954cc9153ff2250162a4f1",
+                        "geo_core/worker.py":  "5cac284910c71d7c919a431bdc8ec9511864abefed221242e99b1a9382a781aa",
+                        "geo_tests/controls.py":  "b9333dcf6fdca617cb6cf7aa54fa9951182dbaf2aacb3cab3950902147d8480a",
+                        "geo_tests/oracle.py":  "f178e2ef5485f79459d4c284eb4464808fe5742d2bc989f27630f7fd494fe702",
+                        "geo_tests/reference.py":  "bff58f5e63697f0ba36596784e80d5083210e4e5c73e047c0843c1a7b3daae25",
+                        "geo_tests/repeat.py":  "1f6e66cbfadcdadeecd71d74ed5de9a15086c9fd69ed5283ef071adbb16c140f",
+                        "manifests/g1-r0.json":  "8e57b8800f0a556d9d2cb4aa7c590c58fe81f3497f6d9c415e1ff36932f3f834"
+                    },
+        "elapsed_s":  5.187,
+        "nodes":  0,
+        "pinned_modules":  173,
+        "supervisor_ws":  [
+                              100663296,
+                              6
+                          ],
+        "supervisor_peak_rss":  18087936,
+        "peak_rss_upper":  257400832,
+        "limits_actual":  {
+                              "active":  1,
+                              "commit":  905969664,
+                              "flags":  8712
+                          },
+        "worker_processes":  {
+                                 "13324":  {
+                                               "exit":  0,
+                                               "in_job":  true,
+                                               "peak_rss":  239312896,
+                                               "ws":  [
+                                                          805306368,
+                                                          6
+                                                      ]
+                                           }
+                             },
+        "job_before_resume":  {
+                                  "active":  1,
+                                  "io":  [
+                                             0,
+                                             0,
+                                             0,
+                                             0,
+                                             0,
+                                             0
+                                         ],
+                                  "terminated_by_limit":  0,
+                                  "total":  1
+                              },
+        "job_final":  {
+                          "active":  0,
+                          "io":  [
+                                     1727,
+                                     183,
+                                     17300,
+                                     406242634,
+                                     43289,
+                                     838676
+                                 ],
+                          "terminated_by_limit":  0,
+                          "total":  1
+                      },
+        "peak_job_commit":  126623744,
+        "worker_io":  [
+                          1727,
+                          183,
+                          17300,
+                          406242634,
+                          43289,
+                          838676
+                      ],
+        "controller_io":  [
+                              1603,
+                              7,
+                              10762,
+                              405572694,
+                              6116,
+                              560504
+                          ],
+        "scratch_before":  0,
+        "scratch_after":  0,
+        "scratch_events":  258,
+        "files_before_receipt":  49364,
+        "transfer_conservative_bytes":  5642889,
+        "session_bytes_before_receipt":  593290,
+        "outputs":  {
+                        "03-a.log":  "c52b636a24c6eb9fbc66d5d0304c2d7cd943265f03d29344ba59f6967c66808c",
+                        "basis.json":  "8bdf414cc861443198122fe420c3637f4d7278d3409d36dc11b2fa3bee6a4545",
+                        "canonical.json":  "58a3c370432d82465221d880cdeffc8feb3bd054665ce8118fe8c3c78efcf1bb",
+                        "pre.json":  "eb2e5d727cc74f236fec1174eac8027f2abbab18e609068ecc05a8ae6ac286db",
+                        "result.json":  "79d15f6cec88eba1231d031aa9b46079fd2a0fbb14a52dc291769e1d44504963"
+                    },
+        "raw_receipt_sha256":  "f4943c6e890be4abfade1fee83339a559255ad5c6b36d85d6ff0a47798946655",
+        "started":  "2026-12-14T21:30:23+0300"
+    },
+    {
+        "stage":  "03-b",
+        "task":  "import2",
+        "status":  "PASS",
+        "worker_verdict":  "PASS",
+        "confirmed_before_resume":  true,
+        "inputs":  [
+                       "02-C"
+                   ],
+        "sources":  {
+                        "geo_core/basis.py":  "546e9240451846cf58a393ce54802913ed5ccd8038ffc89df0c09a4d7effc6c9",
+                        "geo_core/cad_adapter.py":  "e0aa9a27a04d4c9b8af73a5168f63e9c02ac3655b9a604f44fe55742fc2c85d4",
+                        "geo_core/cad_inspect.py":  "6fdd9a28b8cce67715c407601620280b4f2e9b3300111253c9fefc672ed1bfd4",
+                        "geo_core/guard.py":  "056eaad473c76cb7b21bd94665ed0f71a095272cd348bfc842bad4faba93531d",
+                        "geo_core/inventory.py":  "a398d53636e98c98799117204fb5a82a00ab0889c043ae850ae97292805b2ea8",
+                        "geo_core/metrics.py":  "5236a9b219956ac26df196b73c4972802bfa964316339f378d7062105de41d9e",
+                        "geo_core/predicates.py":  "60f19b7d04ca228f39fc3515d8728d4b5d357d924b15c25164945fee38183649",
+                        "geo_core/recipe/__init__.py":  "0e5b9fa314f55e042bd0efed1d37787af3d6f13ff2954cc9153ff2250162a4f1",
+                        "geo_core/worker.py":  "5cac284910c71d7c919a431bdc8ec9511864abefed221242e99b1a9382a781aa",
+                        "geo_tests/controls.py":  "b9333dcf6fdca617cb6cf7aa54fa9951182dbaf2aacb3cab3950902147d8480a",
+                        "geo_tests/oracle.py":  "f178e2ef5485f79459d4c284eb4464808fe5742d2bc989f27630f7fd494fe702",
+                        "geo_tests/reference.py":  "bff58f5e63697f0ba36596784e80d5083210e4e5c73e047c0843c1a7b3daae25",
+                        "geo_tests/repeat.py":  "1f6e66cbfadcdadeecd71d74ed5de9a15086c9fd69ed5283ef071adbb16c140f",
+                        "manifests/g1-r0.json":  "8e57b8800f0a556d9d2cb4aa7c590c58fe81f3497f6d9c415e1ff36932f3f834"
+                    },
+        "elapsed_s":  5.156,
+        "nodes":  0,
+        "pinned_modules":  173,
+        "supervisor_ws":  [
+                              100663296,
+                              6
+                          ],
+        "supervisor_peak_rss":  18292736,
+        "peak_rss_upper":  257736704,
+        "limits_actual":  {
+                              "active":  1,
+                              "commit":  905969664,
+                              "flags":  8712
+                          },
+        "worker_processes":  {
+                                 "26148":  {
+                                               "exit":  0,
+                                               "in_job":  true,
+                                               "peak_rss":  239443968,
+                                               "ws":  [
+                                                          805306368,
+                                                          6
+                                                      ]
+                                           }
+                             },
+        "job_before_resume":  {
+                                  "active":  1,
+                                  "io":  [
+                                             0,
+                                             0,
+                                             0,
+                                             0,
+                                             0,
+                                             0
+                                         ],
+                                  "terminated_by_limit":  0,
+                                  "total":  1
+                              },
+        "job_final":  {
+                          "active":  0,
+                          "io":  [
+                                     1727,
+                                     183,
+                                     17465,
+                                     406242634,
+                                     43289,
+                                     841358
+                                 ],
+                          "terminated_by_limit":  0,
+                          "total":  1
+                      },
+        "peak_job_commit":  126771200,
+        "worker_io":  [
+                          1727,
+                          183,
+                          17465,
+                          406242634,
+                          43289,
+                          841358
+                      ],
+        "controller_io":  [
+                              1602,
+                              7,
+                              10827,
+                              405533030,
+                              6116,
+                              566052
+                          ],
+        "scratch_before":  0,
+        "scratch_after":  0,
+        "scratch_events":  258,
+        "files_before_receipt":  49364,
+        "transfer_conservative_bytes":  5651119,
+        "session_bytes_before_receipt":  649659,
+        "outputs":  {
+                        "03-b.log":  "de6dcbd7abab6b64278502be0f5469ec6d2753752fabf61b68c4c86a9a803558",
+                        "basis.json":  "8bdf414cc861443198122fe420c3637f4d7278d3409d36dc11b2fa3bee6a4545",
+                        "canonical.json":  "58a3c370432d82465221d880cdeffc8feb3bd054665ce8118fe8c3c78efcf1bb",
+                        "pre.json":  "a02a18754d9ae514c1e7d4716c5e46cdd1089837e2f07904771733ef166ccaee",
+                        "result.json":  "35f72aa39476aeaf4437c9261a571917fb90dae3740df01421ea6df6a6b56c14"
+                    },
+        "raw_receipt_sha256":  "7e7c9a1372d5e38aabb5f76080b1cab07c201a55643f83ba479bc3ac4c278a06",
+        "started":  "2026-12-14T21:30:28+0300"
+    },
+    {
+        "stage":  "03-check",
+        "task":  "compare",
+        "status":  "PASS",
+        "worker_verdict":  "PASS",
+        "confirmed_before_resume":  true,
+        "inputs":  [
+                       "03-a",
+                       "03-b"
+                   ],
+        "sources":  {
+                        "geo_core/basis.py":  "546e9240451846cf58a393ce54802913ed5ccd8038ffc89df0c09a4d7effc6c9",
+                        "geo_core/cad_adapter.py":  "e0aa9a27a04d4c9b8af73a5168f63e9c02ac3655b9a604f44fe55742fc2c85d4",
+                        "geo_core/cad_inspect.py":  "6fdd9a28b8cce67715c407601620280b4f2e9b3300111253c9fefc672ed1bfd4",
+                        "geo_core/guard.py":  "056eaad473c76cb7b21bd94665ed0f71a095272cd348bfc842bad4faba93531d",
+                        "geo_core/inventory.py":  "a398d53636e98c98799117204fb5a82a00ab0889c043ae850ae97292805b2ea8",
+                        "geo_core/metrics.py":  "5236a9b219956ac26df196b73c4972802bfa964316339f378d7062105de41d9e",
+                        "geo_core/predicates.py":  "60f19b7d04ca228f39fc3515d8728d4b5d357d924b15c25164945fee38183649",
+                        "geo_core/recipe/__init__.py":  "0e5b9fa314f55e042bd0efed1d37787af3d6f13ff2954cc9153ff2250162a4f1",
+                        "geo_core/worker.py":  "5cac284910c71d7c919a431bdc8ec9511864abefed221242e99b1a9382a781aa",
+                        "geo_tests/controls.py":  "b9333dcf6fdca617cb6cf7aa54fa9951182dbaf2aacb3cab3950902147d8480a",
+                        "geo_tests/oracle.py":  "f178e2ef5485f79459d4c284eb4464808fe5742d2bc989f27630f7fd494fe702",
+                        "geo_tests/reference.py":  "bff58f5e63697f0ba36596784e80d5083210e4e5c73e047c0843c1a7b3daae25",
+                        "geo_tests/repeat.py":  "1f6e66cbfadcdadeecd71d74ed5de9a15086c9fd69ed5283ef071adbb16c140f",
+                        "manifests/g1-r0.json":  "8e57b8800f0a556d9d2cb4aa7c590c58fe81f3497f6d9c415e1ff36932f3f834"
+                    },
+        "elapsed_s":  3.75,
+        "nodes":  0,
+        "pinned_modules":  173,
+        "supervisor_ws":  [
+                              100663296,
+                              6
+                          ],
+        "supervisor_peak_rss":  18132992,
+        "peak_rss_upper":  34193408,
+        "limits_actual":  {
+                              "active":  1,
+                              "commit":  905969664,
+                              "flags":  8712
+                          },
+        "worker_processes":  {
+                                 "23308":  {
+                                               "exit":  0,
+                                               "in_job":  true,
+                                               "peak_rss":  16060416,
+                                               "ws":  [
+                                                          805306368,
+                                                          6
+                                                      ]
+                                           }
+                             },
+        "job_before_resume":  {
+                                  "active":  1,
+                                  "io":  [
+                                             0,
+                                             0,
+                                             0,
+                                             0,
+                                             0,
+                                             0
+                                         ],
+                                  "terminated_by_limit":  0,
+                                  "total":  1
+                              },
+        "job_final":  {
+                          "active":  0,
+                          "io":  [
+                                     1618,
+                                     17,
+                                     8756,
+                                     405503180,
+                                     6624,
+                                     442052
+                                 ],
+                          "terminated_by_limit":  0,
+                          "total":  1
+                      },
+        "peak_job_commit":  9461760,
+        "worker_io":  [
+                          1618,
+                          17,
+                          8756,
+                          405503180,
+                          6624,
+                          442052
+                      ],
+        "controller_io":  [
+                              1596,
+                              7,
+                              9825,
+                              405488272,
+                              6131,
+                              513820
+                          ],
+        "scratch_before":  0,
+        "scratch_after":  0,
+        "scratch_events":  258,
+        "files_before_receipt":  12710,
+        "transfer_conservative_bytes":  5162931,
+        "session_bytes_before_receipt":  669374,
+        "outputs":  {
+                        "03-check.log":  "13e4fbe5ec2ddd8759a09e25365968e107431307ee962e06b470d906279dea54",
+                        "pre.json":  "2c51a303d43d3ad7814949bc17db518ec9f36d59efa06408ac52260898a479e8",
+                        "result.json":  "bf1b050ea13819a48f66d1867ebc98600a5d931ee64091db35f0b0d1547c7906"
+                    },
+        "raw_receipt_sha256":  "b60ef3f11893f3832b06d6a435db34aa29a1eecaffccafec488d54dbef0a1160",
+        "started":  "2026-12-14T21:30:34+0300"
+    },
+    {
+        "stage":  "04-B",
+        "task":  "controls",
+        "status":  "PASS",
+        "worker_verdict":  "PASS",
+        "confirmed_before_resume":  true,
+        "inputs":  [
+                       "01b-R"
+                   ],
+        "sources":  {
+                        "geo_core/basis.py":  "546e9240451846cf58a393ce54802913ed5ccd8038ffc89df0c09a4d7effc6c9",
+                        "geo_core/cad_adapter.py":  "e0aa9a27a04d4c9b8af73a5168f63e9c02ac3655b9a604f44fe55742fc2c85d4",
+                        "geo_core/cad_inspect.py":  "6fdd9a28b8cce67715c407601620280b4f2e9b3300111253c9fefc672ed1bfd4",
+                        "geo_core/guard.py":  "056eaad473c76cb7b21bd94665ed0f71a095272cd348bfc842bad4faba93531d",
+                        "geo_core/inventory.py":  "a398d53636e98c98799117204fb5a82a00ab0889c043ae850ae97292805b2ea8",
+                        "geo_core/metrics.py":  "5236a9b219956ac26df196b73c4972802bfa964316339f378d7062105de41d9e",
+                        "geo_core/predicates.py":  "60f19b7d04ca228f39fc3515d8728d4b5d357d924b15c25164945fee38183649",
+                        "geo_core/recipe/__init__.py":  "0e5b9fa314f55e042bd0efed1d37787af3d6f13ff2954cc9153ff2250162a4f1",
+                        "geo_core/worker.py":  "5cac284910c71d7c919a431bdc8ec9511864abefed221242e99b1a9382a781aa",
+                        "geo_tests/controls.py":  "b9333dcf6fdca617cb6cf7aa54fa9951182dbaf2aacb3cab3950902147d8480a",
+                        "geo_tests/oracle.py":  "f178e2ef5485f79459d4c284eb4464808fe5742d2bc989f27630f7fd494fe702",
+                        "geo_tests/reference.py":  "bff58f5e63697f0ba36596784e80d5083210e4e5c73e047c0843c1a7b3daae25",
+                        "geo_tests/repeat.py":  "1f6e66cbfadcdadeecd71d74ed5de9a15086c9fd69ed5283ef071adbb16c140f",
+                        "manifests/g1-r0.json":  "8e57b8800f0a556d9d2cb4aa7c590c58fe81f3497f6d9c415e1ff36932f3f834"
+                    },
+        "elapsed_s":  4.328,
+        "nodes":  0,
+        "pinned_modules":  173,
+        "supervisor_ws":  [
+                              100663296,
+                              6
+                          ],
+        "supervisor_peak_rss":  18223104,
+        "peak_rss_upper":  34492416,
+        "limits_actual":  {
+                              "active":  1,
+                              "commit":  905969664,
+                              "flags":  8712
+                          },
+        "worker_processes":  {
+                                 "15704":  {
+                                               "exit":  0,
+                                               "in_job":  true,
+                                               "peak_rss":  16269312,
+                                               "ws":  [
+                                                          805306368,
+                                                          6
+                                                      ]
+                                           }
+                             },
+        "job_before_resume":  {
+                                  "active":  1,
+                                  "io":  [
+                                             0,
+                                             0,
+                                             0,
+                                             0,
+                                             0,
+                                             0
+                                         ],
+                                  "terminated_by_limit":  0,
+                                  "total":  1
+                              },
+        "job_final":  {
+                          "active":  0,
+                          "io":  [
+                                     1595,
+                                     94,
+                                     8771,
+                                     405484476,
+                                     21651,
+                                     441770
+                                 ],
+                          "terminated_by_limit":  0,
+                          "total":  1
+                      },
+        "peak_job_commit":  9756672,
+        "worker_io":  [
+                          1595,
+                          94,
+                          8771,
+                          405484476,
+                          21651,
+                          441770
+                      ],
+        "controller_io":  [
+                              1599,
+                              7,
+                              10037,
+                              405508959,
+                              6119,
+                              522814
+                          ],
+        "scratch_before":  0,
+        "scratch_after":  0,
+        "scratch_events":  258,
+        "files_before_receipt":  27728,
+        "transfer_conservative_bytes":  5186658,
+        "session_bytes_before_receipt":  703946,
+        "outputs":  {
+                        "04-B.log":  "a7d74a267d2d0478d6bddca7c569589e2871d9337665593d68d7ad57b7573080",
+                        "pre.json":  "2d7e995c94214f330e87e02e51537bcf066f8c0a59a24f7b917043dcb5e1d848",
+                        "result.json":  "911a7d5a968489f428dfb4a883fc363a773ff4b2e16bea8e9e2b1d3cab858f58",
+                        "reversed.json":  "8bdf414cc861443198122fe420c3637f4d7278d3409d36dc11b2fa3bee6a4545"
+                    },
+        "raw_receipt_sha256":  "f8fc290aca86db76d8d1d6f97ef66e97250687a68eb3fc97e1355c6ee40d93c7",
+        "started":  "2026-12-14T21:30:38+0300"
+    }
+]
